@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased (next installer)
+## 0.60.0 — 2026-12-01 — Rounds 26–27, staff app sign-in fix (installer v35)
+- **One staff member's whole month** (R26): Staff → the person → **Edit attendance** (also ✎ beside each name on the
+  Monthly sheet) opens that person's month on one page — every day's status, In and Out — saved at once with one
+  reason. Only the days changed become hand corrections (the machine does not overwrite them; audited). For the
+  master login and anyone with the "correct staff attendance" right.
+- **Class teachers' sheet** (R27): Setup → Classes and sections → Excel / PDF / Print — Class, Section, Boys / Girls,
+  Campus, Class teacher, Strength, Capacity; an empty space where a section has no class teacher, to write by hand.
+  The class teacher shows as **"(EMP.code) Name"** on the page and the sheet.
 - **Staff app sign-in fixed** (lead's phone, 1 Dec 2026: "No app sign-in for this mobile number" although the app
   password was set): before sign-in the database's branch lock hid every staff record, so the mobile number was never
   found. The look-up now runs without the lock (only that look-up); a test signs in with the lock on.

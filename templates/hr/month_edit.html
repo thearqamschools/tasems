@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% load i18n tasems_tags %}
+{% block title %}{% trans "Edit attendance" %} · {{ employee.full_name }}{% endblock %}
+{% block content %}
+<p class="no-print"><a href="{{ back }}">‹ {{ employee.full_name }}</a></p>
+<div class="page-header"><div>
+  <h1>{% trans "Edit attendance" %} · {{ month|date:"F Y" }}</h1>
+  <p class="lede">({{ employee.code }}) {{ employee.full_name }} · {{ employee.designation }}</p></div>
+  <form method="get" class="filter-inline"><input type="month" name="month" value="{{ month|date:'Y-m' }}" aria-label="{% trans 'Month' %}"><button class="button quiet" type="submit">{% trans "Show" %}</button></form>
+</div>
+<p class="small muted">{% trans "Change any day's status, In and Out, then press Save once. Only the days you change become hand corrections; the attendance machine does not change them later. Leave a time empty if there is none." %}</p>
+<form method="post">{% csrf_token %}
+<div class="table-wrap"><table class="month-edit">
+  <thead><tr><th>{% trans "Date" %}</th><th>{% trans "Status" %}</th><th>{% trans "Time in" %}</th><th>{% trans "Time out" %}</th><th>{% trans "Now" %}</th></tr></thead>
+  <tbody>{% for r in rows %}<tr class="{% if r.date.weekday == 6 %}sunday{% endif %}{% if r.error %} bad{% endif %}">
+    <td><strong>{{ r.date|date:"d" }}</strong> <span class="muted">{{ r.date|date:"D" }}</span></td>
+    {% if r.before_joining %}<td colspan="3" class="muted">{% trans "Before joining" %}</td><td></td>
+    {% else %}<td><select name="s_{{ r.key }}" aria-label="{% trans 'Status' %} {{ r.date|date:'d M' }}"><option value="">—</option>{% for v, label in statuses %}<option value="{{ v }}"{% if v == r.status %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></td>
+    <td><input type="time" name="i_{{ r.key }}" value="{{ r.first_in }}" aria-label="{% trans 'Time in' %} {{ r.date|date:'d M' }}"></td>
+    <td><input type="time" name="o_{{ r.key }}" value="{{ r.last_out }}" aria-label="{% trans 'Time out' %} {{ r.date|date:'d M' }}"></td>
+    <td class="small muted">{% if r.day %}{{ r.day.get_status_display }}{% if r.day.is_corrected %} · {% trans "by hand" %}{% endif %}{% else %}—{% endif %}</td>{% endif %}
+  </tr>{% empty %}<tr><td colspan="5" class="muted">{% trans "No days to show for this month." %}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% if rows %}<div class="month-edit-save"><div class="field"><label for="reason">{% trans "Reason" %}</label>
+  <input id="reason" name="reason" maxlength="200" value="{{ reason }}" placeholder="{% trans 'e.g. machine was not working' %}"></div>
+<div class="actions"><button class="button" type="submit">{% trans "Save" %}</button><a class="button quiet" href="{{ back }}">{% trans "Cancel" %}</a></div></div>{% endif %}
+</form>
+{% endblock %}

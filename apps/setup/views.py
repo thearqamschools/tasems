@@ -14,6 +14,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Count, Q
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -354,10 +355,12 @@ def sections(request):
     if session:
         rows = (
             Section.objects.filter(branch=branch, session=session)
-            .select_related("class_level", "class_teacher", "campus")
+            .select_related("class_level", "class_teacher__employee", "class_teacher_staff", "campus")
             .annotate(students=Count("enrolments", filter=Q(enrolments__student__status=Student.Status.ACTIVE)))
             .order_by("class_level__sort_order", "name")
         )
+    if request.GET.get("format") in ("pdf", "xlsx") or request.GET.get("print"):
+        return _class_teachers_sheet(request, branch, session, [r for r in rows if r.is_active])
     can = {
         "add": request.user.has_branch_perm("academics.add_section", branch.id),
         "change": request.user.has_branch_perm("academics.change_section", branch.id),
@@ -378,6 +381,69 @@ def sections(request):
             "can": can,
         },
     )
+
+
+def _class_teachers_sheet(request, branch, session, rows):
+    """R27-2 (project lead, 1 Dec 2026): the class teachers' sheet — PDF / print / Excel — one row per section; an
+    empty space where a section has no class teacher, to write the name by hand."""
+    from apps.core.templatetags.tasems_tags import short_campus
+
+    headers = ["Class", "Section", "Boys / Girls", "Campus", "Class teacher", "Strength", "Capacity"]
+    lines = [
+        [
+            str(r.class_level),
+            r.name,
+            r.get_gender_group_display(),
+            short_campus(r.campus) if r.campus else "",
+            r.class_teacher_label,
+            r.students,
+            r.capacity or "",
+        ]  # fmt: skip
+        for r in rows
+    ]
+    title = "Class teachers"
+    subtitle = f"Session {session.name}" if session else ""
+    if request.GET.get("format") == "xlsx":
+        from openpyxl import Workbook
+        from openpyxl.styles import Alignment, Font, PatternFill
+
+        wb = Workbook()
+        ws = wb.active
+        ws.title = "Class teachers"
+        ws.append([f"The Arqam Schools — {branch.name} — {title}" + (f" — {subtitle}" if subtitle else "")])
+        ws.append(headers)
+        for cell in ws[2]:
+            cell.font = Font(bold=True)
+            cell.fill = PatternFill("solid", fgColor="E3EFEB")
+            cell.alignment = Alignment(horizontal="center")
+        for line in lines:
+            ws.append(line)
+        for col, width in zip("ABCDEFG", (14, 14, 13, 14, 34, 10, 10), strict=True):
+            ws.column_dimensions[col].width = width
+        import io
+
+        buffer = io.BytesIO()
+        wb.save(buffer)
+        response = HttpResponse(
+            buffer.getvalue(), content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        )
+        response["Content-Disposition"] = 'attachment; filename="Class-teachers.xlsx"'
+        return response
+    from apps.hr.views import _report
+
+    cells = [
+        [{"text": v, "cls": "l" if i == 4 else ""} for i, v in enumerate(line)]
+        for line in lines
+    ]  # fmt: skip
+    context = {
+        "branch": branch,
+        "title": title,
+        "subtitle": subtitle,
+        "sections": [{"headers": headers, "rows": cells}],
+        "cell_pad": "2.6mm 1.6mm",  # room to write a class teacher's name by hand
+        "font_size": "9pt",
+    }
+    return _report(request, context, "Class-teachers")
 
 
 @login_required

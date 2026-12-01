@@ -279,6 +279,7 @@ def employee(request, employee_id):
             "can_undo_leaving": request.user.has_branch_perm("core.delete_records", branch.id),
             "can_settle": request.user.has_branch_perm("payroll.view_payrollrun", branch.id),
             "app_only": bool(e.user_id) and not e.user.active_assignments().exists(),
+            "can_correct": request.user.has_branch_perm(S.CORRECT_PERM, branch.id),
         },
     )
 
@@ -326,6 +327,93 @@ def app_signin(request, employee_id):
         % {"mobile": mobile},
     )
     return back
+
+
+def _time_or_none(raw):
+    try:
+        return dt.time.fromisoformat(raw.strip()) if raw and raw.strip() else None
+    except ValueError:
+        raise ValueError(raw) from None
+
+
+@login_required
+def month_edit(request, employee_id):
+    """R26 (project lead, 1 Dec 2026): one staff member's whole month on one page — each day's status, In and Out —
+    set by hand and saved at once. Only the days that were changed become hand corrections (kept when the machine's
+    punches are read again, audited, with one reason for the lot)."""
+    from .forms import CORRECTABLE
+
+    branch = _branch(request, S.CORRECT_PERM)
+    e = _employee(branch, employee_id)
+    first = _month(request)
+    last = min(_month_end(first), timezone.localdate())
+    dates = [first + dt.timedelta(days=i) for i in range((last - first).days + 1)] if last >= first else []
+    days = {d.date: d for d in StaffDay.objects.filter(employee=e, date__gte=first, date__lte=last)}
+    statuses = dict(CORRECTABLE)
+    back = f"{reverse('hr:employee', args=[e.id])}?month={first:%Y-%m}"
+    errors = []
+    if request.method == "POST":
+        reason = request.POST.get("reason", "").strip()
+        changes = []
+        for d in dates:
+            key = d.isoformat()
+            status = request.POST.get(f"s_{key}", "")
+            if not status:
+                continue
+            if status not in statuses or (e.joined_on and d < e.joined_on):
+                errors.append(d)
+                continue
+            try:
+                t_in, t_out = _time_or_none(request.POST.get(f"i_{key}")), _time_or_none(request.POST.get(f"o_{key}"))
+            except ValueError:
+                errors.append(d)
+                continue
+            now = days.get(d)
+            if now and (now.status, now.first_in, now.last_out) == (status, t_in, t_out):
+                continue
+            changes.append((d, status, t_in, t_out))
+        if errors:
+            messages.error(request, _("Some days could not be read. Check the times (e.g. 07:45) and try again."))
+        elif changes and not reason:
+            messages.error(request, _("Write the reason for the change (e.g. machine was not working)."))
+        else:
+            for d, status, t_in, t_out in changes:
+                S.correct_day(e, d, status, reason, request.user, t_in, t_out)
+            messages.success(
+                request,
+                _("%(n)s day(s) of %(name)s saved.") % {"n": len(changes), "name": e.full_name}
+                if changes
+                else _("Nothing was changed."),
+            )
+            return redirect(back)
+    rows = []
+    for d in dates:
+        day = days.get(d)
+        key = d.isoformat()
+        rows.append(
+            {
+                "date": d,
+                "key": key,
+                "day": day,
+                "status": request.POST.get(f"s_{key}", day.status if day else ""),
+                "first_in": request.POST.get(f"i_{key}", f"{day.first_in:%H:%M}" if day and day.first_in else ""),
+                "last_out": request.POST.get(f"o_{key}", f"{day.last_out:%H:%M}" if day and day.last_out else ""),
+                "error": d in errors,
+                "before_joining": bool(e.joined_on and d < e.joined_on),
+            }
+        )
+    return render(
+        request,
+        "hr/month_edit.html",
+        {
+            "employee": e,
+            "month": first,
+            "rows": rows,
+            "statuses": CORRECTABLE,
+            "back": back,
+            "reason": request.POST.get("reason", ""),
+        },  # fmt: skip
+    )
 
 
 # --- Staff list from Excel -------------------------------------------------------------------
@@ -543,7 +631,12 @@ def month(request):
         return _month_xlsx(branch, first, dates, rows)
     if request.GET.get("format") == "pdf" or request.GET.get("print"):
         return _report(request, _month_report(branch, first, dates, rows), f"Staff-attendance-{first:%Y-%m}")
-    return render(request, "hr/month.html", {"month": first, "dates": dates, "rows": rows, "key": MONTH_KEY})
+    can_correct = request.user.has_branch_perm(S.CORRECT_PERM, branch.id)
+    return render(
+        request,
+        "hr/month.html",
+        {"month": first, "dates": dates, "rows": rows, "key": MONTH_KEY, "can_correct": can_correct},
+    )
 
 
 # The key to the marks (R13-4, project lead 19 Nov 2026): "P = Present | L = Late | …", early left stays a small "e".

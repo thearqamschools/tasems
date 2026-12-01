@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 10:19+0500\n"
+"POT-Creation-Date: 2026-12-01 10:52+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -134,8 +134,8 @@ msgstr "کس کلاس تک"
 #: templates/hiring/vacancies.html:14 templates/hr/employee.html:26
 #: templates/people/student_detail.html:63
 #: templates/people/student_list.html:23
-#: templates/reports/class_strength.html:17 templates/setup/sections.html:15
-#: templates/setup/sections.html:33
+#: templates/reports/class_strength.html:17 templates/setup/sections.html:19
+#: templates/setup/sections.html:37
 msgid "Campus"
 msgstr "کیمپس"
 
@@ -250,80 +250,80 @@ msgstr ""
 msgid "class teacher"
 msgstr "کلاس ٹیچر"
 
-#: apps/academics/models.py:146 apps/hr/models.py:147
+#: apps/academics/models.py:156 apps/hr/models.py:147
 msgid "Campus belongs to a different branch."
 msgstr "یہ کیمپس کسی اور برانچ کا ہے۔"
 
-#: apps/academics/models.py:154
+#: apps/academics/models.py:164
 #, python-format
 msgid "This campus is for %(g)s only."
 msgstr "یہ کیمپس صرف %(g)s کے لیے ہے۔"
 
-#: apps/academics/models.py:157
+#: apps/academics/models.py:167
 msgid "From this class onwards, sections are for boys or girls only."
 msgstr "اس جماعت سے آگے سیکشن صرف لڑکوں یا صرف لڑکیوں کے ہوتے ہیں۔"
 
-#: apps/academics/models.py:160
+#: apps/academics/models.py:170
 msgid "This teacher is not assigned to this branch."
 msgstr "یہ ٹیچر اس برانچ میں مقرر نہیں ہے۔"
 
-#: apps/academics/models.py:166 apps/hr/models.py:28
+#: apps/academics/models.py:176 apps/hr/models.py:28
 msgid "Monday"
 msgstr "پیر"
 
-#: apps/academics/models.py:167 apps/hr/models.py:28
+#: apps/academics/models.py:177 apps/hr/models.py:28
 msgid "Tuesday"
 msgstr "منگل"
 
-#: apps/academics/models.py:168 apps/hr/models.py:28
+#: apps/academics/models.py:178 apps/hr/models.py:28
 msgid "Wednesday"
 msgstr "بدھ"
 
-#: apps/academics/models.py:169 apps/hr/models.py:28
+#: apps/academics/models.py:179 apps/hr/models.py:28
 msgid "Thursday"
 msgstr "جمعرات"
 
-#: apps/academics/models.py:170 apps/hr/models.py:28
+#: apps/academics/models.py:180 apps/hr/models.py:28
 msgid "Friday"
 msgstr "جمعہ"
 
-#: apps/academics/models.py:171 apps/hr/models.py:28
+#: apps/academics/models.py:181 apps/hr/models.py:28
 msgid "Saturday"
 msgstr "ہفتہ"
 
-#: apps/academics/models.py:202 apps/events/models.py:32
+#: apps/academics/models.py:212 apps/events/models.py:32
 #: apps/hiring/models.py:83 apps/hr/models.py:207 apps/hr/models.py:458
 #: apps/inventory/models.py:27 apps/notices/models.py:99
 msgid "name"
 msgstr "نام"
 
-#: apps/academics/models.py:204
+#: apps/academics/models.py:214
 msgid "from class"
 msgstr "کس کلاس سے"
 
-#: apps/academics/models.py:207
+#: apps/academics/models.py:217
 msgid "to class"
 msgstr "کس کلاس تک"
 
-#: apps/academics/models.py:211 apps/core/deletion.py:42
+#: apps/academics/models.py:221 apps/core/deletion.py:42
 #: apps/hiring/models.py:94 apps/hiring/models.py:239
 msgid "campus"
 msgstr "کیمپس"
 
-#: apps/academics/models.py:240
+#: apps/academics/models.py:250
 msgid "Order in the day: 1, 2, 3 …"
 msgstr "دن میں ترتیب: 1، 2، 3 …"
 
-#: apps/academics/models.py:241
+#: apps/academics/models.py:251
 msgid "e.g. Break, Assembly. Empty for a period."
 msgstr "مثلاً وقفہ، اسمبلی۔ پیریڈ کے لیے خالی چھوڑیں۔"
 
-#: apps/academics/models.py:254
+#: apps/academics/models.py:264
 #, python-format
 msgid "Period %(n)s"
 msgstr "پیریڈ %(n)s"
 
-#: apps/academics/models.py:259
+#: apps/academics/models.py:269
 msgid "The period must end after it starts."
 msgstr "پیریڈ کا اختتام آغاز کے بعد ہونا چاہیے۔"
 
@@ -404,8 +404,8 @@ msgstr "فیس وصول (%(n)s ادائیگیاں)"
 #: templates/fees/payments_import.html:29 templates/fees/student.html:52
 #: templates/hifz/index.html:10 templates/hifz/student.html:28
 #: templates/hifz/student.html:40 templates/hr/_days.html:3
-#: templates/inventory/item.html:20 templates/inventory/sales.html:29
-#: templates/people/student_detail.html:80
+#: templates/hr/month_edit.html:13 templates/inventory/item.html:20
+#: templates/inventory/sales.html:29 templates/people/student_detail.html:80
 #: templates/staffapp/attendance.html:18
 msgid "Date"
 msgstr "تاریخ"
@@ -785,7 +785,7 @@ msgstr "میری تمام برانچیں"
 #: templates/exams/report.html:47 templates/exams/report.html:55
 #: templates/hifz/index.html:21 templates/people/promotion.html:17
 #: templates/people/student_list.html:2 templates/people/student_list.html:5
-#: templates/reports/class_strength.html:7 templates/setup/sections.html:15
+#: templates/reports/class_strength.html:7 templates/setup/sections.html:19
 msgid "Students"
 msgstr "طلبہ"
 
@@ -1458,6 +1458,7 @@ msgstr ""
 #: templates/hiring/vacancies.html:14 templates/hr/_days.html:3
 #: templates/hr/day.html:25 templates/hr/day.html:41 templates/hr/day.html:49
 #: templates/hr/index.html:30 templates/hr/leaves.html:23
+#: templates/hr/month_edit.html:13 templates/hr/month_edit.html:17
 #: templates/jobs/index.html:8 templates/people/student_detail.html:54
 #: templates/people/student_list.html:27 templates/people/student_list.html:46
 #: templates/reports/new_admissions.html:18 templates/setup/branches.html:13
@@ -1509,7 +1510,7 @@ msgstr "کمپیوٹر کوڈ"
 #: templates/reports/attendance_month.html:11
 #: templates/reports/class_strength.html:17
 #: templates/reports/new_admissions.html:18 templates/setup/fees.html:12
-#: templates/setup/sections.html:15
+#: templates/setup/sections.html:19
 msgid "Class"
 msgstr "جماعت"
 
@@ -1529,7 +1530,7 @@ msgstr "جماعت"
 #: templates/people/student_detail.html:63
 #: templates/people/student_list.html:19 templates/people/student_list.html:46
 #: templates/reports/attendance_month.html:11
-#: templates/reports/class_strength.html:17 templates/setup/sections.html:15
+#: templates/reports/class_strength.html:17 templates/setup/sections.html:19
 msgid "Section"
 msgstr "سیکشن"
 
@@ -2428,9 +2429,9 @@ msgstr ""
 #: templates/fees/receive.html:44 templates/fees/royalty.html:7
 #: templates/fees/royalty_branch.html:17 templates/fees/student.html:28
 #: templates/fees/student.html:71 templates/fees/vouchers.html:10
-#: templates/hifz/report.html:10 templates/payroll/index.html:15
-#: templates/payroll/person.html:8 templates/payroll/person.html:72
-#: templates/reports/attendance_month.html:7
+#: templates/hifz/report.html:10 templates/hr/month_edit.html:8
+#: templates/payroll/index.html:15 templates/payroll/person.html:8
+#: templates/payroll/person.html:72 templates/reports/attendance_month.html:7
 msgid "Month"
 msgstr "مہینہ"
 
@@ -2573,11 +2574,11 @@ msgstr "روکے جانے تک خالی چھوڑ دیں۔"
 #: templates/fees/student.html:64 templates/fees/student.html:77
 #: templates/hiring/candidate.html:25 templates/hiring/candidate.html:33
 #: templates/hr/_correct_form.html:6 templates/hr/leaves.html:9
-#: templates/hr/leaving.html:10 templates/inventory/receipt.html:25
-#: templates/payroll/advances.html:30 templates/payroll/index.html:69
-#: templates/payroll/person.html:47 templates/payroll/person.html:49
-#: templates/payroll/person.html:83 templates/payroll/person.html:93
-#: templates/payroll/settlement.html:29
+#: templates/hr/leaving.html:10 templates/hr/month_edit.html:23
+#: templates/inventory/receipt.html:25 templates/payroll/advances.html:30
+#: templates/payroll/index.html:69 templates/payroll/person.html:47
+#: templates/payroll/person.html:49 templates/payroll/person.html:83
+#: templates/payroll/person.html:93 templates/payroll/settlement.html:29
 msgid "Reason"
 msgstr "وجہ"
 
@@ -2942,7 +2943,7 @@ msgstr "%(a)s روپے وصول ہوئے۔ رسید %(r)s۔"
 msgid "Voucher %(n)s changed. Its Voucher ID stays the same."
 msgstr "واؤچر %(n)s تبدیل ہو گیا۔ اس کی واؤچر آئی ڈی وہی رہے گی۔"
 
-#: apps/fees/views.py:632
+#: apps/fees/views.py:632 apps/hr/views.py:386
 msgid "Nothing was changed."
 msgstr "کچھ تبدیل نہیں ہوا۔"
 
@@ -2971,7 +2972,7 @@ msgstr ""
 msgid "Someone else must approve a discount you asked for."
 msgstr "آپ کی مانگی ہوئی رعایت کوئی دوسرا منظور کرے گا۔"
 
-#: apps/fees/views.py:712 apps/hr/views.py:800
+#: apps/fees/views.py:712 apps/hr/views.py:893
 msgid "Decision saved."
 msgstr "فیصلہ محفوظ ہو گیا۔"
 
@@ -3093,8 +3094,8 @@ msgstr "ایکسل فائل (.xlsx) منتخب کریں۔"
 msgid "The file is larger than 5 MB. Split it into smaller files."
 msgstr "فائل 5 MB سے بڑی ہے۔ اسے چھوٹی فائلوں میں تقسیم کریں۔"
 
-#: apps/fees/views.py:1101 apps/fees/views.py:1107 apps/hr/views.py:366
-#: apps/hr/views.py:372 apps/hr/views.py:425 apps/hr/views.py:431
+#: apps/fees/views.py:1101 apps/fees/views.py:1107 apps/hr/views.py:454
+#: apps/hr/views.py:460 apps/hr/views.py:513 apps/hr/views.py:519
 #: apps/people/views.py:599 apps/people/views.py:605
 msgid "This import has expired. Please check the file again."
 msgstr "اس درآمد کی مدت ختم ہو گئی۔ براہ کرم فائل دوبارہ چیک کریں۔"
@@ -3634,7 +3635,7 @@ msgstr "پُر ہو گئی"
 #: apps/hiring/models.py:233 templates/events/detail.html:6
 #: templates/events/index.html:17 templates/setup/branches.html:13
 #: templates/setup/branches.html:21 templates/setup/branches.html:34
-#: templates/setup/sections.html:18 templates/setup/sections.html:34
+#: templates/setup/sections.html:22 templates/setup/sections.html:38
 msgid "Closed"
 msgstr "بند"
 
@@ -3817,7 +3818,7 @@ msgstr "تجربہ (سال)"
 #: apps/hiring/views.py:123 apps/setup/forms.py:27
 #: templates/hiring/candidate.html:19 templates/hiring/index.html:26
 #: templates/hiring/vacancy.html:30 templates/setup/printer.html:13
-#: templates/setup/sections.html:33
+#: templates/setup/sections.html:37
 msgid "Address"
 msgstr "پتہ"
 
@@ -4042,14 +4043,16 @@ msgid "Mark as"
 msgstr "درج کریں بطور"
 
 #: apps/hr/forms.py:197 templates/hr/_correct_form.html:4
+#: templates/hr/month_edit.html:13 templates/hr/month_edit.html:18
 msgid "Time in"
 msgstr "آمد کا وقت"
 
 #: apps/hr/forms.py:198 templates/hr/_correct_form.html:5
+#: templates/hr/month_edit.html:13 templates/hr/month_edit.html:19
 msgid "Time out"
 msgstr "روانگی کا وقت"
 
-#: apps/hr/forms.py:199
+#: apps/hr/forms.py:199 templates/hr/month_edit.html:24
 msgid "e.g. machine was not working"
 msgstr "مثلاً مشین کام نہیں کر رہی تھی"
 
@@ -4379,7 +4382,7 @@ msgstr "اس مدت کے کام کے دن"
 msgid "Attendance machine file"
 msgstr "حاضری مشین کی فائل"
 
-#: apps/hr/models.py:327 apps/hr/views.py:531 templates/hr/day.html:20
+#: apps/hr/models.py:327 apps/hr/views.py:619 templates/hr/day.html:20
 msgid "Entered by hand"
 msgstr "ہاتھ سے درج"
 
@@ -4632,20 +4635,20 @@ msgstr ""
 "%(n)s نے %(d)s کو چھوڑ دیا۔ اس دن کے بعد نہ حاضری لگے گی نہ تنخواہ بنے گی؛ "
 "ریکارڈ محفوظ رہے گا۔"
 
-#: apps/hr/views.py:302
+#: apps/hr/views.py:303
 msgid ""
 "Put this person's mobile number (e.g. 03001234567) on the staff record first."
 msgstr "پہلے اسٹاف ریکارڈ میں اس شخص کا موبائل نمبر لکھیں (مثلاً 03001234567)۔"
 
-#: apps/hr/views.py:305
+#: apps/hr/views.py:306
 msgid "This mobile number is on more than one staff record. Correct it first."
 msgstr "یہ موبائل نمبر ایک سے زیادہ اسٹاف ریکارڈ میں ہے۔ پہلے اسے درست کریں۔"
 
-#: apps/hr/views.py:310
+#: apps/hr/views.py:311
 msgid "This person has a TASEMS login: they use its password in the app."
 msgstr "اس شخص کا TASEMS لاگ اِن موجود ہے: ایپ میں وہی پاس ورڈ استعمال ہوگا۔"
 
-#: apps/hr/views.py:325
+#: apps/hr/views.py:326
 #, python-format
 msgid ""
 "App sign-in ready: mobile %(mobile)s and the password you typed. Give it to "
@@ -4654,28 +4657,43 @@ msgstr ""
 "ایپ سائن اِن تیار ہے: موبائل %(mobile)s اور آپ کا لکھا ہوا پاس ورڈ۔ یہ اس شخص "
 "کو علیحدگی میں دیں۔"
 
-#: apps/hr/views.py:350
+#: apps/hr/views.py:376
+msgid ""
+"Some days could not be read. Check the times (e.g. 07:45) and try again."
+msgstr ""
+"کچھ دن پڑھے نہیں جا سکے۔ وقت چیک کریں (مثلاً 07:45) اور دوبارہ کوشش کریں۔"
+
+#: apps/hr/views.py:378
+msgid "Write the reason for the change (e.g. machine was not working)."
+msgstr "تبدیلی کی وجہ لکھیں (مثلاً مشین کام نہیں کر رہی تھی)۔"
+
+#: apps/hr/views.py:384
+#, python-format
+msgid "%(n)s day(s) of %(name)s saved."
+msgstr "%(name)s کے %(n)s دن محفوظ ہو گئے۔"
+
+#: apps/hr/views.py:438
 msgid "Choose an Excel file (.xlsx) smaller than 5 MB."
 msgstr "5 MB سے چھوٹی ایکسل فائل (.xlsx) چنیں۔"
 
-#: apps/hr/views.py:382 apps/people/views.py:615
+#: apps/hr/views.py:470 apps/people/views.py:615
 msgid "The data changed since the check. Please check the file again."
 msgstr "چیک کے بعد ڈیٹا بدل گیا ہے۔ براہ کرم فائل دوبارہ چیک کریں۔"
 
-#: apps/hr/views.py:385
+#: apps/hr/views.py:473
 #, python-format
 msgid "%(n)s staff members added."
 msgstr "عملے کے %(n)s افراد شامل ہو گئے۔"
 
-#: apps/hr/views.py:407
+#: apps/hr/views.py:495
 msgid "Choose the machine's export file (.xlsx, .csv, .dat or .txt)."
 msgstr "مشین کی نکالی ہوئی فائل چنیں (.xlsx، .csv، .dat یا .txt)۔"
 
-#: apps/hr/views.py:409
+#: apps/hr/views.py:497
 msgid "The file is larger than 10 MB. Export one month at a time."
 msgstr "فائل 10 MB سے بڑی ہے۔ ایک وقت میں ایک مہینے کی فائل نکالیں۔"
 
-#: apps/hr/views.py:439
+#: apps/hr/views.py:527
 #, python-format
 msgid ""
 "%(n)s new punches saved for %(e)s staff; attendance worked out from %(a)s to "
@@ -4684,61 +4702,61 @@ msgstr ""
 "%(e)s افراد کے %(n)s نئے اندراجات محفوظ ہو گئے؛ %(a)s سے %(b)s تک حاضری کا "
 "حساب ہو گیا۔"
 
-#: apps/hr/views.py:471
+#: apps/hr/views.py:559
 #, python-format
 msgid "Attendance entered for %(n)s staff."
 msgstr "%(n)s ملازمین کی حاضری درج ہو گئی۔"
 
-#: apps/hr/views.py:473
+#: apps/hr/views.py:561
 msgid "Choose a status for at least one person."
 msgstr "کم از کم ایک شخص کی حالت منتخب کریں۔"
 
-#: apps/hr/views.py:478
+#: apps/hr/views.py:566
 #, python-format
 msgid "Correction removed for %(n)s."
 msgstr "%(n)s کی درستی ختم کر دی گئی۔"
 
-#: apps/hr/views.py:484
+#: apps/hr/views.py:572
 #, python-format
 msgid "Attendance corrected for %(n)s."
 msgstr "%(n)s کی حاضری درست کر دی گئی۔"
 
-#: apps/hr/views.py:486
+#: apps/hr/views.py:574
 msgid "Choose a status and write the reason."
 msgstr "حیثیت چنیں اور وجہ لکھیں۔"
 
-#: apps/hr/views.py:824
+#: apps/hr/views.py:917
 msgid "Leave request saved. It counts once the principal approves it."
 msgstr "رخصت کی درخواست محفوظ ہو گئی۔ پرنسپل کی منظوری کے بعد شمار ہو گی۔"
 
-#: apps/hr/views.py:879
+#: apps/hr/views.py:972
 msgid "Leave request withdrawn."
 msgstr "رخصت کی درخواست واپس لے لی گئی۔"
 
-#: apps/hr/views.py:905
+#: apps/hr/views.py:998
 msgid "Give the machine's IP address, port and comm key (numbers)."
 msgstr "مشین کا IP ایڈریس، پورٹ اور کام کی (نمبر) لکھیں۔"
 
-#: apps/hr/views.py:908 apps/setup/views.py:152 templates/hr/machines.html:2
+#: apps/hr/views.py:1001 apps/setup/views.py:153 templates/hr/machines.html:2
 #: templates/hr/machines.html:5
 msgid "Attendance machine"
 msgstr "حاضری مشین"
 
-#: apps/hr/views.py:917
+#: apps/hr/views.py:1010
 msgid "Machine saved."
 msgstr "مشین محفوظ ہو گئی۔"
 
-#: apps/hr/views.py:924
+#: apps/hr/views.py:1017
 #, python-format
 msgid "Connected (%(t)s). Machine clock %(c)s · %(u)s users · %(r)s records."
 msgstr "رابطہ ہو گیا (%(t)s)۔ مشین کا وقت %(c)s · %(u)s صارفین · %(r)s ریکارڈ۔"
 
-#: apps/hr/views.py:928
+#: apps/hr/views.py:1021
 #, python-format
 msgid "The machine did not answer: %(e)s"
 msgstr "مشین نے جواب نہیں دیا: %(e)s"
 
-#: apps/hr/views.py:945
+#: apps/hr/views.py:1038
 #, python-format
 msgid ""
 "Biometric ID given to %(n)s staff: %(names)s. Their punches come in at the "
@@ -4747,16 +4765,16 @@ msgstr ""
 "%(n)s ملازمین کو بائیومیٹرک آئی ڈی دی گئی: %(names)s۔ ان کی حاضری اگلی بار "
 "مشین پڑھنے پر آ جائے گی۔"
 
-#: apps/hr/views.py:951
+#: apps/hr/views.py:1044
 msgid "Tick the rows to save and choose the staff member in each."
 msgstr "محفوظ کرنے والی قطاروں پر نشان لگائیں اور ہر ایک میں ملازم منتخب کریں۔"
 
-#: apps/hr/views.py:998
+#: apps/hr/views.py:1091
 #, python-format
 msgid "Times from %(d)s removed."
 msgstr "%(d)s سے اوقات ہٹا دیے گئے۔"
 
-#: apps/hr/views.py:1033
+#: apps/hr/views.py:1126
 #, python-format
 msgid ""
 "Give the date the times start from, and an In time before the Out time for: "
@@ -4765,11 +4783,11 @@ msgstr ""
 "اوقات شروع ہونے کی تاریخ دیں، اور آنے کا وقت جانے کے وقت سے پہلے رکھیں: "
 "%(t)s۔"
 
-#: apps/hr/views.py:1034
+#: apps/hr/views.py:1127
 msgid "at least one staff type"
 msgstr "کم از کم ایک قسم کا عملہ"
 
-#: apps/hr/views.py:1046
+#: apps/hr/views.py:1139
 #, python-format
 msgid "Staff duty times saved, from %(d)s."
 msgstr "عملے کے ڈیوٹی اوقات %(d)s سے محفوظ ہو گئے۔"
@@ -6575,8 +6593,8 @@ msgstr "حاضری %"
 msgid "Absences"
 msgstr "غیر حاضریاں"
 
-#: apps/setup/forms.py:22 templates/setup/sections.html:15
-#: templates/setup/sections.html:33
+#: apps/setup/forms.py:22 templates/setup/sections.html:19
+#: templates/setup/sections.html:37
 msgid "Boys / Girls"
 msgstr "لڑکے / لڑکیاں"
 
@@ -6584,11 +6602,11 @@ msgstr "لڑکے / لڑکیاں"
 #: templates/academics/index.html:17
 #: templates/academics/section_subjects.html:12
 #: templates/attendance/today.html:41 templates/diary/day.html:29
-#: templates/setup/sections.html:15 templates/staffapp/home.html:20
+#: templates/setup/sections.html:19 templates/staffapp/home.html:20
 msgid "Class teacher"
 msgstr "کلاس ٹیچر"
 
-#: apps/setup/forms.py:25 templates/setup/sections.html:15
+#: apps/setup/forms.py:25 templates/setup/sections.html:19
 msgid "Capacity"
 msgstr "گنجائش"
 
@@ -6767,34 +6785,34 @@ msgstr "موبائل 1 واٹس ایپ پر ہے"
 msgid "Mobile 2 is on WhatsApp"
 msgstr "موبائل 2 واٹس ایپ پر ہے"
 
-#: apps/setup/views.py:83 templates/academics/section_subjects.html:28
+#: apps/setup/views.py:84 templates/academics/section_subjects.html:28
 #: templates/admissions/form.html:9 templates/events/expense_form.html:10
 #: templates/events/form.html:12 templates/exams/date_sheet.html:27
 #: templates/exams/papers.html:30 templates/exams/ratings.html:23
 #: templates/hiring/candidate.html:34 templates/hiring/edit.html:22
 #: templates/hr/_machine_form.html:10 templates/hr/employee_form.html:15
-#: templates/hr/machines.html:22 templates/inventory/stock_form.html:10
-#: templates/payroll/person.html:51 templates/payroll/rules.html:15
-#: templates/setup/branch_details.html:25
+#: templates/hr/machines.html:22 templates/hr/month_edit.html:25
+#: templates/inventory/stock_form.html:10 templates/payroll/person.html:51
+#: templates/payroll/rules.html:15 templates/setup/branch_details.html:25
 #: templates/setup/class_subjects.html:26
 msgid "Save"
 msgstr "محفوظ کریں"
 
-#: apps/setup/views.py:104 templates/setup/class_subjects.html:4
+#: apps/setup/views.py:105 templates/setup/class_subjects.html:4
 #: templates/setup/sections.html:2 templates/setup/sections.html:6
 msgid "Classes and sections"
 msgstr "جماعتیں اور سیکشن"
 
-#: apps/setup/views.py:105
+#: apps/setup/views.py:106
 msgid "Sections of this session, class teachers, capacity and campuses."
 msgstr "اس سیشن کے سیکشن، کلاس ٹیچر، گنجائش اور کیمپس۔"
 
-#: apps/setup/views.py:112 templates/setup/branch_details.html:2
+#: apps/setup/views.py:113 templates/setup/branch_details.html:2
 #: templates/setup/branch_details.html:5
 msgid "Branch details"
 msgstr "برانچ کی تفصیل"
 
-#: apps/setup/views.py:113
+#: apps/setup/views.py:114
 msgid ""
 "This branch's name, address, phones, mobile / WhatsApp numbers and website "
 "for its printed papers."
@@ -6802,12 +6820,12 @@ msgstr ""
 "اس برانچ کا نام، پتا، فون، موبائل / واٹس ایپ نمبر اور ویب سائٹ، جو اس کے "
 "پرنٹ ہونے والے کاغذات پر آتے ہیں۔"
 
-#: apps/setup/views.py:120 templates/setup/printer.html:2
+#: apps/setup/views.py:121 templates/setup/printer.html:2
 #: templates/setup/printer.html:6
 msgid "Receipt printer"
 msgstr "رسید پرنٹر"
 
-#: apps/setup/views.py:121
+#: apps/setup/views.py:122
 msgid ""
 "Find the receipt printer on the office network for Parent Tree slips, and "
 "print a test slip."
@@ -6815,22 +6833,22 @@ msgstr ""
 "پیرنٹ ٹری کی پرچی کے لیے دفتر کے نیٹ ورک پر رسید پرنٹر تلاش کریں اور ٹیسٹ "
 "پرچی نکالیں۔"
 
-#: apps/setup/views.py:128 templates/payroll/index.html:11
+#: apps/setup/views.py:129 templates/payroll/index.html:11
 #: templates/payroll/rules.html:2 templates/payroll/rules.html:6
 msgid "Payroll rules"
 msgstr "پے رول کے قواعد"
 
-#: apps/setup/views.py:129
+#: apps/setup/views.py:130
 msgid ""
 "Attendance bonus: on or off, how many days, and which designations get it."
 msgstr "حاضری بونس: آن یا آف، کتنے دن، اور کن عہدوں کو ملے گا۔"
 
-#: apps/setup/views.py:136 templates/hiring/posts.html:2
+#: apps/setup/views.py:137 templates/hiring/posts.html:2
 #: templates/hiring/posts.html:5
 msgid "Hiring posts"
 msgstr "بھرتی کی پوسٹیں"
 
-#: apps/setup/views.py:137
+#: apps/setup/views.py:138
 msgid ""
 "Posts people apply for (Teacher, Designer, Typist …), used in the CV bank "
 "and vacancies."
@@ -6838,13 +6856,13 @@ msgstr ""
 "وہ پوسٹیں جن کے لیے لوگ درخواست دیتے ہیں (ٹیچر، ڈیزائنر، ٹائپسٹ …)، سی وی "
 "بینک اور خالی آسامیوں میں۔"
 
-#: apps/setup/views.py:144 templates/hr/duty_times.html:2
+#: apps/setup/views.py:145 templates/hr/duty_times.html:2
 #: templates/hr/duty_times.html:5 templates/payroll/rules.html:2
 #: templates/payroll/rules.html:17
 msgid "Staff duty times"
 msgstr "عملے کے ڈیوٹی اوقات"
 
-#: apps/setup/views.py:145
+#: apps/setup/views.py:146
 msgid ""
 "In and Out time of each staff type (teachers, Qari, office, support), with "
 "summer and winter times."
@@ -6852,40 +6870,40 @@ msgstr ""
 "ہر قسم کے عملے (اساتذہ، قاری، دفتر، معاون عملہ) کے آنے اور جانے کے اوقات، "
 "گرمیوں اور سردیوں کے اوقات کے ساتھ۔"
 
-#: apps/setup/views.py:153
+#: apps/setup/views.py:154
 msgid ""
 "Connect the staff attendance machine (ZKTeco) on the office network; punches "
 "come in by themselves."
 msgstr ""
 "دفتر کے نیٹ ورک پر عملے کی حاضری مشین (ZKTeco) جوڑیں؛ حاضری خود آتی رہے گی۔"
 
-#: apps/setup/views.py:160 templates/setup/fees.html:2
+#: apps/setup/views.py:161 templates/setup/fees.html:2
 #: templates/setup/fees.html:6
 msgid "Fee rates and vouchers"
 msgstr "فیس ریٹ اور واؤچر"
 
-#: apps/setup/views.py:161
+#: apps/setup/views.py:162
 msgid ""
 "Fee amounts per class, due day, late fine, bank details printed on vouchers."
 msgstr ""
 "ہر جماعت کی فیس، آخری تاریخ، لیٹ فائن، اور واؤچر پر چھپنے والی بینک تفصیلات۔"
 
-#: apps/setup/views.py:168 templates/setup/user_detail.html:4
+#: apps/setup/views.py:169 templates/setup/user_detail.html:4
 #: templates/setup/user_new.html:4 templates/setup/users.html:2
 #: templates/setup/users.html:6
 msgid "Users and roles"
 msgstr "صارفین اور کردار"
 
-#: apps/setup/views.py:169
+#: apps/setup/views.py:170
 msgid "Staff logins, what each person may do and where, password resets."
 msgstr "عملے کے لاگ اِن، کون کہاں کیا کر سکتا ہے، اور پاس ورڈ ری سیٹ۔"
 
-#: apps/setup/views.py:176 templates/setup/branches.html:2
+#: apps/setup/views.py:177 templates/setup/branches.html:2
 #: templates/setup/branches.html:6
 msgid "Branches and regions"
 msgstr "برانچیں اور ریجن"
 
-#: apps/setup/views.py:177
+#: apps/setup/views.py:178
 msgid ""
 "Branch details, franchise or company-owned, royalty %, regions of each head "
 "office."
@@ -6893,92 +6911,92 @@ msgstr ""
 "برانچ کی تفصیلات، فرنچائز یا کمپنی کی ملکیت، رائلٹی %، اور ہر ہیڈ آفس کے "
 "ریجن۔"
 
-#: apps/setup/views.py:185 templates/setup/sessions.html:2
+#: apps/setup/views.py:186 templates/setup/sessions.html:2
 #: templates/setup/sessions.html:6
 msgid "Academic sessions"
 msgstr "تعلیمی سیشن"
 
-#: apps/setup/views.py:186
+#: apps/setup/views.py:187
 msgid "School years and which one is current across the network."
 msgstr "تعلیمی سال، اور پورے نیٹ ورک میں کون سا سیشن جاری ہے۔"
 
-#: apps/setup/views.py:211
+#: apps/setup/views.py:212
 msgid "Branch details saved."
 msgstr "برانچ کی تفصیل محفوظ ہو گئی۔"
 
-#: apps/setup/views.py:237
+#: apps/setup/views.py:238
 msgid "Write the subject's name."
 msgstr "مضمون کا نام لکھیں۔"
 
-#: apps/setup/views.py:250
+#: apps/setup/views.py:251
 #, python-format
 msgid "%(s)s added to %(c)s."
 msgstr "%(s)s کو %(c)s میں شامل کر دیا گیا۔"
 
-#: apps/setup/views.py:274
+#: apps/setup/views.py:275
 #, python-format
 msgid "Subjects of %(c)s saved."
 msgstr "%(c)s کے مضامین محفوظ ہو گئے۔"
 
-#: apps/setup/views.py:326
+#: apps/setup/views.py:327
 #, python-format
 msgid "A test slip was sent to %(ip)s. Check which printer printed it."
 msgstr "ٹیسٹ پرچی %(ip)s پر بھیج دی گئی۔ دیکھیں کس پرنٹر سے نکلی۔"
 
-#: apps/setup/views.py:329
+#: apps/setup/views.py:330
 #, python-format
 msgid "%(ip)s did not answer: %(e)s"
 msgstr "%(ip)s نے جواب نہیں دیا: %(e)s"
 
-#: apps/setup/views.py:335
+#: apps/setup/views.py:336
 msgid "Not a printer address."
 msgstr "یہ پرنٹر کا ایڈریس نہیں۔"
 
-#: apps/setup/views.py:339
+#: apps/setup/views.py:340
 #, python-format
 msgid "Parent Tree slips will print on %(ip)s."
 msgstr "پیرنٹ ٹری کی پرچی اب %(ip)s پر پرنٹ ہوگی۔"
 
-#: apps/setup/views.py:388
+#: apps/setup/views.py:454
 msgid ""
 "No current academic session is set. Set it under Setup → Academic sessions."
 msgstr "کوئی جاری تعلیمی سیشن طے نہیں۔ سیٹ اپ ← تعلیمی سیشن میں طے کریں۔"
 
-#: apps/setup/views.py:396
+#: apps/setup/views.py:462
 #, python-format
 msgid "Section %(s)s saved."
 msgstr "سیکشن %(s)s محفوظ ہو گیا۔"
 
-#: apps/setup/views.py:398
+#: apps/setup/views.py:464
 #, python-format
 msgid "Edit %(s)s"
 msgstr "%(s)s میں تبدیلی"
 
-#: apps/setup/views.py:398 templates/setup/sections.html:10
-#: templates/setup/sections.html:27
+#: apps/setup/views.py:464 templates/setup/sections.html:10
+#: templates/setup/sections.html:31
 msgid "Add a section"
 msgstr "سیکشن شامل کریں"
 
-#: apps/setup/views.py:404
+#: apps/setup/views.py:470
 #, python-format
 msgid ""
 "Session %(s)s · %(b)s. The class teacher must have a role in this branch."
 msgstr ""
 "سیشن %(s)s · %(b)s۔ کلاس ٹیچر کی اس برانچ میں کوئی کردار ہونا ضروری ہے۔"
 
-#: apps/setup/views.py:416
+#: apps/setup/views.py:482
 msgid "Campus saved."
 msgstr "کیمپس محفوظ ہو گیا۔"
 
-#: apps/setup/views.py:421
+#: apps/setup/views.py:487
 msgid "Edit campus"
 msgstr "کیمپس میں تبدیلی"
 
-#: apps/setup/views.py:421 templates/setup/sections.html:37
+#: apps/setup/views.py:487 templates/setup/sections.html:41
 msgid "Add a campus"
 msgstr "کیمپس شامل کریں"
 
-#: apps/setup/views.py:424
+#: apps/setup/views.py:490
 #, python-format
 msgid ""
 "A building of %(b)s, e.g. a separate boys or girls campus. Fees and "
@@ -6987,7 +7005,7 @@ msgstr ""
 "%(b)s کی ایک عمارت، مثلاً لڑکوں یا لڑکیوں کا الگ کیمپس۔ فیس اور انتظام برانچ "
 "ہی کے پاس رہتے ہیں۔"
 
-#: apps/setup/views.py:470
+#: apps/setup/views.py:536
 msgid ""
 "Fee rate saved. It is used for vouchers made from now on; vouchers already "
 "made keep their amounts."
@@ -6995,15 +7013,15 @@ msgstr ""
 "فیس ریٹ محفوظ ہو گیا۔ یہ اب سے بننے والے واؤچرز پر لگے گا؛ پہلے سے بنے "
 "واؤچرز کی رقم وہی رہے گی۔"
 
-#: apps/setup/views.py:476
+#: apps/setup/views.py:542
 msgid "Edit fee rate"
 msgstr "فیس ریٹ میں تبدیلی"
 
-#: apps/setup/views.py:476 templates/setup/fees.html:7
+#: apps/setup/views.py:542 templates/setup/fees.html:7
 msgid "Add a fee rate"
 msgstr "فیس ریٹ شامل کریں"
 
-#: apps/setup/views.py:479
+#: apps/setup/views.py:545
 msgid ""
 "To change a fee from a new month, add a new rate starting that month — the "
 "old one stays for the record."
@@ -7011,70 +7029,70 @@ msgstr ""
 "کسی نئے مہینے سے فیس بدلنی ہو تو اسی مہینے سے نیا ریٹ شامل کریں — پرانا ریٹ "
 "ریکارڈ کے لیے رہے گا۔"
 
-#: apps/setup/views.py:490
+#: apps/setup/views.py:556
 msgid "Voucher settings saved."
 msgstr "واؤچر کی ترتیبات محفوظ ہو گئیں۔"
 
-#: apps/setup/views.py:495 templates/setup/fees.html:47
+#: apps/setup/views.py:561 templates/setup/fees.html:47
 msgid "Voucher and payment settings"
 msgstr "واؤچر اور ادائیگی کی ترتیبات"
 
-#: apps/setup/views.py:497
+#: apps/setup/views.py:563
 #, python-format
 msgid "Printed on every fee voucher of %(b)s."
 msgstr "%(b)s کے ہر فیس واؤچر پر چھپتا ہے۔"
 
-#: apps/setup/views.py:509
+#: apps/setup/views.py:575
 msgid "Bank saved."
 msgstr "بینک محفوظ ہو گیا۔"
 
-#: apps/setup/views.py:514
+#: apps/setup/views.py:580
 msgid "Edit bank"
 msgstr "بینک میں تبدیلی"
 
-#: apps/setup/views.py:514 templates/setup/fees.html:25
+#: apps/setup/views.py:580 templates/setup/fees.html:25
 msgid "Add a bank"
 msgstr "بینک شامل کریں"
 
-#: apps/setup/views.py:516
+#: apps/setup/views.py:582
 #, python-format
 msgid "Fees received by bank are recorded against one of %(b)s's banks."
 msgstr "بینک کے ذریعے آنے والی فیس %(b)s کے کسی بینک میں درج ہوتی ہے۔"
 
-#: apps/setup/views.py:529
+#: apps/setup/views.py:595
 msgid "Discount saved."
 msgstr "رعایت محفوظ ہو گئی۔"
 
-#: apps/setup/views.py:534
+#: apps/setup/views.py:600
 msgid "Edit discount"
 msgstr "رعایت میں تبدیلی"
 
-#: apps/setup/views.py:534 templates/setup/fees.html:37
+#: apps/setup/views.py:600 templates/setup/fees.html:37
 msgid "Add a discount"
 msgstr "رعایت شامل کریں"
 
-#: apps/setup/views.py:536
+#: apps/setup/views.py:602
 msgid ""
 "Offered on the admission form. Brothers and sisters get the sibling fee by "
 "themselves."
 msgstr ""
 "داخلہ فارم پر دستیاب۔ بہن بھائیوں کو بہن بھائی والی فیس خود لگ جاتی ہے۔"
 
-#: apps/setup/views.py:598
+#: apps/setup/views.py:664
 #, python-format
 msgid "Branch %(b)s saved."
 msgstr "برانچ %(b)s محفوظ ہو گئی۔"
 
-#: apps/setup/views.py:603
+#: apps/setup/views.py:669
 #, python-format
 msgid "Edit %(b)s"
 msgstr "%(b)s میں تبدیلی"
 
-#: apps/setup/views.py:603 templates/setup/branches.html:7
+#: apps/setup/views.py:669 templates/setup/branches.html:7
 msgid "Add a branch"
 msgstr "برانچ شامل کریں"
 
-#: apps/setup/views.py:606
+#: apps/setup/views.py:672
 msgid ""
 "Royalty %: the head office's share of the fees received each month — usually "
 "8 for franchises and 0 for company-owned campuses."
@@ -7082,44 +7100,44 @@ msgstr ""
 "رائلٹی %: ہر مہینے وصول ہونے والی فیس میں ہیڈ آفس کا حصہ — عام طور پر "
 "فرنچائز کے لیے 8 اور کمپنی کی ملکیت والے کیمپس کے لیے 0۔"
 
-#: apps/setup/views.py:622
+#: apps/setup/views.py:688
 msgid "Region saved."
 msgstr "ریجن محفوظ ہو گیا۔"
 
-#: apps/setup/views.py:624
+#: apps/setup/views.py:690
 msgid "Edit region"
 msgstr "ریجن میں تبدیلی"
 
-#: apps/setup/views.py:624 templates/setup/branches.html:36
+#: apps/setup/views.py:690 templates/setup/branches.html:36
 msgid "Add a region"
 msgstr "ریجن شامل کریں"
 
-#: apps/setup/views.py:646
+#: apps/setup/views.py:712
 msgid "Session saved."
 msgstr "سیشن محفوظ ہو گیا۔"
 
-#: apps/setup/views.py:648
+#: apps/setup/views.py:714
 msgid "Edit session"
 msgstr "سیشن میں تبدیلی"
 
-#: apps/setup/views.py:648 templates/setup/sessions.html:7
+#: apps/setup/views.py:714 templates/setup/sessions.html:7
 msgid "Add a session"
 msgstr "سیشن شامل کریں"
 
-#: apps/setup/views.py:662
+#: apps/setup/views.py:728
 #, python-format
 msgid "%(s)s is now the current session across the network."
 msgstr "%(s)s اب پورے نیٹ ورک میں جاری سیشن ہے۔"
 
-#: apps/setup/views.py:725
+#: apps/setup/views.py:791
 msgid "This role cannot be given at this level."
 msgstr "یہ کردار اس سطح پر نہیں دی جا سکتی۔"
 
-#: apps/setup/views.py:726
+#: apps/setup/views.py:792
 msgid "You can only give roles inside your own area."
 msgstr "آپ صرف اپنے دائرے میں کردار دے سکتے ہیں۔"
 
-#: apps/setup/views.py:728
+#: apps/setup/views.py:794
 msgid ""
 "This role can manage logins or setup there that you cannot manage yourself, "
 "so you cannot give it."
@@ -7127,28 +7145,28 @@ msgstr ""
 "اس کردار میں وہاں لاگ اِن یا سیٹ اپ کا ایسا اختیار ہے جو آپ کے پاس خود نہیں، "
 "اس لیے آپ یہ نہیں دے سکتے۔"
 
-#: apps/setup/views.py:807
+#: apps/setup/views.py:873
 msgid "You can only add logins for people inside your own area."
 msgstr "آپ صرف اپنے دائرے کے لوگوں کے لاگ اِن بنا سکتے ہیں۔"
 
-#: apps/setup/views.py:838
+#: apps/setup/views.py:904
 msgid "Details saved."
 msgstr "تفصیلات محفوظ ہو گئیں۔"
 
-#: apps/setup/views.py:849
+#: apps/setup/views.py:915
 msgid "Role given."
 msgstr "کردار دے دیا گیا۔"
 
-#: apps/setup/views.py:887
+#: apps/setup/views.py:953
 #, python-format
 msgid "%(role)s ended for %(name)s."
 msgstr "%(name)s کا کردار %(role)s ختم کر دیا گیا۔"
 
-#: apps/setup/views.py:916
+#: apps/setup/views.py:982
 msgid "Login switched on."
 msgstr "لاگ اِن کھول دیا گیا۔"
 
-#: apps/setup/views.py:916
+#: apps/setup/views.py:982
 msgid "Login switched off. They can no longer sign in."
 msgstr "لاگ اِن بند کر دیا گیا۔ اب یہ سائن اِن نہیں کر سکیں گے۔"
 
@@ -7209,6 +7227,7 @@ msgstr ""
 #: templates/hr/_report_tools.html:5 templates/includes_list_tools.html:4
 #: templates/notices/detail.html:8 templates/parents/slips.html:18
 #: templates/payroll/settlement.html:7 templates/people/student_detail.html:82
+#: templates/setup/sections.html:17
 msgid "Print"
 msgstr "پرنٹ"
 
@@ -7300,7 +7319,7 @@ msgstr "مضمون اساتذہ"
 
 #: templates/academics/index.html:24 templates/exams/index.html:40
 #: templates/exams/report.html:59 templates/reports/attendance_month.html:17
-#: templates/reports/class_strength.html:22 templates/setup/sections.html:27
+#: templates/reports/class_strength.html:22 templates/setup/sections.html:31
 msgid "No sections for this session yet."
 msgstr "اس سیشن میں ابھی کوئی سیکشن نہیں۔"
 
@@ -7448,9 +7467,10 @@ msgstr "ٹائم ٹیبل محفوظ کریں"
 #: templates/events/detail.html:46 templates/exams/date_sheet.html:27
 #: templates/exams/enter_marks.html:19 templates/fees/student.html:44
 #: templates/fees/student.html:77 templates/hifz/student.html:33
-#: templates/payroll/pay_many.html:21 templates/people/leave.html:13
-#: templates/people/student_form.html:10 templates/setup/branch_details.html:25
-#: templates/setup/form.html:10 templates/setup/user_new.html:17
+#: templates/hr/month_edit.html:25 templates/payroll/pay_many.html:21
+#: templates/people/leave.html:13 templates/people/student_form.html:10
+#: templates/setup/branch_details.html:25 templates/setup/form.html:10
+#: templates/setup/user_new.html:17
 msgid "Cancel"
 msgstr "منسوخ"
 
@@ -7490,11 +7510,11 @@ msgstr "حسابات"
 #: templates/hifz/index.html:11 templates/hifz/report.html:11
 #: templates/hr/day.html:8 templates/hr/employee.html:56
 #: templates/hr/index.html:32 templates/hr/mine.html:12
-#: templates/hr/month.html:7 templates/insights/attention.html:15
-#: templates/inventory/index.html:25 templates/inventory/sales.html:13
-#: templates/payroll/advances.html:8 templates/payroll/index.html:18
-#: templates/payroll/person.html:8 templates/payroll/salaries.html:10
-#: templates/reports/attendance_month.html:7
+#: templates/hr/month.html:7 templates/hr/month_edit.html:8
+#: templates/insights/attention.html:15 templates/inventory/index.html:25
+#: templates/inventory/sales.html:13 templates/payroll/advances.html:8
+#: templates/payroll/index.html:18 templates/payroll/person.html:8
+#: templates/payroll/salaries.html:10 templates/reports/attendance_month.html:7
 #: templates/reports/new_admissions.html:12 templates/setup/branches.html:15
 #: templates/setup/users.html:15
 msgid "Show"
@@ -7826,8 +7846,8 @@ msgstr "کال کریں"
 #: templates/exams/papers.html:2 templates/hr/employee.html:12
 #: templates/setup/branches.html:23 templates/setup/branches.html:34
 #: templates/setup/fees.html:18 templates/setup/fees.html:31
-#: templates/setup/fees.html:43 templates/setup/sections.html:24
-#: templates/setup/sections.html:34 templates/setup/sessions.html:15
+#: templates/setup/fees.html:43 templates/setup/sections.html:28
+#: templates/setup/sections.html:38 templates/setup/sessions.html:15
 msgid "Edit"
 msgstr "ترمیم"
 
@@ -8960,6 +8980,7 @@ msgstr "ابھی کوئی خرچ نہیں۔"
 #: templates/events/detail.html:51 templates/fees/vouchers.html:21
 #: templates/hr/_report_tools.html:3 templates/includes_list_tools.html:3
 #: templates/inventory/sales.html:22 templates/payroll/index.html:43
+#: templates/setup/sections.html:15
 msgid "Excel"
 msgstr "ایکسل"
 
@@ -11103,7 +11124,7 @@ msgstr "درستی ختم کریں"
 msgid "Early left"
 msgstr "جلدی روانگی"
 
-#: templates/hr/_day_status.html:1
+#: templates/hr/_day_status.html:1 templates/hr/month_edit.html:20
 msgid "by hand"
 msgstr "ہاتھ سے"
 
@@ -11155,7 +11176,7 @@ msgstr "کام کی (پاس ورڈ)"
 msgid "Read by itself"
 msgstr "خود بخود پڑھے"
 
-#: templates/hr/_report_tools.html:4
+#: templates/hr/_report_tools.html:4 templates/setup/sections.html:16
 msgid "PDF"
 msgstr "PDF"
 
@@ -11444,6 +11465,11 @@ msgstr "ابھی کام کر رہے ہیں"
 #: templates/hr/employee.html:51
 msgid "Leave this session"
 msgstr "اس سیشن کی رخصتیں"
+
+#: templates/hr/employee.html:57 templates/hr/month.html:12
+#: templates/hr/month_edit.html:2 templates/hr/month_edit.html:6
+msgid "Edit attendance"
+msgstr "حاضری تبدیل کریں"
 
 #: templates/hr/employee_form.html:2
 msgid "Edit staff member"
@@ -11754,6 +11780,28 @@ msgstr "آمد بغیر روانگی، یا روانگی بغیر آمد"
 #: templates/hr/month.html:11
 msgid "Absent + unpaid leave"
 msgstr "غیر حاضری + بلا تنخواہ رخصت"
+
+#: templates/hr/month_edit.html:10
+msgid ""
+"Change any day's status, In and Out, then press Save once. Only the days you "
+"change become hand corrections; the attendance machine does not change them "
+"later. Leave a time empty if there is none."
+msgstr ""
+"کسی بھی دن کی حالت، آنے اور جانے کا وقت بدلیں، پھر ایک بار محفوظ کریں "
+"دبائیں۔ صرف بدلے گئے دن ہاتھ سے درست شدہ رہیں گے؛ حاضری مشین انہیں بعد میں "
+"نہیں بدلے گی۔ وقت نہ ہو تو خانہ خالی چھوڑ دیں۔"
+
+#: templates/hr/month_edit.html:13
+msgid "Now"
+msgstr "ابھی"
+
+#: templates/hr/month_edit.html:16
+msgid "Before joining"
+msgstr "شمولیت سے پہلے"
+
+#: templates/hr/month_edit.html:21
+msgid "No days to show for this month."
+msgstr "اس مہینے کا کوئی دن نہیں۔"
 
 #: templates/hr/punches_import.html:5
 msgid "Import attendance machine file"
@@ -13979,19 +14027,23 @@ msgstr[1] ""
 "%(n)s سیکشنز کا کوئی کلاس ٹیچر نہیں۔ کلاس ٹیچر کے بغیر صرف پرنسپل یا اکیڈمک "
 "کوآرڈینیٹر ان کی حاضری لگا یا ڈائری لکھ سکتے ہیں۔"
 
-#: templates/setup/sections.html:20
+#: templates/setup/sections.html:14
+msgid "Class teachers' sheet"
+msgstr "کلاس ٹیچرز کی شیٹ"
+
+#: templates/setup/sections.html:24
 msgid "Choose a campus"
 msgstr "کیمپس منتخب کریں"
 
-#: templates/setup/sections.html:21
+#: templates/setup/sections.html:25
 msgid "None"
 msgstr "کوئی نہیں"
 
-#: templates/setup/sections.html:29
+#: templates/setup/sections.html:33
 msgid "Campuses"
 msgstr "کیمپس"
 
-#: templates/setup/sections.html:30
+#: templates/setup/sections.html:34
 msgid ""
 "Separate buildings of this branch, e.g. a boys campus and a girls campus. "
 "Every section is placed in a campus. Usually Play Group to Five (boys and "
@@ -14002,7 +14054,7 @@ msgstr ""
 "میں ہوتا ہے۔ عام طور پر پلے گروپ سے کلاس 5 تک (لڑکے اور لڑکیاں) گرلز کیمپس "
 "میں پڑھتے ہیں؛ اس کے بعد لڑکے بوائز کیمپس میں اور لڑکیاں گرلز کیمپس میں۔"
 
-#: templates/setup/sections.html:36
+#: templates/setup/sections.html:40
 msgid "No separate campuses: all sections are in one building."
 msgstr "کوئی الگ کیمپس نہیں: تمام سیکشن ایک ہی عمارت میں ہیں۔"
 

@@ -978,3 +978,14 @@ details.callout > summary { margin-block-end: var(--space-2); font-weight: 600; 
 .sa-login form { text-align: start; margin-block: 1.2rem; }
 .sa-login .field input { inline-size: 100%; font-size: 1.05rem; min-block-size: 2.9rem; }
 .sa-signout { text-align: center; margin-block: 1rem; }
+/* R26: one staff member's month on one page */
+.month-edit td, .month-edit th { vertical-align: middle; }
+.month-edit select, .month-edit input[type="time"] { min-inline-size: 0; inline-size: 100%; max-inline-size: 11rem; }
+.month-edit tr.sunday td { background: var(--surface-sunk); }
+.month-edit tr.bad td { background: #fde4e4; }
+.month-sheet .edit-month { text-decoration: none; margin-inline-start: 0.25rem; font-size: 0.95em; }
+.month-edit-save { position: sticky; inset-block-end: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3);
+  background: var(--surface, #fff); border: 1px solid var(--line); border-radius: var(--radius, 0.6rem); padding: var(--space-3); margin-block-start: var(--space-3);
+  box-shadow: 0 -4px 14px rgba(20, 24, 43, 0.08); }
+.month-edit-save .field { margin: 0; flex: 1 1 22rem; max-inline-size: 36rem; }
+.month-edit-save .actions { margin: 0; }

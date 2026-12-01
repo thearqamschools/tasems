@@ -11,6 +11,10 @@
 </div>
 {% if no_teacher %}<div class="callout attention">{% icon "triangle-alert" %}<div><p>{% blocktrans count n=no_teacher %}{{ n }} section has no class teacher. Without one, only the principal or academic coordinator can take its register or write its diary.{% plural %}{{ n }} sections have no class teacher. Without one, only the principal or academic coordinator can take their registers or write their diaries.{% endblocktrans %}</p></div></div>{% endif %}
 {% if rows %}
+<div class="list-tools no-print report-tools"><span class="small muted">{% trans "Class teachers' sheet" %}</span>
+  <a class="button quiet sm" href="?format=xlsx">{% icon "file-spreadsheet" %}{% trans "Excel" %}</a>
+  <a class="button quiet sm" href="?format=pdf">{% icon "file-text" %}{% trans "PDF" %}</a>
+  <a class="button quiet sm" href="?print=1" target="_blank" rel="noopener">{% icon "printer" %}{% trans "Print" %}</a></div>
 <div class="table-wrap"><table>
   <thead><tr><th>{% trans "Class" %}</th><th>{% trans "Section" %}</th><th>{% trans "Boys / Girls" %}</th><th>{% trans "Campus" %}</th><th>{% trans "Class teacher" %}</th><th class="num">{% trans "Students" %}</th><th class="num">{% trans "Capacity" %}</th><th></th></tr></thead>
   <tbody>{% for s in rows %}<tr{% if not s.is_active %} class="muted"{% endif %}>
@@ -18,7 +22,7 @@
     <td>{{ s.name }}{% if not s.is_active %} <span class="badge muted">{% trans "Closed" %}</span>{% endif %}</td>
     <td>{{ s.get_gender_group_display }}</td>
     <td>{% if s.campus %}{{ s.campus|short_campus }}{% else %}<span class="badge attention">{% trans "Choose a campus" %}</span>{% endif %}</td>
-    <td>{% if s.class_teacher_name %}{{ s.class_teacher_name }}{% else %}<span class="badge attention">{% trans "None" %}</span>{% endif %}</td>
+    <td>{% if s.class_teacher_name %}{{ s.class_teacher_label }}{% else %}<span class="badge attention">{% trans "None" %}</span>{% endif %}</td>
     <td class="num">{{ s.students }}</td>
     <td class="num">{% if s.capacity %}{% if s.students > s.capacity %}<span class="badge danger">{{ s.capacity }}</span>{% else %}{{ s.capacity }}{% endif %}{% else %}—{% endif %}</td>
     <td>{% if can.change %}<a class="button quiet sm" href="{% url 'setup:section_edit' s.id %}">{% trans "Edit" %}</a>{% endif %}</td>

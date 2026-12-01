@@ -1247,7 +1247,7 @@ Claude's plan (to agree with the lead before building):
   unique in TASEMS; the office can end a lost phone's sign-in by giving that person a new password; the app sign-in
   opens only the R25 pages, so the two-step rule for office logins stays as it is.)
 
-## Round 26 — one staff member's whole month of attendance on one page (lead, 1 Dec 2026) — noted, not built yet
+## Round 26 — one staff member's whole month of attendance on one page (lead, 1 Dec 2026) — built (v35)
 
 - R26-1. **Edit a whole month for one employee:** today the monthly sheet (Staff → Attendance → Monthly sheet) can
   only be corrected date by date. Wanted: on the staff member's own page (and from the monthly sheet) an **"Edit
@@ -1257,7 +1257,7 @@ Claude's plan (to agree with the lead before building):
   `hr.change_staffday`). Days changed this way are kept as corrected by hand (the machine does not overwrite them),
   with who changed them, as with today's single-day correction (`hr.services.correct_day`).
 
-## Round 27 — class teachers' sheet and employee code beside the class teacher (lead, 1 Dec 2026) — noted, not built yet
+## Round 27 — class teachers' sheet and employee code beside the class teacher (lead, 1 Dec 2026) — built (v35)
 
 - The class teacher setting stays where it is: Setup → Classes and sections (lead: "chalo yahi ho jaye").
 - R27-1. **Class teacher with the employee code:** on Setup → Classes and sections the class teacher is shown as

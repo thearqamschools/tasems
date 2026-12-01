@@ -140,6 +140,16 @@ class Section(BranchOwnedModel):
             return self.class_teacher.get_full_name() or self.class_teacher.username
         return ""
 
+    @property
+    def class_teacher_label(self):
+        """ "(EMP.code) Name" (R27-1, project lead 1 Dec 2026); a login with no staff record: the name only."""
+        staff = self.class_teacher_staff if self.class_teacher_staff_id else None
+        if staff is None and self.class_teacher_id:
+            staff = getattr(self.class_teacher, "employee", None)
+        if staff is not None:
+            return f"({staff.code}) {staff.full_name}"
+        return self.class_teacher_name
+
     def clean(self):
         if self.campus_id and self.branch_id:
             if self.campus.branch_id != self.branch_id:
