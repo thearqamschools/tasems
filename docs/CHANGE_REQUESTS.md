@@ -1246,3 +1246,13 @@ Claude's plan (to agree with the lead before building):
   the app is removed** (or signed out); **Samanabad only** for now. (Claude: each staff member's mobile number must be
   unique in TASEMS; the office can end a lost phone's sign-in by giving that person a new password; the app sign-in
   opens only the R25 pages, so the two-step rule for office logins stays as it is.)
+
+## Round 26 — one staff member's whole month of attendance on one page (lead, 1 Dec 2026) — noted, not built yet
+
+- R26-1. **Edit a whole month for one employee:** today the monthly sheet (Staff → Attendance → Monthly sheet) can
+  only be corrected date by date. Wanted: on the staff member's own page (and from the monthly sheet) an **"Edit
+  attendance"** button that opens the month for **that one person** — every day on one page with its status (Present /
+  Late / Half day / Absent / Leave / Off / Holiday), In and Out time and a note — set by hand and saved at once.
+- Who: the master login and anyone given the right (the existing "correct staff attendance" permission,
+  `hr.change_staffday`). Days changed this way are kept as corrected by hand (the machine does not overwrite them),
+  with who changed them, as with today's single-day correction (`hr.services.correct_day`).
