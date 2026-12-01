@@ -1,7 +1,8 @@
-{% extends "staffapp/base.html" %}{% load i18n %}
+{% extends "staffapp/base.html" %}{% load i18n tasems_tags %}
 {% block title %}{% trans "My leave" %}{% endblock %}
 {% block content %}
 <h1 class="sa-h1">{% trans "My leave this session" %}</h1>
+<a class="button sa-wide sa-apply" href="{% url 'staffapp:leave_apply' %}">{% icon "calendar-check" %}{% trans "Apply for leave" %}</a>
 <section class="card sa-card">
   {% if balance %}<ul class="sa-leave">{% for t, allowed, used, pending, left in balance %}<li>
     <span><strong>{{ t.name }}</strong>{% if pending %}<br><span class="muted small">{% blocktrans %}{{ pending }} waiting for approval{% endblocktrans %}</span>{% endif %}</span>
@@ -10,7 +11,8 @@
 </section>
 <h2 class="sa-h2">{% trans "My leave requests" %}</h2>
 <section class="card sa-card">
-  {% if leaves %}<ul class="sa-list plain">{% for l in leaves %}<li><span><strong>{{ l.leave_type }}</strong><br><span class="muted small">{{ l.starts_on|date:"d M" }} – {{ l.ends_on|date:"d M Y" }}</span></span><span class="sa-st {{ l.status }}">{{ l.get_status_display }}</span></li>{% endfor %}</ul>
+  {% if leaves %}<ul class="sa-list plain">{% for l in leaves %}<li><span><strong>{{ l.leave_type }}</strong><br><span class="muted small">{{ l.starts_on|date:"d M" }} – {{ l.ends_on|date:"d M Y" }} · {% blocktrans count n=l.days %}{{ n }} day{% plural %}{{ n }} days{% endblocktrans %}</span>{% if l.reason %}<br><span class="small">{{ l.reason }}</span>{% endif %}</span>
+    <span class="sa-num"><span class="sa-st {{ l.status }}">{{ l.get_status_display }}</span>{% if l.status == "pending" %}<form method="post" action="{% url 'staffapp:leave_withdraw' l.id %}" onsubmit="return confirm(this.dataset.ask)" data-ask="{% trans 'Your leave request will be withdrawn.' %}">{% csrf_token %}<button class="button quiet sm sa-withdraw" type="submit">{% trans "Withdraw" %}</button></form>{% endif %}</span></li>{% endfor %}</ul>
   {% else %}<p class="muted">{% trans "No leave taken yet." %}</p>{% endif %}
 </section>
 {% endblock %}

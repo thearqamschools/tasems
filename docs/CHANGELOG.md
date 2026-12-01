@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.61.0 — 2026-12-01 — Rounds 28–29: leave from the staff app; one month picker everywhere (installer v36)
+- **Apply for leave in the staff app** (R28): Leave tab → **Apply for leave** — type of leave, from, to and a box for
+  the reason / details. It goes to TASEMS as *Waiting for approval*; the principal, the director or an admin with the
+  right approves or rejects it under Staff → Leave. The staff member sees the answer under "My leave requests" and
+  can withdraw a request still waiting.
+- **Month picker** (R29), on every page with a month (staff member's attendance, Edit attendance, Monthly sheet, My
+  attendance, Payroll, Fees, Income & expenses, Reports, Hifz): **one click anywhere on the box** opens a calendar of
+  the twelve months with the year (‹ ›); **choosing a month updates the page at once** — no Show button where the month
+  is the only choice (pages with more filters keep Show for those, but the month still updates at once).
+
 ## 0.60.0 — 2026-12-01 — Rounds 26–27, staff app sign-in fix (installer v35)
 - **One staff member's whole month** (R26): Staff → the person → **Edit attendance** (also ✎ beside each name on the
   Monthly sheet) opens that person's month on one page — every day's status, In and Out — saved at once with one

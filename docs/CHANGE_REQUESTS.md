@@ -1266,7 +1266,7 @@ Claude's plan (to agree with the lead before building):
   section — Class, Section, Boys / Girls (mixed, boys, girls), Campus, Class teacher "(EMP.code) Name", Strength
   (students now), Capacity. A section with **no class teacher has an empty space** to write the name by hand.
 
-## Round 28 — apply for leave from the staff app (lead, 1 Dec 2026) — noted, for the next version
+## Round 28 — apply for leave from the staff app (lead, 1 Dec 2026) — built (v36)
 
 - (Lead's phone shows the staff app working on v35: sign-in and the Leave tab.)
 - R28-1. **"Apply for leave" button** on the staff app's Leave tab. The form: which leave (Casual, Sick, Other … —
@@ -1276,7 +1276,7 @@ Claude's plan (to agree with the lead before building):
   approve leave (Staff → Leave, as today's leave requests). The staff member sees the status (Pending / Approved /
   Rejected) under "My leave requests" in the app, and can withdraw a pending one.
 
-## Round 29 — month picker: open with one click, change at once (lead, 1 Dec 2026) — noted, for the next version
+## Round 29 — month picker: open with one click, change at once (lead, 1 Dec 2026) — built (v36); lead: "haan ji har jagah laga dein"
 
 - R29-1. **The month box opens on a click anywhere on it**, not only on the small calendar icon (Staff → a person →
   Attendance; Edit attendance).

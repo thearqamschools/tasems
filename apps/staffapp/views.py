@@ -152,6 +152,45 @@ def leave(request):
 
 
 @staff_only
+def leave_apply(request):
+    """R28 (project lead, 1 Dec 2026): a staff member asks for leave from the app — the type, from, to and the reason;
+    it waits as Pending until the principal, director or an admin with the right approves it in TASEMS."""
+    from django import forms as dj_forms
+
+    from apps.hr.forms import LeaveForm
+
+    e = request.employee
+    form = LeaveForm(request.POST or None)
+    form.fields["reason"].widget = dj_forms.Textarea(attrs={"rows": 4, "maxlength": 250})
+    form.fields["reason"].label = _("Reason / details")
+    if request.method == "POST" and form.is_valid():
+        d = form.cleaned_data
+        try:
+            hr.request_leave(e, d["leave_type"], d["starts_on"], d["ends_on"], d["reason"], request.user)
+        except ValueError as exc:
+            form.add_error(None, str(exc))
+        else:
+            messages.success(request, _("Leave request sent. It counts once it is approved."))
+            return redirect("staffapp:leave")
+    return render(request, "staffapp/leave_apply.html", {"tab": "leave", "e": e, "form": form})
+
+
+@staff_only
+@require_POST
+def leave_withdraw(request, leave_id):
+    from apps.hr.models import LeaveRequest
+
+    req = LeaveRequest.objects.filter(
+        pk=leave_id, employee=request.employee, status=LeaveRequest.Status.PENDING
+    ).first()
+    if req is None:
+        raise Http404
+    hr.cancel_leave(req, request.user)
+    messages.success(request, _("Leave request withdrawn."))
+    return redirect("staffapp:leave")
+
+
+@staff_only
 def classes(request):
     e = request.employee
     links = S.subject_links(e)

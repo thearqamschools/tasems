@@ -1,0 +1,13 @@
+{% extends "staffapp/base.html" %}{% load i18n %}
+{% block title %}{% trans "Apply for leave" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'staffapp:leave' %}">‹ {% trans "My leave" %}</a></p>
+<h1 class="sa-h1">{% trans "Apply for leave" %}</h1>
+<p class="muted small">{% trans "Your request goes to the school office. It counts once the principal or director approves it; you will see the answer under My leave requests." %}</p>
+<form method="post" class="card sa-card sa-form" novalidate>{% csrf_token %}
+  {% if form.non_field_errors %}<div class="callout danger" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  {% for f in form %}<div class="field{% if f.errors %} has-error{% endif %}"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}
+    {% for err in f.errors %}<p class="error small">{{ err }}</p>{% endfor %}</div>{% endfor %}
+  <button class="button sa-wide" type="submit">{% trans "Send request" %}</button>
+</form>
+{% endblock %}

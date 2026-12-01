@@ -134,3 +134,41 @@ def test_sign_in_works_with_the_database_branch_lock_on(app, client, app_role): 
     assert "Sana Teacher" in page and "No app sign-in" not in page
     assert "English" in client.get("/staff-app/classes/").content.decode()
     assert client.get(f"/staff-app/register/{app['section'].id}/").status_code == 200
+
+
+def test_apply_for_leave_from_the_app_and_withdraw(app, client, login_as):
+    """R28 (lead, 1 Dec 2026): Apply for leave — type, from, to, reason — waits as Pending; the office approves it."""
+    from apps.hr.models import LeaveRequest, LeaveType
+
+    sick = LeaveType.objects.filter(is_active=True).first()
+    sign_in(client)
+    assert "Apply for leave" in client.get("/staff-app/leave/").content.decode()
+    form = client.get("/staff-app/leave/apply/").content.decode()
+    assert "Reason / details" in form and "<textarea" in form
+    client.post("/staff-app/leave/apply/", {"leave_type": sick.id, "starts_on": "2026-12-03", "ends_on": "2026-12-04",
+                                            "reason": "Fever, doctor advised rest"})  # fmt: skip
+    req = LeaveRequest.objects.get(employee=app["teacher"])
+    assert req.status == "pending" and req.reason == "Fever, doctor advised rest" and req.requested_by == app["user"]
+    page = client.get("/staff-app/leave/").content.decode()
+    assert "Waiting for approval" in page and "Withdraw" in page
+    bad = client.post("/staff-app/leave/apply/", {"leave_type": sick.id, "starts_on": "2026-12-04",
+                                                  "ends_on": "2026-12-04", "reason": "again"})  # fmt: skip
+    assert "already a leave request" in bad.content.decode()
+    client.post(f"/staff-app/leave/{req.id}/withdraw/")
+    req.refresh_from_db()
+    assert req.status == "cancelled"
+    # A new request is decided in TASEMS by the principal (Staff → Leave).
+    client.post("/staff-app/leave/apply/", {"leave_type": sick.id, "starts_on": "2026-12-07", "ends_on": "2026-12-07",
+                                            "reason": "Family wedding"})  # fmt: skip
+    office = login_as(app["principal"])
+    assert "Family wedding" in office.get("/staff/leave/").content.decode()
+
+
+def test_month_picker_on_every_month_box():
+    """R29: one click opens a calendar of months; choosing one updates a "show" page at once."""
+    from pathlib import Path
+
+    from django.conf import settings
+
+    js = (Path(settings.BASE_DIR) / "static" / "js" / "tasems.js").read_text()
+    assert 'input[type="month"]' in js and "requestSubmit" in js and "month-picker-grid" in js

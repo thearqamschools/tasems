@@ -443,4 +443,122 @@
   if (document.body.hasAttribute("data-autoprint")) {
     window.addEventListener("load", function () { window.print(); });
   }
+
+  // ---------- Month picker (R29, project lead 1 Dec 2026) ----------
+  // Every <input type="month"> becomes one button: a click anywhere on it opens a calendar of the twelve months with
+  // the year (‹ ›); choosing a month fills the box and, in a "show" (GET) form, updates the page at once — so the
+  // Show button is not needed. Without this file the plain month box and Show still work.
+  (function monthPickers() {
+    var lang = root.getAttribute("lang") || "en";
+    var monthName = function (m, style) {
+      try { return new Intl.DateTimeFormat(lang, { month: style, timeZone: "UTC" }).format(new Date(Date.UTC(2026, m, 1))); }
+      catch (e) { return ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m]; }
+    };
+    var parse = function (v) { var p = /^(\d{4})-(\d{2})$/.exec(v || ""); return p ? { y: +p[1], m: +p[2] - 1 } : null; };
+    var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+    var open = null;
+    function close() { if (open) { open.panel.hidden = true; open.button.setAttribute("aria-expanded", "false"); open = null; } }
+    document.addEventListener("click", function (e) { if (open && !open.wrap.contains(e.target)) close(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && open) { var b = open.button; close(); b.focus(); } });
+
+    Array.prototype.forEach.call(document.querySelectorAll('input[type="month"]'), function (input, n) {
+      var form = input.form;
+      var autoSubmit = form && (form.getAttribute("method") || "get").toLowerCase() === "get";
+      var now = new Date();
+      var wrap = document.createElement("span");
+      wrap.className = "month-picker";
+      input.parentNode.insertBefore(wrap, input);
+      wrap.appendChild(input);
+      input.classList.add("month-picker-input");
+      input.tabIndex = -1;
+      input.setAttribute("aria-hidden", "true");
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "month-picker-button";
+      button.setAttribute("aria-haspopup", "dialog");
+      button.setAttribute("aria-expanded", "false");
+      var label = input.labels && input.labels[0] ? input.labels[0].textContent.trim() : (input.getAttribute("aria-label") || "Month");
+      button.setAttribute("aria-label", label);
+      wrap.appendChild(button);
+      var panel = document.createElement("div");
+      panel.className = "month-picker-panel";
+      panel.setAttribute("role", "dialog");
+      panel.hidden = true;
+      wrap.appendChild(panel);
+      var shownYear;
+
+      function show() {
+        var v = parse(input.value);
+        button.innerHTML = "";
+        var text = document.createElement("span");
+        text.textContent = v ? monthName(v.m, "long") + " " + v.y : "—";
+        button.appendChild(text);
+        button.insertAdjacentHTML("beforeend", '<svg class="icon" aria-hidden="true"><use href="/static/icons/icons.svg#i-calendar-check"></use></svg>');
+      }
+      function draw() {
+        var v = parse(input.value);
+        var min = parse(input.min), max = parse(input.max);
+        panel.innerHTML = "";
+        var head = document.createElement("div");
+        head.className = "month-picker-head";
+        var prev = document.createElement("button"), next = document.createElement("button"), year = document.createElement("strong");
+        prev.type = next.type = "button";
+        prev.className = next.className = "month-picker-step";
+        prev.textContent = "‹"; next.textContent = "›";
+        prev.setAttribute("aria-label", String(shownYear - 1)); next.setAttribute("aria-label", String(shownYear + 1));
+        year.textContent = shownYear;
+        prev.addEventListener("click", function () { shownYear -= 1; draw(); });
+        next.addEventListener("click", function () { shownYear += 1; draw(); });
+        head.appendChild(prev); head.appendChild(year); head.appendChild(next);
+        panel.appendChild(head);
+        var grid = document.createElement("div");
+        grid.className = "month-picker-grid";
+        for (var m = 0; m < 12; m++) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.textContent = monthName(m, "short");
+          b.dataset.value = shownYear + "-" + pad(m + 1);
+          if (v && v.y === shownYear && v.m === m) { b.className = "on"; b.setAttribute("aria-current", "true"); }
+          if (shownYear === now.getFullYear() && m === now.getMonth()) b.classList.add("today");
+          var key = shownYear * 12 + m;
+          if ((min && key < min.y * 12 + min.m) || (max && key > max.y * 12 + max.m)) b.disabled = true;
+          b.addEventListener("click", function () {
+            input.value = this.dataset.value;
+            input.dispatchEvent(new Event("change", { bubbles: true }));
+            show();
+            close();
+            button.focus();
+            if (autoSubmit) { if (form.requestSubmit) form.requestSubmit(); else form.submit(); }
+          });
+          grid.appendChild(b);
+        }
+        panel.appendChild(grid);
+      }
+      button.addEventListener("click", function () {
+        if (open && open.button === button) { close(); return; }
+        close();
+        var v = parse(input.value);
+        shownYear = v ? v.y : now.getFullYear();
+        draw();
+        panel.hidden = false;
+        button.setAttribute("aria-expanded", "true");
+        open = { wrap: wrap, panel: panel, button: button };
+        var on = panel.querySelector("button.on") || panel.querySelector(".month-picker-grid button:not([disabled])");
+        if (on) on.focus();
+      });
+      show();
+      // A "show" form with only the month in it: its Show button is not needed any more.
+      if (autoSubmit) {
+        var fields = Array.prototype.filter.call(form.elements, function (el) {
+          return el !== input && !el.classList.contains("month-picker-button") && el.type !== "hidden" &&
+            el.type !== "submit" && el.tagName !== "BUTTON" && el.tagName !== "FIELDSET";
+        });
+        if (!fields.length) {
+          Array.prototype.forEach.call(form.querySelectorAll('button[type="submit"], input[type="submit"]'), function (b) {
+            b.hidden = true;
+          });
+        }
+      }
+    });
+  })();
 })();

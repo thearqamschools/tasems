@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 10:52+0500\n"
+"POT-Creation-Date: 2026-12-01 14:37+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4729,7 +4729,7 @@ msgstr "حیثیت چنیں اور وجہ لکھیں۔"
 msgid "Leave request saved. It counts once the principal approves it."
 msgstr "رخصت کی درخواست محفوظ ہو گئی۔ پرنسپل کی منظوری کے بعد شمار ہو گی۔"
 
-#: apps/hr/views.py:972
+#: apps/hr/views.py:972 apps/staffapp/views.py:189
 msgid "Leave request withdrawn."
 msgstr "رخصت کی درخواست واپس لے لی گئی۔"
 
@@ -7192,11 +7192,19 @@ msgstr "اس موبائل نمبر کا ایپ سائن اِن نہیں بنا۔
 msgid "Mobile number or password is incorrect."
 msgstr "موبائل نمبر یا پاس ورڈ درست نہیں۔"
 
-#: apps/staffapp/views.py:188
+#: apps/staffapp/views.py:165
+msgid "Reason / details"
+msgstr "وجہ / تفصیل"
+
+#: apps/staffapp/views.py:173
+msgid "Leave request sent. It counts once it is approved."
+msgstr "چھٹی کی درخواست بھیج دی گئی۔ منظوری کے بعد شمار ہوگی۔"
+
+#: apps/staffapp/views.py:227
 msgid "Attendance can be marked only today, on a school day."
 msgstr "حاضری صرف آج، اسکول کے دن لگائی جا سکتی ہے۔"
 
-#: apps/staffapp/views.py:199
+#: apps/staffapp/views.py:238
 #, python-format
 msgid "Attendance saved for %(section)s."
 msgstr "%(section)s کی حاضری محفوظ ہو گئی۔"
@@ -8033,7 +8041,7 @@ msgid "Absent 3 or more days in a row"
 msgstr "مسلسل 3 یا زیادہ دن سے غیر حاضر"
 
 #: templates/attendance/absentees.html:26 templates/core/home.html:42
-#: templates/payroll/person.html:19
+#: templates/payroll/person.html:19 templates/staffapp/leave.html:14
 #, python-format
 msgid "%(n)s day"
 msgid_plural "%(n)s days"
@@ -11561,7 +11569,7 @@ msgid ""
 "it."
 msgstr "صرف کام کے دن شمار ہوتے ہیں۔ پرنسپل کی منظوری کے بعد رخصت شمار ہو گی۔"
 
-#: templates/hr/leave_form.html:9
+#: templates/hr/leave_form.html:9 templates/staffapp/leave_apply.html:11
 msgid "Send request"
 msgstr "درخواست بھیجیں"
 
@@ -11761,11 +11769,12 @@ msgstr "رخصت کی درخواست دیں"
 msgid "My leave this session"
 msgstr "اس سیشن کی میری رخصتیں"
 
-#: templates/hr/mine.html:10
+#: templates/hr/mine.html:10 templates/staffapp/leave.html:15
 msgid "Your leave request will be withdrawn."
 msgstr "آپ کی رخصت کی درخواست واپس لے لی جائے گی۔"
 
 #: templates/hr/mine.html:10 templates/notices/detail.html:17
+#: templates/staffapp/leave.html:15
 msgid "Withdraw"
 msgstr "واپس لیں"
 
@@ -14343,35 +14352,48 @@ msgstr "آج میرے لیکچرز"
 msgid "No lectures on the timetable for you today."
 msgstr "آج ٹائم ٹیبل میں آپ کا کوئی لیکچر نہیں۔"
 
-#: templates/staffapp/leave.html:2
+#: templates/staffapp/leave.html:2 templates/staffapp/leave_apply.html:4
 msgid "My leave"
 msgstr "میری چھٹیاں"
 
-#: templates/staffapp/leave.html:7
+#: templates/staffapp/leave.html:5 templates/staffapp/leave_apply.html:2
+#: templates/staffapp/leave_apply.html:5
+msgid "Apply for leave"
+msgstr "چھٹی کی درخواست دیں"
+
+#: templates/staffapp/leave.html:8
 #, python-format
 msgid "%(pending)s waiting for approval"
 msgstr "%(pending)s منظوری کے انتظار میں"
 
-#: templates/staffapp/leave.html:8
+#: templates/staffapp/leave.html:9
 #, python-format
 msgid "%(left)s left"
 msgstr "%(left)s باقی"
 
-#: templates/staffapp/leave.html:8
+#: templates/staffapp/leave.html:9
 msgid "taken"
 msgstr "لی گئیں"
 
-#: templates/staffapp/leave.html:9
+#: templates/staffapp/leave.html:10
 msgid "No leave types set up yet."
 msgstr "ابھی چھٹیوں کی اقسام نہیں بنیں۔"
 
-#: templates/staffapp/leave.html:11
+#: templates/staffapp/leave.html:12
 msgid "My leave requests"
 msgstr "میری چھٹی کی درخواستیں"
 
-#: templates/staffapp/leave.html:14
+#: templates/staffapp/leave.html:16
 msgid "No leave taken yet."
 msgstr "ابھی کوئی چھٹی نہیں لی۔"
+
+#: templates/staffapp/leave_apply.html:6
+msgid ""
+"Your request goes to the school office. It counts once the principal or "
+"director approves it; you will see the answer under My leave requests."
+msgstr ""
+"آپ کی درخواست اسکول آفس جائے گی۔ پرنسپل یا ڈائریکٹر کی منظوری کے بعد شمار "
+"ہوگی؛ جواب \"میری چھٹی کی درخواستیں\" میں نظر آئے گا۔"
 
 #: templates/staffapp/login.html:6
 msgid "Staff sign-in"
