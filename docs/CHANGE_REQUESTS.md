@@ -1216,3 +1216,29 @@ should change in TASEMS first:
   office network (http://192.168.x.x:8000) keeps working.
 - R24-3. **TASEMS starts by itself** when the computer starts (Windows Startup), so a power cut does not leave it off.
 - R24-4. **Daily backup copied off the computer** (e.g. to a USB or Google Drive folder), checked by the principal.
+
+## Round 25 — Staff mobile app (Android, .apk installed by the school) (lead, 1 Dec 2026) — noted, not built yet
+
+Lead's words (voice note): a mobile app for teachers — in fact for all staff — linked to TASEMS, showing only their
+own things; most staff use Android; not on the Play Store / App Store for now: the school installs the .apk itself.
+- R25-1. **My attendance:** each day — the time I came, the time I left (machine punches), late / early / absent;
+  the month at a glance.
+- R25-2. **My leaves:** leaves taken and left (by type), my leave requests.
+- R25-3. **Attendance bonus:** for every staff member — whether I am eligible this month (bonus for my designation,
+  no absence, no half day so far) and, after payroll, whether I got it.
+- R25-4. **My classes:** which class / section I am class teacher of; which lectures I teach in which classes.
+- R25-5. **Today, from the timetable:** once the timetable is set, "today: <subject>, <class>, <from>–<to>" for each
+  of my periods, and "I am class teacher of <class>".
+- R25-6. **Students' attendance:** the class teacher marks the attendance of her own class from the app.
+- Staff see nothing else (no other staff, no fees, no other classes).
+
+Claude's plan (to agree with the lead before building):
+- A mobile part of TASEMS for staff (`/staff-app/`, phone-sized pages, own sign-in, only the R25 pages), installable
+  from the browser like the parents' portal — and the same pages wrapped as an Android **.apk** (a "trusted web
+  activity" shell, the TASEMS icon, opens `https://tasems.thearqamschools.com/staff-app/`). Data stays in TASEMS:
+  no second database, nothing to sync, works the day the app is installed.
+- Needs TASEMS online (Round 24 tunnel); when the school computer or its internet is off, the app shows "TASEMS is
+  not reachable" — the same limit as the website.
+- Every staff member needs a TASEMS login linked to their staff record (R17-5 lets the office make them).
+- Questions for the lead: sign-in on the phone (Comp./staff code or mobile number + password; two-step code or
+  not); stay signed in for how long; one app for every campus later or only Samanabad now.
