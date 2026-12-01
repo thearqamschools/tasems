@@ -1256,3 +1256,12 @@ Claude's plan (to agree with the lead before building):
 - Who: the master login and anyone given the right (the existing "correct staff attendance" permission,
   `hr.change_staffday`). Days changed this way are kept as corrected by hand (the machine does not overwrite them),
   with who changed them, as with today's single-day correction (`hr.services.correct_day`).
+
+## Round 27 — class teachers' sheet and employee code beside the class teacher (lead, 1 Dec 2026) — noted, not built yet
+
+- The class teacher setting stays where it is: Setup → Classes and sections (lead: "chalo yahi ho jaye").
+- R27-1. **Class teacher with the employee code:** on Setup → Classes and sections the class teacher is shown as
+  **"(EMP.code) Name"** — the code in brackets before the name.
+- R27-2. **Class teachers' sheet — PDF / print and Excel** (button on Setup → Classes and sections): one row per
+  section — Class, Section, Boys / Girls (mixed, boys, girls), Campus, Class teacher "(EMP.code) Name", Strength
+  (students now), Capacity. A section with **no class teacher has an empty space** to write the name by hand.
