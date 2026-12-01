@@ -1,0 +1,16 @@
+{% extends "staffapp/base.html" %}{% load i18n %}
+{% block title %}{% trans "My classes" %}{% endblock %}
+{% block content %}
+<h1 class="sa-h1">{% trans "My classes" %}</h1>
+<section class="card sa-card">
+  <h2>{% trans "Class teacher of" %}</h2>
+  {% if class_of %}{% for s in class_of %}<p class="sa-big">{{ s.class_level }} · {{ s.name }}</p>{% endfor %}{% else %}<p class="muted">{% trans "You are not a class teacher this session." %}</p>{% endif %}
+</section>
+<section class="card sa-card">
+  <h2>{% trans "Subjects I teach" %}</h2>
+  {% if teaching %}<ul class="sa-list plain">{% for section, subjects in teaching %}<li><span><strong>{{ section.class_level }} · {{ section.name }}</strong><br><span class="muted small">{% for s in subjects %}{{ s.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span></span></li>{% endfor %}</ul>
+  {% else %}<p class="muted">{% trans "No subjects given to you yet." %}</p>{% endif %}
+</section>
+{% if week %}<h2 class="sa-h2">{% trans "My week" %}</h2>
+{% for label, items in week %}<section class="card sa-card"><h3>{{ label }}</h3><ol class="sa-list">{% for l in items %}<li><span class="sa-time">{{ l.from|time:"h:i" }}–{{ l.to|time:"h:i" }}</span><span><strong>{{ l.subject.name }}</strong><br><span class="muted small">{{ l.section.class_level }} · {{ l.section.name }}</span></span></li>{% endfor %}</ol></section>{% endfor %}{% endif %}
+{% endblock %}

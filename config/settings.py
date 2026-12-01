@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     "apps.hr",
     "apps.parents",
     "apps.admissions",
+    "apps.staffapp",
     "apps.dashboards",
     "apps.setup",
     "apps.accounting",
@@ -81,6 +82,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "apps.core.middleware.CurrentRequestMiddleware",
+    "apps.accounts.middleware.StaffAppOnlyMiddleware",
     "apps.accounts.middleware.MFAEnforcementMiddleware",
     "apps.core.rls.RowLevelSecurityMiddleware",
 ]

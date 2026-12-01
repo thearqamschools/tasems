@@ -38,6 +38,7 @@ urlpatterns = [
     path("hiring/", include("apps.hiring.urls")),
     path("parents/", include("apps.parents.urls")),
     path("admissions/", include("apps.admissions.urls")),
+    path("staff-app/", include("apps.staffapp.urls")),
     path("i18n/", include("django.conf.urls.i18n")),
     path("admin/", admin.site.urls),
 ]

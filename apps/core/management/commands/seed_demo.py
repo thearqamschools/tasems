@@ -127,6 +127,65 @@ class Command(BaseCommand):
         self.demo_hifz(password)
         self.demo_campuses()
         self.demo_event()
+        self.demo_staff_app()
+
+    def demo_staff_app(self):
+        """R25 (staff app): mobile numbers on the demo staff, and a small timetable for Four (Rose) so the demo
+        teacher (03001110001) has lectures today (added once)."""
+        import datetime as dt
+
+        from apps.academics.models import BellSet, Period, Section, SectionSubject, Subject, TimetableEntry
+        from apps.hr.models import Employee
+
+        for e in Employee.objects.filter(code__startswith=f"{PREFIX}E", phone=""):
+            e.phone = f"03001{110000 + int(e.code.rsplit('E', 1)[1]):06d}"
+            e.save(update_fields=["phone"])
+        teacher = Employee.objects.filter(code=f"{PREFIX}E1").first()
+        other = Employee.objects.filter(code=f"{PREFIX}E5").first()
+        section = Section.objects.filter(class_level__code="class-4", session__is_current=True).order_by("id").first()
+        if teacher is None or section is None or BellSet.objects.filter(name="Demo bell times").exists():
+            return
+        bells = BellSet.objects.create(branch_id=section.branch_id, name="Demo bell times")
+        times = [("08:00", "08:40"), ("08:40", "09:20"), ("09:20", "10:00"), ("10:20", "11:00"), ("11:00", "11:40")]
+        periods = [
+            Period.objects.create(
+                branch_id=section.branch_id,
+                bell_set=bells,
+                number=n,
+                starts_at=dt.time.fromisoformat(a),
+                ends_at=dt.time.fromisoformat(b),
+            )  # fmt: skip
+            for n, (a, b) in enumerate(times, start=1)
+        ]
+        plan = [
+            ("english", teacher),
+            ("mathematics", teacher),
+            ("urdu", other),
+            ("science", teacher),
+            ("islamiyat", other),
+        ]
+        subjects = []
+        for code, who in plan:
+            subject = Subject.objects.filter(code=code).first()
+            if subject is None:
+                continue
+            SectionSubject.objects.update_or_create(
+                section=section,
+                subject=subject,
+                defaults={
+                    "branch_id": section.branch_id,
+                    "teacher_staff": who,
+                    "teacher": who.user if who else None,
+                },  # fmt: skip
+            )
+            subjects.append(subject)
+        for weekday in range(6):
+            for i, period in enumerate(periods):
+                if subjects:
+                    TimetableEntry.objects.get_or_create(
+                        branch_id=section.branch_id, section=section, weekday=weekday, period=period,
+                        defaults={"subject": subjects[(i + weekday) % len(subjects)]},
+                    )  # fmt: skip
 
     def demo_event(self):
         """A fictional trip with a few tickets sold and one expense, so Events & Tickets has something (added once)."""
@@ -649,6 +708,7 @@ class Command(BaseCommand):
                 staff_type=kind,
                 joined_on=dt.date(2024, 4, 1),
                 user=user,
+                phone=f"03001{110000 + i:06d}",  # staff app sign-in (R25): demo teacher = 03001110001
             )
             for back in range(1, 8):
                 day = today - dt.timedelta(days=back)

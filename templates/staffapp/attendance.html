@@ -1,0 +1,24 @@
+{% extends "staffapp/base.html" %}{% load i18n %}
+{% block title %}{% trans "My attendance" %}{% endblock %}
+{% block content %}
+<div class="sa-month">
+  <a class="button quiet sm" href="?month={{ prev_month|date:'Y-m' }}" aria-label="{% trans 'Previous month' %}">‹</a>
+  <h1>{{ month|date:"F Y" }}</h1>
+  {% if next_month %}<a class="button quiet sm" href="?month={{ next_month|date:'Y-m' }}" aria-label="{% trans 'Next month' %}">›</a>{% else %}<span class="sa-gap"></span>{% endif %}
+</div>
+<div class="sa-counts">
+  <div><strong>{{ counts.present }}</strong><span>{% trans "Present" %}</span></div>
+  <div><strong>{{ counts.late }}</strong><span>{% trans "Late" %}</span></div>
+  <div><strong>{{ counts.absent }}</strong><span>{% trans "Absent" %}</span></div>
+  <div><strong>{{ counts.half_day }}</strong><span>{% trans "Half day" %}</span></div>
+  <div><strong>{{ counts.leave }}</strong><span>{% trans "Leave" %}</span></div>
+</div>
+<section class="card sa-card"><h2>{% trans "Attendance bonus" %}</h2>{% include "staffapp/_bonus.html" %}</section>
+<section class="card sa-card sa-days">
+  {% if days %}<table><thead><tr><th>{% trans "Date" %}</th><th>{% trans "In" %}</th><th>{% trans "Out" %}</th><th>{% trans "Status" %}</th></tr></thead>
+  <tbody>{% for d in days %}<tr><td><strong>{{ d.date|date:"d" }}</strong> <span class="muted small">{{ d.date|date:"D" }}</span></td>
+    <td>{{ d.first_in|time:"g:i A"|default:"—" }}</td><td>{{ d.last_out|time:"g:i A"|default:"—" }}{% if d.early_left %} <span class="sa-tag">{% trans "early" %}</span>{% endif %}</td>
+    <td><span class="sa-st {{ d.status }}">{{ d.get_status_display }}</span></td></tr>{% endfor %}</tbody></table>
+  {% else %}<p class="muted">{% trans "No days for this month yet." %}</p>{% endif %}
+</section>
+{% endblock %}

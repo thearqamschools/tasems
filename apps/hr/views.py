@@ -278,8 +278,54 @@ def employee(request, employee_id):
             "can_leave": request.user.has_branch_perm(S.LEAVE_PERM, branch.id),
             "can_undo_leaving": request.user.has_branch_perm("core.delete_records", branch.id),
             "can_settle": request.user.has_branch_perm("payroll.view_payrollrun", branch.id),
+            "app_only": bool(e.user_id) and not e.user.active_assignments().exists(),
         },
     )
+
+
+@login_required
+@require_POST
+def app_signin(request, employee_id):
+    """R25: a staff member with no TASEMS login gets one for the staff mobile app only (no role, so it opens nothing
+    else). They sign in with the mobile number on their staff record and this password."""
+    from django.contrib.auth import get_user_model
+    from django.contrib.auth.password_validation import validate_password
+    from django.core.exceptions import ValidationError
+
+    from apps.staffapp.services import normalise_mobile, staff_by_mobile
+
+    branch = _branch(request, S.EDIT_PERM)
+    e = _employee(branch, employee_id)
+    back = redirect("hr:employee", employee_id=e.id)
+    mobile = normalise_mobile(e.phone)
+    if not mobile:
+        messages.error(request, _("Put this person's mobile number (e.g. 03001234567) on the staff record first."))
+        return back
+    if len(staff_by_mobile(mobile)) > 1:
+        messages.error(request, _("This mobile number is on more than one staff record. Correct it first."))
+        return back
+    User = get_user_model()
+    user = e.user or User(username=f"staff-app-{e.branch_id}-{e.pk}", first_name=e.full_name[:150])
+    if e.user_id and e.user.active_assignments().exists():
+        messages.error(request, _("This person has a TASEMS login: they use its password in the app."))
+        return back
+    password = request.POST.get("password", "")
+    try:
+        validate_password(password, user)
+    except ValidationError as error:
+        messages.error(request, " ".join(error.messages))
+        return back
+    user.set_password(password)
+    user.save()
+    if not e.user_id:
+        e.user = user
+        e.save(update_fields=["user"])
+    messages.success(
+        request,
+        _("App sign-in ready: mobile %(mobile)s and the password you typed. Give it to the person privately.")
+        % {"mobile": mobile},
+    )
+    return back
 
 
 # --- Staff list from Excel -------------------------------------------------------------------

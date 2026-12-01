@@ -1,0 +1,14 @@
+{% extends "staffapp/base.html" %}{% load i18n %}
+{% block title %}{% trans "Attendance" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'staffapp:home' %}">‹ {% trans "Today" %}</a></p>
+<h1 class="sa-h1">{{ section.class_level }} · {{ section.name }}</h1>
+<p class="muted">{{ today|date:"l, j F Y" }} · {% blocktrans count n=rows|length %}{{ n }} student{% plural %}{{ n }} students{% endblocktrans %}{% if already %} · {% trans "already marked; you can change it" %}{% endif %}</p>
+<form method="post" class="sa-register">{% csrf_token %}
+  {% for en, status in rows %}<fieldset class="sa-kid">
+    <legend><span class="muted small">{{ en.roll_no|default:"" }}</span> {{ en.student.full_name }}</legend>
+    <div class="sa-choices">{% for value, label in statuses %}<label class="sa-choice {{ value }}"><input type="radio" name="s{{ en.student_id }}" value="{{ value }}"{% if value == status %} checked{% endif %}><span>{{ label }}</span></label>{% endfor %}</div>
+  </fieldset>{% empty %}<p class="muted">{% trans "No students in this section." %}</p>{% endfor %}
+  {% if rows %}<div class="sa-save"><button class="button sa-wide" type="submit">{% trans "Save attendance" %}</button></div>{% endif %}
+</form>
+{% endblock %}

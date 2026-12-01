@@ -1,0 +1,35 @@
+{% load static i18n tasems_tags %}<!doctype html>
+{% get_current_language as LANG %}{% get_current_language_bidi as RTL %}
+<html lang="{{ LANG }}" dir="{% if RTL %}rtl{% else %}ltr{% endif %}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#3e4095">
+  <title>{% block title %}{% trans "Staff" %}{% endblock %} · {% trans "The Arqam Schools" %}</title>
+  <link rel="stylesheet" href="{% static 'css/tasems.css' %}">
+  <link rel="icon" href="{% static 'img/arqam-logo-192.png' %}">
+  <link rel="manifest" href="{% url 'staffapp:manifest' %}">
+  <link rel="apple-touch-icon" href="{% static 'img/arqam-logo-192.png' %}">
+  <script>if ("serviceWorker" in navigator) { navigator.serviceWorker.register("{% url 'staffapp:sw' %}", { scope: "/staff-app/" }).catch(function () {}); }</script>
+</head>
+<body class="parent staff-app">
+{% if DEMO_MODE %}<div class="demo-banner" role="note">{% trans "DEMO — fictional data for testing. Do not enter real student information." %}</div>{% endif %}
+  <header class="topbar">
+    <a class="school" href="{% url 'staffapp:home' %}"><img src="{% static 'img/arqam-logo-192.png' %}" alt="" width="32" height="32"><span>{% trans "The Arqam Schools" %}<small>{% trans "Staff" %}</small></span></a>
+    <form method="post" action="{% url 'set_language' %}">{% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      {% if LANG == "ur" %}<button name="language" value="en">English</button>{% else %}<button name="language" value="ur" class="ur">اردو</button>{% endif %}
+    </form>
+  </header>
+  <main class="parent-main sa-main">
+    {% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  {% if e %}<nav class="sa-tabs" aria-label="{% trans 'Staff app' %}">
+    <a href="{% url 'staffapp:home' %}"{% if tab == "today" %} aria-current="page"{% endif %}>{% icon "layout-dashboard" %}<span>{% trans "Today" %}</span></a>
+    <a href="{% url 'staffapp:attendance' %}"{% if tab == "attendance" %} aria-current="page"{% endif %}>{% icon "clock" %}<span>{% trans "Attendance" %}</span></a>
+    <a href="{% url 'staffapp:leave' %}"{% if tab == "leave" %} aria-current="page"{% endif %}>{% icon "calendar-check" %}<span>{% trans "Leave" %}</span></a>
+    <a href="{% url 'staffapp:classes' %}"{% if tab == "classes" %} aria-current="page"{% endif %}>{% icon "graduation-cap" %}<span>{% trans "Classes" %}</span></a>
+  </nav>{% endif %}
+</body>
+</html>

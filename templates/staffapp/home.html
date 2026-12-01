@@ -1,0 +1,41 @@
+{% extends "staffapp/base.html" %}{% load i18n %}
+{% block title %}{% trans "Today" %}{% endblock %}
+{% block content %}
+<section class="sa-hello">
+  <p class="muted small">{{ today|date:"l, j F Y" }}</p>
+  <h1>{{ e.full_name }}</h1>
+  <p class="muted">{{ e.designation }}</p>
+</section>
+
+<section class="card sa-card">
+  <h2>{% trans "My attendance today" %}</h2>
+  {% if me_today %}<div class="sa-times">
+    <div><span>{% trans "In" %}</span><strong>{{ me_today.first_in|time:"g:i A"|default:"—" }}</strong></div>
+    <div><span>{% trans "Out" %}</span><strong>{{ me_today.last_out|time:"g:i A"|default:"—" }}</strong></div>
+    <div><span>{% trans "Status" %}</span><strong class="sa-st {{ me_today.status }}">{{ me_today.get_status_display }}</strong></div>
+  </div>{% else %}<p class="muted">{% trans "No time from the machine yet today." %}</p>{% endif %}
+</section>
+
+{% for s, taken, can in sections %}<section class="card sa-card sa-classteacher">
+  <h2>{% trans "Class teacher" %}</h2>
+  <p class="sa-big">{{ s.class_level }} · {{ s.name }}</p>
+  {% if can %}<a class="button sa-wide{% if taken %} quiet{% endif %}" href="{% url 'staffapp:register' s.id %}">{% if taken %}{% trans "Attendance marked — change" %}{% else %}{% trans "Mark today's attendance" %}{% endif %}</a>
+  {% else %}<p class="muted small">{% trans "No attendance today (holiday or off day)." %}</p>{% endif %}
+</section>{% endfor %}
+
+<section class="card sa-card">
+  <h2>{% trans "My lectures today" %}</h2>
+  {% if lectures %}<ol class="sa-list">{% for l in lectures %}<li>
+    <span class="sa-time">{{ l.from|time:"h:i" }}–{{ l.to|time:"h:i" }}</span>
+    <span><strong>{{ l.subject.name }}</strong><br><span class="muted small">{{ l.section.class_level }} · {{ l.section.name }}</span></span>
+  </li>{% endfor %}</ol>
+  {% else %}<p class="muted">{% trans "No lectures on the timetable for you today." %}</p>{% endif %}
+</section>
+
+<section class="card sa-card">
+  <h2>{% trans "Attendance bonus" %}</h2>
+  {% include "staffapp/_bonus.html" %}
+</section>
+
+<form method="post" action="{% url 'staffapp:logout' %}" class="sa-signout">{% csrf_token %}<button class="button quiet sm" type="submit">{% trans "Sign out" %}</button></form>
+{% endblock %}

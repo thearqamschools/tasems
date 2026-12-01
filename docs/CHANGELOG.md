@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.59.0 — 2026-12-01 — Round 25: staff mobile app pages (installer v34)
+- **Staff app** at `/staff-app/` (phone first, English / Urdu, installable from the phone's browser; the Android
+  .apk comes next): sign in with the **mobile number** on the staff record and a password — no two-step code, stays
+  signed in until signed out (lead, 1 Dec 2026). Four tabs:
+  - **Today:** my in / out time today, "Class teacher: Four · Rose" with **Mark today's attendance**, my lectures
+    today from the timetable (time, subject, class), the attendance bonus.
+  - **Attendance:** month by month — present / late / absent / half day / leave counts and each day's in and out time
+    (early leaving marked); the attendance bonus (eligible this month or not, and the last payslip's bonus).
+  - **Leave:** leave taken and left by type this session; my leave requests and their status.
+  - **Classes:** class teacher of; subjects I teach in which sections; my week from the timetable.
+- **Class register from the phone:** the class teacher marks Present / Absent / Leave / Late for her own class, today,
+  on a school day.
+- The app sign-in opens **only** the app's pages, even for a person whose office login could open more.
+- **Staff → a person → Mobile app sign-in:** for staff with no TASEMS login (e.g. support staff), the office sets an
+  app password; it makes a login with no role, for the app only. Staff with a login use its password.
+
 ## 0.58.1 — 2026-11-28 — Fix: "3E+1" in result reports (installer v33)
 - **Results PDF / print** (lead, 28 Nov 2026, two screenshots): whole marks ending in 0 (30, 100 …) showed as "3E+1",
   "1E+2" in the student list ("3E+1 / 250"), the subjects' highest marks and a student's progress. They now show as

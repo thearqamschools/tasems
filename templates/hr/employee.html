@@ -26,8 +26,15 @@
   <tr><th>{% trans "Campus" %}</th><td>{{ employee.campus|default:"—" }}</td></tr>
   <tr><th>{% trans "Last qualification" %}</th><td>{{ employee.qualification|default:"—" }}</td></tr>
   <tr><th>{% trans "Biometric machine ID" %}</th><td>{% if employee.machine_id %}<span class="num">{{ employee.machine_id }}</span>{% else %}{% trans "Not set — attendance is entered by hand; the machine does not mark this person." %}{% endif %}</td></tr>
-  <tr><th>{% trans "TASEMS login" %}</th><td>{{ employee.user.username|default:"—" }}</td></tr>
+  <tr><th>{% trans "TASEMS login" %}</th><td>{% if app_only %}{% trans "Staff app only" %}{% else %}{{ employee.user.username|default:"—" }}{% endif %}</td></tr>
 </tbody></table></div>
+{% if can_edit and employee.status == "active" %}<details class="card app-signin"><summary>{% icon "smartphone" %}{% trans "Mobile app sign-in" %}</summary>
+  {% if employee.user and not app_only %}<p class="small muted">{% blocktrans with m=employee.phone|default:"—" %}Signs in to the staff app with the mobile number {{ m }} and the password of their TASEMS login.{% endblocktrans %}</p>
+  {% else %}<p class="small muted">{% blocktrans with m=employee.phone|default:"—" %}The staff app: this person signs in with the mobile number {{ m }} and the password you set here (at least 10 characters). It shows only their own attendance, leave, bonus, classes and lectures.{% endblocktrans %}</p>
+  <form method="post" action="{% url 'hr:app_signin' employee.id %}" class="filter-inline">{% csrf_token %}
+    <input type="text" name="password" autocomplete="new-password" minlength="10" required aria-label="{% trans 'App password' %}" placeholder="{% trans 'App password' %}">
+    <button class="button" type="submit">{% if employee.user %}{% trans "Set a new password" %}{% else %}{% trans "Make app sign-in" %}{% endif %}</button></form>{% endif %}
+</details>{% endif %}
 
 {% with q=employee.qualifications.all c=employee.certificates.all x=employee.experiences.all %}
 {% if q %}<h2>{% trans "Qualifications" %}</h2><div class="table-wrap"><table>

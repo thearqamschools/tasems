@@ -129,5 +129,13 @@ class RowLevelSecurityMiddleware:
             # A parent (who may also be staff) also reads their children's branches; the
             # parent screens then narrow every query to their own children.
             branch_ids = set(user.accessible_branch_ids()) | branch_ids_for(user)
+            if request.session.get("staff_app"):  # the staff app: the person's own branch (R25)
+                from apps.hr.models import Employee
+
+                branch_ids |= set(
+                    Employee.objects.filter(user=user, status=Employee.Status.ACTIVE).values_list(
+                        "branch_id", flat=True
+                    )
+                )
         with branch_scope(branch_ids):
             return self.get_response(request)

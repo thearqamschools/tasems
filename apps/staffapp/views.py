@@ -1,0 +1,243 @@
+"""Staff mobile app pages (R25). Only the signed-in person's own things; nothing about other staff, fees or
+classes they do not teach."""
+
+import datetime as dt
+from functools import wraps
+
+from django.contrib import messages
+from django.contrib.auth import authenticate, login, logout
+from django.http import Http404, HttpResponse, JsonResponse
+from django.shortcuts import redirect, render
+from django.template.loader import render_to_string
+from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_POST
+
+from apps.accounts.middleware import MFA_SESSION_KEY
+from apps.accounts.throttle import is_locked
+from apps.core.net import client_ip
+from apps.hr import services as hr
+from apps.hr.models import Employee, StaffDay
+
+from . import services as S
+
+
+def staff_only(view):
+    """Signed in through the app, as a working staff member."""
+
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        user = request.user
+        if not user.is_authenticated:
+            return redirect("staffapp:login")
+        employee = Employee.objects.filter(user=user, status=Employee.Status.ACTIVE).select_related("branch").first()
+        if employee is None:
+            logout(request)
+            messages.error(request, _("This sign-in is not linked to a working staff member. Ask the office."))
+            return redirect("staffapp:login")
+        request.employee = employee
+        return view(request, *args, **kwargs)
+
+    return wrapper
+
+
+@never_cache
+def login_view(request):
+    if request.user.is_authenticated and request.session.get(S.APP_SESSION_KEY):
+        return redirect("staffapp:home")
+    error = ""
+    mobile_typed = request.POST.get("mobile", "")
+    if request.method == "POST":
+        mobile = S.normalise_mobile(mobile_typed)
+        found = S.staff_by_mobile(mobile)
+        ip = client_ip(request)
+        if not mobile:
+            error = _("Type your mobile number, e.g. 0300 1234567.")
+        elif len(found) > 1:
+            error = _("This mobile number is on more than one staff record. Ask the office to correct it.")
+        elif not found or found[0].user is None:
+            error = _("No app sign-in for this mobile number. Ask the office to make one.")
+        elif is_locked(found[0].user.username, ip):
+            error = _("Too many failed attempts. Please wait 15 minutes and try again.")
+        else:
+            user = authenticate(request, username=found[0].user.username, password=request.POST.get("password", ""))
+            if user is None:
+                error = _("Mobile number or password is incorrect.")
+            else:
+                login(request, user)
+                request.session[S.APP_SESSION_KEY] = True
+                request.session[MFA_SESSION_KEY] = False  # the app opens only its own pages (R25: no two-step code)
+                request.session.set_expiry(S.STAY_SIGNED_IN)
+                return redirect("staffapp:home")
+    return render(request, "staffapp/login.html", {"error": error, "mobile": mobile_typed})
+
+
+@require_POST
+def logout_view(request):
+    logout(request)
+    return redirect("staffapp:login")
+
+
+@staff_only
+def home(request):
+    e = request.employee
+    today = timezone.localdate()
+    sections = S.class_sections(e)
+    from apps.attendance.models import SectionAttendance
+
+    taken = set(SectionAttendance.objects.filter(section__in=sections, date=today).values_list("section_id", flat=True))
+    return render(
+        request,
+        "staffapp/home.html",
+        {
+            "tab": "today",
+            "e": e,
+            "today": today,
+            "me_today": StaffDay.objects.filter(employee=e, date=today).first(),
+            "lectures": S.lectures_on(e, today),
+            "sections": [(s, s.id in taken, S.may_mark(e, request.user, s, today)) for s in sections],
+            "bonus": S.bonus_status(e, today),
+        },
+    )
+
+
+def _month(request):
+    try:
+        return dt.datetime.strptime(request.GET.get("month", ""), "%Y-%m").date()
+    except ValueError:
+        return timezone.localdate().replace(day=1)
+
+
+@staff_only
+def attendance(request):
+    e = request.employee
+    first = _month(request)
+    first, last = S.month_bounds(first)
+    days = list(StaffDay.objects.filter(employee=e, date__gte=first, date__lte=last).order_by("-date"))
+    prev_month = (first - dt.timedelta(days=1)).replace(day=1)
+    next_month = last + dt.timedelta(days=1)
+    return render(
+        request,
+        "staffapp/attendance.html",
+        {
+            "tab": "attendance",
+            "e": e,
+            "month": first,
+            "days": days,
+            "counts": S.month_summary(days),
+            "prev_month": prev_month,
+            "next_month": next_month if next_month <= timezone.localdate() else None,
+            "bonus": S.bonus_status(e),
+        },
+    )
+
+
+@staff_only
+def leave(request):
+    from apps.organisation.models import AcademicSession
+
+    e = request.employee
+    session = AcademicSession.objects.filter(is_current=True).first()
+    return render(
+        request,
+        "staffapp/leave.html",
+        {
+            "tab": "leave",
+            "e": e,
+            "balance": hr.leave_balance(e, session),
+            "leaves": e.leave_requests.select_related("leave_type").order_by("-starts_on")[:20],
+        },
+    )
+
+
+@staff_only
+def classes(request):
+    e = request.employee
+    links = S.subject_links(e)
+    by_section = {}
+    for link in links:
+        by_section.setdefault(link.section, []).append(link.subject)
+    return render(
+        request,
+        "staffapp/classes.html",
+        {
+            "tab": "classes",
+            "e": e,
+            "class_of": S.class_sections(e),
+            "teaching": list(by_section.items()),
+            "week": S.week(e),
+        },
+    )
+
+
+@staff_only
+def register(request, section_id):
+    from apps.academics.models import Section
+    from apps.attendance import services as A
+    from apps.attendance.models import AttendanceRecord, Status
+
+    e = request.employee
+    today = timezone.localdate()
+    section = (
+        Section.objects.filter(pk=section_id, branch_id=e.branch_id).select_related("class_level", "session").first()
+    )
+    if section is None or section not in S.class_sections(e):
+        raise Http404
+    if not S.may_mark(e, request.user, section, today):
+        messages.info(request, _("Attendance can be marked only today, on a school day."))
+        return redirect("staffapp:home")
+    entries = A.roster(section)
+    if request.method == "POST":
+        marks = {}
+        for en in entries:
+            status = request.POST.get(f"s{en.student_id}", Status.PRESENT)
+            if status not in Status.values:
+                status = Status.PRESENT
+            marks[en.student_id] = (status, "")
+        A.save_register(section, today, marks, request.user)
+        messages.success(request, _("Attendance saved for %(section)s.") % {"section": section})
+        return redirect("staffapp:home")
+    saved = {r.student_id: r.status for r in AttendanceRecord.objects.filter(section=section, date=today)}
+    rows = [(en, saved.get(en.student_id, Status.PRESENT)) for en in entries]
+    return render(
+        request,
+        "staffapp/register.html",
+        {
+            "tab": "today",
+            "e": e,
+            "section": section,
+            "today": today,
+            "rows": rows,
+            "statuses": Status.choices,
+            "already": bool(saved),
+        },  # fmt: skip
+    )
+
+
+def manifest(request):
+    from django.templatetags.static import static
+
+    return JsonResponse(
+        {
+            "name": "TASEMS Staff — The Arqam Schools",
+            "short_name": "TASEMS Staff",
+            "start_url": S.APP_PREFIX,
+            "scope": S.APP_PREFIX,
+            "display": "standalone",
+            "background_color": "#f4f5fa",
+            "theme_color": "#3e4095",
+            "icons": [
+                {"src": static("img/arqam-logo-192.png"), "sizes": "192x192", "type": "image/png"},
+                {"src": static("img/arqam-logo-512.png"), "sizes": "512x512", "type": "image/png"},
+            ],
+        },
+        content_type="application/manifest+json",
+    )
+
+
+def service_worker(request):
+    body = render_to_string("staffapp/sw.js", {})
+    response = HttpResponse(body, content_type="application/javascript")
+    response["Cache-Control"] = "no-cache"
+    return response

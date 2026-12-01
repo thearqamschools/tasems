@@ -1,0 +1,16 @@
+{% extends "staffapp/base.html" %}{% load i18n %}
+{% block title %}{% trans "My leave" %}{% endblock %}
+{% block content %}
+<h1 class="sa-h1">{% trans "My leave this session" %}</h1>
+<section class="card sa-card">
+  {% if balance %}<ul class="sa-leave">{% for t, allowed, used, pending, left in balance %}<li>
+    <span><strong>{{ t.name }}</strong>{% if pending %}<br><span class="muted small">{% blocktrans %}{{ pending }} waiting for approval{% endblocktrans %}</span>{% endif %}</span>
+    <span class="sa-num"><strong>{{ used }}</strong>{% if allowed is not None %}<span class="muted"> / {{ allowed }}</span>{% endif %}<br><span class="muted small">{% if left is not None %}{% blocktrans %}{{ left }} left{% endblocktrans %}{% else %}{% trans "taken" %}{% endif %}</span></span>
+  </li>{% endfor %}</ul>{% else %}<p class="muted">{% trans "No leave types set up yet." %}</p>{% endif %}
+</section>
+<h2 class="sa-h2">{% trans "My leave requests" %}</h2>
+<section class="card sa-card">
+  {% if leaves %}<ul class="sa-list plain">{% for l in leaves %}<li><span><strong>{{ l.leave_type }}</strong><br><span class="muted small">{{ l.starts_on|date:"d M" }} – {{ l.ends_on|date:"d M Y" }}</span></span><span class="sa-st {{ l.status }}">{{ l.get_status_display }}</span></li>{% endfor %}</ul>
+  {% else %}<p class="muted">{% trans "No leave taken yet." %}</p>{% endif %}
+</section>
+{% endblock %}

@@ -1217,7 +1217,7 @@ should change in TASEMS first:
 - R24-3. **TASEMS starts by itself** when the computer starts (Windows Startup), so a power cut does not leave it off.
 - R24-4. **Daily backup copied off the computer** (e.g. to a USB or Google Drive folder), checked by the principal.
 
-## Round 25 — Staff mobile app (Android, .apk installed by the school) (lead, 1 Dec 2026) — noted, not built yet
+## Round 25 — Staff mobile app (Android, .apk installed by the school) (lead, 1 Dec 2026) — pages built (v34); .apk after the lead approves the pages
 
 Lead's words (voice note): a mobile app for teachers — in fact for all staff — linked to TASEMS, showing only their
 own things; most staff use Android; not on the Play Store / App Store for now: the school installs the .apk itself.

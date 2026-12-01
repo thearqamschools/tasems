@@ -1,0 +1,18 @@
+{% extends "staffapp/base.html" %}{% load i18n static %}
+{% block title %}{% trans "Sign in" %}{% endblock %}
+{% block content %}
+<section class="sa-login">
+  <img src="{% static 'img/arqam-logo-192.png' %}" alt="" width="72" height="72">
+  <h1>{% trans "Staff sign-in" %}</h1>
+  <p class="muted">{% trans "Your attendance, leave, bonus, classes and today's lectures." %}</p>
+  {% if error %}<div class="callout danger" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" novalidate>{% csrf_token %}
+    <div class="field"><label for="mobile">{% trans "Mobile number" %}</label>
+      <input id="mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel" placeholder="03001234567" value="{{ mobile }}" required></div>
+    <div class="field"><label for="password">{% trans "Password" %}</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required></div>
+    <button class="button sa-wide" type="submit">{% trans "Sign in" %}</button>
+  </form>
+  <p class="small muted">{% trans "Forgot your password or no sign-in yet? Ask the school office." %}</p>
+</section>
+{% endblock %}

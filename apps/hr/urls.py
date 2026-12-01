@@ -12,6 +12,7 @@ urlpatterns = [
     path("<int:employee_id>/cv/", views.employee_cv, name="employee_cv"),
     path("<int:employee_id>/leave/", views.leave_new, name="leave_new"),
     path("<int:employee_id>/leaving/", views.leaving, name="leaving"),
+    path("<int:employee_id>/app-sign-in/", views.app_signin, name="app_signin"),
     path("import/", views.staff_import, name="staff_import"),
     path("attendance/import/", views.punches_import, name="punches_import"),
     path("attendance/machines/", views.machines, name="machines"),
