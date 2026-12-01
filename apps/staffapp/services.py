@@ -31,10 +31,14 @@ def staff_by_mobile(mobile):
     """The working staff members with this mobile number (normally one)."""
     if not mobile:
         return []
+    from apps.core.rls import unrestricted
+
     found = []
-    for e in Employee.objects.filter(status=Employee.Status.ACTIVE).exclude(phone="").select_related("user"):
-        if normalise_mobile(e.phone) == mobile:
-            found.append(e)
+    # Before sign-in nobody's branches are known, so the database would hide every staff record (R25 fix, 1 Dec 2026).
+    with unrestricted():
+        for e in Employee.objects.filter(status=Employee.Status.ACTIVE).exclude(phone="").select_related("user"):
+            if normalise_mobile(e.phone) == mobile:
+                found.append(e)
     return found
 
 

@@ -113,6 +113,24 @@ def branch_scope(branch_ids):
             connection.close()
 
 
+@contextmanager
+def unrestricted():
+    """Lifts the branch restriction for one small look-up and puts it back as it was. Only for a look-up that must
+    happen before anyone is signed in — the staff app finding the staff record of a mobile number (R25)."""
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT current_setting('tasems.enforce', true), current_setting('tasems.branches', true)")
+        enforce, branches = cursor.fetchone()
+        cursor.execute("SELECT set_config('tasems.enforce', '', false)")
+    try:
+        yield
+    finally:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT set_config('tasems.enforce', %s, false), set_config('tasems.branches', %s, false)",
+                [enforce or "", branches or ""],
+            )
+
+
 class RowLevelSecurityMiddleware:
     """Applies the user's branches to the database for the whole request."""
 

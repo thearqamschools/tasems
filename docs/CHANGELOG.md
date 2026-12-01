@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased (next installer)
+- **Staff app sign-in fixed** (lead's phone, 1 Dec 2026: "No app sign-in for this mobile number" although the app
+  password was set): before sign-in the database's branch lock hid every staff record, so the mobile number was never
+  found. The look-up now runs without the lock (only that look-up); a test signs in with the lock on.
+
 ## 0.59.0 — 2026-12-01 — Round 25: staff mobile app pages (installer v34)
 - **Staff app** at `/staff-app/` (phone first, English / Urdu, installable from the phone's browser; the Android
   .apk comes next): sign in with the **mobile number** on the staff record and a password — no two-step code, stays

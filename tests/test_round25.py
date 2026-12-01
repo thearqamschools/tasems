@@ -14,6 +14,7 @@ from apps.hr.models import Employee, StaffDay
 from apps.staffapp.services import normalise_mobile
 
 from .test_exam_documents import exam_setup  # noqa: F401 (fixture)
+from .test_rls import app_role  # noqa: F401 (fixture)
 
 pytestmark = pytest.mark.django_db
 
@@ -124,3 +125,12 @@ def test_office_makes_an_app_sign_in_for_staff_without_a_login(app, login_as, ma
     page = sign_in(client, "03005550000", "Guard-pass-2026").content.decode()
     assert "Guard" in page and "not a class teacher" not in page
     assert client.get("/staff/").status_code == 302  # the app sign-in opens nothing else
+
+
+def test_sign_in_works_with_the_database_branch_lock_on(app, client, app_role):  # noqa: F811
+    """1 Dec 2026, lead's phone: "No app sign-in for this mobile number" — before sign-in the database hid every staff
+    record. The look-up of the mobile number now runs without the branch lock; the lock is on again afterwards."""
+    page = sign_in(client).content.decode()
+    assert "Sana Teacher" in page and "No app sign-in" not in page
+    assert "English" in client.get("/staff-app/classes/").content.decode()
+    assert client.get(f"/staff-app/register/{app['section'].id}/").status_code == 200
