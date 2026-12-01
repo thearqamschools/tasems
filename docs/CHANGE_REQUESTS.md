@@ -1275,3 +1275,13 @@ Claude's plan (to agree with the lead before building):
 - R28-2. **Approved in TASEMS** by the principal, the director (master login) or the admin who has the right to
   approve leave (Staff → Leave, as today's leave requests). The staff member sees the status (Pending / Approved /
   Rejected) under "My leave requests" in the app, and can withdraw a pending one.
+
+## Round 29 — month picker: open with one click, change at once (lead, 1 Dec 2026) — noted, for the next version
+
+- R29-1. **The month box opens on a click anywhere on it**, not only on the small calendar icon (Staff → a person →
+  Attendance; Edit attendance).
+- R29-2. **No "Show" button:** choosing a month updates the page at once (today: pick November, then press Show).
+- R29-3. **A nicer calendar:** a neat month picker (year with ‹ › and the twelve months) in TASEMS's own look.
+- Where: the staff member's page and Edit attendance (asked); Claude: the same picker on every page with a month box
+  (Monthly sheet, My attendance, Payroll, Fees vouchers / royalty, Income & expenses, Reports, Hifz report) so they
+  all work alike — to confirm with the lead.
