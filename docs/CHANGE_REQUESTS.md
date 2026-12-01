@@ -1242,3 +1242,7 @@ Claude's plan (to agree with the lead before building):
 - Every staff member needs a TASEMS login linked to their staff record (R17-5 lets the office make them).
 - Questions for the lead: sign-in on the phone (Comp./staff code or mobile number + password; two-step code or
   not); stay signed in for how long; one app for every campus later or only Samanabad now.
+- Lead's answers (1 Dec 2026): sign-in with **mobile number + password**; **no two-step code**; **stay signed in until
+  the app is removed** (or signed out); **Samanabad only** for now. (Claude: each staff member's mobile number must be
+  unique in TASEMS; the office can end a lost phone's sign-in by giving that person a new password; the app sign-in
+  opens only the R25 pages, so the two-step rule for office logins stays as it is.)
