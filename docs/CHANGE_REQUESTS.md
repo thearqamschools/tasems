@@ -1305,3 +1305,15 @@ Claude's plan (to agree with the lead before building):
   the staff member's page.)
 - To confirm with the lead: who approves (principal / director / admin with the staff-records right, as for other
   staff edits); fields the staff member may not change (e.g. designation, joining date, EMP.code — shown, not editable).
+
+## Round 32 — leave requests: a count on the menu for those who approve (lead, 2 Dec 2026) — noted, not built yet
+
+- R32-1. **A number on the menu:** Staff → **Leave** shows a small red badge with the number of leave requests waiting
+  (e.g. **1**) — only for people who may approve leave (master login, director, principal, an admin given the right).
+  Also on **Staff** (the group heading) while the group is closed, so it is seen from any page.
+- R32-2. Claude's suggestion for a better process (to confirm): a line at the top of the dashboard — "2 leave requests
+  are waiting for approval" — that opens Staff → Leave; there each request has **Approve** and **Reject** side by
+  side (with an optional note), so the office decides in one click without opening each one. The count updates when
+  the page is opened or refreshed (no outside notification service; TASEMS sends no SMS / e-mail).
+- R32-3. Approving stays in the **desktop TASEMS** (principal, director, admin). The staff mobile app stays as it is
+  — for every staff member's own things (lead: "staff ki app abhi rehne dein same hai").
