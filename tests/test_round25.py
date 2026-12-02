@@ -257,3 +257,11 @@ def test_app_menu_change_password_and_no_urdu_name(app, client):
     client.post("/staff-app/sign-out/")
     assert "Sana Teacher" in sign_in(client, password="Sana-own-pass-2026").content.decode()
     assert client.get("/staff-app/offline/").status_code == 200
+
+
+def test_stylesheet_link_changes_with_each_version(client):
+    """2 Dec 2026 (lead's video): phones kept the old stylesheet; the link now carries a version of the file."""
+    from apps.core.context_processors import ASSET_VERSION
+
+    page = client.get("/staff-app/sign-in/").content.decode()
+    assert f"css/tasems.css?v={ASSET_VERSION}" in page and len(ASSET_VERSION) == 10

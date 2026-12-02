@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.64.1 — 2026-12-02 — Fix: the staff app kept the old look (installer v40)
+- The lead's video showed v38's staff app with the old stylesheet (a full-screen photo, no blue header, the ⋮ menu as
+  plain text): the phone (and Cloudflare) kept the stylesheet of an earlier version, which had the same address. The
+  stylesheet and script links now carry a version of the files (`tasems.css?v=…`), so every new version is fetched.
+
 ## 0.64.0 — 2026-12-02 — Import award lists of many sections; quarter marks (installer v39)
 - **Results → Import award lists (Excel)** (lead, 2 Dec 2026: Pre-School Periodic Assessment – II, "direct upload"):
   one Excel with a row per student per subject — Class, Section, Comp. Code, Name, Subject, Marks (A = absent, empty

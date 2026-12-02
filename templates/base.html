@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#3e4095">
   <title>{% block title %}{% trans "TASEMS" %}{% endblock %} · {% trans "The Arqam Schools" %}</title>
-  <link rel="stylesheet" href="{% static 'css/tasems.css' %}">
+  <link rel="stylesheet" href="{% static 'css/tasems.css' %}?v={{ ASSET_V }}">
   <link rel="icon" href="{% static 'img/arqam-logo-192.png' %}">
   {% block head %}{% endblock %}
   <script>try{if(localStorage.getItem("tasems.sidebar")==="collapsed")document.documentElement.classList.add("sidebar-collapsed")}catch(e){}</script>
@@ -100,7 +100,7 @@
     </div>
   </form>
 </dialog>
-<script src="{% static 'js/tasems.js' %}" defer></script>
+<script src="{% static 'js/tasems.js' %}?v={{ ASSET_V }}" defer></script>
 {% endblock %}
 </body>
 </html>
