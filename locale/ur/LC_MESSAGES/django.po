@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 09:41+0500\n"
+"POT-Creation-Date: 2026-12-02 10:21+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -763,7 +763,7 @@ msgstr "میرے پرنٹ کام"
 #: templates/attendance/today.html:4 templates/attendance/today.html:20
 #: templates/core/design_system.html:100 templates/hr/employee.html:57
 #: templates/parents/child.html:9 templates/parents/child.html:18
-#: templates/staffapp/base.html:30 templates/staffapp/register.html:2
+#: templates/staffapp/base.html:40 templates/staffapp/register.html:2
 msgid "Attendance"
 msgstr "حاضری"
 
@@ -989,7 +989,7 @@ msgstr "ماہانہ شیٹ"
 #: templates/hr/index.html:23 templates/hr/leaves.html:2
 #: templates/hr/leaves.html:9 templates/hr/leaves.html:24
 #: templates/parents/child.html:20 templates/reports/attendance_month.html:11
-#: templates/staffapp/attendance.html:14 templates/staffapp/base.html:31
+#: templates/staffapp/attendance.html:14 templates/staffapp/base.html:41
 msgid "Leave"
 msgstr "چھٹی"
 
@@ -1183,7 +1183,7 @@ msgid ""
 "This code is not correct. Scan the QR code again and enter the new code."
 msgstr "یہ کوڈ درست نہیں۔ QR کوڈ دوبارہ اسکین کر کے نیا کوڈ درج کریں۔"
 
-#: apps/accounts/views.py:170
+#: apps/accounts/views.py:170 apps/staffapp/views.py:338
 msgid "Your password is changed."
 msgstr "آپ کا پاس ورڈ بدل گیا ہے۔"
 
@@ -1484,7 +1484,7 @@ msgstr ""
 #: templates/people/student_detail.html:54
 #: templates/people/student_list.html:27 templates/people/student_list.html:46
 #: templates/reports/new_admissions.html:18 templates/setup/branches.html:13
-#: templates/staffapp/attendance.html:18 templates/staffapp/home.html:15
+#: templates/staffapp/attendance.html:18 templates/staffapp/home.html:14
 msgid "Status"
 msgstr "حیثیت"
 
@@ -2966,7 +2966,7 @@ msgstr "%(a)s روپے وصول ہوئے۔ رسید %(r)s۔"
 msgid "Voucher %(n)s changed. Its Voucher ID stays the same."
 msgstr "واؤچر %(n)s تبدیل ہو گیا۔ اس کی واؤچر آئی ڈی وہی رہے گی۔"
 
-#: apps/fees/views.py:632 apps/hr/profile.py:120 apps/hr/views.py:434
+#: apps/fees/views.py:632 apps/hr/profile.py:119 apps/hr/views.py:434
 msgid "Nothing was changed."
 msgstr "کچھ تبدیل نہیں ہوا۔"
 
@@ -3527,7 +3527,7 @@ msgstr "لڑکی"
 msgid "Male"
 msgstr "لڑکا"
 
-#: apps/hiring/models.py:89 apps/hr/models.py:99 apps/hr/profile.py:26
+#: apps/hiring/models.py:89 apps/hr/models.py:99 apps/hr/profile.py:25
 #: apps/hr/views.py:119 apps/people/models.py:29
 #: templates/hiring/candidate.html:17 templates/hr/employee.html:23
 msgid "CNIC"
@@ -3801,7 +3801,7 @@ msgstr "آخری سی وی"
 msgid "Father / husband name"
 msgstr "والد / شوہر کا نام"
 
-#: apps/hiring/views.py:122 apps/hr/profile.py:28 apps/hr/views.py:119
+#: apps/hiring/views.py:122 apps/hr/profile.py:27 apps/hr/views.py:119
 #: apps/notices/views.py:151 apps/setup/forms.py:381
 #: templates/admissions/index.html:41 templates/hiring/application.html:7
 #: templates/hiring/candidate.html:16 templates/hiring/import.html:15
@@ -3987,11 +3987,11 @@ msgstr "پورا نام"
 msgid "Husband name"
 msgstr "شوہر کا نام"
 
-#: apps/hr/forms.py:54 apps/hr/profile.py:31 templates/hr/employee.html:25
+#: apps/hr/forms.py:54 apps/hr/profile.py:30 templates/hr/employee.html:25
 msgid "Present address"
 msgstr "موجودہ پتہ"
 
-#: apps/hr/forms.py:55 apps/hr/profile.py:32 apps/people/forms.py:104
+#: apps/hr/forms.py:55 apps/hr/profile.py:31 apps/people/forms.py:104
 #: templates/hr/employee.html:26 templates/people/student_detail.html:35
 msgid "Permanent address"
 msgstr "مستقل پتہ"
@@ -4012,7 +4012,7 @@ msgstr "تاریخِ تقرری"
 msgid "CV (JPG or PDF)"
 msgstr "سی وی (JPG یا PDF)"
 
-#: apps/hr/forms.py:59 apps/hr/profile.py:33 templates/hr/employee.html:29
+#: apps/hr/forms.py:59 apps/hr/profile.py:32 templates/hr/employee.html:29
 msgid "Last qualification"
 msgstr "آخری تعلیمی قابلیت"
 
@@ -4246,6 +4246,7 @@ msgstr "چھوڑ گیا (کوئی اور وجہ)"
 #: templates/hr/leaving.html:6 templates/hr/month.html:11
 #: templates/payroll/index.html:47 templates/payroll/manual.html:12
 #: templates/payroll/pay_many.html:13 templates/payroll/salaries.html:14
+#: templates/staffapp/about.html:6
 msgid "EMP.code"
 msgstr "EMP.code"
 
@@ -4596,61 +4597,57 @@ msgstr "سکول چھوڑ دیا"
 msgid "anything else"
 msgstr "کچھ اور"
 
-#: apps/hr/profile.py:23
-msgid "Full name (Urdu)"
-msgstr "پورا نام (اردو)"
-
-#: apps/hr/profile.py:24 apps/notices/messaging.py:14
+#: apps/hr/profile.py:23 apps/notices/messaging.py:14
 #: templates/people/student_detail.html:30
 msgid "Father's name"
 msgstr "والد کا نام"
 
-#: apps/hr/profile.py:25
+#: apps/hr/profile.py:24
 msgid "Husband's name"
 msgstr "شوہر کا نام"
 
-#: apps/hr/profile.py:27 apps/people/forms.py:99 apps/people/views.py:88
+#: apps/hr/profile.py:26 apps/people/forms.py:99 apps/people/views.py:88
 #: templates/people/student_detail.html:27
 msgid "Date of birth"
 msgstr "تاریخ پیدائش"
 
-#: apps/hr/profile.py:29
+#: apps/hr/profile.py:28
 msgid "Other phone"
 msgstr "دوسرا فون"
 
-#: apps/hr/profile.py:30
+#: apps/hr/profile.py:29
 msgid "E-mail"
 msgstr "ای میل"
 
-#: apps/hr/profile.py:52
+#: apps/hr/profile.py:51
 msgid "CNIC must have 13 digits, e.g. 33100-1234567-1."
 msgstr "شناختی کارڈ نمبر 13 ہندسوں کا ہو، مثلاً 33100-1234567-1۔"
 
-#: apps/hr/profile.py:59
+#: apps/hr/profile.py:58
 msgid "Write the mobile number like 03001234567."
 msgstr "موبائل نمبر اس طرح لکھیں: 03001234567۔"
 
-#: apps/hr/profile.py:65
+#: apps/hr/profile.py:64
 msgid "Choose the date from the calendar."
 msgstr "تاریخ کیلنڈر سے چنیں۔"
 
-#: apps/hr/profile.py:67
+#: apps/hr/profile.py:66
 msgid "This date of birth is not possible."
 msgstr "یہ تاریخ پیدائش درست نہیں۔"
 
-#: apps/hr/profile.py:70
+#: apps/hr/profile.py:69
 msgid "This e-mail address is not complete."
 msgstr "یہ ای میل پتہ مکمل نہیں۔"
 
-#: apps/hr/profile.py:80
+#: apps/hr/profile.py:79
 msgid "The photo is too large (more than 8 MB)."
 msgstr "تصویر بہت بڑی ہے (8 MB سے زیادہ)۔"
 
-#: apps/hr/profile.py:85
+#: apps/hr/profile.py:84
 msgid "This file is not a photo. Choose a JPG or PNG picture."
 msgstr "یہ فائل تصویر نہیں۔ JPG یا PNG تصویر چنیں۔"
 
-#: apps/hr/profile.py:136 apps/hr/services.py:318
+#: apps/hr/profile.py:135 apps/hr/services.py:318
 msgid "This request has already been decided."
 msgstr "اس درخواست کا فیصلہ ہو چکا ہے۔"
 
@@ -6691,7 +6688,7 @@ msgstr "لڑکے / لڑکیاں"
 #: templates/academics/index.html:17
 #: templates/academics/section_subjects.html:12
 #: templates/attendance/today.html:41 templates/diary/day.html:29
-#: templates/setup/sections.html:19 templates/staffapp/home.html:20
+#: templates/setup/sections.html:19 templates/staffapp/home.html:19
 msgid "Class teacher"
 msgstr "کلاس ٹیچر"
 
@@ -6846,7 +6843,7 @@ msgstr "منتخب کریں کہ یہ کردار کہاں لاگو ہو گا۔"
 msgid "Username"
 msgstr "یوزر نیم"
 
-#: apps/setup/forms.py:383
+#: apps/setup/forms.py:383 templates/staffapp/base.html:26
 msgid "Language"
 msgstr "زبان"
 
@@ -7404,7 +7401,7 @@ msgstr "ایک ہی وقت میں دو جماعتوں میں اساتذہ"
 
 #: templates/academics/index.html:14 templates/events/detail.html:24
 #: templates/exams/papers.html:17 templates/setup/class_subjects.html:7
-#: templates/staffapp/base.html:32
+#: templates/staffapp/base.html:42
 msgid "Classes"
 msgstr "جماعتیں"
 
@@ -7884,7 +7881,8 @@ msgstr ""
 
 #: templates/accounts/password_change.html:9 templates/parents/account.html:2
 #: templates/parents/account.html:5 templates/parents/account.html:9
-#: templates/parents/home.html:26
+#: templates/parents/home.html:26 templates/staffapp/base.html:24
+#: templates/staffapp/password.html:2 templates/staffapp/password.html:5
 msgid "Change password"
 msgstr "پاس ورڈ تبدیل کریں"
 
@@ -8086,6 +8084,7 @@ msgstr "پچھلا"
 #: templates/fees/vouchers.html:37 templates/hiring/index.html:41
 #: templates/inventory/_pages.html:1 templates/people/student_list.html:66
 #: templates/setup/branches.html:26 templates/setup/users.html:27
+#: templates/staffapp/home.html:30
 msgid "Next"
 msgstr "اگلا"
 
@@ -8240,8 +8239,9 @@ msgid "Previous day"
 msgstr "پچھلا دن"
 
 #: templates/attendance/today.html:8 templates/diary/day.html:8
-#: templates/parents/home.html:17 templates/staffapp/base.html:29
-#: templates/staffapp/home.html:2 templates/staffapp/register.html:4
+#: templates/parents/home.html:17 templates/staffapp/base.html:39
+#: templates/staffapp/home.html:2 templates/staffapp/password.html:4
+#: templates/staffapp/register.html:4
 msgid "Today"
 msgstr "آج"
 
@@ -8337,7 +8337,7 @@ msgstr "منتظر"
 msgid "Session %(name)s"
 msgstr "سیشن %(name)s"
 
-#: templates/base.html:41
+#: templates/base.html:41 templates/staffapp/base.html:20
 msgid "Menu"
 msgstr "مینو"
 
@@ -8362,7 +8362,7 @@ msgid "Name, computer code or parent mobile"
 msgstr "نام، کمپیوٹر کوڈ یا والدین کا موبائل"
 
 #: templates/base.html:83 templates/parents/base_parent.html:23
-#: templates/staffapp/about.html:32 templates/staffapp/home.html:40
+#: templates/staffapp/base.html:29
 msgid "Sign out"
 msgstr "سائن آؤٹ"
 
@@ -11246,13 +11246,13 @@ msgstr "درست شدہ"
 
 #: templates/hr/_days.html:3 templates/hr/day.html:13 templates/hr/day.html:25
 #: templates/hr/day.html:41 templates/hr/day.html:47
-#: templates/staffapp/attendance.html:18 templates/staffapp/home.html:13
+#: templates/staffapp/attendance.html:18 templates/staffapp/home.html:12
 msgid "In"
 msgstr "آمد"
 
 #: templates/hr/_days.html:3 templates/hr/day.html:25 templates/hr/day.html:41
 #: templates/hr/day.html:48 templates/inventory/index.html:33
-#: templates/staffapp/attendance.html:18 templates/staffapp/home.html:14
+#: templates/staffapp/attendance.html:18 templates/staffapp/home.html:13
 msgid "Out"
 msgstr "ختم"
 
@@ -11886,7 +11886,7 @@ msgid "Your leave request will be withdrawn."
 msgstr "آپ کی رخصت کی درخواست واپس لے لی جائے گی۔"
 
 #: templates/hr/mine.html:10 templates/notices/detail.html:17
-#: templates/staffapp/about.html:13 templates/staffapp/leave.html:15
+#: templates/staffapp/about.html:14 templates/staffapp/leave.html:15
 msgid "Withdraw"
 msgstr "واپس لیں"
 
@@ -11913,6 +11913,7 @@ msgstr ""
 "نہیں بدلے گی۔ وقت نہ ہو تو خانہ خالی چھوڑ دیں۔"
 
 #: templates/hr/month_edit.html:13 templates/hr/profile_changes.html:11
+#: templates/staffapp/home.html:30
 msgid "Now"
 msgstr "ابھی"
 
@@ -11948,11 +11949,11 @@ msgstr "تفصیل"
 msgid "Asked for"
 msgstr "درخواست کا وقت"
 
-#: templates/hr/profile_changes.html:13 templates/staffapp/about.html:11
+#: templates/hr/profile_changes.html:13 templates/staffapp/about.html:12
 msgid "New photo"
 msgstr "نئی تصویر"
 
-#: templates/hr/profile_changes.html:14 templates/staffapp/about.html:12
+#: templates/hr/profile_changes.html:14 templates/staffapp/about.html:13
 #: templates/staffapp/about_change.html:17
 msgid "Anything else"
 msgstr "کچھ اور"
@@ -14422,25 +14423,27 @@ msgid "no bonus"
 msgstr "بونس نہیں"
 
 #: templates/staffapp/about.html:2 templates/staffapp/about_change.html:4
+#: templates/staffapp/base.html:23
 msgid "About me"
 msgstr "میرے بارے میں"
 
-#: templates/staffapp/about.html:9
+#: templates/staffapp/about.html:7 templates/staffapp/about.html:31
+#: templates/staffapp/about_change.html:5
+msgid "Change or add my details"
+msgstr "اپنی تفصیلات بدلیں یا شامل کریں"
+
+#: templates/staffapp/about.html:10
 msgid "Change request waiting for approval"
 msgstr "تبدیلی کی درخواست منظوری کے انتظار میں"
 
-#: templates/staffapp/about.html:13
+#: templates/staffapp/about.html:14
 msgid "Your change request will be withdrawn."
 msgstr "آپ کی تبدیلی کی درخواست واپس لے لی جائے گی۔"
 
-#: templates/staffapp/about.html:14
+#: templates/staffapp/about.html:15
 #, python-format
 msgid "Your last change request was not approved (%(d)s)."
 msgstr "آپ کی پچھلی تبدیلی کی درخواست منظور نہیں ہوئی (%(d)s)۔"
-
-#: templates/staffapp/about.html:15 templates/staffapp/about_change.html:5
-msgid "Change or add my details"
-msgstr "اپنی تفصیلات بدلیں یا شامل کریں"
 
 #: templates/staffapp/about.html:17
 msgid "Personal information"
@@ -14457,12 +14460,6 @@ msgstr "یہ دفتر طے کرتا ہے۔"
 #: templates/staffapp/about.html:26
 msgid "Education and experience"
 msgstr "تعلیم اور تجربہ"
-
-#: templates/staffapp/about.html:30
-msgid ""
-"A new degree, course or job? Write it under “Anything else” when you change "
-"your details."
-msgstr "نئی ڈگری، کورس یا ملازمت؟ تفصیلات بدلتے وقت \"کچھ اور\" میں لکھ دیں۔"
 
 #: templates/staffapp/about_change.html:2
 msgid "Change my details"
@@ -14508,13 +14505,13 @@ msgstr "جلدی گئے"
 msgid "No days for this month yet."
 msgstr "اس مہینے کا ابھی کوئی دن نہیں۔"
 
-#: templates/staffapp/base.html:28
+#: templates/staffapp/base.html:28 templates/staffapp/login.html:20
+msgid "Install the app on this phone"
+msgstr "یہ ایپ اس فون پر انسٹال کریں"
+
+#: templates/staffapp/base.html:38
 msgid "Staff app"
 msgstr "اسٹاف ایپ"
-
-#: templates/staffapp/base.html:33
-msgid "About"
-msgstr "تعارف"
 
 #: templates/staffapp/classes.html:6
 msgid "Class teacher of"
@@ -14536,27 +14533,27 @@ msgstr "ابھی آپ کو کوئی مضمون نہیں دیا گیا۔"
 msgid "My week"
 msgstr "میرا ہفتہ"
 
-#: templates/staffapp/home.html:11
+#: templates/staffapp/home.html:10
 msgid "My attendance today"
 msgstr "آج میری حاضری"
 
-#: templates/staffapp/home.html:16
+#: templates/staffapp/home.html:15
 msgid "No time from the machine yet today."
 msgstr "آج مشین سے ابھی کوئی وقت نہیں آیا۔"
 
-#: templates/staffapp/home.html:22
+#: templates/staffapp/home.html:21
 msgid "Attendance marked — change"
 msgstr "حاضری لگ گئی — تبدیل کریں"
 
-#: templates/staffapp/home.html:22
+#: templates/staffapp/home.html:21
 msgid "Mark today's attendance"
 msgstr "آج کی حاضری لگائیں"
 
-#: templates/staffapp/home.html:23
+#: templates/staffapp/home.html:22
 msgid "No attendance today (holiday or off day)."
 msgstr "آج حاضری نہیں (چھٹی یا آف ڈے)۔"
 
-#: templates/staffapp/home.html:27
+#: templates/staffapp/home.html:26
 msgid "My lectures today"
 msgstr "آج میرے لیکچرز"
 
@@ -14575,17 +14572,22 @@ msgstr "چھٹی کی درخواست دیں"
 
 #: templates/staffapp/leave.html:8
 #, python-format
-msgid "%(pending)s waiting for approval"
-msgstr "%(pending)s منظوری کے انتظار میں"
+msgid "%(n)s day waiting"
+msgid_plural "%(n)s days waiting"
+msgstr[0] "%(n)s دن منظوری کے انتظار میں"
+msgstr[1] "%(n)s دن منظوری کے انتظار میں"
+
+#: templates/staffapp/leave.html:9
+#, python-format
+msgid "%(n)s day taken"
+msgid_plural "%(n)s days taken"
+msgstr[0] "%(n)s دن لی گئی"
+msgstr[1] "%(n)s دن لی گئیں"
 
 #: templates/staffapp/leave.html:9
 #, python-format
 msgid "%(left)s left"
 msgstr "%(left)s باقی"
-
-#: templates/staffapp/leave.html:9
-msgid "taken"
-msgstr "لی گئیں"
 
 #: templates/staffapp/leave.html:10
 msgid "No leave types set up yet."
@@ -14627,10 +14629,6 @@ msgstr "ایپ ڈاؤن لوڈ کریں (اینڈرائیڈ)"
 msgid "After it downloads, open the file and allow the install."
 msgstr "ڈاؤن لوڈ کے بعد فائل کھولیں اور انسٹال کی اجازت دیں۔"
 
-#: templates/staffapp/login.html:20
-msgid "Install the app on this phone"
-msgstr "یہ ایپ اس فون پر انسٹال کریں"
-
 #: templates/staffapp/login.html:21
 msgid ""
 "To keep the app on your phone: open Chrome's menu (⋮) and choose “Add to "
@@ -14638,6 +14636,22 @@ msgid ""
 msgstr ""
 "ایپ فون پر رکھنے کے لیے: کروم کا مینو (⋮) کھولیں اور \"Add to Home screen\" "
 "یا \"Install app\" چنیں۔"
+
+#: templates/staffapp/password.html:6
+msgid ""
+"Choose your own password: at least 10 letters or numbers, not only numbers, "
+"and not your name."
+msgstr ""
+"اپنا پاس ورڈ رکھیں: کم از کم 10 حروف یا ہندسے، صرف ہندسے نہیں، اور اپنا نام "
+"نہیں۔"
+
+#: templates/staffapp/password.html:11
+msgid "Show passwords"
+msgstr "پاس ورڈ دکھائیں"
+
+#: templates/staffapp/password.html:12
+msgid "Save new password"
+msgstr "نیا پاس ورڈ محفوظ کریں"
 
 #: templates/staffapp/register.html:6
 msgid "already marked; you can change it"
@@ -14650,6 +14664,25 @@ msgstr "اس سیکشن میں کوئی طالب علم نہیں۔"
 #: templates/staffapp/register.html:12
 msgid "Save attendance"
 msgstr "حاضری محفوظ کریں"
+
+#~ msgid "Full name (Urdu)"
+#~ msgstr "پورا نام (اردو)"
+
+#~ msgid ""
+#~ "A new degree, course or job? Write it under “Anything else” when you "
+#~ "change your details."
+#~ msgstr ""
+#~ "نئی ڈگری، کورس یا ملازمت؟ تفصیلات بدلتے وقت \"کچھ اور\" میں لکھ دیں۔"
+
+#~ msgid "About"
+#~ msgstr "تعارف"
+
+#, python-format
+#~ msgid "%(pending)s waiting for approval"
+#~ msgstr "%(pending)s منظوری کے انتظار میں"
+
+#~ msgid "taken"
+#~ msgstr "لی گئیں"
 
 #~ msgid "Change logo (header picture)"
 #~ msgstr "لوگو بدلیں (ہیڈر کی تصویر)"

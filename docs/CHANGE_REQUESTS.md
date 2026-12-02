@@ -1318,7 +1318,7 @@ Claude's plan (to agree with the lead before building):
 - R32-3. Approving stays in the **desktop TASEMS** (principal, director, admin). The staff mobile app stays as it is
   — for every staff member's own things (lead: "staff ki app abhi rehne dein same hai").
 
-## Round 33 — staff app UI / UX (lead, 2 Dec 2026) — screenshots first, then build
+## Round 33 — staff app UI / UX (lead, 2 Dec 2026) — screenshots approved ("haan ji theek hai"); built (v38)
 
 - R33-1. **About fell to a second row** of the tab bar on the lead's phone: the tab bar keeps 4 tabs (Today,
   Attendance, Leave, Classes); a **⋮ menu** at the top right (beside "The Arqam Schools") holds **About me, Change

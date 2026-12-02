@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.63.0 — 2026-12-02 — Round 33: staff app UI / UX (installer v38)
+- **⋮ menu** at the top right (R33-1): my name and photo, About me, **Change password**, Language (English / اردو —
+  moved here from the top bar), Install app (when the phone offers it), **Sign out**. The tab bar keeps four tabs
+  (Today, Attendance, Leave, Classes), so nothing falls to a second row on small phones.
+- **Change password** (R33-2): the office gives the first password; the staff member sets their own (stays signed in
+  on that phone; "Show passwords").
+- **About me** (R33-3): a small round photo at the side with name, designation and EMP.code; each detail on one line
+  (label, value beside it); "Full name (Urdu)" removed (R33-4).
+- **Today:** small round photo with the date and name (opens About me); the lecture going on is marked **Now**, the
+  next one **Next**. **Leave:** "Casual leave — 0 days taken", "2 days waiting".
+- **No internet / TASEMS off:** a short page in English and Urdu with "Try again" instead of the browser's error.
+  Buttons show they are working after one press, so nothing is sent twice.
+
 ## 0.62.0 — 2026-12-02 — Rounds 30–32: About me in the staff app, waiting counts, install button (installer v37)
 - **About tab in the staff app** (R31): my photo, personal information (name, father's / husband's name, CNIC, date of
   birth, mobile, other phone, e-mail, addresses, last qualification), what the office sets (EMP.code, designation,
