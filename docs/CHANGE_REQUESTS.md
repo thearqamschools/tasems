@@ -1285,3 +1285,23 @@ Claude's plan (to agree with the lead before building):
 - Where: the staff member's page and Edit attendance (asked); Claude: the same picker on every page with a month box
   (Monthly sheet, My attendance, Payroll, Fees vouchers / royalty, Income & expenses, Reports, Hifz report) so they
   all work alike — to confirm with the lead.
+
+## Round 30 — "Download app" on the staff app's sign-in screen (lead, 2 Dec 2026) — noted, not built yet
+
+- R30-1. A **Download app** button low on the sign-in screen: tapping it downloads the Android app (.apk) so a staff
+  member can install it. (Claude: needs the .apk first — R25's next step. TASEMS will serve the .apk file itself from
+  `/staff-app/download/`; until it exists the button installs the app from the browser ("Add to home screen").)
+
+## Round 31 — "About me" tab: personal information, change requests, photo (lead, 2 Dec 2026) — noted, not built yet
+
+- R31-1. A fifth tab **About** in the staff app: the staff member's own personal information — name, father's /
+  husband's name, CNIC, date of birth, mobile, other phone, e-mail, present and permanent address, qualifications,
+  certificates, experience, joining date, designation, EMP.code.
+- R31-2. **Edit = a change request:** the staff member changes or adds anything (a new number, a new degree, a missing
+  detail) and sends it; it is **not** saved on the record straight away. The office sees the request in TASEMS (what
+  is now → what is asked), **approves** (then the record changes) or rejects it.
+- R31-3. **Photo:** the staff member adds or changes their own picture (from the phone camera or gallery) — also
+  through the same approval. (TASEMS has no staff photo yet: a photo field is added to the staff record and shown on
+  the staff member's page.)
+- To confirm with the lead: who approves (principal / director / admin with the staff-records right, as for other
+  staff edits); fields the staff member may not change (e.g. designation, joining date, EMP.code — shown, not editable).
