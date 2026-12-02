@@ -1,11 +1,10 @@
 {% extends "staffapp/base.html" %}{% load i18n %}
 {% block title %}{% trans "Today" %}{% endblock %}
 {% block content %}
-<section class="sa-hello">
-  <p class="muted small">{{ today|date:"l, j F Y" }}</p>
-  <h1>{{ e.full_name }}</h1>
-  <p class="muted">{{ e.designation }}</p>
-</section>
+<a class="sa-hello" href="{% url 'staffapp:about' %}">
+  {% include "staffapp/_avatar.html" with size="md" %}
+  <span><span class="muted small">{{ today|date:"l, j F Y" }}</span><strong>{{ e.full_name }}</strong><span class="muted small">{{ e.designation }}</span></span>
+</a>
 
 <section class="card sa-card">
   <h2>{% trans "My attendance today" %}</h2>
@@ -25,9 +24,10 @@
 
 <section class="card sa-card">
   <h2>{% trans "My lectures today" %}</h2>
-  {% if lectures %}<ol class="sa-list">{% for l in lectures %}<li>
+  {% if lectures %}<ol class="sa-list">{% for l in lectures %}<li{% if l.now %} class="sa-now"{% elif l.next %} class="sa-next"{% endif %}>
     <span class="sa-time">{{ l.from|time:"h:i" }}–{{ l.to|time:"h:i" }}</span>
     <span><strong>{{ l.subject.name }}</strong><br><span class="muted small">{{ l.section.class_level }} · {{ l.section.name }}</span></span>
+    {% if l.now %}<span class="sa-pill now">{% trans "Now" %}</span>{% elif l.next %}<span class="sa-pill">{% trans "Next" %}</span>{% endif %}
   </li>{% endfor %}</ol>
   {% else %}<p class="muted">{% trans "No lectures on the timetable for you today." %}</p>{% endif %}
 </section>
@@ -37,5 +37,4 @@
   {% include "staffapp/_bonus.html" %}
 </section>
 
-<form method="post" action="{% url 'staffapp:logout' %}" class="sa-signout">{% csrf_token %}<button class="button quiet sm" type="submit">{% trans "Sign out" %}</button></form>
 {% endblock %}

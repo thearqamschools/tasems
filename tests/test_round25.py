@@ -185,7 +185,7 @@ def test_about_me_change_request_with_photo_approved_by_the_office(app, client, 
 
     sign_in(client)
     about = client.get("/staff-app/about/").content.decode()
-    assert "Sana Teacher" in about and "Personal information" in about and "(T1)" in about
+    assert "Sana Teacher" in about and "Personal information" in about and "EMP.code T1" in about
     buffer = _io.BytesIO()
     Image.new("RGB", (1200, 900), (200, 120, 80)).save(buffer, "PNG")
     photo = SimpleUploadedFile("me.png", buffer.getvalue(), content_type="image/png")
@@ -239,3 +239,21 @@ def test_download_button_on_the_sign_in_screen(client, settings, tmp_path):
     assert "Download app (Android)" in page
     got = client.get("/staff-app/download/")
     assert got.status_code == 200 and got["Content-Type"] == "application/vnd.android.package-archive"
+
+
+def test_app_menu_change_password_and_no_urdu_name(app, client):
+    """R33: ⋮ menu (About me, Change password, Language, Sign out); the staff member sets their own password; no
+    "Full name (Urdu)" for staff."""
+    sign_in(client)
+    home = client.get("/staff-app/").content.decode()
+    assert "Change password" in home and "Sign out" in home and "About me" in home and "sa-menu" in home
+    assert "Full name (Urdu)" not in client.get("/staff-app/about/change/").content.decode()
+    bad = client.post("/staff-app/password/", {"old_password": PASSWORD, "new_password1": "short",
+                                               "new_password2": "short"})  # fmt: skip
+    assert "too short" in bad.content.decode()
+    client.post("/staff-app/password/", {"old_password": PASSWORD, "new_password1": "Sana-own-pass-2026",
+                                         "new_password2": "Sana-own-pass-2026"})  # fmt: skip
+    assert client.get("/staff-app/").status_code == 200  # still signed in on this phone
+    client.post("/staff-app/sign-out/")
+    assert "Sana Teacher" in sign_in(client, password="Sana-own-pass-2026").content.decode()
+    assert client.get("/staff-app/offline/").status_code == 200

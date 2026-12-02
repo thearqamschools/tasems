@@ -1,25 +1,25 @@
 {% extends "staffapp/base.html" %}{% load i18n tasems_tags %}
 {% block title %}{% trans "About me" %}{% endblock %}
 {% block content %}
-<section class="sa-me">
-  {% if e.photo %}<img class="sa-photo" src="{% url 'staffapp:photo' %}?v={{ e.updated_at|date:'U' }}" alt="">{% else %}<span class="sa-photo sa-photo-empty" aria-hidden="true">{{ e.full_name|slice:":1" }}</span>{% endif %}
-  <div><h1>{{ e.full_name }}</h1><p class="muted">({{ e.code }}) · {{ e.designation }}</p></div>
+<section class="card sa-card sa-profile">
+  {% include "staffapp/_avatar.html" with size="lg" %}
+  <div class="sa-profile-text"><h1>{{ e.full_name }}</h1><p>{{ e.designation }}</p><p class="muted small">{% trans "EMP.code" %} {{ e.code }}</p></div>
+  <a class="sa-icon-btn" href="{% url 'staffapp:about_change' %}" aria-label="{% trans 'Change or add my details' %}">{% icon "notebook-pen" %}</a>
 </section>
 {% if asked and asked.status == "pending" %}<section class="card sa-card sa-asked">
   <h2>{% trans "Change request waiting for approval" %}</h2>
-  <ul class="sa-list plain">{% for label, was, now in asked_labels %}<li><span><strong>{{ label }}</strong><br><span class="muted small">{{ was|default:"—" }} → </span><span class="small">{{ now|default:"—" }}</span></span></li>{% endfor %}
-  {% if asked.photo %}<li><span><strong>{% trans "New photo" %}</strong></span></li>{% endif %}
-  {% if asked.other %}<li><span><strong>{% trans "Anything else" %}</strong><br><span class="small">{{ asked.other|linebreaksbr }}</span></span></li>{% endif %}</ul>
+  <ul class="sa-rows">{% for label, was, now in asked_labels %}<li><span>{{ label }}</span><span><s class="muted">{{ was|default:"—" }}</s><br>{{ now|default:"—" }}</span></li>{% endfor %}
+  {% if asked.photo %}<li><span>{% trans "New photo" %}</span><span>✓</span></li>{% endif %}
+  {% if asked.other %}<li><span>{% trans "Anything else" %}</span><span>{{ asked.other|linebreaksbr }}</span></li>{% endif %}</ul>
   <form method="post" action="{% url 'staffapp:about_withdraw' %}" onsubmit="return confirm(this.dataset.ask)" data-ask="{% trans 'Your change request will be withdrawn.' %}">{% csrf_token %}<button class="button quiet sm" type="submit">{% trans "Withdraw" %}</button></form>
 </section>{% elif asked and asked.status == "rejected" %}<div class="callout attention">{% blocktrans with d=asked.decided_at|date:"d M Y" %}Your last change request was not approved ({{ d }}).{% endblocktrans %}{% if asked.note %} {{ asked.note }}{% endif %}</div>{% endif %}
-<a class="button sa-wide sa-apply" href="{% url 'staffapp:about_change' %}">{% icon "notebook-pen" %}{% trans "Change or add my details" %}</a>
 <section class="card sa-card">
   <h2>{% trans "Personal information" %}</h2>
-  <dl class="sa-dl">{% for label, value in rows %}<div><dt>{{ label }}</dt><dd>{% if value %}{{ value }}{% else %}<span class="muted">—</span>{% endif %}</dd></div>{% endfor %}</dl>
+  <ul class="sa-rows">{% for label, value in rows %}<li><span>{{ label }}</span><span>{% if value %}{{ value }}{% else %}<span class="muted">—</span>{% endif %}</span></li>{% endfor %}</ul>
 </section>
 <section class="card sa-card">
   <h2>{% trans "At school" %}</h2>
-  <dl class="sa-dl">{% for label, value in fixed %}<div><dt>{{ label }}</dt><dd>{{ value|default:"—" }}</dd></div>{% endfor %}</dl>
+  <ul class="sa-rows">{% for label, value in fixed %}<li><span>{{ label }}</span><span>{{ value|default:"—" }}</span></li>{% endfor %}</ul>
   <p class="small muted">{% trans "These are set by the office." %}</p>
 </section>
 {% if qualifications or certificates or experiences %}<section class="card sa-card">
@@ -27,7 +27,6 @@
   <ul class="sa-list plain">{% for q in qualifications %}<li><span><strong>{{ q.degree|default:q.get_level_display }}</strong><br><span class="muted small">{{ q.institute|default:"" }} {{ q.year|default:"" }}</span></span></li>{% endfor %}
   {% for c in certificates %}<li><span><strong>{{ c.name }}</strong><br><span class="muted small">{{ c.institute|default:"" }} {{ c.year|default:"" }}</span></span></li>{% endfor %}
   {% for x in experiences %}<li><span><strong>{{ x.organisation }}</strong><br><span class="muted small">{{ x.designation|default:"" }}</span></span></li>{% endfor %}</ul>
-  <p class="small muted">{% trans "A new degree, course or job? Write it under “Anything else” when you change your details." %}</p>
 </section>{% endif %}
-<form method="post" action="{% url 'staffapp:logout' %}" class="sa-signout">{% csrf_token %}<button class="button quiet sm" type="submit">{% trans "Sign out" %}</button></form>
+<a class="button sa-wide" href="{% url 'staffapp:about_change' %}">{% icon "notebook-pen" %}{% trans "Change or add my details" %}</a>
 {% endblock %}

@@ -20,7 +20,6 @@ from .models import Employee, ProfileChange
 # (field, label, kind) — the details a staff member may ask to change.
 EDITABLE = [
     ("full_name", _("Full name"), "text"),
-    ("full_name_ur", _("Full name (Urdu)"), "text"),
     ("father_name", _("Father's name"), "text"),
     ("husband_name", _("Husband's name"), "text"),
     ("cnic", _("CNIC"), "cnic"),

@@ -1053,3 +1053,69 @@ details.callout > summary { margin-block-end: var(--space-2); font-weight: 600; 
 .waiting-strip { display: grid; gap: var(--space-2); margin-block-end: var(--space-3); }
 .callout.waiting { display: flex; align-items: center; gap: var(--space-2); text-decoration: none; color: inherit; font-weight: 600; }
 .callout.waiting .waiting-go { margin-inline-start: auto; color: var(--primary, #3e4095); }
+/* R33: staff app UI/UX — header with a ⋮ menu, four tabs, small round photos, label : value rows */
+.staff-app .sa-tabs { grid-template-columns: repeat(4, 1fr) !important; }
+.staff-app .sa-tabs a { font-size: 0.75rem !important; min-block-size: 3.6rem; justify-content: center; }
+.sa-top { position: sticky; inset-block-start: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between;
+  gap: 0.6rem; padding: 0.55rem 0.9rem; background: var(--primary, #3e4095); color: #fff; border-block-end: 3px solid #e5383b; }
+.sa-brand { display: flex; align-items: center; gap: 0.6rem; color: #fff; text-decoration: none; min-inline-size: 0; }
+.sa-brand img { border-radius: 50%; background: #fff; flex: none; }
+.sa-brand span { display: flex; flex-direction: column; font-weight: 700; font-size: 1.02rem; line-height: 1.2; white-space: nowrap; }
+.sa-brand small { font-weight: 500; font-size: 0.78rem; opacity: 0.85; }
+.sa-lang-plain button { background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, 0.55); border-radius: 0.5rem;
+  padding: 0.35rem 0.7rem; font: inherit; }
+.sa-menu { position: relative; }
+.sa-menu summary { list-style: none; display: grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; border-radius: 50%;
+  cursor: pointer; fill: #fff; }
+.sa-menu summary::-webkit-details-marker { display: none; }
+.sa-menu summary:hover, .sa-menu[open] summary { background: rgba(255, 255, 255, 0.15); }
+.sa-menu-panel { position: absolute; inset-inline-end: 0; inset-block-start: calc(100% + 0.35rem); inline-size: min(17.5rem, calc(100vw - 1.5rem));
+  background: var(--surface, #fff); color: var(--ink, #14182b); border-radius: 0.9rem; box-shadow: 0 16px 40px rgba(20, 24, 43, 0.25);
+  padding: 0.4rem; display: grid; gap: 0.1rem; }
+.sa-menu-panel a, .sa-menu-panel > button, .sa-menu-panel form > button.sa-menu-out, .sa-menu-lang {
+  display: flex; align-items: center; gap: 0.7rem; inline-size: 100%; padding: 0.7rem 0.75rem; border: 0; border-radius: 0.6rem;
+  background: transparent; color: inherit; text-decoration: none; font: inherit; font-size: 0.95rem; text-align: start; cursor: pointer; }
+.sa-menu-panel a:hover, .sa-menu-panel > button:hover, .sa-menu-out:hover { background: var(--surface-sunk, #f4f5fa); }
+.sa-menu-panel svg.icon { inline-size: 1.2rem; block-size: 1.2rem; color: var(--primary, #3e4095); flex: none; }
+.sa-menu-me { border-block-end: 1px solid var(--line); border-radius: 0.6rem 0.6rem 0 0 !important; margin-block-end: 0.2rem; }
+.sa-menu-me span { display: flex; flex-direction: column; min-inline-size: 0; }
+.sa-menu-me small { color: var(--ink-muted, #5b6078); }
+.sa-menu-lang { cursor: default; }
+.sa-seg { margin-inline-start: auto; display: inline-flex; border: 1px solid var(--line); border-radius: 0.5rem; overflow: hidden; }
+.sa-seg button { border: 0; background: transparent; padding: 0.3rem 0.6rem; font: inherit; font-size: 0.85rem; cursor: pointer; }
+.sa-seg button[aria-pressed="true"] { background: var(--primary, #3e4095); color: #fff; }
+.sa-menu-out { color: #b3261e !important; border-block-start: 1px solid var(--line) !important; border-radius: 0 0 0.6rem 0.6rem !important; }
+.sa-menu-out svg.icon { color: #b3261e !important; }
+.sa-avatar { inline-size: 3rem; block-size: 3rem; border-radius: 50%; object-fit: cover; flex: none; display: inline-grid; place-items: center;
+  background: var(--primary-soft, #e8e9f6); color: var(--primary, #3e4095); font-weight: 700; font-size: 1.2rem;
+  box-shadow: 0 0 0 2px #fff, 0 1px 6px rgba(20, 24, 43, 0.18); }
+.sa-avatar.sm { inline-size: 2.4rem; block-size: 2.4rem; font-size: 1rem; }
+.sa-avatar.md { inline-size: 3.2rem; block-size: 3.2rem; }
+.sa-avatar.lg { inline-size: 4.2rem; block-size: 4.2rem; font-size: 1.6rem; }
+.sa-hello { display: flex; align-items: center; gap: 0.8rem; margin-block: 0.3rem 0.9rem; color: inherit; text-decoration: none; }
+.sa-hello > span:last-child { display: flex; flex-direction: column; min-inline-size: 0; }
+.sa-hello strong { font-size: 1.2rem; line-height: 1.25; }
+.sa-profile { display: flex; align-items: center; gap: 0.9rem; }
+.sa-profile-text { flex: 1; min-inline-size: 0; }
+.sa-profile-text h1 { font-size: 1.15rem; margin: 0; line-height: 1.25; }
+.sa-profile-text p { margin: 0.1rem 0 0; }
+.sa-icon-btn { display: grid; place-items: center; inline-size: 2.6rem; block-size: 2.6rem; border-radius: 50%; border: 1px solid var(--line);
+  color: var(--primary, #3e4095); flex: none; }
+.sa-icon-btn svg { inline-size: 1.15rem; block-size: 1.15rem; }
+.sa-rows { list-style: none; margin: 0; padding: 0; }
+.sa-rows li { display: flex; align-items: baseline; justify-content: space-between; gap: 0.8rem; padding: 0.6rem 0; border-block-start: 1px solid var(--line); }
+.sa-rows li:first-child { border-block-start: 0; padding-block-start: 0.15rem; }
+.sa-rows li > span:first-child { color: var(--ink-muted, #5b6078); font-size: 0.88rem; flex: none; max-inline-size: 45%; }
+.sa-rows li > span:last-child { font-weight: 600; text-align: end; overflow-wrap: anywhere; min-inline-size: 0; }
+.sa-show { display: flex; align-items: center; gap: 0.5rem; margin-block: 0.2rem 0.9rem; font-size: 0.9rem; }
+.staff-app .button.busy { opacity: 0.7; }
+.staff-app .parent-main.sa-main { padding-block-start: 0.8rem; }
+@media (max-width: 22rem) { .sa-brand span { font-size: 0.92rem; } .staff-app .sa-tabs a { font-size: 0.7rem !important; } }
+.sa-show input { inline-size: 1.2rem !important; min-block-size: 0 !important; block-size: 1.2rem; flex: none; }
+.sa-leave-rows li > span:first-child { max-inline-size: 60%; color: inherit; font-size: 1rem; }
+.sa-leave-rows li > span:first-child .small { color: #8a5a00; }
+.sa-ink { color: var(--ink, #14182b); }
+.sa-pill { margin-inline-start: auto; flex: none; padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
+  background: var(--primary-soft, #e8e9f6); color: var(--primary, #3e4095); }
+.sa-pill.now { background: #1f7a3d; color: #fff; }
+.sa-list li.sa-now { background: #eef8f1; margin-inline: -0.6rem; padding-inline: 0.6rem; border-radius: 0.6rem; }

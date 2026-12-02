@@ -14,12 +14,22 @@
 </head>
 <body class="parent staff-app">
 {% if DEMO_MODE %}<div class="demo-banner" role="note">{% trans "DEMO — fictional data for testing. Do not enter real student information." %}</div>{% endif %}
-  <header class="topbar">
-    <a class="school" href="{% url 'staffapp:home' %}"><img src="{% static 'img/arqam-logo-192.png' %}" alt="" width="32" height="32"><span>{% trans "The Arqam Schools" %}<small>{% trans "Staff" %}</small></span></a>
-    <form method="post" action="{% url 'set_language' %}">{% csrf_token %}
-      <input type="hidden" name="next" value="{{ request.get_full_path }}">
-      {% if LANG == "ur" %}<button name="language" value="en">English</button>{% else %}<button name="language" value="ur" class="ur">اردو</button>{% endif %}
-    </form>
+  <header class="sa-top">
+    <a class="sa-brand" href="{% url 'staffapp:home' %}"><img src="{% static 'img/arqam-logo-192.png' %}" alt="" width="34" height="34"><span>{% trans "The Arqam Schools" %}<small>{% trans "Staff" %}</small></span></a>
+    {% if e %}<details class="sa-menu">
+      <summary aria-label="{% trans 'Menu' %}"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></summary>
+      <div class="sa-menu-panel" role="menu">
+        <a class="sa-menu-me" href="{% url 'staffapp:about' %}" role="menuitem">{% include "staffapp/_avatar.html" with size="sm" %}<span><strong>{{ e.full_name }}</strong><small>{{ e.designation }}</small></span></a>
+        <a href="{% url 'staffapp:about' %}" role="menuitem">{% icon "user" %}{% trans "About me" %}</a>
+        <a href="{% url 'staffapp:password' %}" role="menuitem">{% icon "settings" %}{% trans "Change password" %}</a>
+        <form method="post" action="{% url 'set_language' %}" class="sa-menu-lang">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+          {% icon "languages" %}<span>{% trans "Language" %}</span>
+          <span class="sa-seg"><button name="language" value="en"{% if LANG == "en" %} aria-pressed="true"{% endif %}>English</button><button name="language" value="ur" class="ur"{% if LANG == "ur" %} aria-pressed="true"{% endif %}>اردو</button></span></form>
+        <button type="button" class="sa-menu-install" id="sa-install-menu" hidden>{% icon "download" %}{% trans "Install the app on this phone" %}</button>
+        <form method="post" action="{% url 'staffapp:logout' %}">{% csrf_token %}<button class="sa-menu-out" type="submit" role="menuitem">{% icon "log-out" %}{% trans "Sign out" %}</button></form>
+      </div>
+    </details>{% else %}<form method="post" action="{% url 'set_language' %}" class="sa-lang-plain">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+      {% if LANG == "ur" %}<button name="language" value="en">English</button>{% else %}<button name="language" value="ur" class="ur">اردو</button>{% endif %}</form>{% endif %}
   </header>
   <main class="parent-main sa-main">
     {% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
@@ -30,7 +40,26 @@
     <a href="{% url 'staffapp:attendance' %}"{% if tab == "attendance" %} aria-current="page"{% endif %}>{% icon "clock" %}<span>{% trans "Attendance" %}</span></a>
     <a href="{% url 'staffapp:leave' %}"{% if tab == "leave" %} aria-current="page"{% endif %}>{% icon "calendar-check" %}<span>{% trans "Leave" %}</span></a>
     <a href="{% url 'staffapp:classes' %}"{% if tab == "classes" %} aria-current="page"{% endif %}>{% icon "graduation-cap" %}<span>{% trans "Classes" %}</span></a>
-    <a href="{% url 'staffapp:about' %}"{% if tab == "about" %} aria-current="page"{% endif %}>{% icon "user" %}<span>{% trans "About" %}</span></a>
   </nav>{% endif %}
+  <script>
+    (function () {
+      // A form shows it is working after the first press, so nothing is sent twice on a slow connection.
+      document.addEventListener("submit", function (e) {
+        var b = e.target.querySelector("button[type=submit]:not([name]), button:not([type]):not([name])");
+        if (b && !e.defaultPrevented) { setTimeout(function () { b.disabled = true; b.classList.add("busy"); }, 0); }
+      });
+      // The ⋮ menu closes on a tap outside it.
+      document.addEventListener("click", function (e) {
+        var m = document.querySelector(".sa-menu[open]");
+        if (m && !m.contains(e.target)) m.removeAttribute("open");
+      });
+      // Install from the browser, when the phone offers it.
+      var later = null, buttons = [document.getElementById("sa-install"), document.getElementById("sa-install-menu")];
+      window.addEventListener("beforeinstallprompt", function (e) {
+        e.preventDefault(); later = e; buttons.forEach(function (b) { if (b) b.hidden = false; });
+      });
+      buttons.forEach(function (b) { if (b) b.addEventListener("click", function () { if (later) { later.prompt(); later = null; } }); });
+    })();
+  </script>
 </body>
 </html>

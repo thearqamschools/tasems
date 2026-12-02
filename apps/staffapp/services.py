@@ -153,6 +153,17 @@ def lectures_on(employee, day):
     return sorted(out, key=lambda x: (x["from"], x["section"].name))
 
 
+def mark_now(lectures, now=None):
+    """Today's lectures with "now" on the one going on and "next" on the one after (R33)."""
+    now = now or timezone.localtime().time()
+    found_next = False
+    for item in lectures:
+        item["now"] = item["from"] <= now < item["to"]
+        item["next"] = not item["now"] and not found_next and item["from"] > now
+        found_next = found_next or item["next"]
+    return lectures
+
+
 def week(employee):
     """[(day name, [lectures])] for the days with at least one lecture."""
     from apps.academics import timetable as T

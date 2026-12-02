@@ -4,9 +4,9 @@
 <h1 class="sa-h1">{% trans "My leave this session" %}</h1>
 <a class="button sa-wide sa-apply" href="{% url 'staffapp:leave_apply' %}">{% icon "calendar-check" %}{% trans "Apply for leave" %}</a>
 <section class="card sa-card">
-  {% if balance %}<ul class="sa-leave">{% for t, allowed, used, pending, left in balance %}<li>
-    <span><strong>{{ t.name }}</strong>{% if pending %}<br><span class="muted small">{% blocktrans %}{{ pending }} waiting for approval{% endblocktrans %}</span>{% endif %}</span>
-    <span class="sa-num"><strong>{{ used }}</strong>{% if allowed is not None %}<span class="muted"> / {{ allowed }}</span>{% endif %}<br><span class="muted small">{% if left is not None %}{% blocktrans %}{{ left }} left{% endblocktrans %}{% else %}{% trans "taken" %}{% endif %}</span></span>
+  {% if balance %}<ul class="sa-rows sa-leave-rows">{% for t, allowed, used, pending, left in balance %}<li>
+    <span><strong class="sa-ink">{{ t.name }}</strong>{% if pending %}<br><span class="small">{% blocktrans count n=pending %}{{ n }} day waiting{% plural %}{{ n }} days waiting{% endblocktrans %}</span>{% endif %}</span>
+    <span>{% blocktrans count n=used %}{{ n }} day taken{% plural %}{{ n }} days taken{% endblocktrans %}{% if left is not None %}<br><span class="muted small">{% blocktrans %}{{ left }} left{% endblocktrans %}</span>{% endif %}</span>
   </li>{% endfor %}</ul>{% else %}<p class="muted">{% trans "No leave types set up yet." %}</p>{% endif %}
 </section>
 <h2 class="sa-h2">{% trans "My leave requests" %}</h2>

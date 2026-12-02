@@ -20,13 +20,5 @@
     {% else %}<button class="button secondary sa-wide" type="button" id="sa-install" hidden>{% icon "download" %}{% trans "Install the app on this phone" %}</button>
     <p class="small muted" id="sa-install-help">{% trans "To keep the app on your phone: open Chrome's menu (⋮) and choose “Add to Home screen” or “Install app”." %}</p>{% endif %}
   </div>
-  <script>
-    (function () {
-      var button = document.getElementById("sa-install"), later = null;
-      if (!button) return;
-      window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); later = e; button.hidden = false; });
-      button.addEventListener("click", function () { if (later) { later.prompt(); later = null; button.hidden = true; } });
-    })();
-  </script>
 </section>
 {% endblock %}

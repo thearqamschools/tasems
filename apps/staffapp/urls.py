@@ -17,8 +17,10 @@ urlpatterns = [
     path("about/change/", views.about_change, name="about_change"),
     path("about/withdraw/", views.about_withdraw, name="about_withdraw"),
     path("photo/", views.my_photo, name="photo"),
+    path("password/", views.password, name="password"),
     path("download/", views.download, name="download"),
     path("register/<int:section_id>/", views.register, name="register"),
     path("manifest.webmanifest", views.manifest, name="manifest"),
     path("sw.js", views.service_worker, name="sw"),
+    path("offline/", views.offline, name="offline"),
 ]

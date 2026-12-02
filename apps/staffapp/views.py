@@ -97,7 +97,7 @@ def home(request):
             "e": e,
             "today": today,
             "me_today": StaffDay.objects.filter(employee=e, date=today).first(),
-            "lectures": S.lectures_on(e, today),
+            "lectures": S.mark_now(S.lectures_on(e, today)),
             "sections": [(s, s.id in taken, S.may_mark(e, request.user, s, today)) for s in sections],
             "bonus": S.bonus_status(e, today),
         },
@@ -323,6 +323,24 @@ def about_withdraw(request):
 
 
 @staff_only
+def password(request):
+    """R33-2: the office gives the first password; the staff member sets their own here. Stays signed in."""
+    from django.contrib.auth import update_session_auth_hash
+    from django.contrib.auth.forms import PasswordChangeForm
+
+    form = PasswordChangeForm(request.user, request.POST or None)
+    for field in form.fields.values():
+        field.widget.attrs.update({"autocomplete": "new-password"})
+    form.fields["old_password"].widget.attrs["autocomplete"] = "current-password"
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        update_session_auth_hash(request, form.user)  # this phone stays signed in; others must sign in again
+        messages.success(request, _("Your password is changed."))
+        return redirect("staffapp:home")
+    return render(request, "staffapp/password.html", {"tab": "", "e": request.employee, "form": form})
+
+
+@staff_only
 def my_photo(request):
     from django.http import FileResponse
 
@@ -371,3 +389,8 @@ def service_worker(request):
     response = HttpResponse(body, content_type="application/javascript")
     response["Cache-Control"] = "no-cache"
     return response
+
+
+def offline(request):
+    """Shown by the app when TASEMS cannot be reached (kept on the phone by the service worker, R33)."""
+    return render(request, "staffapp/offline.html")
