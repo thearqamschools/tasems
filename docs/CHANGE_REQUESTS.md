@@ -1317,3 +1317,16 @@ Claude's plan (to agree with the lead before building):
   the page is opened or refreshed (no outside notification service; TASEMS sends no SMS / e-mail).
 - R32-3. Approving stays in the **desktop TASEMS** (principal, director, admin). The staff mobile app stays as it is
   — for every staff member's own things (lead: "staff ki app abhi rehne dein same hai").
+
+## Round 33 — staff app UI / UX (lead, 2 Dec 2026) — screenshots first, then build
+
+- R33-1. **About fell to a second row** of the tab bar on the lead's phone: the tab bar keeps 4 tabs (Today,
+  Attendance, Leave, Classes); a **⋮ menu** at the top right (beside "The Arqam Schools") holds **About me, Change
+  password, Language (English / اردو — moved there from the top bar), Install app, Sign out**.
+- R33-2. **Change password:** the office gives the first password; the staff member sets their own from ⋮ → Change
+  password.
+- R33-3. **About:** the photo small and round at one side (like Facebook), name / code / designation beside it;
+  each detail on one line — label on the left, value beside it (not under it); neater cards.
+- R33-4. **"Full name (Urdu)" removed** from the staff app and from staff details (not needed for staff).
+- R33-5. Claude to look at every page as a mobile-app developer and propose further improvements; screenshots to the
+  lead before building.
