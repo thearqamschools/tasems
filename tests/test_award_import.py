@@ -61,3 +61,15 @@ def test_quarter_marks_on_the_marks_page():
     assert parse_marks("20.75", 25) == D("20.75") and parse_marks("20.25", 25) == D("20.25")
     with pytest.raises(ValueError):
         parse_marks("20.3", 25)
+
+
+def test_comp_code_decides_even_when_the_name_differs(exam_setup, login_as):  # noqa: F811
+    """Lead, 2 Dec 2026: "computer code se tally karna hai" — the name on the list may differ."""
+    exam, (a, _b) = exam_setup["exam"], exam_setup["kids"]
+    office = login_as(exam_setup["principal"])
+    url = f"/exams/{exam.id}/import-award-lists/"
+    rows = [["Four", "Jasmine", a.admission_no, "Totally Different Name", "English", 30]]  # wrong section and name
+    page = office.post(url, {"step": "check", "file": _xlsx(rows)}).content.decode()
+    assert "1 marks ready" in page and "matched by code" in page
+    office.post(url, {"step": "save", "token": office.session["award_import"]["token"]})
+    assert Mark.objects.get(student=a).obtained == D("30")

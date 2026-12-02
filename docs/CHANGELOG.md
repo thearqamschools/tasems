@@ -4,6 +4,10 @@
 - The lead's video showed v38's staff app with the old stylesheet (a full-screen photo, no blue header, the ⋮ menu as
   plain text): the phone (and Cloudflare) kept the stylesheet of an earlier version, which had the same address. The
   stylesheet and script links now carry a version of the files (`tasems.css?v=…`), so every new version is fetched.
+  The photo stays small and the page never scrolls sideways even without the stylesheet.
+- **Import award lists: the Comp. Code decides** (lead: "computer code se tally karna hai; naam change ho sakta
+  hai"): a code found in TASEMS is used whatever the name on the list and wherever the student is enrolled this
+  session (a note says so); the name is used only when there is no code or the code is not in TASEMS.
 
 ## 0.64.0 — 2026-12-02 — Import award lists of many sections; quarter marks (installer v39)
 - **Results → Import award lists (Excel)** (lead, 2 Dec 2026: Pre-School Periodic Assessment – II, "direct upload"):

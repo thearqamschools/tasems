@@ -1119,3 +1119,5 @@ details.callout > summary { margin-block-end: var(--space-2); font-weight: 600; 
   background: var(--primary-soft, #e8e9f6); color: var(--primary, #3e4095); }
 .sa-pill.now { background: #1f7a3d; color: #fff; }
 .sa-list li.sa-now { background: #eef8f1; margin-inline: -0.6rem; padding-inline: 0.6rem; border-radius: 0.6rem; }
+html:has(body.staff-app), body.staff-app { overflow-x: hidden; max-inline-size: 100vw; }
+body.staff-app img { max-inline-size: 100%; }

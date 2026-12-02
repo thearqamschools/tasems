@@ -1,1 +1,1 @@
-{% if e.photo %}<img class="sa-avatar {{ size }}" src="{% url 'staffapp:photo' %}?v={{ e.updated_at|date:'U' }}" alt="">{% else %}<span class="sa-avatar {{ size }} empty" aria-hidden="true">{{ e.full_name|slice:":1"|upper }}</span>{% endif %}
+{% if e.photo %}<img class="sa-avatar {{ size }}" width="48" height="48" style="width:3rem;height:3rem;border-radius:50%;object-fit:cover" src="{% url 'staffapp:photo' %}?v={{ e.updated_at|date:'U' }}" alt="">{% else %}<span class="sa-avatar {{ size }} empty" aria-hidden="true">{{ e.full_name|slice:":1"|upper }}</span>{% endif %}

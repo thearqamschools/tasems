@@ -104,6 +104,15 @@ def check(content, exam, branch, session):
     sections = {}
     for s in Section.objects.filter(branch=branch, session=session, is_active=True).select_related("class_level"):
         sections[(s.class_level_id, key(s.name))] = s
+    # The Comp. Code decides the student (lead, 2 Dec 2026: "computer code se tally karna hai; naam change ho sakta
+    # hai"): every student enrolled this session in this branch, by code.
+    from apps.people.models import Enrolment, Student
+
+    by_code = {}
+    for e in Enrolment.objects.filter(
+        section__branch=branch, session=session, section__is_active=True, student__status=Student.Status.ACTIVE
+    ).select_related("student", "section__class_level"):
+        by_code.setdefault(str(e.student.admission_no).strip().upper(), e)
     rosters, papers = {}, {}
     for n, row in rows:
         cls, sec, code, name, subject, marks = (list(row) + [None] * 6)[:6]
@@ -111,37 +120,41 @@ def check(content, exam, branch, session):
             continue
         result.rows += 1
         where = f"{cls} {sec}".strip()
-        level = levels.get(class_key(cls))
-        section = sections.get((level.id, key(sec))) if level else None
-        if section is None:
-            result.problems.append((n, f"{where}: no such class and section this session."))
-            continue
-        if section.id not in rosters:
-            rosters[section.id] = services.roster(section)
-            papers[section.id] = grid.papers_for(exam, section)
-        roster = rosters[section.id]
         code_text = str(code or "").strip()
         if isinstance(code, float) and code.is_integer():
             code_text = str(int(code))
-        by_code = [e for e in roster if str(e.student.admission_no).strip().upper() == code_text.upper()]
-        enrolment = None
-        if by_code and same_name(by_code[0].student.full_name, name):
-            enrolment = by_code[0]
+        level = levels.get(class_key(cls))
+        listed = sections.get((level.id, key(sec))) if level else None
+        enrolment = by_code.get(code_text.upper()) if code_text else None
+        if enrolment is not None:
+            section = enrolment.section
+            if listed is not None and section.id != listed.id:
+                result.notes.append((n, f"{where}: {code_text} {name} is in {section.class_level} {section.name} in "
+                                        f"TASEMS; marks go there."))  # fmt: skip
+            elif not same_name(enrolment.student.full_name, name):
+                result.notes.append((n, f"{where}: {code_text} — “{name}” on the list, "
+                                        f"“{enrolment.student.full_name}” in TASEMS (matched by code)."))  # fmt: skip
         else:
-            by_name = [e for e in roster if same_name(e.student.full_name, name)]
+            if listed is None:
+                result.problems.append((n, f"{where}: {code_text or '(no code)'} {name} — code not in TASEMS and "
+                                           "no such class and section to look for the name."))  # fmt: skip
+                continue
+            section = listed
+            if section.id not in rosters:
+                rosters[section.id] = services.roster(section)
+            by_name = [e for e in rosters[section.id] if same_name(e.student.full_name, name)]
             exact = [e for e in by_name if key(e.student.full_name) == key(name)]
             pick = exact if len(exact) == 1 else by_name
-            if len(pick) == 1:
-                enrolment = pick[0]
-                if code_text and code_text != str(enrolment.student.admission_no):
-                    found = f"{enrolment.student.admission_no} {enrolment.student.full_name}"
-                    result.notes.append(
-                        (n, f"{where}: {name} — code {code_text} on the list, matched by name to {found}.")
-                    )
-        if enrolment is None:
-            why = "code and name do not match one student" if by_code else "not found in this section"
-            result.problems.append((n, f"{where}: {code_text or '(no code)'} {name} — {why}."))
-            continue
+            if len(pick) != 1:
+                why = "code not found in TASEMS" if code_text else "no code"
+                result.problems.append((n, f"{where}: {code_text or '(no code)'} {name} — {why}, and the name does "
+                                           "not match one student of the section."))  # fmt: skip
+                continue
+            enrolment = pick[0]
+            found = f"{enrolment.student.admission_no} {enrolment.student.full_name}"
+            result.notes.append((n, f"{where}: {code_text or '(no code)'} {name} — matched by name to {found}."))
+        if section.id not in papers:
+            papers[section.id] = grid.papers_for(exam, section)
         group = subject_group(subject)
         matches = [p for p in papers[section.id]
                    if subject_group(p.subject.name) & group or subject_group(p.subject.short) & group
@@ -151,11 +164,8 @@ def check(content, exam, branch, session):
             result.problems.append((n, f"{where}: subject “{subject}” — {why} in {exam.get_kind_display()}."))
             continue
         paper = matches[0]
-        raw = (
-            ""
-            if marks is None
-            else (str(int(marks)) if isinstance(marks, float) and marks.is_integer() else str(marks))
-        )
+        whole = isinstance(marks, float) and marks.is_integer()
+        raw = "" if marks is None else (str(int(marks)) if whole else str(marks))
         try:
             parsed = grid.parse_cell(raw, paper.total_marks)
         except ValueError as exc:
