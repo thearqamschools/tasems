@@ -583,6 +583,7 @@ def report(request, exam_id):
         if fmt == "xlsx":
             return _report_xlsx(paper, f"Result {exam.name} {scope}")
         return paper_report(request, paper, f"Result {exam.name} {scope}")
+    context["can_import"] = request.user.has_branch_perm(services.CHANGE_PERM, branch.id)
     return render(request, "exams/report.html", context)
 
 
@@ -736,3 +737,72 @@ def progress_report(request, student_id):
         "sections": [{"headers": headers, "rows": rows}],
     }
     return paper_report(request, paper, f"Progress {student.admission_no}")
+
+
+@login_required
+def import_award_lists(request, exam_id):
+    """Award lists of many sections from one Excel (project lead, 2 Dec 2026): check first, then save. For the
+    principal / coordinator (the people who may correct any section's marks)."""
+    import secrets
+
+    from apps.people.views import _import_dir
+
+    from . import award_import
+
+    branch = _branch(request)
+    if not request.user.has_branch_perm(services.CHANGE_PERM, branch.id):
+        raise PermissionDenied
+    exam = _exam(request, branch, exam_id)
+    back = reverse("exams:report", args=[exam.id])
+    if request.GET.get("template"):
+        from openpyxl import Workbook
+
+        wb = Workbook()
+        ws = wb.active
+        ws.title = "Marks"
+        ws.append(award_import.HEADERS)
+        ws.append(["One", "Rose", "3787", "M. Muaz", "English", 24.5])
+        ws.append(["One", "Rose", "3787", "M. Muaz", "Urdu", "A"])
+        buffer = io.BytesIO()
+        wb.save(buffer)
+        response = HttpResponse(
+            buffer.getvalue(), content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        )
+        response["Content-Disposition"] = 'attachment; filename="Award-lists-template.xlsx"'
+        return response
+    context = {"exam": exam, "back": back}
+    if request.method == "POST" and request.POST.get("step") == "check":
+        upload = request.FILES.get("file")
+        if upload is None or not upload.name.lower().endswith(".xlsx") or upload.size > 10 * 1024 * 1024:
+            messages.error(request, _("Choose an Excel file (.xlsx) smaller than 10 MB."))
+        else:
+            content = upload.read()
+            result = award_import.check(content, exam, branch, exam.session)
+            token = ""
+            if result.marks:
+                token = secrets.token_hex(16)
+                (_import_dir() / f"{token}.xlsx").write_bytes(content)
+                request.session["award_import"] = {"token": token, "exam": exam.id, "branch": branch.id}
+            context.update(result=result, token=token)
+    elif request.method == "POST" and request.POST.get("step") == "save":
+        pending = request.session.pop("award_import", None)
+        token = request.POST.get("token", "")
+        if not pending or pending != {"token": token, "exam": exam.id, "branch": branch.id} or not token.isalnum():
+            messages.error(request, _("This import has expired. Please check the file again."))
+            return redirect("exams:import_award_lists", exam_id=exam.id)
+        path = _import_dir() / f"{token}.xlsx"
+        try:
+            content = path.read_bytes()
+        except FileNotFoundError:
+            messages.error(request, _("This import has expired. Please check the file again."))
+            return redirect("exams:import_award_lists", exam_id=exam.id)
+        finally:
+            path.unlink(missing_ok=True)
+        result = award_import.check(content, exam, branch, exam.session)
+        saved = award_import.save(result, request.user)
+        messages.success(
+            request,
+            _("%(n)s marks saved in %(s)s sections.") % {"n": saved, "s": len(result.sections)},
+        )
+        return redirect(back)
+    return render(request, "exams/import_award_lists.html", context)

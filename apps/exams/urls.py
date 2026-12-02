@@ -14,6 +14,7 @@ urlpatterns = [
     path("question-paper/<int:paper_id>/", views_year.question_paper, name="question_paper"),
     path("<int:exam_id>/results/", views_year.report, name="report"),
     path("<int:exam_id>/sheets-to-fill.pdf", views_year.all_sheets, name="all_sheets"),
+    path("<int:exam_id>/import-award-lists/", views_year.import_award_lists, name="import_award_lists"),
     path("progress/<int:student_id>/", views_year.progress_report, name="progress"),
     path("marks-reader-skill.zip", views_year.marks_skill, name="marks_skill"),
     path("<int:exam_id>/section/<int:section_id>/", views.section_exam, name="section_exam"),

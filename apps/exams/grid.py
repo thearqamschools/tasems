@@ -55,7 +55,7 @@ def cell_text(mark):
 
 
 def parse_cell(raw, total):
-    """ "" → None (not entered), "A" → absent, else marks (whole or half) within the total. ValueError otherwise."""
+    """ "" → None (not entered), "A" → absent, else marks (to a quarter) within the total. ValueError otherwise."""
     text = (raw or "").strip()
     if text.upper() in ("A", "ABS", "ABSENT"):
         return (Mark.Status.ABSENT, None)
@@ -163,7 +163,7 @@ def workbook(exam, section, data):
     ws.freeze_panes = "C4"
     notes = wb.create_sheet("How to fill")
     for line in (
-        "Type the marks under each subject (whole or half marks, not more than the total in brackets).",
+        "Type the marks under each subject (whole, half or quarter, e.g. 20.25; not more than the total in brackets).",
         "A = absent. Leave a cell empty if the marks are not ready yet.",
         "Attentive, Punctual, Neatness, Participation: E = Excellent, G = Good, F = Fair.",
         "Do not change the Comp. Code column, the headings or the order of the columns.",

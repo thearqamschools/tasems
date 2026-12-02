@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 10:21+0500\n"
+"POT-Creation-Date: 2026-12-02 10:47+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -102,7 +102,7 @@ msgstr "طلبہ، عملہ یا دونوں منتخب کریں۔"
 #: apps/hr/views.py:118 apps/insights/views.py:46 apps/payroll/views.py:77
 #: apps/payroll/views.py:84 apps/people/views.py:87 apps/reports/views.py:113
 #: apps/setup/forms.py:21 apps/setup/forms.py:243
-#: templates/exams/award_list.html:15 templates/exams/report.html:30
+#: templates/exams/award_list.html:15 templates/exams/report.html:31
 #: templates/exams/section_marks.html:31 templates/hifz/report.html:14
 #: templates/hiring/bin.html:8 templates/hiring/import.html:15
 #: templates/hiring/index.html:26 templates/hiring/interviews.html:7
@@ -782,11 +782,12 @@ msgstr "میری تمام برانچیں"
 #: apps/accounts/context_processors.py:66
 #: apps/accounts/context_processors.py:68 apps/people/views.py:86
 #: apps/reports/catalogue.py:66 templates/academics/holidays.html:24
-#: templates/events/detail.html:26 templates/exams/report.html:21
-#: templates/exams/report.html:47 templates/exams/report.html:55
-#: templates/hifz/index.html:21 templates/people/promotion.html:17
-#: templates/people/student_list.html:2 templates/people/student_list.html:5
-#: templates/reports/class_strength.html:7 templates/setup/sections.html:19
+#: templates/events/detail.html:26 templates/exams/import_award_lists.html:18
+#: templates/exams/report.html:22 templates/exams/report.html:48
+#: templates/exams/report.html:56 templates/hifz/index.html:21
+#: templates/people/promotion.html:17 templates/people/student_list.html:2
+#: templates/people/student_list.html:5 templates/reports/class_strength.html:7
+#: templates/setup/sections.html:19
 msgid "Students"
 msgstr "طلبہ"
 
@@ -1216,7 +1217,8 @@ msgstr "کیا ہوا"
 #: apps/fees/forms.py:151 apps/fees/forms.py:192 apps/fees/forms.py:271
 #: apps/inventory/forms.py:60 apps/inventory/views.py:106
 #: templates/attendance/_people.html:3 templates/attendance/take.html:20
-#: templates/core/design_system.html:80 templates/fees/student.html:71
+#: templates/core/design_system.html:80
+#: templates/exams/import_award_lists.html:26 templates/fees/student.html:71
 #: templates/hiring/application.html:42 templates/hr/_days.html:3
 #: templates/hr/day.html:25 templates/hr/profile_changes.html:21
 #: templates/includes_import_notes.html:7 templates/inventory/item.html:20
@@ -1518,15 +1520,16 @@ msgstr "کمپیوٹر کوڈ"
 #: templates/events/detail.html:26 templates/events/detail.html:52
 #: templates/events/receipt.html:13 templates/events/sell.html:10
 #: templates/events/sell.html:19 templates/events/sell.html:39
-#: templates/exams/award_list.html:8 templates/exams/index.html:25
-#: templates/exams/index.html:31 templates/exams/index.html:36
-#: templates/exams/report.html:8 templates/exams/report.html:55
-#: templates/fees/defaulters.html:10 templates/fees/defaulters.html:31
-#: templates/fees/family_receive.html:14 templates/fees/vouchers.html:11
-#: templates/fees/vouchers.html:25 templates/insights/attention.html:12
-#: templates/insights/attention.html:30 templates/inventory/index.html:28
-#: templates/parents/codes.html:7 templates/people/_student_fields.html:13
-#: templates/people/promotion.html:17 templates/people/student_detail.html:54
+#: templates/exams/award_list.html:8 templates/exams/import_award_lists.html:18
+#: templates/exams/index.html:25 templates/exams/index.html:31
+#: templates/exams/index.html:36 templates/exams/report.html:8
+#: templates/exams/report.html:56 templates/fees/defaulters.html:10
+#: templates/fees/defaulters.html:31 templates/fees/family_receive.html:14
+#: templates/fees/vouchers.html:11 templates/fees/vouchers.html:25
+#: templates/insights/attention.html:12 templates/insights/attention.html:30
+#: templates/inventory/index.html:28 templates/parents/codes.html:7
+#: templates/people/_student_fields.html:13 templates/people/promotion.html:17
+#: templates/people/student_detail.html:54
 #: templates/people/student_detail.html:63
 #: templates/people/student_list.html:15 templates/people/student_list.html:46
 #: templates/reports/attendance_month.html:11
@@ -1544,11 +1547,11 @@ msgstr "جماعت"
 #: templates/attendance/today.html:41 templates/diary/day.html:29
 #: templates/events/class_list.html:8 templates/events/sell.html:11
 #: templates/events/sell.html:19 templates/events/sell.html:39
-#: templates/exams/index.html:25 templates/exams/index.html:36
-#: templates/exams/report.html:10 templates/exams/report.html:30
-#: templates/exams/report.html:47 templates/hifz/index.html:21
-#: templates/hifz/report.html:9 templates/people/promotion.html:17
-#: templates/people/student_detail.html:54
+#: templates/exams/import_award_lists.html:18 templates/exams/index.html:25
+#: templates/exams/index.html:36 templates/exams/report.html:10
+#: templates/exams/report.html:31 templates/exams/report.html:48
+#: templates/hifz/index.html:21 templates/hifz/report.html:9
+#: templates/people/promotion.html:17 templates/people/student_detail.html:54
 #: templates/people/student_detail.html:63
 #: templates/people/student_list.html:19 templates/people/student_list.html:46
 #: templates/reports/attendance_month.html:11
@@ -2293,7 +2296,7 @@ msgstr "حاصل کردہ نمبر"
 
 #: apps/exams/views.py:543 templates/exams/award_list.html:10
 #: templates/exams/papers.html:23 templates/exams/papers.html:25
-#: templates/exams/report.html:41 templates/exams/section_exam.html:8
+#: templates/exams/report.html:42 templates/exams/section_exam.html:8
 msgid "Total marks"
 msgstr "کل نمبر"
 
@@ -2371,9 +2374,25 @@ msgstr "%(s)s کے نمبر اور درجہ بندی محفوظ ہو گئی۔"
 msgid "No section has papers and students for this exam yet."
 msgstr "اس امتحان میں ابھی کسی سیکشن کے پرچے اور طلبہ نہیں ہیں۔"
 
-#: apps/exams/views_year.py:698
+#: apps/exams/views_year.py:699
 msgid "No exam marks for this student yet."
 msgstr "اس طالب علم کے امتحانی نمبر ابھی نہیں ہیں۔"
+
+#: apps/exams/views_year.py:777
+msgid "Choose an Excel file (.xlsx) smaller than 10 MB."
+msgstr "10 MB سے چھوٹی ایکسل فائل (.xlsx) چنیں۔"
+
+#: apps/exams/views_year.py:791 apps/exams/views_year.py:797
+#: apps/fees/views.py:1101 apps/fees/views.py:1107 apps/hr/views.py:502
+#: apps/hr/views.py:508 apps/hr/views.py:561 apps/hr/views.py:567
+#: apps/people/views.py:599 apps/people/views.py:605
+msgid "This import has expired. Please check the file again."
+msgstr "اس درآمد کی مدت ختم ہو گئی۔ براہ کرم فائل دوبارہ چیک کریں۔"
+
+#: apps/exams/views_year.py:805
+#, python-format
+msgid "%(n)s marks saved in %(s)s sections."
+msgstr "%(s)s سیکشنز میں %(n)s نمبر محفوظ ہو گئے۔"
 
 #: apps/fees/exchange.py:143
 #, python-format
@@ -2492,7 +2511,7 @@ msgstr "حفظ (لڑکیاں)"
 
 #: apps/fees/forms.py:63 templates/attendance/absentees.html:13
 #: templates/core/design_system.html:69 templates/exams/index.html:32
-#: templates/exams/report.html:9 templates/exams/report.html:52
+#: templates/exams/report.html:9 templates/exams/report.html:53
 #: templates/fees/defaulters.html:11 templates/fees/vouchers.html:11
 #: templates/insights/attention.html:12 templates/people/student_list.html:16
 #: templates/setup/fees.html:14
@@ -3117,12 +3136,6 @@ msgstr "ایکسل فائل (.xlsx) منتخب کریں۔"
 msgid "The file is larger than 5 MB. Split it into smaller files."
 msgstr "فائل 5 MB سے بڑی ہے۔ اسے چھوٹی فائلوں میں تقسیم کریں۔"
 
-#: apps/fees/views.py:1101 apps/fees/views.py:1107 apps/hr/views.py:502
-#: apps/hr/views.py:508 apps/hr/views.py:561 apps/hr/views.py:567
-#: apps/people/views.py:599 apps/people/views.py:605
-msgid "This import has expired. Please check the file again."
-msgstr "اس درآمد کی مدت ختم ہو گئی۔ براہ کرم فائل دوبارہ چیک کریں۔"
-
 #: apps/fees/views.py:1117
 #, python-format
 msgid "%(n)s payments recorded, Rs %(t)s in total. %(s)s rows skipped."
@@ -3164,7 +3177,7 @@ msgstr "فیملی واؤچر %(n)s ادا ہو گیا: %(c)s بچوں کے %(a)
 msgid "Para"
 msgstr "پارہ"
 
-#: apps/hifz/forms.py:25 templates/exams/report.html:30
+#: apps/hifz/forms.py:25 templates/exams/report.html:31
 #: templates/exams/section_results.html:14 templates/hifz/student.html:28
 #: templates/hiring/application.html:42
 msgid "Result"
@@ -3246,9 +3259,9 @@ msgstr "گریڈ"
 msgid "remarks"
 msgstr "تبصرہ"
 
-#: apps/hifz/models.py:67 templates/exams/report.html:22
-#: templates/exams/report.html:41 templates/exams/report.html:47
-#: templates/exams/report.html:55 templates/hifz/student.html:18
+#: apps/hifz/models.py:67 templates/exams/report.html:23
+#: templates/exams/report.html:42 templates/exams/report.html:48
+#: templates/exams/report.html:56 templates/hifz/student.html:18
 #: templates/hifz/student.html:19
 msgid "Passed"
 msgstr "پاس"
@@ -7420,7 +7433,7 @@ msgid "Subject teachers"
 msgstr "مضمون اساتذہ"
 
 #: templates/academics/index.html:24 templates/exams/index.html:40
-#: templates/exams/report.html:59 templates/reports/attendance_month.html:17
+#: templates/exams/report.html:60 templates/reports/attendance_month.html:17
 #: templates/reports/class_strength.html:22 templates/setup/sections.html:31
 msgid "No sections for this session yet."
 msgstr "اس سیشن میں ابھی کوئی سیکشن نہیں۔"
@@ -7499,7 +7512,7 @@ msgstr "ابھی لاگ اِن نہیں"
 
 #: templates/academics/section_subjects.html:17
 #: templates/exams/award_list.html:9 templates/exams/papers.html:23
-#: templates/exams/ratings.html:11 templates/exams/report.html:41
+#: templates/exams/ratings.html:11 templates/exams/report.html:42
 #: templates/exams/section_exam.html:8
 msgid "Subject"
 msgstr "مضمون"
@@ -9319,9 +9332,9 @@ msgstr ""
 "دیں۔ آدھے نمبر دیے جا سکتے ہیں۔"
 
 #: templates/exams/enter_marks.html:9 templates/exams/enter_marks.html:13
-#: templates/exams/ratings.html:19 templates/exams/report.html:30
-#: templates/hiring/application.html:11 templates/hiring/vacancy.html:16
-#: templates/people/student_detail.html:72
+#: templates/exams/import_award_lists.html:18 templates/exams/ratings.html:19
+#: templates/exams/report.html:31 templates/hiring/application.html:11
+#: templates/hiring/vacancy.html:16 templates/people/student_detail.html:72
 msgid "Marks"
 msgstr "نمبر"
 
@@ -9332,6 +9345,86 @@ msgstr "امتحان میں حاضری"
 #: templates/exams/enter_marks.html:18 templates/exams/section_marks.html:44
 msgid "Save marks"
 msgstr "نمبر محفوظ کریں"
+
+#: templates/exams/import_award_lists.html:2
+#: templates/exams/import_award_lists.html:5
+msgid "Import award lists"
+msgstr "ایوارڈ لسٹیں درآمد کریں"
+
+#: templates/exams/import_award_lists.html:4 templates/exams/index.html:17
+#: templates/exams/report.html:2 templates/exams/report.html:5
+#: templates/exams/section_results.html:2
+#: templates/exams/section_results.html:4 templates/parents/child.html:11
+msgid "Results"
+msgstr "نتائج"
+
+#: templates/exams/import_award_lists.html:6
+msgid ""
+"Marks of many sections from one Excel: one row per student per subject — "
+"Class, Section, Comp. Code, Name, Subject, Marks (A = absent; empty = left "
+"as it is). Checked first; nothing is saved until you press Save."
+msgstr ""
+"ایک ایکسل سے کئی سیکشنز کے نمبر: ہر طالب علم کے ہر مضمون کی ایک لائن — کلاس، "
+"سیکشن، کمپ کوڈ، نام، مضمون، نمبر (A = غیر حاضر؛ خالی = جیسا ہے ویسا)۔ پہلے "
+"جانچ ہوتی ہے؛ محفوظ کریں دبانے تک کچھ محفوظ نہیں ہوتا۔"
+
+#: templates/exams/import_award_lists.html:9
+#: templates/fees/payments_import.html:15 templates/hr/staff_import.html:34
+msgid "Excel file (.xlsx)"
+msgstr "ایکسل فائل (.xlsx)"
+
+#: templates/exams/import_award_lists.html:10
+#: templates/fees/payments_import.html:18
+msgid "Check the file"
+msgstr "فائل چیک کریں"
+
+#: templates/exams/import_award_lists.html:11
+msgid "Empty template"
+msgstr "خالی نمونہ"
+
+#: templates/exams/import_award_lists.html:15
+#, python-format
+msgid "%(m)s marks ready for %(s)s sections (%(r)s rows read)."
+msgstr "%(s)s سیکشنز کے %(m)s نمبر تیار ہیں (%(r)s لائنیں پڑھی گئیں)۔"
+
+#: templates/exams/import_award_lists.html:16
+#, python-format
+msgid "%(n)s row cannot be matched and will be left out (below)."
+msgid_plural "%(n)s rows cannot be matched and will be left out (below)."
+msgstr[0] "%(n)s لائن نہیں مل سکی اور چھوڑ دی جائے گی (نیچے)۔"
+msgstr[1] "%(n)s لائنیں نہیں مل سکیں اور چھوڑ دی جائیں گی (نیچے)۔"
+
+#: templates/exams/import_award_lists.html:22
+#, python-format
+msgid "Save %(m)s marks"
+msgstr "%(m)s نمبر محفوظ کریں"
+
+#: templates/exams/import_award_lists.html:23
+#: templates/fees/payments_import.html:46 templates/hiring/import.html:24
+#: templates/hr/staff_import.html:11 templates/people/student_import.html:22
+msgid "Choose another file"
+msgstr "دوسری فائل منتخب کریں"
+
+#: templates/exams/import_award_lists.html:24 templates/hiring/import.html:19
+msgid "Left out"
+msgstr "چھوڑ دی گئی"
+
+#: templates/exams/import_award_lists.html:24
+#: templates/exams/import_award_lists.html:26
+#: templates/fees/payments_import.html:29 templates/hiring/import.html:15
+#: templates/hr/staff_import.html:18 templates/includes_import_notes.html:7
+#: templates/people/student_import.html:31
+msgid "Row"
+msgstr "قطار"
+
+#: templates/exams/import_award_lists.html:24
+#: templates/insights/attention.html:30
+msgid "Why"
+msgstr "وجہ"
+
+#: templates/exams/import_award_lists.html:26
+msgid "Matched by name — please check"
+msgstr "نام سے ملائے گئے — براہ کرم چیک کریں"
 
 #: templates/exams/index.html:5
 msgid ""
@@ -9360,12 +9453,6 @@ msgstr "تاریخیں مقرر نہیں"
 #, python-format
 msgid "Marks due %(d)s"
 msgstr "نمبر جمع کرانے کی آخری تاریخ %(d)s"
-
-#: templates/exams/index.html:17 templates/exams/report.html:2
-#: templates/exams/report.html:5 templates/exams/section_results.html:2
-#: templates/exams/section_results.html:4 templates/parents/child.html:11
-msgid "Results"
-msgstr "نتائج"
 
 #: templates/exams/index.html:20
 msgid "No exams set up yet for this session."
@@ -9467,78 +9554,82 @@ msgstr ""
 "اور تیسری پوزیشن (برابر فیصد پر ایک ہی پوزیشن)۔"
 
 #: templates/exams/report.html:15
+msgid "Import award lists (Excel)"
+msgstr "ایوارڈ لسٹیں درآمد کریں (ایکسل)"
+
+#: templates/exams/report.html:16
 msgid "Sheets to fill by hand (this class)"
 msgstr "ہاتھ سے بھرنے کی شیٹیں (یہ کلاس)"
 
-#: templates/exams/report.html:15
+#: templates/exams/report.html:16
 msgid "Sheets to fill by hand (all sections)"
 msgstr "ہاتھ سے بھرنے کی شیٹیں (تمام سیکشن)"
 
-#: templates/exams/report.html:23 templates/exams/report.html:55
+#: templates/exams/report.html:24 templates/exams/report.html:56
 msgid "Failed"
 msgstr "فیل"
 
-#: templates/exams/report.html:24 templates/exams/report.html:47
-#: templates/exams/report.html:55
+#: templates/exams/report.html:25 templates/exams/report.html:48
+#: templates/exams/report.html:56
 msgid "Pass rate"
 msgstr "پاس کی شرح"
 
-#: templates/exams/report.html:25 templates/exams/report.html:41
-#: templates/exams/report.html:47 templates/exams/report.html:55
+#: templates/exams/report.html:26 templates/exams/report.html:42
+#: templates/exams/report.html:48 templates/exams/report.html:56
 msgid "Average"
 msgstr "درمیانہ"
 
-#: templates/exams/report.html:26 templates/exams/report.html:47
-#: templates/exams/report.html:55
+#: templates/exams/report.html:27 templates/exams/report.html:48
+#: templates/exams/report.html:56
 msgid "Highest"
 msgstr "سب سے زیادہ"
 
-#: templates/exams/report.html:28
+#: templates/exams/report.html:29
 msgid "Students by percentage"
 msgstr "فیصد کے لحاظ سے طلبہ"
 
-#: templates/exams/report.html:30 templates/exams/section_results.html:14
+#: templates/exams/report.html:31 templates/exams/section_results.html:14
 msgid "Position"
 msgstr "پوزیشن"
 
-#: templates/exams/report.html:30 templates/exams/section_marks.html:30
+#: templates/exams/report.html:31 templates/exams/section_marks.html:30
 msgid "Comp. Code"
 msgstr "Comp. Code"
 
-#: templates/exams/report.html:35
+#: templates/exams/report.html:36
 msgid "Not complete"
 msgstr "نامکمل"
 
-#: templates/exams/report.html:35 templates/exams/section_results.html:20
+#: templates/exams/report.html:36 templates/exams/section_results.html:20
 msgid "Pass"
 msgstr "پاس"
 
-#: templates/exams/report.html:35
+#: templates/exams/report.html:36
 msgid "Fail"
 msgstr "فیل"
 
-#: templates/exams/report.html:36
+#: templates/exams/report.html:37
 msgid "Progress"
 msgstr "پیش رفت"
 
-#: templates/exams/report.html:39
+#: templates/exams/report.html:40
 msgid "Subjects"
 msgstr "مضامین"
 
-#: templates/exams/report.html:41
+#: templates/exams/report.html:42
 msgid "Sat"
 msgstr "شریک"
 
-#: templates/exams/report.html:41
+#: templates/exams/report.html:42
 msgid "Highest marks"
 msgstr "سب سے زیادہ نمبر"
 
-#: templates/exams/report.html:45 templates/exams/report.html:55
+#: templates/exams/report.html:46 templates/exams/report.html:56
 #: templates/parents/child.html:7
 msgid "Sections"
 msgstr "حصے"
 
-#: templates/exams/report.html:57
+#: templates/exams/report.html:58
 msgid "Whole school"
 msgstr "پورا اسکول"
 
@@ -10039,10 +10130,6 @@ msgstr "ادائیگیاں کس ذریعے سے آئیں"
 msgid "Date paid (when the file has no date column)"
 msgstr "ادائیگی کی تاریخ (اگر فائل میں تاریخ کا کالم نہ ہو)"
 
-#: templates/fees/payments_import.html:15 templates/hr/staff_import.html:34
-msgid "Excel file (.xlsx)"
-msgstr "ایکسل فائل (.xlsx)"
-
 #: templates/fees/payments_import.html:17
 #, python-format
 msgid ""
@@ -10053,10 +10140,6 @@ msgstr ""
 "کالم ان کے عنوان سے پہچانے جاتے ہیں: “Voucher ID” (یا Voucher No، Bill No، "
 "Consumer No) اور “Amount” ضروری ہیں؛ “Date” اور “Transaction ID” موجود ہوں "
 "تو استعمال ہوتے ہیں۔ زیادہ سے زیادہ %(max_rows)s سطریں۔"
-
-#: templates/fees/payments_import.html:18
-msgid "Check the file"
-msgstr "فائل چیک کریں"
 
 #: templates/fees/payments_import.html:24
 msgid "Payments to record"
@@ -10069,12 +10152,6 @@ msgstr "کل (روپے) — جاز کیش/بینک کے ٹوٹل سے ملائی
 #: templates/fees/payments_import.html:26
 msgid "Rows in the file"
 msgstr "فائل کی سطریں"
-
-#: templates/fees/payments_import.html:29 templates/hiring/import.html:15
-#: templates/hr/staff_import.html:18 templates/includes_import_notes.html:7
-#: templates/people/student_import.html:31
-msgid "Row"
-msgstr "قطار"
 
 #: templates/fees/payments_import.html:29
 msgid "Transaction ID"
@@ -10090,11 +10167,6 @@ msgid "Record %(n)s payment"
 msgid_plural "Record %(n)s payments"
 msgstr[0] "%(n)s ادائیگی درج کریں"
 msgstr[1] "%(n)s ادائیگیاں درج کریں"
-
-#: templates/fees/payments_import.html:46 templates/hiring/import.html:24
-#: templates/hr/staff_import.html:11 templates/people/student_import.html:22
-msgid "Choose another file"
-msgstr "دوسری فائل منتخب کریں"
 
 #: templates/fees/quick.html:5
 msgid ""
@@ -10855,10 +10927,6 @@ msgstr "فائلیں"
 #: templates/hiring/import.html:15
 msgid "Will"
 msgstr "کیا ہوگا"
-
-#: templates/hiring/import.html:19
-msgid "Left out"
-msgstr "چھوڑ دی گئی"
 
 #: templates/hiring/import.html:19
 #, python-format
@@ -12177,10 +12245,6 @@ msgid ""
 msgstr ""
 "ابتدائی حدیں: لگاتار %(s)s دن، %(a)s فیصد، %(d)s پوائنٹس، %(f)s ماہ، %(h)s "
 "بار۔ پراجیکٹ لیڈ نے منظور کیں؛ آپ اس صفحے کے لیے بدل سکتے ہیں۔"
-
-#: templates/insights/attention.html:30
-msgid "Why"
-msgstr "وجہ"
 
 #: templates/insights/attention.html:38
 msgid "No student matches these rules."

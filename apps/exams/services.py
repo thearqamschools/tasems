@@ -60,8 +60,8 @@ def parse_marks(raw, total):
         raise ValueError("not a number") from exc
     if value < 0 or value > total:
         raise ValueError(f"must be between 0 and {total}")
-    if value * 2 != (value * 2).to_integral_value():
-        raise ValueError("use whole or half marks")
+    if value * 4 != (value * 4).to_integral_value():  # quarter marks too (the schools' award lists, Dec 2026)
+        raise ValueError("use whole, half or quarter marks (e.g. 20, 20.5, 20.25, 20.75)")
     return value
 
 

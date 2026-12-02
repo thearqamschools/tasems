@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.64.0 — 2026-12-02 — Import award lists of many sections; quarter marks (installer v39)
+- **Results → Import award lists (Excel)** (lead, 2 Dec 2026: Pre-School Periodic Assessment – II, "direct upload"):
+  one Excel with a row per student per subject — Class, Section, Comp. Code, Name, Subject, Marks (A = absent, empty
+  = left as it is). TASEMS matches the section, the student (Comp. Code checked against the name; the name alone when
+  the code is missing or belongs to someone else) and the exam's paper (subject name or short name, e.g. Math /
+  Mathematics, GK / General Knowledge), shows what is ready and what is left out, and saves only when Save is pressed
+  (audited, as on the marks page). For the principal / coordinator.
+- **Quarter marks** (.25 / .75) are accepted everywhere marks are entered (the schools' award lists use them).
+
 ## 0.63.0 — 2026-12-02 — Round 33: staff app UI / UX (installer v38)
 - **⋮ menu** at the top right (R33-1): my name and photo, About me, **Change password**, Language (English / اردو —
   moved here from the top bar), Install app (when the phone offers it), **Sign out**. The tab bar keeps four tabs

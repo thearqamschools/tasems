@@ -12,6 +12,7 @@
   <noscript><button class="button quiet" type="submit">{% trans "Show" %}</button></noscript>
 </form>
 <div class="list-tools no-print">
+  {% if can_import %}<a class="button quiet sm" href="{% url 'exams:import_award_lists' exam.id %}">{% icon "file-spreadsheet" %}{% trans "Import award lists (Excel)" %}</a>{% endif %}
   <a class="button quiet sm" href="{% url 'exams:all_sheets' exam.id %}{% if class_id %}?class={{ class_id }}{% endif %}" target="_blank" rel="noopener">{% icon "printer" %}{% if class_id %}{% trans "Sheets to fill by hand (this class)" %}{% else %}{% trans "Sheets to fill by hand (all sections)" %}{% endif %}</a>
 </div>
 {% include "hr/_report_tools.html" %}

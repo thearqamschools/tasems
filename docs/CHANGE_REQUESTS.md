@@ -1330,3 +1330,12 @@ Claude's plan (to agree with the lead before building):
 - R33-4. **"Full name (Urdu)" removed** from the staff app and from staff details (not needed for staff).
 - R33-5. Claude to look at every page as a mobile-app developer and propose further improvements; screenshots to the
   lead before building.
+
+## Round 34 — Pre-School PA-II results "direct upload" (lead, 2 Dec 2026) — built (v39)
+
+- Lead sent the scanned award lists (34 pages, Play Group to Class Two, 19 sections, 425 students) and asked to put
+  them into TASEMS directly, empty where a mark is missing. Claude cannot reach the school's TASEMS, so: Claude read
+  every page into one Excel (row per student per subject) and added **Results → Import award lists (Excel)**, which
+  takes that one file for all sections, checks it and saves on one press. Quarter marks are now accepted (also
+  settles the Pre-Nine Jasmine question).
+

@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% load i18n tasems_tags %}
+{% block title %}{% trans "Import award lists" %} · {{ exam.get_kind_display }}{% endblock %}
+{% block content %}
+<p class="no-print"><a href="{{ back }}">‹ {% trans "Results" %} · {{ exam.get_kind_display }}</a></p>
+<h1>{% trans "Import award lists" %} · {{ exam.get_kind_display }}</h1>
+<p class="lede">{% trans "Marks of many sections from one Excel: one row per student per subject — Class, Section, Comp. Code, Name, Subject, Marks (A = absent; empty = left as it is). Checked first; nothing is saved until you press Save." %}</p>
+{% if not result %}
+<form method="post" enctype="multipart/form-data" class="card">{% csrf_token %}<input type="hidden" name="step" value="check">
+  <div class="field"><label for="file">{% trans "Excel file (.xlsx)" %}</label><input id="file" type="file" name="file" accept=".xlsx" required></div>
+  <div class="actions"><button class="button" type="submit">{% trans "Check the file" %}</button>
+    <a class="button quiet" href="?template=1">{% icon "download" %}{% trans "Empty template" %}</a></div>
+</form>
+{% else %}
+<div class="callout {% if result.problems %}attention{% else %}info{% endif %}">{% icon "info" %}<div>
+  {% blocktrans with m=result.marks s=result.sections|length r=result.rows %}{{ m }} marks ready for {{ s }} sections ({{ r }} rows read).{% endblocktrans %}
+  {% if result.problems %} {% blocktrans count n=result.problems|length %}{{ n }} row cannot be matched and will be left out (below).{% plural %}{{ n }} rows cannot be matched and will be left out (below).{% endblocktrans %}{% endif %}</div></div>
+{% if result.sections %}<div class="table-wrap"><table>
+  <thead><tr><th>{% trans "Class" %}</th><th>{% trans "Section" %}</th><th class="num">{% trans "Students" %}</th><th class="num">{% trans "Marks" %}</th></tr></thead>
+  <tbody>{% for s, info in result.sections.items %}<tr><td>{{ s.class_level }}</td><td>{{ s.name }}</td><td class="num">{{ info.students|length }}</td><td class="num">{{ info.marks }}</td></tr>{% endfor %}</tbody>
+</table></div>{% endif %}
+{% if token %}<form method="post" class="actions">{% csrf_token %}<input type="hidden" name="step" value="save"><input type="hidden" name="token" value="{{ token }}">
+  <button class="button" type="submit">{% blocktrans with m=result.marks %}Save {{ m }} marks{% endblocktrans %}</button>
+  <a class="button quiet" href="">{% trans "Choose another file" %}</a></form>{% endif %}
+{% if result.problems %}<h2>{% trans "Left out" %}</h2><div class="table-wrap"><table><thead><tr><th class="num">{% trans "Row" %}</th><th>{% trans "Why" %}</th></tr></thead>
+  <tbody>{% for n, text in result.problems %}<tr><td class="num">{{ n }}</td><td>{{ text }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% if result.notes %}<h2>{% trans "Matched by name — please check" %}</h2><div class="table-wrap"><table><thead><tr><th class="num">{% trans "Row" %}</th><th>{% trans "Note" %}</th></tr></thead>
+  <tbody>{% for n, text in result.notes %}<tr><td class="num">{{ n }}</td><td>{{ text }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% endif %}
+{% endblock %}
