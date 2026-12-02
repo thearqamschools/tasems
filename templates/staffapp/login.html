@@ -1,4 +1,4 @@
-{% extends "staffapp/base.html" %}{% load i18n static %}
+{% extends "staffapp/base.html" %}{% load i18n static tasems_tags %}
 {% block title %}{% trans "Sign in" %}{% endblock %}
 {% block content %}
 <section class="sa-login">
@@ -14,5 +14,19 @@
     <button class="button sa-wide" type="submit">{% trans "Sign in" %}</button>
   </form>
   <p class="small muted">{% trans "Forgot your password or no sign-in yet? Ask the school office." %}</p>
+  <div class="sa-download">
+    {% if has_apk %}<a class="button secondary sa-wide" href="{% url 'staffapp:download' %}" download>{% icon "download" %}{% trans "Download app (Android)" %}</a>
+    <p class="small muted">{% trans "After it downloads, open the file and allow the install." %}</p>
+    {% else %}<button class="button secondary sa-wide" type="button" id="sa-install" hidden>{% icon "download" %}{% trans "Install the app on this phone" %}</button>
+    <p class="small muted" id="sa-install-help">{% trans "To keep the app on your phone: open Chrome's menu (⋮) and choose “Add to Home screen” or “Install app”." %}</p>{% endif %}
+  </div>
+  <script>
+    (function () {
+      var button = document.getElementById("sa-install"), later = null;
+      if (!button) return;
+      window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); later = e; button.hidden = false; });
+      button.addEventListener("click", function () { if (later) { later.prompt(); later = null; button.hidden = true; } });
+    })();
+  </script>
 </section>
 {% endblock %}

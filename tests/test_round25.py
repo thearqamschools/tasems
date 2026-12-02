@@ -172,3 +172,70 @@ def test_month_picker_on_every_month_box():
 
     js = (Path(settings.BASE_DIR) / "static" / "js" / "tasems.js").read_text()
     assert 'input[type="month"]' in js and "requestSubmit" in js and "month-picker-grid" in js
+
+
+def test_about_me_change_request_with_photo_approved_by_the_office(app, client, login_as):
+    """R31 (lead, 2 Dec 2026): About tab — my details; a change (and a photo) goes for approval; the office approves."""
+    import io as _io
+
+    from django.core.files.uploadedfile import SimpleUploadedFile
+    from PIL import Image
+
+    from apps.hr.models import ProfileChange
+
+    sign_in(client)
+    about = client.get("/staff-app/about/").content.decode()
+    assert "Sana Teacher" in about and "Personal information" in about and "(T1)" in about
+    buffer = _io.BytesIO()
+    Image.new("RGB", (1200, 900), (200, 120, 80)).save(buffer, "PNG")
+    photo = SimpleUploadedFile("me.png", buffer.getvalue(), content_type="image/png")
+    bad = client.post("/staff-app/about/change/", {"cnic": "12345", "full_name": "Sana Teacher"})
+    assert "13 digits" in bad.content.decode()
+    client.post("/staff-app/about/change/", {"full_name": "Sana Teacher", "cnic": "33100-1234567-1",
+                                             "phone": "03001234567", "father_name": "Muhammad Aslam",
+                                             "other": "MA English 2025", "photo": photo})  # fmt: skip
+    req = ProfileChange.objects.get(employee=app["teacher"])
+    assert req.changes == {"cnic": "3310012345671", "father_name": "Muhammad Aslam"} and req.photo
+    teacher = app["teacher"]
+    teacher.refresh_from_db()
+    assert teacher.cnic == "" and not teacher.photo  # nothing changes before approval
+    assert "waiting for approval" in client.get("/staff-app/about/").content.decode()
+    office = login_as(app["principal"])
+    home = office.get("/").content.decode()
+    assert "asked to change their details" in home and 'class="nav-count"' in home
+    page = office.get("/staff/changes/").content.decode()
+    assert "Muhammad Aslam" in page and "MA English 2025" in page
+    assert office.get(f"/staff/changes/{req.id}/photo/")["Content-Type"] == "image/jpeg"
+    office.post("/staff/changes/", {"id": req.id, "decision": "approve"})
+    teacher.refresh_from_db()
+    assert teacher.cnic == "3310012345671" and teacher.father_name == "Muhammad Aslam" and teacher.photo
+    with Image.open(teacher.photo.open("rb")) as im:
+        assert max(im.size) <= 800
+    assert office.get(f"/staff/{teacher.id}/photo/").status_code == 200
+
+
+def test_waiting_leave_count_on_the_menu_for_those_who_approve(app, client, login_as, make_user):
+    """R32: a count on Staff → Leave and a line on the dashboard for people who may approve leave."""
+    from apps.hr.models import LeaveType
+
+    sign_in(client)
+    client.post("/staff-app/leave/apply/", {"leave_type": LeaveType.objects.first().id, "starts_on": "2026-12-08",
+                                            "ends_on": "2026-12-08", "reason": "Doctor"})  # fmt: skip
+    office = login_as(app["principal"])
+    home = office.get("/").content.decode()
+    assert "1 leave request is waiting for approval" in home and 'class="nav-count"' in home
+    other = login_as(make_user("class_teacher", Scope.BRANCH, app["branch"]))
+    assert "leave request is waiting" not in other.get("/").content.decode()
+
+
+def test_download_button_on_the_sign_in_screen(client, settings, tmp_path):
+    """R30: with the .apk in TASEMS the sign-in screen offers it; without it, installing from the browser."""
+    settings.MEDIA_ROOT = str(tmp_path)
+    page = client.get("/staff-app/sign-in/").content.decode()
+    assert "Install the app on this phone" in page and client.get("/staff-app/download/").status_code == 404
+    (tmp_path / "staff-app").mkdir()
+    (tmp_path / "staff-app" / "tasems-staff-1.apk").write_bytes(b"PK\x03\x04apk")
+    page = client.get("/staff-app/sign-in/").content.decode()
+    assert "Download app (Android)" in page
+    got = client.get("/staff-app/download/")
+    assert got.status_code == 200 and got["Content-Type"] == "application/vnd.android.package-archive"

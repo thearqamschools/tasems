@@ -1286,13 +1286,13 @@ Claude's plan (to agree with the lead before building):
   (Monthly sheet, My attendance, Payroll, Fees vouchers / royalty, Income & expenses, Reports, Hifz report) so they
   all work alike — to confirm with the lead.
 
-## Round 30 — "Download app" on the staff app's sign-in screen (lead, 2 Dec 2026) — noted, not built yet
+## Round 30 — "Download app" on the staff app's sign-in screen (lead, 2 Dec 2026) — built (v37; the .apk itself still to make)
 
 - R30-1. A **Download app** button low on the sign-in screen: tapping it downloads the Android app (.apk) so a staff
   member can install it. (Claude: needs the .apk first — R25's next step. TASEMS will serve the .apk file itself from
   `/staff-app/download/`; until it exists the button installs the app from the browser ("Add to home screen").)
 
-## Round 31 — "About me" tab: personal information, change requests, photo (lead, 2 Dec 2026) — noted, not built yet
+## Round 31 — "About me" tab: personal information, change requests, photo (lead, 2 Dec 2026) — built (v37); lead agreed to Claude's points ("haan ji theek hai")
 
 - R31-1. A fifth tab **About** in the staff app: the staff member's own personal information — name, father's /
   husband's name, CNIC, date of birth, mobile, other phone, e-mail, present and permanent address, qualifications,
@@ -1306,7 +1306,7 @@ Claude's plan (to agree with the lead before building):
 - To confirm with the lead: who approves (principal / director / admin with the staff-records right, as for other
   staff edits); fields the staff member may not change (e.g. designation, joining date, EMP.code — shown, not editable).
 
-## Round 32 — leave requests: a count on the menu for those who approve (lead, 2 Dec 2026) — noted, not built yet
+## Round 32 — leave requests: a count on the menu for those who approve (lead, 2 Dec 2026) — built (v37) with the dashboard line
 
 - R32-1. **A number on the menu:** Staff → **Leave** shows a small red badge with the number of leave requests waiting
   (e.g. **1**) — only for people who may approve leave (master login, director, principal, an admin given the right).

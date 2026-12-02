@@ -12,6 +12,7 @@
     <td>{{ l.starts_on|date:"d M" }} – {{ l.ends_on|date:"d M Y" }}</td><td class="num">{{ l.days }}</td><td>{{ l.reason }}</td>
     <td>{{ l.requested_by.get_full_name|default:l.requested_by.username }}</td>
     <td>{% if can_decide %}<form method="post" class="actions" style="margin:0">{% csrf_token %}<input type="hidden" name="id" value="{{ l.id }}">
+      <input name="note" maxlength="200" placeholder="{% trans 'Note (optional)' %}" aria-label="{% trans 'Note (optional)' %}" style="max-inline-size:11rem">
       <button class="button" name="decision" value="approve" type="submit">{% trans "Approve" %}</button>
       <button class="button quiet" name="decision" value="reject" type="submit">{% trans "Reject" %}</button></form>{% endif %}</td>
   </tr>{% endfor %}</tbody>

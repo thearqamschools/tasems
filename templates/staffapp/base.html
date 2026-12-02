@@ -30,6 +30,7 @@
     <a href="{% url 'staffapp:attendance' %}"{% if tab == "attendance" %} aria-current="page"{% endif %}>{% icon "clock" %}<span>{% trans "Attendance" %}</span></a>
     <a href="{% url 'staffapp:leave' %}"{% if tab == "leave" %} aria-current="page"{% endif %}>{% icon "calendar-check" %}<span>{% trans "Leave" %}</span></a>
     <a href="{% url 'staffapp:classes' %}"{% if tab == "classes" %} aria-current="page"{% endif %}>{% icon "graduation-cap" %}<span>{% trans "Classes" %}</span></a>
+    <a href="{% url 'staffapp:about' %}"{% if tab == "about" %} aria-current="page"{% endif %}>{% icon "user" %}<span>{% trans "About" %}</span></a>
   </nav>{% endif %}
 </body>
 </html>

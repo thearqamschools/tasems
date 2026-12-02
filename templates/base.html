@@ -24,10 +24,10 @@
     <nav class="side-nav" aria-label="{% trans 'Main' %}">
       {% for group in nav_groups %}
       <div class="nav-group" data-nav-group="{{ forloop.counter }}"{% if group.open %} data-current{% endif %}>
-        <button type="button" class="nav-group-label" aria-expanded="{% if group.open %}true{% else %}false{% endif %}" aria-controls="nav-group-{{ forloop.counter }}">{{ group.label }}{% icon "chevron-down" %}</button>
+        <button type="button" class="nav-group-label" aria-expanded="{% if group.open %}true{% else %}false{% endif %}" aria-controls="nav-group-{{ forloop.counter }}">{{ group.label }}{% if group.count %}<span class="nav-count" aria-label="{{ group.count }} {% trans 'waiting' %}">{{ group.count }}</span>{% endif %}{% icon "chevron-down" %}</button>
         <ul id="nav-group-{{ forloop.counter }}"{% if not group.open %} hidden{% endif %}>
           {% for item in group.items %}
-          <li><a href="{{ item.url }}" title="{{ item.label }}" {% if item.active %}aria-current="page"{% endif %}>{% icon item.icon %}<span class="nav-text">{{ item.label }}</span></a></li>
+          <li><a href="{{ item.url }}" title="{{ item.label }}" {% if item.active %}aria-current="page"{% endif %}>{% icon item.icon %}<span class="nav-text">{{ item.label }}</span>{% if item.count %}<span class="nav-count" aria-label="{{ item.count }} {% trans 'waiting' %}">{{ item.count }}</span>{% endif %}</a></li>
           {% endfor %}
         </ul>
       </div>
@@ -85,6 +85,7 @@
     </header>
     <main id="content" tabindex="-1">
       <p class="print-header">{% if not current_branch or "Arqam" not in current_branch.name %}{% trans "The Arqam Schools" %} · {% endif %}{% if current_branch %}{% if LANG == "ur" and current_branch.name_ur %}{{ current_branch.name_ur }}{% else %}{{ current_branch.name }}{% endif %} · {% endif %}{% now "d M Y, H:i" %}</p>
+      {% if waiting %}<div class="waiting-strip">{% for url, text in waiting %}<a class="callout attention waiting" href="{{ url }}">{% icon "inbox" %}<span>{{ text }}</span><span class="waiting-go">{% trans "Open" %} ›</span></a>{% endfor %}</div>{% endif %}
       {% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{% if m.tags == "error" %}{% icon "circle-alert" %}{% elif m.tags == "warning" %}{% icon "triangle-alert" %}{% elif m.tags == "success" %}{% icon "circle-check" %}{% else %}{% icon "info" %}{% endif %}<span>{{ m }}</span></li>{% endfor %}</ul>{% endif %}
       {% block content %}{% endblock %}
     </main>

@@ -205,6 +205,53 @@ def employee_cv(request, employee_id):
     return FileResponse(e.cv.open("rb"), filename=f"CV - {e.full_name}{Path(e.cv.name).suffix}")
 
 
+@login_required
+def employee_photo(request, employee_id):
+    """The staff photo is private like the CV (R31)."""
+    branch = _branch(request)
+    e = _employee(branch, employee_id)
+    if not e.photo:
+        raise Http404
+    return FileResponse(e.photo.open("rb"), content_type="image/jpeg")
+
+
+@login_required
+def profile_changes(request):
+    """R31: staff members' requests from the staff app to change their own details or photo — approve or reject."""
+    from . import profile as P
+    from .models import ProfileChange
+
+    branch = _branch(request, S.EDIT_PERM)
+    if request.method == "POST":
+        req = ProfileChange.objects.filter(pk=request.POST.get("id"), branch=branch).select_related("employee").first()
+        if req is None:
+            raise Http404
+        try:
+            P.decide(req, request.user, request.POST.get("decision") == "approve", request.POST.get("note", ""))
+            messages.success(request, _("Decision saved."))
+        except ValueError as exc:
+            messages.error(request, str(exc))
+        return redirect("hr:changes")
+    qs = ProfileChange.objects.filter(branch=branch).select_related("employee", "decided_by")
+    pending = [
+        (r, [(P.LABELS.get(k, k), r.before.get(k, ""), v) for k, v in r.changes.items()])
+        for r in qs.filter(status=ProfileChange.Status.PENDING).order_by("created_at")
+    ]
+    recent = qs.exclude(status=ProfileChange.Status.PENDING).order_by("-updated_at")[:50]
+    return render(request, "hr/profile_changes.html", {"pending": pending, "recent": recent})
+
+
+@login_required
+def change_photo(request, change_id):
+    from .models import ProfileChange
+
+    branch = _branch(request, S.EDIT_PERM)
+    req = ProfileChange.objects.filter(pk=change_id, branch=branch).first()
+    if req is None or not req.photo:
+        raise Http404
+    return FileResponse(req.photo.open("rb"), content_type="image/jpeg")
+
+
 LEAVING_REASONS = [
     (Employee.Status.RESIGNED, _("Resigned")),
     (Employee.Status.TERMINATED, _("Services ended")),
@@ -280,6 +327,7 @@ def employee(request, employee_id):
             "can_settle": request.user.has_branch_perm("payroll.view_payrollrun", branch.id),
             "app_only": bool(e.user_id) and not e.user.active_assignments().exists(),
             "can_correct": request.user.has_branch_perm(S.CORRECT_PERM, branch.id),
+            "asked": e.profile_changes.filter(status="pending").first(),
         },
     )
 

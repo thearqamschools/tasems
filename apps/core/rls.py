@@ -73,6 +73,7 @@ RLS_TABLES = [
     "hr_certificate",
     "hr_experience",
     "hr_attendancemachine",
+    "hr_profilechange",
     "hr_dutytime",
     "hiring_candidate",
     "hiring_candidatecv",

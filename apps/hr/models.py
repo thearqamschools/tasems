@@ -52,6 +52,11 @@ DESIGNATIONS = [
 ]
 
 
+def photo_path(instance, filename):
+    """Private folder and a random name (R31): a staff photo is opened only through TASEMS."""
+    return f"private/staff-photo/{instance.branch_id}/{secrets.token_hex(16)}.jpg"
+
+
 def cv_path(employee, filename):
     """Private folder and a random name, so a CV cannot be guessed; it is opened only through TASEMS."""
     extension = Path(filename).suffix.lower()
@@ -124,6 +129,7 @@ class Employee(BranchOwnedModel):
     )
     security_from = models.DateField(_("security from month"), null=True, blank=True)
     cv = models.FileField(_("CV"), upload_to=cv_path, blank=True, help_text=_("JPG, PNG or PDF, up to 5 MB."))
+    photo = models.FileField(_("photo"), upload_to=photo_path, blank=True)  # R31: from the staff app, approved
 
     class Meta:
         ordering = ["full_name"]
@@ -494,3 +500,33 @@ class AttendanceMachine(BranchOwnedModel):
         if self.paused_until and self.paused_until > now:
             return False
         return self.last_read_at is None or (now - self.last_read_at).total_seconds() >= self.read_every * 60 - 30
+
+
+class ProfileChange(BranchOwnedModel):
+    """R31 (project lead, 2 Dec 2026): a staff member asks, from the staff app, to change or add their own personal
+    details or photo. Nothing changes on the staff record until the office approves."""
+
+    class Status(models.TextChoices):
+        PENDING = "pending", _("Waiting for approval")
+        APPROVED = "approved", _("Approved")
+        REJECTED = "rejected", _("Rejected")
+        WITHDRAWN = "withdrawn", _("Withdrawn")
+
+    employee = models.ForeignKey(Employee, on_delete=models.CASCADE, related_name="profile_changes")
+    changes = models.JSONField(default=dict, help_text="field → new value")
+    before = models.JSONField(default=dict, help_text="field → value when asked")
+    photo = models.FileField(upload_to=photo_path, blank=True)
+    other = models.TextField(_("anything else"), blank=True)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING, db_index=True)
+    requested_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    decided_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name="+"
+    )
+    decided_at = models.DateTimeField(null=True, blank=True)
+    note = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.employee} — {self.get_status_display()}"

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.62.0 — 2026-12-02 — Rounds 30–32: About me in the staff app, waiting counts, install button (installer v37)
+- **About tab in the staff app** (R31): my photo, personal information (name, father's / husband's name, CNIC, date of
+  birth, mobile, other phone, e-mail, addresses, last qualification), what the office sets (EMP.code, designation,
+  joining date, staff type — shown, not changeable) and my education / experience. **Change or add my details** —
+  and a **photo** from the camera or gallery — goes to the office as a request; nothing changes until approved.
+- **Staff → Detail changes** (R31): each request shows Now → Asked for, the new photo and "anything else";
+  **Approve** (the record and photo change, audited) or **Reject**, with an optional note. The photo shows on the
+  staff member's page; photos are private like CVs.
+- **What is waiting** (R32): a red count on **Staff → Leave** (leave requests) and **Detail changes** — and on the
+  Staff heading while it is closed — only for people who may decide; a line at the top of the dashboard ("1 leave
+  request is waiting for approval  Open ›"). Approve / Reject on Staff → Leave now takes an optional note.
+- **Install / download on the sign-in screen** (R30): "Install the app on this phone" (from Chrome); when the
+  Android file is placed in TASEMS (`media/staff-app/*.apk`) the button becomes **Download app (Android)**.
+
 ## 0.61.0 — 2026-12-01 — Rounds 28–29: leave from the staff app; one month picker everywhere (installer v36)
 - **Apply for leave in the staff app** (R28): Leave tab → **Apply for leave** — type of leave, from, to and a box for
   the reason / details. It goes to TASEMS as *Waiting for approval*; the principal, the director or an admin with the

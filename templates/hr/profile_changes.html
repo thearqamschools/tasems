@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Staff detail changes" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'hr:index' %}">‹ {% trans "Staff" %}</a></p>
+<h1>{% trans "Staff detail changes" %}</h1>
+<p class="lede">{% trans "Changes staff members asked for from the staff app. The staff record changes only when you approve." %}</p>
+<h2>{% trans "Waiting for approval" %}</h2>
+{% for r, lines in pending %}<section class="card change-card">
+  <div class="change-head"><div><h3><a href="{% url 'hr:employee' r.employee_id %}">({{ r.employee.code }}) {{ r.employee.full_name }}</a></h3>
+    <p class="muted small">{{ r.employee.designation }} · {% blocktrans with d=r.created_at|date:"d M Y, H:i" %}asked {{ d }}{% endblocktrans %}</p></div></div>
+  {% if lines %}<div class="table-wrap"><table><thead><tr><th>{% trans "Detail" %}</th><th>{% trans "Now" %}</th><th>{% trans "Asked for" %}</th></tr></thead>
+  <tbody>{% for label, was, now in lines %}<tr><td>{{ label }}</td><td class="muted">{{ was|default:"—" }}</td><td><strong>{{ now|default:"—" }}</strong></td></tr>{% endfor %}</tbody></table></div>{% endif %}
+  {% if r.photo %}<p class="change-photo"><span>{% trans "New photo" %}</span><img src="{% url 'hr:change_photo' r.id %}" alt="{% trans 'New photo' %}"></p>{% endif %}
+  {% if r.other %}<p><strong>{% trans "Anything else" %}:</strong> {{ r.other|linebreaksbr }}</p>{% endif %}
+  <form method="post" class="filter-inline">{% csrf_token %}<input type="hidden" name="id" value="{{ r.id }}">
+    <input name="note" maxlength="200" placeholder="{% trans 'Note (optional)' %}" aria-label="{% trans 'Note (optional)' %}">
+    <button class="button" name="decision" value="approve" type="submit">{% trans "Approve" %}</button>
+    <button class="button quiet" name="decision" value="reject" type="submit">{% trans "Reject" %}</button></form>
+</section>{% empty %}<p class="muted">{% trans "Nothing waiting." %}</p>{% endfor %}
+<h2>{% trans "Recent" %}</h2>
+{% if recent %}<div class="table-wrap"><table><thead><tr><th>{% trans "Name" %}</th><th>{% trans "Status" %}</th><th>{% trans "Decided by" %}</th><th>{% trans "Note" %}</th></tr></thead>
+<tbody>{% for r in recent %}<tr><td><a href="{% url 'hr:employee' r.employee_id %}">{{ r.employee.full_name }}</a></td><td>{{ r.get_status_display }}</td><td>{{ r.decided_by.get_full_name|default:r.decided_by.username|default:"—" }}</td><td class="muted">{{ r.note }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="muted">{% trans "None yet." %}</p>{% endif %}
+{% endblock %}

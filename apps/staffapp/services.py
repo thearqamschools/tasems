@@ -17,6 +17,17 @@ APP_PREFIX = "/staff-app/"
 STAY_SIGNED_IN = 60 * 60 * 24 * 365 * 5  # until the app is removed or the person signs out (lead, 1 Dec 2026)
 
 
+def apk_file():
+    """R30: the staff app's Android file, if the school has put it in TASEMS (MEDIA_ROOT/staff-app/*.apk, newest)."""
+    from pathlib import Path
+
+    from django.conf import settings
+
+    folder = Path(settings.MEDIA_ROOT) / "staff-app"
+    files = sorted(folder.glob("*.apk"), key=lambda p: p.stat().st_mtime) if folder.is_dir() else []
+    return files[-1] if files else None
+
+
 def normalise_mobile(raw):
     """ "0300-1234567", "+92 300 1234567", "923001234567" → "03001234567"; anything else → ""."""
     digits = re.sub(r"\D", "", raw or "")

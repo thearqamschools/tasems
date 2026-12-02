@@ -2,7 +2,9 @@
 {% block title %}{{ employee.full_name }}{% endblock %}
 {% block content %}
 <p><a href="{% url 'hr:index' %}">‹ {% trans "Staff" %}</a></p>
+{% if employee.photo %}<img class="staff-photo" src="{% url 'hr:employee_photo' employee.id %}?v={{ employee.updated_at|date:'U' }}" alt="">{% endif %}
 <h1>{{ employee.full_name }}</h1>
+{% if asked %}<div class="callout attention">{% icon "info" %}<div>{% trans "This person asked from the staff app to change their details." %} <a href="{% url 'hr:changes' %}">{% trans "See and approve" %}</a></div></div>{% endif %}
 <p class="lede">{{ employee.designation }} · {{ employee.get_staff_type_display }} · {% trans "EMP.code" %} <span class="num">{{ employee.code }}</span> · {% trans "MAC.ID" %} {% if employee.machine_id %}<span class="num">{{ employee.machine_id }}</span>{% else %}<span class="badge attention">{% trans "Biometric ID not set" %}</span>{% endif %}{% if employee.status != "active" %} · {{ employee.get_status_display }}{% endif %}</p>
 {% if employee.status != "active" %}<div class="callout attention">{% icon "info" %}<div><strong>{% if employee.left_on %}{% blocktrans with d=employee.left_on|date:"d M Y" r=employee.get_status_display %}Left on {{ d }} — {{ r }}{% endblocktrans %}{% else %}{{ employee.get_status_display }}{% endif %}</strong>{% if employee.leaving_note %} · {{ employee.leaving_note }}{% endif %}<br><span class="small">{% trans "No attendance and no salary after the last working day; the record stays." %}</span>
   <div class="actions" style="margin:.5rem 0 0">{% if can_settle %}<a class="button sm secondary" href="{% url 'payroll:settlement' employee.id %}">{% trans "Final settlement" %}</a>{% endif %}

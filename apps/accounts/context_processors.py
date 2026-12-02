@@ -1,5 +1,6 @@
 from django.urls import reverse
 from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 
 from apps.core.branch import accessible_branches, current_branch
 from apps.organisation.models import AcademicSession
@@ -127,6 +128,7 @@ def _menu(user, branch):
             staff and (reverse("hr:day"), _("Staff attendance"), "user-check"),
             staff and (reverse("hr:month"), _("Monthly sheet"), "file-spreadsheet"),
             staff and (reverse("hr:leaves"), _("Leave"), "inbox"),
+            perm("hr.change_employee") and (reverse("hr:changes"), _("Detail changes"), "user-check"),
             perm("payroll.view_payrollrun") and (reverse("payroll:index"), _("Payroll"), "wallet"),
             getattr(user, "employee", None) is not None and (reverse("hr:mine"), _("My attendance"), "clock"),
         ],
@@ -177,6 +179,37 @@ def title_case(text):
     return " ".join(out)
 
 
+def _waiting(user, branch):
+    """R32 (project lead, 2 Dec 2026): what is waiting for this person's decision — leave requests for those who
+    approve leave, staff detail changes (R31) for those who change staff records. ({url: count}, [(url, text)])."""
+    counts, waiting = {}, []
+    if branch is None:
+        return counts, waiting
+    from apps.hr.models import LeaveRequest, ProfileChange
+
+    if user.has_branch_perm("hr.approve_leaverequest", branch.id):
+        n = LeaveRequest.objects.filter(branch=branch, status=LeaveRequest.Status.PENDING).count()
+        if n:
+            url = reverse("hr:leaves")
+            counts[url] = n
+            text = ngettext(
+                "%(n)s leave request is waiting for approval", "%(n)s leave requests are waiting for approval", n
+            )
+            waiting.append((url, text % {"n": n}))
+    if user.has_branch_perm("hr.change_employee", branch.id):
+        n = ProfileChange.objects.filter(branch=branch, status=ProfileChange.Status.PENDING).count()
+        if n:
+            url = reverse("hr:changes")
+            counts[url] = n
+            text = ngettext(
+                "%(n)s staff member asked to change their details",
+                "%(n)s staff members asked to change their details",
+                n,
+            )
+            waiting.append((url, text % {"n": n}))
+    return counts, waiting
+
+
 def navigation(request):
     user = getattr(request, "user", None)
     if user is None or not user.is_authenticated:
@@ -191,10 +224,21 @@ def navigation(request):
     matches = [u for u in urls if (path == u if u == home else path.startswith(u))]
     active = max(matches, key=len) if matches else None
 
+    counts, waiting = _waiting(user, branch)
     nav_groups = []
     for label, items in groups:
-        entries = [{"url": u, "label": title_case(text), "icon": ic, "active": u == active} for u, text, ic in items]
-        nav_groups.append({"label": title_case(label), "items": entries, "open": any(e["active"] for e in entries)})
+        entries = [
+            {"url": u, "label": title_case(text), "icon": ic, "active": u == active, "count": counts.get(u, 0)}
+            for u, text, ic in items
+        ]
+        nav_groups.append(
+            {
+                "label": title_case(label),
+                "items": entries,
+                "open": any(e["active"] for e in entries),
+                "count": sum(e["count"] for e in entries),
+            }  # fmt: skip
+        )
 
     switchable = list(
         accessible_branches(user)
@@ -208,6 +252,7 @@ def navigation(request):
         "can_search_students": branch is not None and user.has_branch_perm("people.view_student", branch.id),
         "switchable_branches": switchable,
         "nav_groups": nav_groups,
+        "waiting": waiting if path == home else [],
         # Flat list kept for any page that still reads it.
         "nav_items": [e for g in nav_groups for e in g["items"]],
     }

@@ -70,7 +70,9 @@ def login_view(request):
                 request.session[MFA_SESSION_KEY] = False  # the app opens only its own pages (R25: no two-step code)
                 request.session.set_expiry(S.STAY_SIGNED_IN)
                 return redirect("staffapp:home")
-    return render(request, "staffapp/login.html", {"error": error, "mobile": mobile_typed})
+    return render(
+        request, "staffapp/login.html", {"error": error, "mobile": mobile_typed, "has_apk": S.apk_file() is not None}
+    )
 
 
 @require_POST
@@ -252,6 +254,95 @@ def register(request, section_id):
             "already": bool(saved),
         },  # fmt: skip
     )
+
+
+@staff_only
+def about(request):
+    """R31: my personal details as on the staff record, my photo, and my change request (if one is waiting)."""
+    from apps.hr import profile as P
+
+    e = request.employee
+    rows = [(label, P.shown(e, f)) for f, label, _k in P.EDITABLE]
+    fixed = [(_("EMP.code"), e.code), (_("Designation"), e.designation), (_("Joining date"), e.joined_on),
+             (_("Staff type"), e.get_staff_type_display())]  # fmt: skip
+    asked = e.profile_changes.order_by("-created_at").first()
+    return render(
+        request,
+        "staffapp/about.html",
+        {
+            "tab": "about",
+            "e": e,
+            "rows": rows,
+            "fixed": fixed,
+            "asked": asked,
+            "asked_labels": [(P.LABELS.get(k, k), asked.before.get(k, ""), v) for k, v in asked.changes.items()]
+            if asked
+            else [],
+            "qualifications": e.qualifications.all(),
+            "certificates": e.certificates.all(),
+            "experiences": e.experiences.all(),
+        },  # fmt: skip
+    )
+
+
+@staff_only
+def about_change(request):
+    """R31: change or add my details / photo — sent for approval, not saved on the record."""
+    from apps.hr import profile as P
+
+    e = request.employee
+    errors = {}
+    if request.method == "POST":
+        req, errors = P.ask(e, request.POST, request.FILES.get("photo"), request.user)
+        if req is not None:
+            messages.success(request, _("Sent to the school office. Your details change once they approve."))
+            return redirect("staffapp:about")
+    fields = [
+        {"name": f, "label": label, "kind": k, "value": request.POST.get(f, P.shown(e, f)), "error": errors.get(f, "")}
+        for f, label, k in P.EDITABLE
+    ]
+    return render(
+        request,
+        "staffapp/about_change.html",
+        {"tab": "about", "e": e, "fields": fields, "errors": errors, "other": request.POST.get("other", "")},
+    )
+
+
+@staff_only
+@require_POST
+def about_withdraw(request):
+    from apps.hr import profile as P
+    from apps.hr.models import ProfileChange
+
+    req = P.pending_for(request.employee)
+    if req is not None:
+        req.status = ProfileChange.Status.WITHDRAWN
+        req.save(update_fields=["status", "updated_at"])
+        messages.success(request, _("Your change request is withdrawn."))
+    return redirect("staffapp:about")
+
+
+@staff_only
+def my_photo(request):
+    from django.http import FileResponse
+
+    e = request.employee
+    if not e.photo:
+        raise Http404
+    return FileResponse(e.photo.open("rb"), content_type="image/jpeg")
+
+
+def download(request):
+    """R30: the Android app (.apk) for staff to install, when the school has put it in TASEMS (media/staff-app/)."""
+    from django.http import FileResponse
+
+    apk = S.apk_file()
+    if apk is None:
+        raise Http404
+    return FileResponse(
+        apk.open("rb"), as_attachment=True, filename="TASEMS-Staff.apk",
+        content_type="application/vnd.android.package-archive",
+    )  # fmt: skip
 
 
 def manifest(request):

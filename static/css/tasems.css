@@ -1023,3 +1023,33 @@ details.callout > summary { margin-block-end: var(--space-2); font-weight: 600; 
 .month-picker-grid button[disabled] { opacity: 0.4; cursor: not-allowed; }
 .field .month-picker, .field .month-picker-button { inline-size: 100%; }
 @media print { .month-picker-panel { display: none !important; } }
+/* R30–R31: staff app — five tabs, About me, download */
+.sa-tabs { grid-template-columns: repeat(5, 1fr) !important; }
+.sa-tabs a { font-size: 0.72rem !important; }
+.sa-me { display: flex; align-items: center; gap: 0.9rem; margin-block: 0.4rem 1rem; }
+.sa-me h1 { margin: 0; font-size: 1.3rem; }
+.sa-me p { margin: 0.1rem 0 0; }
+.sa-photo { inline-size: 4.6rem; block-size: 4.6rem; border-radius: 50%; object-fit: cover; flex: none;
+  border: 3px solid var(--surface, #fff); box-shadow: 0 2px 10px rgba(20, 24, 43, 0.15); }
+.sa-photo-empty { display: grid; place-items: center; background: var(--primary-soft, #e8e9f6); color: var(--primary, #3e4095);
+  font-size: 1.8rem; font-weight: 700; }
+.sa-dl { margin: 0; display: grid; gap: 0; }
+.sa-dl div { display: grid; grid-template-columns: 9.5rem 1fr; gap: 0.6rem; padding: 0.5rem 0; border-block-start: 1px solid var(--line); }
+.sa-dl div:first-child { border-block-start: 0; }
+.sa-dl dt { color: var(--ink-muted, #5b6078); font-size: 0.85rem; }
+.sa-dl dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.sa-asked { border-inline-start: 4px solid #c07a00 !important; }
+.sa-download { margin-block-start: 1.4rem; padding-block-start: 1rem; border-block-start: 1px solid var(--line); }
+.change-card h3 { margin: 0; }
+.change-photo { display: flex; align-items: center; gap: var(--space-3); }
+.change-photo img { inline-size: 7rem; block-size: 7rem; object-fit: cover; border-radius: 50%; border: 1px solid var(--line); }
+.staff-photo { inline-size: 5.5rem; block-size: 5.5rem; object-fit: cover; border-radius: 50%; border: 1px solid var(--line); float: inline-end; margin-inline-start: var(--space-3); }
+/* R32: what is waiting — a count on the menu and a line on the dashboard */
+.nav-count { display: inline-grid; place-items: center; min-inline-size: 1.25rem; block-size: 1.25rem; padding-inline: 0.35rem;
+  margin-inline-start: auto; border-radius: 999px; background: #e5383b; color: #fff; font-size: 0.72rem; font-weight: 700; line-height: 1; }
+.side-nav a .nav-count { margin-inline-start: auto; }
+.nav-group-label .nav-count { margin-inline: auto 0.4rem; }
+.nav-group[data-current] .nav-group-label .nav-count, .nav-group-label[aria-expanded="true"] .nav-count { display: none; }
+.waiting-strip { display: grid; gap: var(--space-2); margin-block-end: var(--space-3); }
+.callout.waiting { display: flex; align-items: center; gap: var(--space-2); text-decoration: none; color: inherit; font-weight: 600; }
+.callout.waiting .waiting-go { margin-inline-start: auto; color: var(--primary, #3e4095); }
