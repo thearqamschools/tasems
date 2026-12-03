@@ -1388,3 +1388,6 @@ Proposed (school-system practice):
   of the day** (present / late / absent / leave …, on the day page) — and a name / EMP.code search.
 - R38-2. **PDF, Print and Excel follow the filters**: what is shown on the page is what is printed, with the filter
   written under the title (e.g. "Designation: Teacher").
+- R38-3. **"Get attendance now" on Staff → Staff attendance** (lead, 3 Dec 2026): the same button as on Staff
+  attendance → Machines, so the machine(s) can be read from the day page itself; the page shows the new punches at
+  once. (For people allowed to read the machines; one button reads every machine in use.)
