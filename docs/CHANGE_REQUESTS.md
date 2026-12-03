@@ -1374,3 +1374,9 @@ Proposed (school-system practice):
 - R36-6 (lead, 3 Dec 2026): "Husband's name" → "Spouse's name" everywhere for staff. Built (v41). The hiring Excel
   template keeps its column heading "Father / Husband Name" so CV files already filled still import.
 
+## Round 37 — the staff app as an Android .apk (lead, 3 Dec 2026: "ab apk bana daan") — built (TASEMS-Staff 1.0)
+
+- Built in the cloud session with Ubuntu's Android tools (Google's own Android download site is not reachable from
+  it): a WebView app, package `pk.thearqam.staff`, Android 6+, signed with a new school key given to the lead.
+  Not tried on a real phone by Claude (no phone or emulator in the session) — the lead installs and checks.
+

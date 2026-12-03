@@ -1,5 +1,10 @@
 # Changelog
 
+## Staff app for Android 1.0 — 2026-12-03 (TASEMS-Staff-1.0.apk; no new TASEMS installer)
+- `android/staff-app/`: the staff app as an Android app (opens the staff pages of TASEMS full screen; stays signed
+  in; photo picking for About me; other links, phone numbers and PDFs open in the phone's apps; an English / Urdu
+  page when TASEMS cannot be reached). Signed with the school's own key, kept by the lead (not in the repository).
+
 ## 0.65.0 — 2026-12-03 — Rounds 35–36: remove a paper with its marks; move students with history (installer v41)
 - **Exam → Edit:** a paper that has marks shows **"Remove with its marks (N)"**; ticked (and confirmed) the paper and
   its marks go (audited). **Marks page:** a cell emptied and saved removes that saved mark (before, empty meant "not

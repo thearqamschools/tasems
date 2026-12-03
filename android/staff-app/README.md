@@ -1,0 +1,15 @@
+# TASEMS Staff — Android app (R25, project lead 3 Dec 2026)
+
+A small Android app (WebView) that opens `https://tasems.thearqamschools.com/staff-app/` full screen: staff sign in
+once and stay signed in; photos can be chosen for About me; phone numbers, other sites and PDFs open in the phone's
+own apps; without internet a short page (English and Urdu) offers "Try again". Android 6 and later.
+
+Build (Ubuntu): `apt-get install aapt apksigner android-sdk-platform-23 dalvik-exchange zipalign`, a JDK, Python with
+Pillow, then `sh build_apk.sh <keystore> <password> [out.apk]`.
+
+**The signing key** is not in this repository (the repository is public). The lead keeps `tasems-staff.keystore` and
+its password: every later version must be signed with the same key, or phones refuse the update. For a new version,
+raise `android:versionCode` (1 → 2 …) and `versionName` in AndroidManifest.xml.
+
+Giving it to staff: put the .apk in the school computer's `%LOCALAPPDATA%\TASEMS-data\media\staff-app\` folder —
+the staff app's sign-in screen then shows **Download app (Android)** (R30) — or send the .apk on WhatsApp.
