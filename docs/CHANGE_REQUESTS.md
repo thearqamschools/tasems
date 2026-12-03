@@ -1391,3 +1391,6 @@ Proposed (school-system practice):
 - R38-3. **"Get attendance now" on Staff → Staff attendance** (lead, 3 Dec 2026): the same button as on Staff
   attendance → Machines, so the machine(s) can be read from the day page itself; the page shows the new punches at
   once. (For people allowed to read the machines; one button reads every machine in use.)
+- R38-4. **Exam → Edit: "Remove" as its own column** (lead, 3 Dec 2026): instead of the tick under the total marks, a
+  last column headed **Remove** after Question paper; in a paper's row with marks a tick box, and under it "with its
+  marks (N)"; rows without marks leave it empty (emptying the total still removes those). Laid out to match the table.
