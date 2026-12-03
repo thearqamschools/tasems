@@ -1394,3 +1394,10 @@ Proposed (school-system practice):
 - R38-4. **Exam → Edit: "Remove" as its own column** (lead, 3 Dec 2026): instead of the tick under the total marks, a
   last column headed **Remove** after Question paper; in a paper's row with marks a tick box, and under it "with its
   marks (N)"; rows without marks leave it empty (emptying the total still removes those). Laid out to match the table.
+- R38-5. **Subject order on the marks table / result card not as set** (lead, 3 Dec 2026, screenshots of Four):
+  Class subjects and the Edit page show English, Urdu, Math, Science, Computer, Islamiyat; the marks table shows I.S
+  after Math. Claude checked the code (all three use the same class order) and the demo (order correct). Likely cause
+  in the school's data: the same subject entered twice (the Add list shows Islamiyat, Science, Computer and Al-Quran
+  twice), so a paper can point at the other copy, which is not in the class's order. Proposed: papers fall back to the
+  class order by subject **name** when the copy differs, and Setup → Class subjects gets "Merge duplicate subjects"
+  (moves papers, marks and class lists to one copy, after asking).
