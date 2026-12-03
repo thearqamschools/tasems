@@ -1409,3 +1409,12 @@ Proposed (school-system practice):
 - TASEMS today: bell-time sets by class range and campus (R18-3) but **one set of times for every day**; no
   Friday-only times. Needed: a "Friday" (or per-day) version of a bell set, and an "Import timetable (Excel)" so
   Claude's transcription of all sections' timetables is uploaded once.
+
+## Round 40 — Timetable, teacher lectures and leave substitutions (design only, 3 Dec 2026)
+
+Lead asked for a report first: how timetables run now and how TASEMS will run them. Report published (private artifact).
+Planned: bell plans per day (Mon–Thu / Friday) with per-section override; activity slots; teacher per cell; clock-time
+clash rule; staff app shows lectures and substitutions; leave approval lists the teacher's lectures with free teachers
+to pick as substitutes; "Today's substitutions" page; timetable Excel import; school-design PDFs.
+Waiting on the lead's answers (Class 6/7 timing, break positions, teacher lists, who assigns substitutes, absences
+without leave, activity teachers, remaining timetables). **Not built — waiting for "kar do".**
