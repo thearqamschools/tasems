@@ -1416,5 +1416,6 @@ Lead asked for a report first: how timetables run now and how TASEMS will run th
 Planned: bell plans per day (Mon–Thu / Friday) with per-section override; activity slots; teacher per cell; clock-time
 clash rule; staff app shows lectures and substitutions; leave approval lists the teacher's lectures with free teachers
 to pick as substitutes; "Today's substitutions" page; timetable Excel import; school-design PDFs.
-Waiting on the lead's answers (Class 6/7 timing, break positions, teacher lists, who assigns substitutes, absences
+Winter poster received: Class 6/7 is 8:30–1:45; Hifz follows Prep–10th; bell plans need a Winter/Summer season.
+Waiting on the lead's answers (Class 2 Friday end 11:45 vs 12:00, break positions, teacher lists, who assigns substitutes, absences
 without leave, activity teachers, remaining timetables). **Not built — waiting for "kar do".**

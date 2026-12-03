@@ -26,3 +26,9 @@ L5 10:40–11:10 · Break 11:10–11:20 · L6 11:20–12:00
 
 Section timetables (subjects and teachers) received: Prep Rose (week); Friday for 8th–10th Daisy / Pansy (boys) and
 Rose / Jasmine (girls); Word files for Nursery and Classes 6–7, a PDF for Class 2.
+
+## Official WINTER school timings poster (Samanabad, received 3 Dec 2026)
+- Monday–Thursday: PG & Nursery 08:30 AM – 01:00 PM · Prep to 10th & Hifz 08:30 AM – 01:45 PM
+- Friday: PG & Nursery 08:30 AM – 11:45 AM · Prep to 10th & Hifz 08:30 AM – 12:00 PM
+- So the Classes 6–7 Word file (8:00–1:15) is out of date. Open: Class 2 Daisy PDF ends Friday at 11:45 (poster says 12:00).
+- Timings are seasonal ("Winter"): TASEMS bell plans need a season (Winter / Summer) switch.
