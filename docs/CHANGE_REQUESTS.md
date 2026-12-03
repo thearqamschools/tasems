@@ -1380,3 +1380,11 @@ Proposed (school-system practice):
   it): a WebView app, package `pk.thearqam.staff`, Android 6+, signed with a new school key given to the lead.
   Not tried on a real phone by Claude (no phone or emulator in the session) — the lead installs and checks.
 
+
+## Round 38 — filters on staff attendance, and the PDF / Excel / print of what is shown (lead, 3 Dec 2026) — noted, not built yet
+
+- R38-1. **Staff → Staff attendance** (the day) and **Staff → Monthly sheet**: filters above the table — **designation**
+  (e.g. only Teachers, only Sweepers), **staff type** (teaching / Hifz / office / support), **campus**, and **status
+  of the day** (present / late / absent / leave …, on the day page) — and a name / EMP.code search.
+- R38-2. **PDF, Print and Excel follow the filters**: what is shown on the page is what is printed, with the filter
+  written under the title (e.g. "Designation: Teacher").
