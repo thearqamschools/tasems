@@ -155,8 +155,9 @@ def check(content, exam, branch, session):
             result.notes.append((n, f"{where}: {code_text or '(no code)'} {name} — matched by name to {found}."))
         if section.id not in papers:
             papers[section.id] = grid.papers_for(exam, section)
+        exact = [p for p in papers[section.id] if key(subject) in (key(p.subject.name), key(p.subject.short))]
         group = subject_group(subject)
-        matches = [p for p in papers[section.id]
+        matches = exact or [p for p in papers[section.id]
                    if subject_group(p.subject.name) & group or subject_group(p.subject.short) & group
                    or key(p.subject.code) in group]  # fmt: skip
         if len(matches) != 1:

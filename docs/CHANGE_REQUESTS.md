@@ -1339,3 +1339,16 @@ Claude's plan (to agree with the lead before building):
   takes that one file for all sections, checks it and saves on one press. Quarter marks are now accepted (also
   settles the Pre-Nine Jasmine question).
 
+
+## Round 35 — a paper with marks cannot be removed (lead, 3 Dec 2026) — explained, waiting for the lead
+
+- Prep had "E.V.S" and "E.V.S + I.S" in PA-II. The lead removed E.V.S from Class subjects (it went) and emptied its
+  total marks on the exam's Edit page — the paper stayed ("has marks entered; it was kept"), also after clearing the
+  marks on the marks page.
+- Why: (1) TASEMS never deletes a paper that has marks (marks are kept safe); (2) emptying a cell on the marks page
+  means "not entered yet" and does not delete a saved mark — so the marks stayed and the paper stayed. Class subjects
+  only decide which subjects new papers are made for; existing papers keep their marks.
+- Proposed: on the exam's Edit page, a paper with marks gets "Remove with its N marks" (asks to confirm, principal
+  only, audited); and on the marks page an emptied cell removes that saved mark.
+- Also fixed now (in the code, next installer): the award-list import puts "E.V.S + I.S" on its own paper when a
+  class has both "E.V.S" and "E.V.S + I.S" (exact name first).

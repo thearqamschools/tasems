@@ -73,3 +73,23 @@ def test_comp_code_decides_even_when_the_name_differs(exam_setup, login_as):  # 
     assert "1 marks ready" in page and "matched by code" in page
     office.post(url, {"step": "save", "token": office.session["award_import"]["token"]})
     assert Mark.objects.get(student=a).obtained == D("30")
+
+
+def test_exact_subject_name_wins_over_a_similar_one(exam_setup, login_as):  # noqa: F811
+    """Lead, 3 Dec 2026: Prep had both "E.V.S + I.S" and "E.V.S" papers; each list row goes to its own paper."""
+    from apps.academics.models import Subject
+    from apps.exams.models import Paper
+
+    exam, section, (a, _b) = exam_setup["exam"], exam_setup["section"], exam_setup["kids"]
+    level = section.class_level
+    for name, code in (("E.V.S + I.S", "evs-is"), ("E.V.S", "evs")):
+        Paper.objects.create(exam=exam, class_level=level, subject=Subject.objects.create(name=name, code=code),
+                             total_marks=20)  # fmt: skip
+    office = login_as(exam_setup["principal"])
+    url = f"/exams/{exam.id}/import-award-lists/"
+    rows = [["Four", "Rose", a.admission_no, a.full_name, "E.V.S + I.S", 18.5],
+            ["Four", "Rose", a.admission_no, a.full_name, "E.V.S", 17]]  # fmt: skip
+    office.post(url, {"step": "check", "file": _xlsx(rows)})
+    office.post(url, {"step": "save", "token": office.session["award_import"]["token"]})
+    got = {m.paper.subject.name: m.obtained for m in Mark.objects.filter(student=a).select_related("paper__subject")}
+    assert got == {"E.V.S + I.S": D("18.5"), "E.V.S": D("17")}
