@@ -1401,3 +1401,11 @@ Proposed (school-system practice):
   twice), so a paper can point at the other copy, which is not in the class's order. Proposed: papers fall back to the
   class order by subject **name** when the copy differs, and Setup → Class subjects gets "Merge duplicate subjects"
   (moves papers, marks and class lists to one copy, after asking).
+
+## Round 39 — the school's bell times and timetables into TASEMS (lead, 3 Dec 2026) — data received, waiting for the lead's answer
+
+- Bell times for Mon–Thu and **Friday** (shorter day) by campus and class group, and section timetables with
+  teachers — kept in docs/school-data/bell-times-2026-12.md.
+- TASEMS today: bell-time sets by class range and campus (R18-3) but **one set of times for every day**; no
+  Friday-only times. Needed: a "Friday" (or per-day) version of a bell set, and an "Import timetable (Excel)" so
+  Claude's transcription of all sections' timetables is uploaded once.
