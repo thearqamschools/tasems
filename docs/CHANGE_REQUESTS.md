@@ -1424,3 +1424,7 @@ without leave, activity teachers, remaining timetables). **Not built — waiting
   morning period, P1–P4 30 min, Break 11:00–11:15, P5–P8 35 min, Dispersal; PG & Nursery leave after P7 at 1:00 — and
   one Friday: 6 × 30, Break 10:40–10:50, PG & Nursery leave 11:45), or **B = 3 plans** (6–10 keep 8 × 35 before the
   break). Waiting for the lead's choice, common vs staggered break, use of the morning period, Friday assembly manual.
+- 3 Dec (later): lead confirmed Rose/Jasmine = girls, Pansy/Daisy = boys, and breaks must stay **in portions** (not one
+  common break). Revised proposal: **4 bell groups**, each with a Mon–Thu and a Friday version — G1 PG/Nursery/Prep/1–2
+  (break 10:45 / Fri 10:25), G2 Classes 3–5 (11:20 / Fri 10:50), G3 Girls 6–10 (11:00 / Fri 10:40), G4 Boys 6–10
+  (11:35 / Fri 11:10). G2–G4 unchanged; only Group 1 adjusts 5–10 min. Waiting for the lead's OK.
