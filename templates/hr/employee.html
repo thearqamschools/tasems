@@ -19,7 +19,7 @@
 </div>
 <div class="table-wrap"><table class="details"><tbody>
   <tr><th>{% trans "Father name" %}</th><td>{{ employee.father_name|default:"—" }}</td></tr>
-  {% if employee.husband_name %}<tr><th>{% trans "Husband name" %}</th><td>{{ employee.husband_name }}</td></tr>{% endif %}
+  {% if employee.husband_name %}<tr><th>{% trans "Spouse name" %}</th><td>{{ employee.husband_name }}</td></tr>{% endif %}
   <tr><th>{% trans "CNIC" %}</th><td><span class="num">{{ employee.cnic|cnic|default:"—" }}</span></td></tr>
   <tr><th>{% trans "Mobile" %}</th><td>{% if employee.phone %}<a href="tel:{{ employee.phone }}" class="num">{{ employee.phone }}</a>{% else %}—{% endif %}</td></tr>
   <tr><th>{% trans "Present address" %}</th><td>{{ employee.address|default:"—"|linebreaksbr }}</td></tr>

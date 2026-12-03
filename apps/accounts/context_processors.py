@@ -72,6 +72,7 @@ def _menu(user, branch):
             perm("people.add_student")
             and (reverse("people:student_import"), _("Import from Excel"), "file-spreadsheet"),
             perm("people.add_enrolment") and (reverse("people:promotion"), _("Promotion"), "graduation-cap"),
+            perm("people.change_student") and (reverse("people:students_move"), _("Move students"), "users"),
         ],
     )
     group(

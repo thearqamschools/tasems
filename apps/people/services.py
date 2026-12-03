@@ -3,6 +3,7 @@
 from django.db import transaction
 from django.db.models import Q
 from django.db.models.functions import Length
+from django.utils.translation import gettext as _
 
 from .models import Enrolment, Guardian, Student, StudentGuardian
 
@@ -110,6 +111,7 @@ def save_student(
     guardian_phone="",
     relationship="father",
     guardian_name_ur="",
+    user=None,
 ):
     """`student` is an unsaved or changed Student. Returns the saved student.
     The form passes `family` (father, mother, guardian); the Excel import passes one primary contact."""
@@ -119,7 +121,7 @@ def save_student(
         save_family(student, family)
     else:
         _save_primary_contact(student, guardian_name, guardian_phone, relationship, guardian_name_ur)
-    _place(student, session, section, roll_no)
+    _place(student, session, section, roll_no, user)
     return student
 
 
@@ -143,11 +145,61 @@ def _save_primary_contact(student, guardian_name, guardian_phone, relationship, 
     )
 
 
-def _place(student, session, section, roll_no):
+def section_label(section):
+    return f"{section.class_level} {section.name}" if section else ""
+
+
+def _relabel_open_vouchers(student, section):
+    """Unpaid vouchers follow the student to the new section; paid / closed ones keep the label they were printed
+    with (R36-3). A voucher belongs to the student (Comp. Code); the section on it is only a label."""
+    from apps.fees.models import Voucher
+
+    return (
+        Voucher.objects.filter(student=student, status=Voucher.Status.OPEN)
+        .exclude(section=section)
+        .update(section=section)
+    )
+
+
+def _record_move(student, session, old, new, user, moved_on=None, reason=""):
+    from django.utils import timezone
+
+    from .models import SectionMove
+
+    moved = _relabel_open_vouchers(student, new)
+    return SectionMove.objects.create(
+        branch_id=student.branch_id, student=student, session=session, from_section=old, to_section=new,
+        from_label=section_label(old), to_label=section_label(new), moved_on=moved_on or timezone.localdate(),
+        reason=reason[:200], moved_by=user, vouchers_moved=moved,
+    )  # fmt: skip
+
+
+@transaction.atomic
+def move_student(student, session, section, user, moved_on, reason="", roll_no=None):
+    """R36: move a student to another section or class this session — the enrolment changes, the move is kept in the
+    student's history, unpaid vouchers follow. Attendance and marks stay with the student and keep the section they
+    were taken in."""
+    enrolment = Enrolment.objects.filter(student=student, session=session).select_related("section").first()
+    if enrolment is None:
+        raise ValueError(_("This student is not placed in a class this session."))
+    old = enrolment.section
+    if old.id == section.id:
+        raise ValueError(_("The student is already in this section."))
+    enrolment.section = section
+    enrolment.roll_no = roll_no
+    enrolment.full_clean()
+    enrolment.save()
+    return _record_move(student, session, old, section, user, moved_on, reason)
+
+
+def _place(student, session, section, roll_no, user=None):
     if session and section:
         enrolment = Enrolment.objects.filter(student=student, session=session).first() or Enrolment(
             student=student, session=session, branch=student.branch
         )
+        old = enrolment.section if enrolment.pk and enrolment.section_id else None
+        if old is not None and old.id != section.id and user is not None:
+            _record_move(student, session, old, section, user, reason=_("Changed on the student's form"))
         enrolment.section = section
         enrolment.roll_no = roll_no
         enrolment.full_clean()

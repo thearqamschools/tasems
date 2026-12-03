@@ -144,8 +144,24 @@ def papers(request, exam_id):
             if raw == "":
                 if paper is not None and not paper.marks.exists():
                     paper.delete()
+                elif paper is not None and request.POST.get(f"remove_{subject.id}") == "1":
+                    # Lead, 3 Dec 2026: "agar yahan se uda dein to wahan se udna chahiye" — with its marks, on purpose.
+                    from apps.core.models import AuditEvent
+
+                    n = paper.marks.count()
+                    AuditEvent.objects.create(
+                        actor=request.user, action=AuditEvent.Action.DELETE, model_label="exams.Paper",
+                        object_id=str(paper.pk), object_repr=f"{exam} — {level} — {subject.name}"[:255],
+                        branch_id=branch.id, changes={"removed with marks": n},
+                    )  # fmt: skip
+                    paper.marks.all().delete()
+                    paper.delete()
+                    messages.info(request, _("%(s)s removed with its %(n)s marks.") % {"s": subject.name, "n": n})
                 elif paper is not None:
-                    problems.append(_("%(s)s has marks entered; it was kept.") % {"s": subject.name})
+                    problems.append(
+                        _("%(s)s has marks entered; it was kept. Tick “Remove with its marks” to remove it.")
+                        % {"s": subject.name}
+                    )
                 continue
             if not raw.isdigit() or not 1 <= int(raw) <= 1000:
                 problems.append(_("%(s)s: total marks must be a whole number.") % {"s": subject.name})
@@ -179,6 +195,7 @@ def papers(request, exam_id):
             "paper": existing.get(s.id),
             "can_see": existing.get(s.id) is not None
             and documents.can_see_question_paper(request.user, existing[s.id], branch),
+            "marks": existing[s.id].marks.count() if existing.get(s.id) is not None else 0,
         }
         for s in _subjects(exam, level)
     ]
@@ -331,6 +348,7 @@ def section_marks(request, exam_id, section_id):
                 messages.error(request, _("Some marks need correcting (shown in red). Nothing was saved."))
             else:
                 grid.save(exam, section, data["papers"], marks, ratings, request.user)
+                grid.clear_emptied(request.POST, data["papers"], data["rows"], section, request.user)
                 messages.success(request, _("Marks and ratings saved for %(s)s.") % {"s": section})
                 return redirect(request.get_full_path())
     return render(

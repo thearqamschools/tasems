@@ -115,7 +115,7 @@ def index(request):
     if exports.wants_xlsx(request):
         return exports.xlsx_response(
             _("Staff"),
-            [_("EMP.code"), _("Machine ID"), _("Name"), _("Father / husband name"), _("Designation"), _("Type"),
+            [_("EMP.code"), _("Machine ID"), _("Name"), _("Father / spouse name"), _("Designation"), _("Type"),
              _("Mobile"), _("CNIC"), _("Campus"), _("Qualification"), _("Joining date"), _("Status")],
             (
                 [e.code, e.machine_id, e.full_name, e.father_name or e.husband_name, e.designation,

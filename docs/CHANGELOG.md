@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.65.0 — 2026-12-03 — Rounds 35–36: remove a paper with its marks; move students with history (installer v41)
+- **Exam → Edit:** a paper that has marks shows **"Remove with its marks (N)"**; ticked (and confirmed) the paper and
+  its marks go (audited). **Marks page:** a cell emptied and saved removes that saved mark (before, empty meant "not
+  entered yet" and the old mark stayed).
+- **Students → a student → Move to another section / class** — new class and section, from date, reason, roll no.;
+  **Students → Move students** moves many at once. The move is kept in the student's **Section history**. Attendance
+  and marks stay with the student; **unpaid vouchers show the new section**, paid ones keep their printed one.
+  Changing the section on the student's form is recorded the same way.
+- **Deleting a section** with no students left: vouchers still labelled with it are relabelled to each student's
+  current section, so it can be removed.
+- **Award-list import:** the exact subject name wins ("E.V.S + I.S" and "E.V.S" in the same class).
+- **"Spouse name"** instead of "Husband name" for staff; "Father / spouse name" in staff and hiring lists.
+
 ## 0.64.1 — 2026-12-02 — Fix: the staff app kept the old look (installer v40)
 - The lead's video showed v38's staff app with the old stylesheet (a full-screen photo, no blue header, the ⋮ menu as
   plain text): the phone (and Cloudflare) kept the stylesheet of an earlier version, which had the same address. The

@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load i18n tasems_tags %}
+{% block title %}{% trans "Move to another section" %} · {{ student.full_name }}{% endblock %}
+{% block content %}
+<p class="no-print"><a href="{% url 'people:student_detail' student.pk %}">‹ {{ student.full_name }}</a></p>
+<h1>{% trans "Move to another section / class" %}</h1>
+<p class="lede">({{ student.admission_no }}) {{ student.full_name }} · {% trans "now in" %} <strong>{{ enrolment.section.class_level }} {{ enrolment.section.name }}</strong></p>
+<form method="post" class="card">{% csrf_token %}
+  <div class="form-grid">
+    <div class="field"><label for="section">{% trans "New class and section" %}</label>
+      <select id="section" name="section" required><option value="">—</option>{% for s in targets %}{% if s.id != enrolment.section_id %}<option value="{{ s.id }}">{{ s.class_level }} {{ s.name }}</option>{% endif %}{% endfor %}</select></div>
+    <div class="field"><label for="moved_on">{% trans "From date" %}</label><input type="date" id="moved_on" name="moved_on" value="{{ today|date:'Y-m-d' }}" required></div>
+    <div class="field"><label for="roll_no">{% trans "Roll no. in the new section" %}</label><input id="roll_no" name="roll_no" inputmode="numeric" placeholder="{% trans 'optional' %}"></div>
+  </div>
+  <div class="field"><label for="reason">{% trans "Reason" %}</label><input id="reason" name="reason" maxlength="200" placeholder="{% trans 'e.g. parents asked, section full, wrong section at admission' %}"></div>
+  <p class="small muted">{% trans "Attendance, marks and results stay with the student. Fee vouchers not yet paid show the new section; paid ones keep the section they were printed with. The move is kept in the student's history." %}</p>
+  <div class="actions"><button class="button" type="submit">{% trans "Move" %}</button><a class="button quiet" href="{% url 'people:student_detail' student.pk %}">{% trans "Cancel" %}</a></div>
+</form>
+{% endblock %}

@@ -12,7 +12,7 @@
 </div>
 
 <div class="table-wrap"><table class="details"><tbody>
-  <tr><th>{% trans "Father / husband name" %}</th><td>{{ c.father_name|default:"—" }}</td></tr>
+  <tr><th>{% trans "Father / spouse name" %}</th><td>{{ c.father_name|default:"—" }}</td></tr>
   <tr><th>{% trans "Mobile" %}</th><td><span class="num">{{ c.mobile|default:"—" }}</span></td></tr>
   <tr><th>{% trans "CNIC" %}</th><td><span class="num">{{ c.cnic|cnic|default:"—" }}</span></td></tr>
   {% if c.email %}<tr><th>{% trans "Email" %}</th><td>{{ c.email }}</td></tr>{% endif %}

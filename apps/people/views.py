@@ -7,7 +7,7 @@ from pathlib import Path
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db.models import Count, Prefetch
 from django.db.models.functions import Length
 from django.http import FileResponse, Http404, HttpResponse, JsonResponse
@@ -160,6 +160,7 @@ def student_detail(request, pk):
             ),
             "can_edit": can_edit,
             "history": history,
+            "moves": student.section_moves.select_related("moved_by"),
             "certificates": student.certificates.select_related("issued_by"),
             "progress": _exam_progress(request.user, student),
             "hifz": request.user.has_branch_perm("hifz.view_hifzlesson", student.branch_id)
@@ -621,3 +622,115 @@ def student_import(request):
         return redirect("people:student_list")
 
     return render(request, "people/student_import.html", context)
+
+
+# --- Moving students to another section / class (R36, project lead 3 Dec 2026) ----------------------------------
+
+
+def _move_targets(branch, session):
+    return list(
+        Section.objects.filter(branch=branch, session=session, is_active=True)
+        .select_related("class_level")
+        .order_by("class_level__sort_order", "name")
+    )
+
+
+def _move_fields(request, branch, session):
+    """(section, date, reason, errors) from the move form."""
+    import datetime as dt
+
+    errors = []
+    section = Section.objects.filter(pk=request.POST.get("section") or 0, branch=branch, session=session).first()
+    if section is None:
+        errors.append(_("Choose the new class and section."))
+    try:
+        moved_on = dt.date.fromisoformat(request.POST.get("moved_on", ""))
+    except ValueError:
+        moved_on = None
+        errors.append(_("Choose the date the move counts from."))
+    return section, moved_on, request.POST.get("reason", "").strip(), errors
+
+
+@login_required
+def student_move(request, pk):
+    from .services import move_student
+
+    branch = _branch_or_403(request, "people.change_student")
+    student = _get_student(request, pk, branch)
+    session = _current_session()
+    enrolment = current_enrolment(student, session)
+    if enrolment is None:
+        messages.error(request, _("This student is not placed in a class this session."))
+        return redirect("people:student_detail", pk=student.pk)
+    if request.method == "POST":
+        section, moved_on, reason, errors = _move_fields(request, branch, session)
+        roll = request.POST.get("roll_no", "").strip()
+        if not errors:
+            try:
+                move = move_student(student, session, section, request.user, moved_on, reason,
+                                    int(roll) if roll.isdigit() else None)  # fmt: skip
+            except ValueError as exc:
+                errors.append(str(exc))
+            except ValidationError as exc:  # e.g. the roll number is taken in the new section
+                errors.append(" ".join(exc.messages))
+            else:
+                messages.success(
+                    request,
+                    _("%(name)s moved to %(to)s.") % {"name": student.full_name, "to": move.to_label}
+                    + (
+                        " " + _("%(n)s unpaid voucher(s) now show the new section.") % {"n": move.vouchers_moved}
+                        if move.vouchers_moved
+                        else ""
+                    ),  # fmt: skip
+                )
+                return redirect("people:student_detail", pk=student.pk)
+        for e in errors:
+            messages.error(request, e)
+    return render(
+        request,
+        "people/student_move.html",
+        {
+            "student": student,
+            "enrolment": enrolment,
+            "targets": _move_targets(branch, session),
+            "today": timezone.localdate(),
+        },  # fmt: skip
+    )
+
+
+@login_required
+def students_move(request):
+    """Several students of one section at once (splitting or joining sections)."""
+    from .services import move_student
+
+    branch = _branch_or_403(request, "people.change_student")
+    session = _current_session()
+    targets = _move_targets(branch, session) if session else []
+    source = next((s for s in targets if str(s.id) == request.GET.get("from", "")), None)
+    entries = (
+        list(Enrolment.objects.filter(section=source, session=session, student__status=Student.Status.ACTIVE)
+             .select_related("student").order_by("roll_no", "student__first_name"))
+        if source else []
+    )  # fmt: skip
+    if request.method == "POST" and source is not None:
+        section, moved_on, reason, errors = _move_fields(request, branch, session)
+        chosen = {int(x) for x in request.POST.getlist("student") if x.isdigit()}
+        if not chosen:
+            errors.append(_("Tick the students to move."))
+        if not errors and section.id == source.id:
+            errors.append(_("Choose a different section."))
+        if not errors:
+            done = 0
+            for e in entries:
+                if e.student_id in chosen:
+                    move_student(e.student, session, section, request.user, moved_on, reason)
+                    done += 1
+            messages.success(request, _("%(n)s students moved to %(to)s.") % {"n": done, "to": section})
+            return redirect(f"{request.path}?from={section.id}")
+        for e in errors:
+            messages.error(request, e)
+    return render(
+        request,
+        "people/students_move.html",
+        {"targets": targets, "source": source, "entries": entries, "today": timezone.localdate()},
+    )

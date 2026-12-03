@@ -50,7 +50,7 @@ class EmployeeForm(forms.ModelForm):
             "code": _("Employee code"),
             "full_name": _("Full name"),
             "father_name": _("Father name"),
-            "husband_name": _("Husband name"),
+            "husband_name": _("Spouse name"),
             "address": _("Present address"),
             "permanent_address": _("Permanent address"),
             "staff_type": _("Staff type"),

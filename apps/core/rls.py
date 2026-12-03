@@ -21,6 +21,7 @@ RLS_TABLES = [
     "people_guardian",
     "people_student",
     "people_enrolment",
+    "people_sectionmove",
     "attendance_attendancerecord",
     "attendance_sectionattendance",
     "diary_diary",

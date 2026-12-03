@@ -7,6 +7,7 @@ logins; guardians (parents) will get portal logins in a later phase.
 
 import secrets
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils.translation import gettext_lazy as _
@@ -233,3 +234,29 @@ class Certificate(BranchOwnedModel):
 
     def __str__(self):
         return f"{self.get_kind_display()} {self.reference or self.number} — {self.student}"
+
+
+class SectionMove(BranchOwnedModel):
+    """A student moved to another section or class during a session (R36, project lead 3 Dec 2026): kept for good,
+    shown on the student's page. The names are kept too, so the history reads the same if a section is removed."""
+
+    student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name="section_moves")
+    session = models.ForeignKey("organisation.AcademicSession", on_delete=models.PROTECT, related_name="+")
+    from_section = models.ForeignKey(
+        "academics.Section", on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    to_section = models.ForeignKey(
+        "academics.Section", on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    from_label = models.CharField(max_length=120, blank=True)
+    to_label = models.CharField(max_length=120)
+    moved_on = models.DateField(_("from date"))
+    reason = models.CharField(_("reason"), max_length=200, blank=True)
+    moved_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    vouchers_moved = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["-moved_on", "-id"]
+
+    def __str__(self):
+        return f"{self.student}: {self.from_label} → {self.to_label} ({self.moved_on})"

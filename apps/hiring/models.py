@@ -81,7 +81,7 @@ class Candidate(BranchOwnedModel):
         HIRED = "hired", _("Hired")
 
     full_name = models.CharField(_("name"), max_length=150)
-    father_name = models.CharField(_("father / husband name"), max_length=150, blank=True)
+    father_name = models.CharField(_("father / spouse name"), max_length=150, blank=True)
     gender = models.CharField(
         _("gender"), max_length=10, choices=[("female", _("Female")), ("male", _("Male"))], default="female"
     )

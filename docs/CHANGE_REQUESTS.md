@@ -1340,7 +1340,7 @@ Claude's plan (to agree with the lead before building):
   settles the Pre-Nine Jasmine question).
 
 
-## Round 35 — a paper with marks cannot be removed (lead, 3 Dec 2026) — explained, waiting for the lead
+## Round 35 — a paper with marks cannot be removed (lead, 3 Dec 2026) — built (v41)
 
 - Prep had "E.V.S" and "E.V.S + I.S" in PA-II. The lead removed E.V.S from Class subjects (it went) and emptied its
   total marks on the exam's Edit page — the paper stayed ("has marks entered; it was kept"), also after clearing the
@@ -1353,7 +1353,7 @@ Claude's plan (to agree with the lead before building):
 - Also fixed now (in the code, next installer): the award-list import puts "E.V.S + I.S" on its own paper when a
   class has both "E.V.S" and "E.V.S + I.S" (exact name first).
 
-## Round 36 — moving a student to another section / class, with history (lead, 3 Dec 2026) — proposed, waiting for the lead
+## Round 36 — moving a student to another section / class, with history (lead, 3 Dec 2026) — built (v41)
 
 How it is now (checked by Claude): a fee voucher already belongs to the **student** (Comp. Code); its "section" is
 only a label of where the student was when the voucher was made. Moving a student today = editing the student's
@@ -1371,3 +1371,6 @@ Proposed (school-system practice):
 - R36-4. **Move a whole list at once** (Students → select several → Move) for splitting or merging sections.
 - R36-5. Deleting a section: allowed when no student is left in it; vouchers still labelled with it are relabelled
   to each student's current section (asked to confirm; principal only; audited) — fits Round 35's question.
+- R36-6 (lead, 3 Dec 2026): "Husband's name" → "Spouse's name" everywhere for staff. Built (v41). The hiring Excel
+  template keeps its column heading "Father / Husband Name" so CV files already filled still import.
+

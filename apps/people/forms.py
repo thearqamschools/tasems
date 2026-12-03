@@ -288,6 +288,7 @@ class StudentForm(forms.ModelForm):
             section=data.get("section"),
             roll_no=data.get("roll_no"),
             family=self.family(),
+            user=getattr(self, "user", None),
         )
         if data.get("discount_type"):
             discount_at_admission(student, data["discount_type"], self.user)

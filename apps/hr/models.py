@@ -94,7 +94,7 @@ class Employee(BranchOwnedModel):
     full_name = models.CharField(max_length=150)
     full_name_ur = models.CharField(_("full name (Urdu)"), max_length=150, blank=True)
     father_name = models.CharField(_("father's name"), max_length=150, blank=True)
-    husband_name = models.CharField(_("husband's name"), max_length=150, blank=True)
+    husband_name = models.CharField(_("spouse's name"), max_length=150, blank=True)
     gender = models.CharField(max_length=10, choices=[("male", _("Male")), ("female", _("Female"))])
     cnic = models.CharField(_("CNIC"), max_length=13, blank=True)
     date_of_birth = models.DateField(null=True, blank=True)

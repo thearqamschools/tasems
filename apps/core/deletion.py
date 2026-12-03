@@ -98,9 +98,25 @@ def can_delete(user, kind, obj):
     return not entry.extra_perm or access.covers(user, entry.extra_perm, ids)
 
 
+def _relabel_vouchers(section):
+    """R36-5: vouchers only carry a section as a label; before a section is removed each one is relabelled to its
+    student's section this session (or left without one)."""
+    from apps.fees.models import Voucher
+    from apps.people.models import Enrolment
+
+    for v in Voucher.objects.filter(section=section).select_related("student"):
+        now = (
+            Enrolment.objects.filter(student_id=v.student_id, session_id=section.session_id)
+            .exclude(section=section).values_list("section_id", flat=True).first()
+        )  # fmt: skip
+        Voucher.objects.filter(pk=v.pk).update(section_id=now)
+
+
 def _remove(kind, obj):
     entry = REGISTRY[kind]
     removed = {}
+    if kind == "section":
+        _relabel_vouchers(obj)
     for related in entry.first:
         _total, counts = getattr(obj, related).all().delete()
         for label, n in counts.items():

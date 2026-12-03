@@ -1121,3 +1121,4 @@ details.callout > summary { margin-block-end: var(--space-2); font-weight: 600; 
 .sa-list li.sa-now { background: #eef8f1; margin-inline: -0.6rem; padding-inline: 0.6rem; border-radius: 0.6rem; }
 html:has(body.staff-app), body.staff-app { overflow-x: hidden; max-inline-size: 100vw; }
 body.staff-app img { max-inline-size: 100%; }
+.remove-paper { display: flex; align-items: center; gap: 0.3rem; justify-content: center; margin-block-start: 0.35rem; color: #b3261e; white-space: nowrap; }

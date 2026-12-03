@@ -21,7 +21,7 @@ from .models import Employee, ProfileChange
 EDITABLE = [
     ("full_name", _("Full name"), "text"),
     ("father_name", _("Father's name"), "text"),
-    ("husband_name", _("Husband's name"), "text"),
+    ("husband_name", _("Spouse's name"), "text"),
     ("cnic", _("CNIC"), "cnic"),
     ("date_of_birth", _("Date of birth"), "date"),
     ("phone", _("Mobile"), "mobile"),

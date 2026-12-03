@@ -119,7 +119,7 @@ def index(request):
     if exports.wants_xlsx(request):
         return exports.xlsx_response(
             _("CV bank"),
-            [_("CV No."), _("Latest CV"), _("Name"), _("Father / husband name"), _("Mobile"), _("Applied for"),
+            [_("CV No."), _("Latest CV"), _("Name"), _("Father / spouse name"), _("Mobile"), _("Applied for"),
              _("Can teach"), _("Level"), _("Qualification"), _("Experience (years)"), _("Address"), _("Relevant?"),
              _("Status")],
             (

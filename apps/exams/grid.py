@@ -103,6 +103,29 @@ def save(exam, section, papers, marks, ratings, user):
     return saved
 
 
+def clear_emptied(post, papers, rows, section, user):
+    """Lead, 3 Dec 2026: a cell emptied on the marks page and saved removes that saved mark (audited). Only cells
+    that were on the form count, so nothing else is touched."""
+    from apps.core.models import AuditEvent
+
+    removed = []
+    ids = [r["enrolment"].student_id for r in rows]
+    saved = {(m.student_id, m.paper_id): m for m in Mark.objects.filter(paper__in=papers, student_id__in=ids)}
+    for sid in ids:
+        for p in papers:
+            name = f"m_{sid}_{p.id}"
+            if name in post and not post.get(name, "").strip() and (sid, p.id) in saved:
+                m = saved[(sid, p.id)]
+                removed.append({"student": sid, "paper": p.id, "was": cell_text(m)})
+                m.delete()
+    if removed:
+        AuditEvent.objects.create(
+            actor=user, action=AuditEvent.Action.DELETE, model_label="exams.Mark", object_id=f"section:{section.pk}",
+            object_repr=f"Marks emptied — {section}"[:255], branch_id=section.branch_id, changes={"removed": removed},
+        )  # fmt: skip
+    return len(removed)
+
+
 def student_totals(papers, marks_by_paper):
     """(obtained, total, percent or None). Absent counts as 0; a paper not entered yet leaves the result open."""
     total = sum(p.total_marks for p in papers)
