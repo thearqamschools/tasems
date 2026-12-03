@@ -1419,3 +1419,8 @@ to pick as substitutes; "Today's substitutions" page; timetable Excel import; sc
 Winter poster received: Class 6/7 is 8:30–1:45; Hifz follows Prep–10th; bell plans need a Winter/Summer season.
 Waiting on the lead's answers (Class 2 Friday end 11:45 vs 12:00, break positions, teacher lists, who assigns substitutes, absences
 without leave, activity teachers, remaining timetables). **Not built — waiting for "kar do".**
+- 3 Dec: lead asked to reduce the bell schedules (11 today: 6 Mon–Thu, 5 Friday) with 5–10 minute adjustments, school
+  start/end times fixed, no Saturday bells. Proposal sent as Excel: **A = 2 plans** (one Mon–Thu: Assembly, 20-min
+  morning period, P1–P4 30 min, Break 11:00–11:15, P5–P8 35 min, Dispersal; PG & Nursery leave after P7 at 1:00 — and
+  one Friday: 6 × 30, Break 10:40–10:50, PG & Nursery leave 11:45), or **B = 3 plans** (6–10 keep 8 × 35 before the
+  break). Waiting for the lead's choice, common vs staggered break, use of the morning period, Friday assembly manual.
