@@ -1352,3 +1352,22 @@ Claude's plan (to agree with the lead before building):
   only, audited); and on the marks page an emptied cell removes that saved mark.
 - Also fixed now (in the code, next installer): the award-list import puts "E.V.S + I.S" on its own paper when a
   class has both "E.V.S" and "E.V.S + I.S" (exact name first).
+
+## Round 36 — moving a student to another section / class, with history (lead, 3 Dec 2026) — proposed, waiting for the lead
+
+How it is now (checked by Claude): a fee voucher already belongs to the **student** (Comp. Code); its "section" is
+only a label of where the student was when the voucher was made. Moving a student today = editing the student's
+section (the old section is not kept anywhere except the audit log), and the old vouchers keep the old label — which
+then stops the old section from being deleted.
+
+Proposed (school-system practice):
+- R36-1. **Students → a student → "Move to another section / class"**: new class and section, the date it counts
+  from, and a reason (e.g. parents' request, section full, wrong section at admission). Roll number in the new section.
+- R36-2. **Section history** on the student's page: "Tulip → Rose, from 3 Dec 2026, reason …, by …"; kept for good.
+- R36-3. What moves with the student: attendance, marks and results stay with the student (each day / paper keeps
+  the section it was taken in, so old registers and award lists stay correct); **fee vouchers not yet paid are
+  relabelled to the new section**, paid ones keep their old label (receipts as printed). A class change uses the new
+  class's fee rates from the next voucher.
+- R36-4. **Move a whole list at once** (Students → select several → Move) for splitting or merging sections.
+- R36-5. Deleting a section: allowed when no student is left in it; vouchers still labelled with it are relabelled
+  to each student's current section (asked to confirm; principal only; audited) — fits Round 35's question.
