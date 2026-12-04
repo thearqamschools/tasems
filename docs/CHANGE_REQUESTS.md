@@ -1436,3 +1436,7 @@ without leave, activity teachers, remaining timetables). **Not built — waiting
   5 minutes apart, youngest first. Mon–Thu (15 min): PG/Nursery/Prep/1–2 10:45, Girls 3–5 11:05, Boys 3–5 11:25,
   Girls 6–10 11:45, Boys 6–10 12:05. Friday (10 min): 10:15, 10:30, 10:45, 11:00, 11:15. Off: PG & Nursery 1:00 / Fri
   11:45, others 1:45 / Fri 12:00. Lectures next to the break move ±5 min (Girls 6–10 Friday L6 +10). Excel sent.
+- 4 Dec (revision): Al-Quran is an ordinary period (no separate name/slot). Break order now Girls 3–5 → Girls 6–10 →
+  Boys 3–5 → Boys 6–10 (Mon–Thu 11:05, 11:25, 11:45, 12:05; Fri 10:30, 10:45, 11:00, 11:15). Class 1–2 Mon–Thu ends
+  with Dispersal 1:35–1:45. Friday: every class has a 10-min Dispersal before its off time (PG & Nursery 11:35–11:45,
+  others 11:50–12:00). Timeline cells show the time and "(N min)".
