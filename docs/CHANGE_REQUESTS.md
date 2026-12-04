@@ -1440,3 +1440,7 @@ without leave, activity teachers, remaining timetables). **Not built — waiting
   Boys 3–5 → Boys 6–10 (Mon–Thu 11:05, 11:25, 11:45, 12:05; Fri 10:30, 10:45, 11:00, 11:15). Class 1–2 Mon–Thu ends
   with Dispersal 1:35–1:45. Friday: every class has a 10-min Dispersal before its off time (PG & Nursery 11:35–11:45,
   others 11:50–12:00). Timeline cells show the time and "(N min)".
+- 4 Dec (decision): **drop the new plans; keep the school's own schedules and update them**: Al-Quran is a normal
+  period; "P" everywhere (no "L"); every class ends with a 10-min Dispersal before its off time (Mon–Thu and Friday);
+  PG & Nursery Mon–Thu break 10:45–11:00 (same as Prep–Class 2); other breaks as they are. File:
+  Bell-times-school-ke-schedules.xlsx. Friday PG & Nursery blocks still missing.
