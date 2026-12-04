@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.67.0 — 2026-12-04 — Round 42: staff app About me — Emp. C, Education, Courses, Experience (installer v43)
+- The code shows as **"Emp. C: 7"** under the name (and "Emp. C" under At school).
+- Values in Personal information (and the other lists) are the same size as their label, in a lighter bold (Noto
+  Sans Medium, added to `static/fonts`).
+- After Personal information: **Education** (levels as in the system: Matric, O Level, Intermediate, A Level,
+  Diploma, Bachelor's, Master's, MPhil, PhD), **Certificates and courses**, then **Experience**. Staff add, change and
+  remove these themselves with **+ Add** and the pencil; saved at once and recorded in the audit trail (personal
+  details still go to the office for approval). The office sees the same entries on the staff record.
+- **At school** carries "(These are set by the office.)" in small text next to the heading.
+
 ## 0.66.0 — 2026-12-04 — Round 41: school bell times and the class timetable with subject + teacher (installer v42)
 - **Timetable → Bell times → "Load school bell times"** (or `manage.py load_bell_times <branch code>`) loads the final
   winter bell times in six sets: Play Group & Nursery, Prep, Class 1–2, Classes 3–5, Girls 6–10, Boys 6–10, each with

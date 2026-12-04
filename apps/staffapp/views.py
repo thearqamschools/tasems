@@ -9,6 +9,7 @@ from django.contrib.auth import authenticate, login, logout
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
@@ -263,7 +264,7 @@ def about(request):
 
     e = request.employee
     rows = [(label, P.shown(e, f)) for f, label, _k in P.EDITABLE]
-    fixed = [(_("EMP.code"), e.code), (_("Designation"), e.designation), (_("Joining date"), e.joined_on),
+    fixed = [(_("Emp. C"), e.code), (_("Designation"), e.designation), (_("Joining date"), e.joined_on),
              (_("Staff type"), e.get_staff_type_display())]  # fmt: skip
     asked = e.profile_changes.order_by("-created_at").first()
     return render(
@@ -320,6 +321,62 @@ def about_withdraw(request):
         req.save(update_fields=["status", "updated_at"])
         messages.success(request, _("Your change request is withdrawn."))
     return redirect("staffapp:about")
+
+
+# R42 (project lead, 4 Dec 2026): staff add and correct their own education, courses and experience here; saved
+# straight away (audited), unlike personal details, which the office approves.
+def _about_kinds():
+    from apps.hr.forms import CertificateForm, ExperienceForm, QualificationForm
+    from apps.hr.models import Certificate, Experience, Qualification
+
+    return {
+        "education": (Qualification, QualificationForm, _("Add education"), _("Change education")),
+        "course": (Certificate, CertificateForm, _("Add a certificate or course"), _("Change certificate or course")),
+        "experience": (Experience, ExperienceForm, _("Add experience"), _("Change experience")),
+    }
+
+
+@staff_only
+def about_item(request, kind, item_id=None):
+    spec = _about_kinds().get(kind)
+    if spec is None:
+        raise Http404
+    model, form_class, add_title, change_title = spec
+    e = request.employee
+    item = None
+    if item_id is not None:
+        item = model.objects.filter(employee=e, pk=item_id).first()
+        if item is None:
+            raise Http404
+    form = form_class(request.POST or None, instance=item)
+    if "level" in form.fields:
+        form.fields["level"].choices = [("", _("— level —")), *model.Level.choices]
+    if request.method == "POST" and form.is_valid():
+        saved = form.save(commit=False)
+        saved.employee, saved.branch_id = e, e.branch_id
+        saved.save()
+        messages.success(request, _("Saved."))
+        return redirect(f"{reverse('staffapp:about')}#{kind}")
+    return render(
+        request,
+        "staffapp/about_item.html",
+        {"tab": "about", "e": e, "form": form, "kind": kind, "item": item,
+         "title": change_title if item else add_title},
+    )  # fmt: skip
+
+
+@staff_only
+@require_POST
+def about_item_remove(request, kind, item_id):
+    spec = _about_kinds().get(kind)
+    if spec is None:
+        raise Http404
+    item = spec[0].objects.filter(employee=request.employee, pk=item_id).first()
+    if item is None:
+        raise Http404
+    item.delete()
+    messages.success(request, _("Removed."))
+    return redirect(f"{reverse('staffapp:about')}#{kind}")
 
 
 @staff_only

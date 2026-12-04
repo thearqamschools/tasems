@@ -15,7 +15,7 @@
     {% else %}<input id="f_{{ f.name }}" name="{{ f.name }}" value="{{ f.value }}"{% if f.kind == "date" %} type="date"{% elif f.kind == "mobile" %} type="tel" inputmode="tel"{% elif f.kind == "cnic" %} inputmode="numeric" placeholder="3310012345671"{% elif f.kind == "email" %} type="email"{% endif %}{% if f.name == "full_name_ur" %} dir="rtl" lang="ur"{% endif %}>{% endif %}
     {% if f.error %}<p class="error small">{{ f.error }}</p>{% endif %}</div>{% endfor %}
   <div class="field"><label for="other">{% trans "Anything else" %}</label>
-    <textarea id="other" name="other" rows="4" maxlength="2000" placeholder="{% trans 'e.g. a new degree or course, or anything else to add' %}">{{ other }}</textarea></div>
+    <textarea id="other" name="other" rows="4" maxlength="2000" placeholder="{% trans 'Anything else the office should know' %}">{{ other }}</textarea></div>
   <button class="button sa-wide" type="submit">{% trans "Send for approval" %}</button>
 </form>
 {% endblock %}

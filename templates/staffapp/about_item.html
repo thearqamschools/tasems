@@ -1,0 +1,14 @@
+{% extends "staffapp/base.html" %}{% load i18n %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'staffapp:about' %}#{{ kind }}">‹ {% trans "About me" %}</a></p>
+<h1 class="sa-h1">{{ title }}</h1>
+<form method="post" class="card sa-card sa-form" novalidate>{% csrf_token %}
+  {% if form.non_field_errors %}<div class="callout attention" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  {% for f in form %}<div class="field{% if f.errors %} has-error{% endif %}"><label for="{{ f.id_for_label }}">{{ f.label }}{% if f.field.required %}<span class="req" aria-hidden="true">*</span>{% endif %}</label>
+    {{ f }}{% if f.help_text %}<p class="small muted">{{ f.help_text }}</p>{% endif %}
+    {% for err in f.errors %}<p class="error small">{{ err }}</p>{% endfor %}</div>{% endfor %}
+  <button class="button sa-wide" type="submit">{% trans "Save" %}</button>
+</form>
+{% if item %}<form method="post" action="{% url 'staffapp:about_item_remove' kind item.id %}" class="sa-remove" onsubmit="return confirm(this.dataset.ask)" data-ask="{% trans 'Remove this from your record?' %}">{% csrf_token %}<button class="button quiet sm" type="submit">{% trans "Remove" %}</button></form>{% endif %}
+{% endblock %}

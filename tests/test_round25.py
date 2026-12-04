@@ -185,7 +185,9 @@ def test_about_me_change_request_with_photo_approved_by_the_office(app, client, 
 
     sign_in(client)
     about = client.get("/staff-app/about/").content.decode()
-    assert "Sana Teacher" in about and "Personal information" in about and "EMP.code T1" in about
+    assert (
+        "Sana Teacher" in about and "Personal information" in about and '<bdi dir="ltr">Emp. C: <span class="num">T1</span></bdi>' in about
+    )
     buffer = _io.BytesIO()
     Image.new("RGB", (1200, 900), (200, 120, 80)).save(buffer, "PNG")
     photo = SimpleUploadedFile("me.png", buffer.getvalue(), content_type="image/png")

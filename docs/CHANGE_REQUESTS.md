@@ -1490,3 +1490,7 @@ Lead (noted, waiting for "kar do"):
    and under it **Certificates and courses**. After Education add **Experience**. Design left to us; teachers can add
    and update these themselves from the staff app.
 4. "These are set by office" goes in small text in brackets after the "At school" heading.
+
+**Approved 4 Dec ("haan ji, Round 42 ab kar do") — built in v43:** all four points. Education (levels from the
+system), Certificates and courses and Experience are saved straight away by the staff member (audited), with + Add,
+change (pencil) and Remove; personal details still go to the office for approval.

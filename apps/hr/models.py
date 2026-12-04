@@ -407,6 +407,7 @@ class StaffDay(BranchOwnedModel):
 
 
 # Qualifications, certificates and experience of a staff member (project lead, 31 Oct 2026).
+@audited  # R42: staff can change these themselves in the staff app
 class Qualification(BranchOwnedModel):
     class Level(models.TextChoices):
         MATRIC = "matric", _("Matric")
@@ -433,6 +434,7 @@ class Qualification(BranchOwnedModel):
         ordering = ["employee", "year", "id"]
 
 
+@audited  # R42: staff can change these themselves in the staff app
 class Certificate(BranchOwnedModel):
     employee = models.ForeignKey(Employee, on_delete=models.CASCADE, related_name="certificates")
     name = models.CharField(_("certificate / course"), max_length=150)
@@ -444,6 +446,7 @@ class Certificate(BranchOwnedModel):
         ordering = ["employee", "year", "id"]
 
 
+@audited  # R42: staff can change these themselves in the staff app
 class Experience(BranchOwnedModel):
     employee = models.ForeignKey(Employee, on_delete=models.CASCADE, related_name="experiences")
     organisation = models.CharField(_("organisation / school"), max_length=150)
