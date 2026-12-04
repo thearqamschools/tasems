@@ -1455,3 +1455,20 @@ without leave, activity teachers, remaining timetables). **Not built — waiting
   Dispersal 11:50–12:00 (PG & Nursery Wrap Up 11:25–11:35, Dispersal 11:35–11:45); Girls 6–10 P5 10:40–11:00, Break
   11:00–11:15, P6 11:15–11:50; Boys 6–10 P5 10:40–11:15, Break 11:15–11:30, P6 11:30–11:50. All text in English,
   Poppins. Excel + PDF sent (Arqam-School-Timings-Winter). These are the bell times TASEMS should use.
+
+## Round 41 — Lock bell times; Timetable feature with subject + teacher per period (4 Dec 2026)
+
+Lead: lock the final winter bell times and put them in TASEMS. Classes: Play Group, Nursery, Prep, One–Seven,
+Pre-Nine (= Class 8), Nine, Ten; sections Rose, Jasmine, Daisy, Pansy (as in the system). Sent first: a hand-fill form
+for every class and section (52 pages, Excel + PDF): Period, Mon–Thu time and minutes, Monday–Thursday boxes with
+"Subject" and "Teacher" lines, and a Friday column with Friday's own times.
+Then build a **Timetable** feature (proposed flow, waiting for the lead's OK):
+1. Bell times: 6 bell sets (PG & Nursery, Prep, Class 1–2, Classes 3–5, Girls 6–10, Boys 6–10), each with a Mon–Thu
+   and a Friday version (per-day periods), loaded once from the final sheet; sections attach by class range and
+   Girls (Rose, Jasmine) / Boys (Pansy, Daisy).
+2. Timetable page: pick class + section → the same grid as the paper form (periods down, Monday–Friday across, Friday
+   with its own times). Each box: Subject dropdown (that section's subjects) + Teacher dropdown (staff), filled
+   automatically from the section's subject teacher; "copy Monday to Tue–Thu" button.
+3. Clash rule on save: a teacher cannot be in two sections at overlapping clock times (box turns red with the name of
+   the other section).
+4. Teacher view + staff app "Today" use these lectures. Print / PDF in this design; Excel import of the filled forms.
