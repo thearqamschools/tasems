@@ -561,4 +561,36 @@
       }
     });
   })();
+  // ---------- R41 class timetable: each lecture's teacher, and copying Monday to Tuesday–Thursday ----------
+  (function () {
+    var table = document.querySelector("table[data-tt][data-tt-defaults]");
+    if (!table) return;
+    var defaults = {};
+    try { defaults = JSON.parse(table.getAttribute("data-tt-defaults") || "{}"); } catch (e) { defaults = {}; }
+    function label(cell) {
+      var subj = cell.querySelector(".tt-subject"), teach = cell.querySelector(".tt-teacher");
+      if (!subj || !teach) return;
+      var name = defaults[subj.value];
+      teach.options[0].text = subj.value ? (name ? name + " ✓" : "— no subject teacher —") : "Subject teacher";
+      teach.classList.toggle("tt-chosen", !!teach.value);
+    }
+    table.querySelectorAll("td.tt-cell").forEach(function (cell) {
+      label(cell);
+      cell.addEventListener("change", function () { label(cell); });
+    });
+    var copy = document.querySelector("[data-tt-copy]");
+    if (copy) copy.addEventListener("click", function () {
+      table.querySelectorAll('td.tt-cell[data-day="0"]').forEach(function (monday) {
+        var row = monday.getAttribute("data-row");
+        var s = monday.querySelector(".tt-subject").value, t = monday.querySelector(".tt-teacher").value;
+        ["1", "2", "3"].forEach(function (day) {
+          var cell = table.querySelector('td.tt-cell[data-day="' + day + '"][data-row="' + row + '"]');
+          if (!cell) return;
+          cell.querySelector(".tt-subject").value = s;
+          cell.querySelector(".tt-teacher").value = t;
+          label(cell);
+        });
+      });
+    });
+  })();
 })();

@@ -1472,3 +1472,21 @@ Then build a **Timetable** feature (proposed flow, waiting for the lead's OK):
 3. Clash rule on save: a teacher cannot be in two sections at overlapping clock times (box turns red with the name of
    the other section).
 4. Teacher view + staff app "Today" use these lectures. Print / PDF in this design; Excel import of the filled forms.
+
+**Approved 4 Dec ("haan ji theek hai, ab kar do") — built in v42:** points 1–3 and the teacher view. Bell sets now
+have Boys / Girls and per-day periods (Every day / Mon–Thu / Friday) with a note (e.g. "Board Reading + Activity");
+"Load school bell times" on Timetable → Bell times (or `manage.py load_bell_times <branch code>`) loads the six final
+sets. Each lecture box has Subject + Teacher dropdowns (blank teacher = the section's subject teacher), copy Monday to
+Tue–Thu, and the clash rule checks the chosen teacher. Still to do: PDF print in the paper-form design and Excel
+import of filled forms.
+
+## Round 42 — Staff app "About me": Emp. C label, lighter values, Education and Experience (4 Dec 2026)
+
+Lead (noted, waiting for "kar do"):
+1. Employee code label: write **"Emp. C: 7"** (label, colon, code).
+2. Personal information: the values next to Full name, Spouse, etc. the same size as the label, bold but lighter than
+   now.
+3. After "Last qualification" add **Education**: levels Matric, Inter, Bachelors, Masters, PhD (as set in the system),
+   and under it **Certificates and courses**. After Education add **Experience**. Design left to us; teachers can add
+   and update these themselves from the staff app.
+4. "These are set by office" goes in small text in brackets after the "At school" heading.

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.66.0 — 2026-12-04 — Round 41: school bell times and the class timetable with subject + teacher (installer v42)
+- **Timetable → Bell times → "Load school bell times"** (or `manage.py load_bell_times <branch code>`) loads the final
+  winter bell times in six sets: Play Group & Nursery, Prep, Class 1–2, Classes 3–5, Girls 6–10, Boys 6–10, each with
+  Monday–Thursday and Friday times (assembly, circle time / assembly manual, periods, break, dispersal; nursery
+  activities as notes, e.g. "Board Reading + Activity"). Sets a timetable already uses are not overwritten.
+- Bell sets can be for **Boys** or **Girls sections** only; each bell row has **Days** (Every day / Monday–Thursday /
+  Friday) and a **Note**.
+- **Section timetable** looks like the paper form: periods down, Monday–Friday across, Friday with its own times;
+  assembly, break and dispersal as bands. **Change timetable:** a Subject and a Teacher dropdown in every box (blank
+  teacher = the section's subject teacher, marked ✓), **Copy Monday to Tuesday–Thursday**, and the clash rule checks
+  the chosen teacher against other sections at the same clock time. The teacher's own timetable follows the lecture
+  teacher.
+- Not yet: PDF print in the paper-form design, and Excel import of the filled hand forms.
+
 ## Staff app for Android 1.0 — 2026-12-03 (TASEMS-Staff-1.0.apk; no new TASEMS installer)
 - `android/staff-app/`: the staff app as an Android app (opens the staff pages of TASEMS full screen; stays signed
   in; photo picking for About me; other links, phone numbers and PDFs open in the phone's apps; an English / Urdu

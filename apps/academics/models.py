@@ -220,6 +220,13 @@ class BellSet(BranchOwnedModel):
         "organisation.Campus", on_delete=models.PROTECT, null=True, blank=True, related_name="+",
         verbose_name=_("campus"),
     )  # fmt: skip
+    gender_group = models.CharField(
+        _("boys / girls"),
+        max_length=10,
+        blank=True,
+        choices=[("boys", _("Boys sections")), ("girls", _("Girls sections"))],
+        help_text=_("Empty = boys and girls sections alike."),
+    )  # fmt: skip  R41: Girls 6–10 and Boys 6–10 have their own bell times
 
     class Meta:
         ordering = ["name"]
@@ -233,6 +240,8 @@ class BellSet(BranchOwnedModel):
             return False
         if self.to_level_id and order > self.to_level.sort_order:
             return False
+        if self.gender_group and section.gender_group != self.gender_group:
+            return False
         return not self.campus_id or self.campus_id == section.campus_id
 
     @property
@@ -245,7 +254,13 @@ class BellSet(BranchOwnedModel):
 
 @audited
 class Period(BranchOwnedModel):
-    """One period or break of a bell-time set (R18-3)."""
+    """One period or break of a bell-time set (R18-3). R41: a period can be for every day, for Monday to Thursday
+    (and Saturday), or for Friday only, since Friday is a shorter day with its own bell times."""
+
+    class Days(models.TextChoices):
+        EVERY_DAY = "", _("Every day")
+        MON_THU = "mon_thu", _("Monday–Thursday")
+        FRIDAY = "fri", _("Friday")
 
     number = models.PositiveSmallIntegerField(help_text=_("Order in the day: 1, 2, 3 …"))
     label = models.CharField(max_length=30, blank=True, help_text=_("e.g. Break, Assembly. Empty for a period."))
@@ -253,12 +268,23 @@ class Period(BranchOwnedModel):
     ends_at = models.TimeField()
     is_break = models.BooleanField(default=False)
     bell_set = models.ForeignKey(BellSet, on_delete=models.CASCADE, null=True, blank=True, related_name="periods")
+    days = models.CharField(_("days"), max_length=8, blank=True, default="", choices=Days.choices)
+    note = models.CharField(
+        _("note"), max_length=60, blank=True, help_text=_("e.g. Board Reading + Activity (Play Group and Nursery).")
+    )
 
     class Meta:
-        ordering = ["number"]
+        ordering = ["days", "number"]
         constraints = [
-            models.UniqueConstraint(fields=["bell_set", "number"], name="unique_period_number_per_set"),
+            models.UniqueConstraint(fields=["bell_set", "days", "number"], name="unique_period_number_per_set_day"),
         ]
+
+    def applies_on(self, weekday):
+        if self.days == self.Days.FRIDAY:
+            return weekday == 4
+        if self.days == self.Days.MON_THU:
+            return weekday != 4
+        return True
 
     def __str__(self):
         name = self.label or _("Period %(n)s") % {"n": self.number}
@@ -272,12 +298,21 @@ class Period(BranchOwnedModel):
 @audited
 class TimetableEntry(BranchOwnedModel):
     """One cell of a class timetable: this section has this subject in this period on this day.
-    The teacher is the section's teacher for that subject (SectionSubject)."""
+    The teacher is the one chosen for this lecture, otherwise the section's teacher for that subject
+    (SectionSubject)."""
 
     section = models.ForeignKey(Section, on_delete=models.CASCADE, related_name="timetable")
     weekday = models.PositiveSmallIntegerField(choices=WEEKDAYS)
     period = models.ForeignKey(Period, on_delete=models.CASCADE, related_name="entries")
     subject = models.ForeignKey(Subject, on_delete=models.PROTECT, related_name="+")
+    teacher_staff = models.ForeignKey(
+        "hr.Employee",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="timetable_entries",
+        verbose_name=_("teacher"),
+    )  # fmt: skip  R41: this lecture's teacher when not the section's teacher for the subject
 
     class Meta:
         ordering = ["weekday", "period__number"]

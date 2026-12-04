@@ -1,5 +1,7 @@
 """Timetable, subject teachers and bell times (M7)."""
 
+import json
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
@@ -11,6 +13,7 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 
 from apps.core.branch import current_branch
+from apps.core.templatetags.tasems_tags import person_name
 from apps.organisation.models import AcademicSession
 
 from . import timetable as T
@@ -90,6 +93,18 @@ def periods(request):
     elif chosen != "new" and sets:
         bell = sets[0]
     PeriodFormSet = modelformset_factory(Period, form=PeriodForm, extra=3, can_delete=True)
+    if request.method == "POST" and request.POST.get("action") == "load_school":
+        from . import bell_presets
+
+        loaded, kept = bell_presets.load(branch)
+        if loaded:
+            messages.success(request, _("School bell times loaded: %(n)s.") % {"n": ", ".join(loaded)})
+        if kept:
+            messages.warning(
+                request,
+                _("Not changed, because timetables already use them: %(n)s.") % {"n": ", ".join(kept)},
+            )
+        return redirect("academics:periods")
     if request.method == "POST" and request.POST.get("action") == "delete" and bell is not None:
         if TimetableEntry.objects.filter(period__bell_set=bell).exists():
             messages.error(request, _("Timetables use this set; change them first."))
@@ -100,7 +115,8 @@ def periods(request):
         return redirect("academics:periods")
     form = BellSetForm(request.POST or None, instance=bell, branch=branch, prefix="set")
     formset = PeriodFormSet(
-        request.POST or None, queryset=Period.objects.filter(bell_set=bell) if bell else Period.objects.none()
+        request.POST or None,
+        queryset=Period.objects.filter(bell_set=bell).order_by("-days", "number") if bell else Period.objects.none(),
     )
     if request.method == "POST" and form.is_valid() and formset.is_valid():
         bell = form.save(commit=False)
@@ -188,21 +204,36 @@ def section_subjects(request, section_id):
 
 @login_required
 def section_timetable(request, section_id):
+    """R41: the class timetable like the school's paper form — lectures down the side, the days across with each
+    day's own bell times — where every lecture gets a subject and a teacher (the section's subject teacher unless
+    another one is chosen). A teacher cannot be in two places at once."""
     branch = _branch(request)
     section = _section(branch, section_id)
     can_edit = request.user.has_branch_perm(EDIT_PERM, branch.id)
-    subjects = [s for s, _t in T.subjects_of(section)]
+    subject_rows = T.subjects_of(section)
+    subjects = [s for s, _t in subject_rows]
     editing = can_edit and (request.GET.get("edit") == "1" or request.method == "POST")
+    staff = list(T.teachers_of(branch)) if editing else []
     errors = []
+    posted = {}
     if request.method == "POST":
         if not can_edit:
             raise PermissionDenied
         by_id = {s.id: s for s in subjects}
+        staff_by_id = {t.id: t for t in staff}
         cells = {}
-        for p in [p for p in T.periods_for(section) if not p.is_break]:
-            for day, _label in T.days_of(section):
+        for day, _label in T.days_of(section):
+            for p in T.periods_for(section, day):
+                if p.is_break:
+                    continue
                 value = request.POST.get(f"c_{day}_{p.id}", "")
-                cells[(day, p.id)] = by_id.get(int(value)) if value.isdigit() else None
+                who = request.POST.get(f"t_{day}_{p.id}", "")
+                subject = by_id.get(int(value)) if value.isdigit() else None
+                teacher = staff_by_id.get(int(who)) if who.isdigit() else None
+                if who and who.isdigit() and teacher is None:
+                    raise PermissionDenied  # only this branch's teachers
+                cells[(day, p.id)] = (subject, teacher) if subject else None
+                posted[(day, p.id)] = (value, who)
         try:
             T.save_grid(section, cells, request.user)
         except ValueError as exc:
@@ -210,18 +241,27 @@ def section_timetable(request, section_id):
         else:
             messages.success(request, _("Timetable saved for %(s)s.") % {"s": section})
             return redirect("academics:section_timetable", section_id=section.id)
+    grid = T.grid(section)
+    if posted:  # show what was typed after a refused save
+        for row in grid["rows"]:
+            for c in row["cells"]:
+                if c.get("period") is not None and (c["day"], c["period"].id) in posted:
+                    c["posted"] = posted[(c["day"], c["period"].id)]
+    default_teachers = {s.id: person_name(t) for s, t in subject_rows if t}
     return render(
         request,
         "academics/section_timetable.html",
         {
             "section": section,
-            "grid": T.grid(section),
+            "grid": grid,
             "bell": T.bell_set_for(section),
             "subjects": subjects,
+            "staff": staff,
+            "default_teachers_json": json.dumps(default_teachers),
             "editing": editing,
             "errors": errors,
             "can_edit": can_edit,
-            "missing_teachers": [s for s, t in T.subjects_of(section) if t is None],
+            "missing_teachers": [s for s, t in subject_rows if t is None],
         },
     )
 

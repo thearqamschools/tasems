@@ -9,8 +9,10 @@ TIME = forms.TimeInput(attrs={"type": "time"}, format="%H:%M")
 class PeriodForm(forms.ModelForm):
     class Meta:
         model = Period
-        fields = ["number", "label", "starts_at", "ends_at", "is_break"]
+        fields = ["days", "number", "label", "note", "starts_at", "ends_at", "is_break"]
         labels = {
+            "days": _("Days"),
+            "note": _("Note"),
             "number": _("No."),
             "label": _("Name (optional)"),
             "starts_at": _("Starts"),
@@ -18,7 +20,7 @@ class PeriodForm(forms.ModelForm):
             "is_break": _("Break"),
         }
         widgets = {"starts_at": TIME, "ends_at": TIME, "number": forms.NumberInput(attrs={"min": 1, "max": 20})}
-        help_texts = {"number": "", "label": ""}
+        help_texts = {"number": "", "label": "", "note": ""}
 
     def validate_unique(self):
         pass  # the branch is set when saving; the database still refuses two periods with one number
@@ -63,8 +65,14 @@ class BellSetForm(forms.ModelForm):
         from .models import BellSet
 
         model = BellSet
-        fields = ["name", "from_level", "to_level", "campus"]
-        labels = {"name": _("Name"), "from_level": _("From class"), "to_level": _("To class"), "campus": _("Campus")}
+        fields = ["name", "from_level", "to_level", "campus", "gender_group"]
+        labels = {
+            "name": _("Name"),
+            "from_level": _("From class"),
+            "to_level": _("To class"),
+            "campus": _("Campus"),
+            "gender_group": _("Boys / girls"),
+        }
 
     def __init__(self, *args, branch, **kwargs):
         super().__init__(*args, **kwargs)
