@@ -1506,3 +1506,11 @@ Lead sent back Arqam-School-Timings-Winter.xlsx with changes (no message; noted,
 3. Spacing inside some cells changed (layout only).
 Still to match: the Summary sheet (Classes 3–5 Mon–Thu break 11:15–11:30), the note "PG to Class 5 follow the same
 bells", the hand-fill forms (Classes 3–5, PG & Nursery), and TASEMS bell times (Classes 3–5 set; PG & Nursery notes).
+- 4 Dec (lead, voice note): Monday–Thursday in the sent file is final. **Friday:** breaks in the same order as
+  Mon–Thu — PG to Class 2 first, then Girls 6–10, then Classes 3–5, then Boys 6–10 (Boys' break is too late now).
+  Girls 6–10 and Boys 6–10 Friday break **10 minutes**. Manage class timings around it.
+  Proposed Friday (waiting for "kar do"): PG–Class 2 P1–P3 30 min (9:00–10:30), Break 10:30–10:45, P4 10:45–11:20,
+  P5 11:20–11:50 (PG & Nursery P4 10:45–11:15, P5 11:15–11:35, Dispersal 11:35–11:45); Girls 6–10 P1–P3 30 min,
+  P4 10:10–10:45, Break 10:45–10:55, P5 10:55–11:25, P6 11:25–11:50; Classes 3–5 P1–P3 30 min, P4 10:30–10:55,
+  Break 10:55–11:10, P5 11:10–11:50; Boys 6–10 P1–P5 30 min (8:40–11:10), Break 11:10–11:20, P6 11:20–11:50.
+  Assembly 8:30–8:40 and Dispersal 11:50–12:00 as before.
