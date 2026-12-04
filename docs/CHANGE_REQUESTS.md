@@ -1494,3 +1494,15 @@ Lead (noted, waiting for "kar do"):
 **Approved 4 Dec ("haan ji, Round 42 ab kar do") — built in v43:** all four points. Education (levels from the
 system), Certificates and courses and Experience are saved straight away by the staff member (audited), with + Add,
 change (pencil) and Remove; personal details still go to the office for approval.
+
+## Round 43 — Lead's edit of the winter bell sheet (4 Dec 2026)
+
+Lead sent back Arqam-School-Timings-Winter.xlsx with changes (no message; noted, waiting for "kar do"):
+1. **Classes 3–5, Monday–Thursday:** P4 10:45–11:15 (30 min), **Break 11:15–11:30**, then P5 11:30 as before (was
+   Break 10:45–11:00, P4 11:00–11:30). Friday unchanged.
+2. **Play Group & Nursery:** activity names removed from the periods (Board Reading + Activity, Book Work, EVS,
+   Notebook, Notebook + Kids' Book, Reinforcement, Revision + Wrap Up); just P1–P7. Friday "Wrap Up 11:25–11:35" is now
+   **P5 11:25–11:35 (10 min)**.
+3. Spacing inside some cells changed (layout only).
+Still to match: the Summary sheet (Classes 3–5 Mon–Thu break 11:15–11:30), the note "PG to Class 5 follow the same
+bells", the hand-fill forms (Classes 3–5, PG & Nursery), and TASEMS bell times (Classes 3–5 set; PG & Nursery notes).
