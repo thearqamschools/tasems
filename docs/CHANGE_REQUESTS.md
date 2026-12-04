@@ -1444,3 +1444,8 @@ without leave, activity teachers, remaining timetables). **Not built — waiting
   period; "P" everywhere (no "L"); every class ends with a 10-min Dispersal before its off time (Mon–Thu and Friday);
   PG & Nursery Mon–Thu break 10:45–11:00 (same as Prep–Class 2); other breaks as they are. File:
   Bell-times-school-ke-schedules.xlsx. Friday PG & Nursery blocks still missing.
+- 4 Dec (refined): **PG to Class 5 share one set of bells** (Classes 3–5 pattern), Mon–Thu and Friday, break
+  10:45–11:00 for all of them. PG & Nursery activities fitted into periods (P1 Board Reading + Activity, P2 Book Work,
+  P3 EVS, P4 Note Book, P5 Note Book + Kid's Book, P6 Reinforcement, Wrap up, Dispersal 12:50–1:00). Prep added to
+  Friday (same as Class 2). No overlapping breaks: Mon–Thu juniors 10:45 → girls 6–10 11:00 → boys 6–10 11:35; Friday
+  juniors 10:45 → girls 11:00 → boys 11:10.
