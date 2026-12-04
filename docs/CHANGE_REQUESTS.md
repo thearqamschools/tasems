@@ -1428,3 +1428,7 @@ without leave, activity teachers, remaining timetables). **Not built — waiting
   common break). Revised proposal: **4 bell groups**, each with a Mon–Thu and a Friday version — G1 PG/Nursery/Prep/1–2
   (break 10:45 / Fri 10:25), G2 Classes 3–5 (11:20 / Fri 10:50), G3 Girls 6–10 (11:00 / Fri 10:40), G4 Boys 6–10
   (11:35 / Fri 11:10). G2–G4 unchanged; only Group 1 adjusts 5–10 min. Waiting for the lead's OK.
+- 4 Dec: Classes 3–5 also need separate boys and girls breaks → **5 groups**. Girls 3–5 keep today's times (break
+  11:20 / Fri 10:50). New Group 5 Boys 3–5: break after P5, Mon–Thu 11:50–12:05, Friday 11:20–11:30 (L5 +5, L6 −5).
+  Break order: G1 10:45 → Girls 6–10 11:00 → Girls 3–5 11:20 → Boys 6–10 11:35 → Boys 3–5 11:50 (Fri 10:25, 10:40,
+  10:50, 11:10, 11:20). Waiting for the lead's OK.
