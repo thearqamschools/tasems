@@ -1432,3 +1432,7 @@ without leave, activity teachers, remaining timetables). **Not built — waiting
   11:20 / Fri 10:50). New Group 5 Boys 3–5: break after P5, Mon–Thu 11:50–12:05, Friday 11:20–11:30 (L5 +5, L6 −5).
   Break order: G1 10:45 → Girls 6–10 11:00 → Girls 3–5 11:20 → Boys 6–10 11:35 → Boys 3–5 11:50 (Fri 10:25, 10:40,
   10:50, 11:10, 11:20). Waiting for the lead's OK.
+- 4 Dec (final direction): drop the "groups" idea; **keep each portion's existing schedule and only move its break**,
+  5 minutes apart, youngest first. Mon–Thu (15 min): PG/Nursery/Prep/1–2 10:45, Girls 3–5 11:05, Boys 3–5 11:25,
+  Girls 6–10 11:45, Boys 6–10 12:05. Friday (10 min): 10:15, 10:30, 10:45, 11:00, 11:15. Off: PG & Nursery 1:00 / Fri
+  11:45, others 1:45 / Fri 12:00. Lectures next to the break move ±5 min (Girls 6–10 Friday L6 +10). Excel sent.
