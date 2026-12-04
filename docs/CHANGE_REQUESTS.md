@@ -1449,3 +1449,9 @@ without leave, activity teachers, remaining timetables). **Not built — waiting
   P3 EVS, P4 Note Book, P5 Note Book + Kid's Book, P6 Reinforcement, Wrap up, Dispersal 12:50–1:00). Prep added to
   Friday (same as Class 2). No overlapping breaks: Mon–Thu juniors 10:45 → girls 6–10 11:00 → boys 6–10 11:35; Friday
   juniors 10:45 → girls 11:00 → boys 11:10.
+- 4 Dec (FINAL, lead's own edit): Mon–Thu PG–Class 5: P1–P3 35 min, Break 10:45–11:00, P4–P7 30 min, P8 1:00–1:35,
+  Dispersal 1:35–1:45 (PG & Nursery P7 Revision + Wrap Up 12:30–12:50, Dispersal 12:50–1:00). Girls 6–10 break
+  11:00–11:15, Boys 6–10 11:35–11:50 (unchanged). Friday PG–Class 5: P1–P3 35, Break 10:45–11:00, P4/P5 25 min,
+  Dispersal 11:50–12:00 (PG & Nursery Wrap Up 11:25–11:35, Dispersal 11:35–11:45); Girls 6–10 P5 10:40–11:00, Break
+  11:00–11:15, P6 11:15–11:50; Boys 6–10 P5 10:40–11:15, Break 11:15–11:30, P6 11:30–11:50. All text in English,
+  Poppins. Excel + PDF sent (Arqam-School-Timings-Winter). These are the bell times TASEMS should use.
