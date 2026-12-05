@@ -1514,3 +1514,6 @@ bells", the hand-fill forms (Classes 3–5, PG & Nursery), and TASEMS bell times
   P4 10:10–10:45, Break 10:45–10:55, P5 10:55–11:25, P6 11:25–11:50; Classes 3–5 P1–P3 30 min, P4 10:30–10:55,
   Break 10:55–11:10, P5 11:10–11:50; Boys 6–10 P1–P5 30 min (8:40–11:10), Break 11:10–11:20, P6 11:20–11:50.
   Assembly 8:30–8:40 and Dispersal 11:50–12:00 as before.
+- 5 Dec: lead approved the Friday proposal ("ye time table theek lag raha hai"). Hand-fill forms (52 pages, Excel +
+  PDF) rebuilt on the new Mon–Thu (Classes 3–5 break 11:15–11:30) and Friday times. TASEMS bell presets still to be
+  updated (waiting for "kar do").
