@@ -1544,3 +1544,22 @@ shown, and keeping readable passwords would let anyone with the master login (or
 read every password. Instead: **"Reset password"** for the master (and principal, if wanted) on the user's page and in
 the staff record → TASEMS makes a new temporary password, shows it **once** to copy / send on WhatsApp, and the person
 must set their own at the next sign-in; the reset is recorded in the audit trail. Waiting for "kar do".
+
+## Round 46 — Staff app About me: Education / Courses / Experience design, fewer buttons, back button (5 Dec 2026)
+
+Lead (voice note; noted, waiting for "kar do"): the Education, Certificates and courses and Experience parts do not
+match the rest of the screen (the order/sequence looks off); too many buttons (+ Add on top and an edit button on every
+row) — fewer, e.g. one Edit button on top that opens a page where everything is edited; the "‹ About me" back button
+on the add/edit pages should be better. Repeated: "Emp. Code: 7" (not "Emp. C") and Biometric ID under At school —
+both already in v44 (the lead may still be on v43).
+Proposal:
+1. Education, Certificates and courses and Experience each as its own card in exactly the Personal information style
+   (uppercase heading, one line per entry: level / name on the left, degree · institute · year on the right, notes
+   small underneath). No buttons on the rows.
+2. One small pencil button at the top right of each card (like the one on the profile card) → "My education" /
+   "My courses" / "My experience" page: entries listed as tappable rows (tap = change or remove) and one wide
+   "+ Add" button at the bottom. Empty card: one line "Nothing added yet — tap ✎ to add".
+3. Order: profile → Personal information → Education → Certificates and courses → Experience → At school → "Change or
+   add my details".
+4. Back: a clear back bar at the top of the inner pages (arrow + "About me", full-width tap area, same look on every
+   inner page of the app).
