@@ -429,6 +429,7 @@ class Qualification(BranchOwnedModel):
     year = models.PositiveSmallIntegerField(_("year passed"), null=True, blank=True)
     marks = models.CharField(_("marks % / CGPA"), max_length=20, blank=True)
     grade = models.CharField(_("grade / division"), max_length=20, blank=True)
+    notes = models.CharField(_("notes"), max_length=300, blank=True)  # R44
 
     class Meta:
         ordering = ["employee", "year", "id"]
@@ -441,6 +442,7 @@ class Certificate(BranchOwnedModel):
     institute = models.CharField(_("institute"), max_length=150, blank=True)
     year = models.PositiveSmallIntegerField(_("year"), null=True, blank=True)
     duration = models.CharField(_("duration"), max_length=40, blank=True, help_text=_("e.g. 3 months"))
+    notes = models.CharField(_("notes"), max_length=300, blank=True)  # R44
 
     class Meta:
         ordering = ["employee", "year", "id"]
@@ -455,6 +457,7 @@ class Experience(BranchOwnedModel):
     ended_on = models.DateField(_("to"), null=True, blank=True, help_text=_("Empty: still working there"))
     reason_left = models.CharField(_("reason for leaving"), max_length=200, blank=True)
     taught = models.CharField(_("classes / subjects taught"), max_length=150, blank=True)
+    notes = models.CharField(_("notes"), max_length=300, blank=True)  # R44
 
     class Meta:
         ordering = ["employee", "-started_on", "id"]

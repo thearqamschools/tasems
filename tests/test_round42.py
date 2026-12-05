@@ -17,7 +17,7 @@ pytestmark = pytest.mark.django_db
 def test_about_page_layout(app, client):  # noqa: F811
     sign_in(client)
     html = client.get("/staff-app/about/").content.decode()
-    assert '<bdi dir="ltr">Emp. C: <span class="num">T1</span></bdi>' in html and "EMP.code" not in html
+    assert '<bdi dir="ltr">Emp. Code: <span class="num">T1</span></bdi>' in html and "EMP.code" not in html
     order = [html.index(h) for h in ("Personal information", ">Education<", "Certificates and courses",
                                      ">Experience<", "At school")]  # fmt: skip
     assert order == sorted(order)

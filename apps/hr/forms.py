@@ -205,21 +205,21 @@ YEAR = forms.NumberInput(attrs={"inputmode": "numeric", "min": 1950, "max": 2100
 class QualificationForm(forms.ModelForm):
     class Meta:
         model = Qualification
-        fields = ["level", "degree", "subjects", "institute", "year", "marks", "grade"]
+        fields = ["level", "degree", "subjects", "institute", "year", "marks", "grade", "notes"]
         widgets = {"year": YEAR}
 
 
 class CertificateForm(forms.ModelForm):
     class Meta:
         model = Certificate
-        fields = ["name", "institute", "year", "duration"]
+        fields = ["name", "institute", "year", "duration", "notes"]
         widgets = {"year": YEAR}
 
 
 class ExperienceForm(forms.ModelForm):
     class Meta:
         model = Experience
-        fields = ["organisation", "designation", "started_on", "ended_on", "reason_left", "taught"]
+        fields = ["organisation", "designation", "started_on", "ended_on", "reason_left", "taught", "notes"]
         widgets = {"started_on": DATE, "ended_on": DATE}
 
     def clean(self):

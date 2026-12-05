@@ -4,6 +4,7 @@ classes they do not teach."""
 import datetime as dt
 from functools import wraps
 
+from django import forms
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.http import Http404, HttpResponse, JsonResponse
@@ -257,6 +258,15 @@ def register(request, section_id):
     )
 
 
+def _salary_of(employee):
+    """R44: the staff member's own current monthly salary (set by the office under Payroll)."""
+    from apps.core.templatetags.tasems_tags import rupees
+    from apps.payroll.models import EmployeePay
+
+    pay = EmployeePay.objects.filter(employee=employee).first()
+    return f"Rs {rupees(pay.monthly_salary)}" if pay else _("Not set")
+
+
 @staff_only
 def about(request):
     """R31: my personal details as on the staff record, my photo, and my change request (if one is waiting)."""
@@ -264,8 +274,14 @@ def about(request):
 
     e = request.employee
     rows = [(label, P.shown(e, f)) for f, label, _k in P.EDITABLE]
-    fixed = [(_("Emp. C"), e.code), (_("Designation"), e.designation), (_("Joining date"), e.joined_on),
-             (_("Staff type"), e.get_staff_type_display())]  # fmt: skip
+    fixed = [
+        (_("Emp. Code"), e.code),
+        (_("Biometric ID"), e.machine_id or _("Not set")),
+        (_("Designation"), e.designation),
+        (_("Staff type"), e.get_staff_type_display()),
+        (_("Joining date"), e.joined_on.strftime("%d %b %Y") if e.joined_on else ""),
+        (_("Monthly salary"), _salary_of(e)),
+    ]  # fmt: skip  R44: Biometric ID and salary
     asked = e.profile_changes.order_by("-created_at").first()
     return render(
         request,
@@ -349,6 +365,8 @@ def about_item(request, kind, item_id=None):
         if item is None:
             raise Http404
     form = form_class(request.POST or None, instance=item)
+    if "notes" in form.fields:
+        form.fields["notes"].widget = forms.Textarea(attrs={"rows": 3, "maxlength": 300})
     if "level" in form.fields:
         form.fields["level"].choices = [("", _("— level —")), *model.Level.choices]
     if request.method == "POST" and form.is_valid():

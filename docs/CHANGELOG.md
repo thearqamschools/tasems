@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.68.0 — 2026-12-05 — Round 44: staff app About me — Emp. Code, Biometric ID, salary, notes (installer v44)
+- Under the name: **"Emp. Code: 7"** (was "Emp. C").
+- **At school** now shows Emp. Code, **Biometric ID**, Designation, Staff type, Joining date and the staff member's
+  own **Monthly salary** (from Payroll; "Not set" when the office has not entered it).
+- **Notes** on every education, certificate / course and experience entry (staff app and the office's staff form and
+  page); experience also shows the reason for leaving.
+- Rows smaller and calmer: label and value the same size (0.82rem), value in medium weight.
+
 ## 0.67.0 — 2026-12-04 — Round 42: staff app About me — Emp. C, Education, Courses, Experience (installer v43)
 - The code shows as **"Emp. C: 7"** under the name (and "Emp. C" under At school).
 - Values in Personal information (and the other lists) are the same size as their label, in a lighter bold (Noto

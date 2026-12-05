@@ -1529,3 +1529,5 @@ Certificates / Experience with + Add, values same size as label, "(These are set
 3. Show the **current salary** (At school / a Salary row).
 4. A **Notes** field on education, certificate/course and experience entries.
 5. Values (Full name, Mobile, Other phone…) smaller; overall more user-friendly; keep Joining date.
+
+**Approved 5 Dec ("haan ji, Round 44 kar do") — built in v44:** all five points.
