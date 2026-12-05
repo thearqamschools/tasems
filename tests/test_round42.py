@@ -22,8 +22,8 @@ def test_about_page_layout(app, client):  # noqa: F811
                                      ">Experience<", "At school")]  # fmt: skip
     assert order == sorted(order)
     assert '<span class="sa-h2-note">(These are set by the office.)</span>' in html
-    assert "/staff-app/about/education/add/" in html and "/staff-app/about/course/add/" in html
-    assert "/staff-app/about/experience/add/" in html
+    assert "/staff-app/about/education/" in html and "/staff-app/about/course/" in html  # R46: one pencil per part
+    assert "/staff-app/about/experience/" in html
 
 
 def test_staff_add_change_and_remove_their_own_education(app, client):  # noqa: F811
@@ -34,7 +34,7 @@ def test_staff_add_change_and_remove_their_own_education(app, client):  # noqa: 
         assert level in form
     r = client.post("/staff-app/about/education/add/", {"level": "bachelor", "degree": "BS English",
                                                         "institute": "GC University", "year": "2015"})  # fmt: skip
-    assert r.status_code == 302 and r["Location"].endswith("/staff-app/about/#education")
+    assert r.status_code == 302 and r["Location"].endswith("/staff-app/about/education/")
     q = Qualification.objects.get(employee=teacher)
     assert q.branch_id == teacher.branch_id and q.degree == "BS English"
     assert AuditEvent.objects.filter(model_label="hr.Qualification", object_id=str(q.pk)).exists()
@@ -51,7 +51,7 @@ def test_staff_add_change_and_remove_their_own_education(app, client):  # noqa: 
     client.post("/staff-app/about/experience/add/", {"organisation": "City School", "designation": "Teacher",
                                                      "started_on": "2018-04-01", "ended_on": "2020-03-31"})  # fmt: skip
     x = Experience.objects.get(employee=teacher)
-    assert "Apr 2018 – Mar 2020" in client.get("/staff-app/about/").content.decode()
+    assert "2018–2020" in client.get("/staff-app/about/").content.decode()
     r = client.post(f"/staff-app/about/experience/{x.id}/remove/")
     assert r.status_code == 302 and not Experience.objects.filter(pk=x.pk).exists()
     assert client.get("/staff-app/about/nonsense/add/").status_code == 404

@@ -1,7 +1,7 @@
-{% extends "staffapp/base.html" %}{% load i18n %}
+{% extends "staffapp/base.html" %}{% load i18n tasems_tags %}
 {% block title %}{{ title }}{% endblock %}
 {% block content %}
-<p><a href="{% url 'staffapp:about' %}#{{ kind }}">‹ {% trans "About me" %}</a></p>
+{% url 'staffapp:about_list' kind as back %}{% include "staffapp/_back.html" with href=back label=list_title %}
 <h1 class="sa-h1">{{ title }}</h1>
 <form method="post" class="card sa-card sa-form" novalidate>{% csrf_token %}
   {% if form.non_field_errors %}<div class="callout attention" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}

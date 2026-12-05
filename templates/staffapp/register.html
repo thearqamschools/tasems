@@ -1,7 +1,7 @@
 {% extends "staffapp/base.html" %}{% load i18n %}
 {% block title %}{% trans "Attendance" %}{% endblock %}
 {% block content %}
-<p><a href="{% url 'staffapp:home' %}">‹ {% trans "Today" %}</a></p>
+{% url 'staffapp:home' as back %}{% trans "Today" as back_label %}{% include "staffapp/_back.html" with href=back label=back_label %}
 <h1 class="sa-h1">{{ section.class_level }} · {{ section.name }}</h1>
 <p class="muted">{{ today|date:"l, j F Y" }} · {% blocktrans count n=rows|length %}{{ n }} student{% plural %}{{ n }} students{% endblocktrans %}{% if already %} · {% trans "already marked; you can change it" %}{% endif %}</p>
 <form method="post" class="sa-register">{% csrf_token %}

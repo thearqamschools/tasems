@@ -1563,3 +1563,5 @@ Proposal:
    add my details".
 4. Back: a clear back bar at the top of the inner pages (arrow + "About me", full-width tap area, same look on every
    inner page of the app).
+
+**Approved 5 Dec ("haan ji, Round 46 kar do") — built in v45:** points 1–4 as proposed.

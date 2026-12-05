@@ -1,7 +1,7 @@
 {% extends "staffapp/base.html" %}{% load i18n %}
 {% block title %}{% trans "Change my details" %}{% endblock %}
 {% block content %}
-<p><a href="{% url 'staffapp:about' %}">‹ {% trans "About me" %}</a></p>
+{% url 'staffapp:about' as back %}{% trans "About me" as back_label %}{% include "staffapp/_back.html" with href=back label=back_label %}
 <h1 class="sa-h1">{% trans "Change or add my details" %}</h1>
 <p class="muted small">{% trans "Change what is wrong or add what is missing. Nothing changes on your record until the school office approves it." %}</p>
 {% if errors.general %}<div class="callout attention" role="alert">{{ errors.general }}</div>{% endif %}

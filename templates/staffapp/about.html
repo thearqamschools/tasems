@@ -18,26 +18,16 @@
   <ul class="sa-rows">{% for label, value in rows %}<li><span>{{ label }}</span><span>{% if value %}{{ value }}{% else %}<span class="muted">—</span>{% endif %}</span></li>{% endfor %}</ul>
 </section>
 <section class="card sa-card" id="education">
-  <div class="sa-card-head"><h2>{% trans "Education" %}</h2><a class="sa-add" href="{% url 'staffapp:about_add' 'education' %}">+ {% trans "Add" %}</a></div>
-  {% if qualifications %}<ul class="sa-items">{% for q in qualifications %}<li>
-    <div><span class="sa-level">{{ q.get_level_display }}</span>{% if q.degree %} <strong>{{ q.degree }}</strong>{% endif %}
-      <span class="sa-meta">{% if q.subjects %}{{ q.subjects }} · {% endif %}{% if q.institute %}{{ q.institute }} · {% endif %}{% if q.year %}<span class="num">{{ q.year }}</span>{% endif %}{% if q.marks %} · {{ q.marks }}{% endif %}{% if q.grade %} · {{ q.grade }}{% endif %}</span>{% if q.notes %}<span class="sa-note">{{ q.notes }}</span>{% endif %}</div>
-    <a class="sa-icon-btn sm" href="{% url 'staffapp:about_item' 'education' q.id %}" aria-label="{% trans 'Change' %}">{% icon "notebook-pen" %}</a></li>{% endfor %}</ul>
-  {% else %}<p class="muted small sa-none">{% trans "Nothing added yet. Add Matric, Inter, Bachelor's and so on." %}</p>{% endif %}
-  <div class="sa-card-head sa-sub" id="course"><h3>{% trans "Certificates and courses" %}</h3><a class="sa-add" href="{% url 'staffapp:about_add' 'course' %}">+ {% trans "Add" %}</a></div>
-  {% if certificates %}<ul class="sa-items">{% for c in certificates %}<li>
-    <div><strong>{{ c.name }}</strong>
-      <span class="sa-meta">{% if c.institute %}{{ c.institute }}{% endif %}{% if c.year %}{% if c.institute %} · {% endif %}<span class="num">{{ c.year }}</span>{% endif %}{% if c.duration %} · {{ c.duration }}{% endif %}</span>{% if c.notes %}<span class="sa-note">{{ c.notes }}</span>{% endif %}</div>
-    <a class="sa-icon-btn sm" href="{% url 'staffapp:about_item' 'course' c.id %}" aria-label="{% trans 'Change' %}">{% icon "notebook-pen" %}</a></li>{% endfor %}</ul>
-  {% else %}<p class="muted small sa-none">{% trans "Nothing added yet." %}</p>{% endif %}
+  <div class="sa-card-head"><h2>{% trans "Education" %}</h2><a class="sa-icon-btn sm" href="{% url 'staffapp:about_list' 'education' %}" aria-label="{% trans "Add or change" %}: {% trans "Education" %}">{% icon "notebook-pen" %}</a></div>
+  {% if qualifications %}{% include "staffapp/_about_rows.html" with items=qualifications kind="education" %}{% else %}<p class="muted small sa-none">{% trans "Nothing added yet. Add Matric, Inter, Bachelor's and so on." %}</p>{% endif %}
+</section>
+<section class="card sa-card" id="course">
+  <div class="sa-card-head"><h2>{% trans "Certificates and courses" %}</h2><a class="sa-icon-btn sm" href="{% url 'staffapp:about_list' 'course' %}" aria-label="{% trans "Add or change" %}: {% trans "Certificates and courses" %}">{% icon "notebook-pen" %}</a></div>
+  {% if certificates %}{% include "staffapp/_about_rows.html" with items=certificates kind="course" %}{% else %}<p class="muted small sa-none">{% trans "Nothing added yet." %}</p>{% endif %}
 </section>
 <section class="card sa-card" id="experience">
-  <div class="sa-card-head"><h2>{% trans "Experience" %}</h2><a class="sa-add" href="{% url 'staffapp:about_add' 'experience' %}">+ {% trans "Add" %}</a></div>
-  {% if experiences %}<ul class="sa-items">{% for x in experiences %}<li>
-    <div><strong>{{ x.organisation }}</strong>{% if x.designation %} <span class="sa-level">{{ x.designation }}</span>{% endif %}
-      <span class="sa-meta">{% if x.started_on %}<span class="num">{{ x.started_on|date:"M Y" }} – {% if x.ended_on %}{{ x.ended_on|date:"M Y" }}{% else %}{% trans "now" %}{% endif %}</span>{% endif %}{% if x.taught %}{% if x.started_on %} · {% endif %}{{ x.taught }}{% endif %}</span>{% if x.reason_left %}<span class="sa-meta">{% trans "Reason for leaving" %}: {{ x.reason_left }}</span>{% endif %}{% if x.notes %}<span class="sa-note">{{ x.notes }}</span>{% endif %}</div>
-    <a class="sa-icon-btn sm" href="{% url 'staffapp:about_item' 'experience' x.id %}" aria-label="{% trans 'Change' %}">{% icon "notebook-pen" %}</a></li>{% endfor %}</ul>
-  {% else %}<p class="muted small sa-none">{% trans "Nothing added yet. Add the schools or places where you worked before." %}</p>{% endif %}
+  <div class="sa-card-head"><h2>{% trans "Experience" %}</h2><a class="sa-icon-btn sm" href="{% url 'staffapp:about_list' 'experience' %}" aria-label="{% trans "Add or change" %}: {% trans "Experience" %}">{% icon "notebook-pen" %}</a></div>
+  {% if experiences %}{% include "staffapp/_about_rows.html" with items=experiences kind="experience" %}{% else %}<p class="muted small sa-none">{% trans "Nothing added yet. Add the schools or places where you worked before." %}</p>{% endif %}
 </section>
 <section class="card sa-card">
   <h2>{% trans "At school" %} <span class="sa-h2-note">({% trans "These are set by the office." %})</span></h2>

@@ -10,7 +10,6 @@ from django.contrib.auth import authenticate, login, logout
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
-from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
@@ -346,10 +345,25 @@ def _about_kinds():
     from apps.hr.models import Certificate, Experience, Qualification
 
     return {
-        "education": (Qualification, QualificationForm, _("Add education"), _("Change education")),
-        "course": (Certificate, CertificateForm, _("Add a certificate or course"), _("Change certificate or course")),
-        "experience": (Experience, ExperienceForm, _("Add experience"), _("Change experience")),
-    }
+        "education": (Qualification, QualificationForm, _("Add education"), _("Change education"), _("My education")),
+        "course": (Certificate, CertificateForm, _("Add a certificate or course"), _("Change certificate or course"),
+                   _("My certificates and courses")),
+        "experience": (Experience, ExperienceForm, _("Add experience"), _("Change experience"), _("My experience")),
+    }  # fmt: skip
+
+
+@staff_only
+def about_list(request, kind):
+    """R46: one page per part (education, courses, experience): tap an entry to change it, or add one."""
+    spec = _about_kinds().get(kind)
+    if spec is None:
+        raise Http404
+    items = spec[0].objects.filter(employee=request.employee)
+    return render(
+        request,
+        "staffapp/about_list.html",
+        {"tab": "about", "e": request.employee, "kind": kind, "items": items, "title": spec[4], "add": spec[2]},
+    )
 
 
 @staff_only
@@ -357,7 +371,7 @@ def about_item(request, kind, item_id=None):
     spec = _about_kinds().get(kind)
     if spec is None:
         raise Http404
-    model, form_class, add_title, change_title = spec
+    model, form_class, add_title, change_title, list_title = spec
     e = request.employee
     item = None
     if item_id is not None:
@@ -374,12 +388,12 @@ def about_item(request, kind, item_id=None):
         saved.employee, saved.branch_id = e, e.branch_id
         saved.save()
         messages.success(request, _("Saved."))
-        return redirect(f"{reverse('staffapp:about')}#{kind}")
+        return redirect("staffapp:about_list", kind=kind)
     return render(
         request,
         "staffapp/about_item.html",
         {"tab": "about", "e": e, "form": form, "kind": kind, "item": item,
-         "title": change_title if item else add_title},
+         "title": change_title if item else add_title, "list_title": list_title},
     )  # fmt: skip
 
 
@@ -394,7 +408,7 @@ def about_item_remove(request, kind, item_id):
         raise Http404
     item.delete()
     messages.success(request, _("Removed."))
-    return redirect(f"{reverse('staffapp:about')}#{kind}")
+    return redirect("staffapp:about_list", kind=kind)
 
 
 @staff_only

@@ -1,0 +1,12 @@
+{% extends "staffapp/base.html" %}{% load i18n tasems_tags %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+{% url 'staffapp:about' as back %}{% trans "About me" as back_label %}{% include "staffapp/_back.html" with href=back label=back_label %}
+<h1 class="sa-h1">{{ title }}</h1>
+<section class="card sa-card">
+  {% if items %}{% include "staffapp/_about_rows.html" with link=True %}
+  <p class="muted small sa-hint">{% trans "Tap a line to change or remove it." %}</p>
+  {% else %}<p class="muted small sa-none">{% trans "Nothing added yet." %}</p>{% endif %}
+</section>
+<a class="button sa-wide" href="{% url 'staffapp:about_add' kind %}">+ {{ add }}</a>
+{% endblock %}

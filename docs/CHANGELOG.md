@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.69.0 — 2026-12-05 — Round 46: staff app — education, courses and experience redesigned; back bar (installer v45)
+- **About me:** Education, Certificates and courses and Experience are three cards in the same style as Personal
+  information (level / year on the left; degree or name with institute, year and notes on the right). No buttons on
+  the rows: one pencil at the top of each card.
+- The pencil opens **My education / My certificates and courses / My experience**: tap a line to change or remove
+  it, and one wide **+ Add** button. Saving or removing returns to that page.
+- **Back bar** on every inner page of the staff app (arrow + page name, full-width tap area): add/change pages,
+  Change my details, Apply for leave, Password, Class register.
+
 ## 0.68.0 — 2026-12-05 — Round 44: staff app About me — Emp. Code, Biometric ID, salary, notes (installer v44)
 - Under the name: **"Emp. Code: 7"** (was "Emp. C").
 - **At school** now shows Emp. Code, **Biometric ID**, Designation, Staff type, Joining date and the staff member's

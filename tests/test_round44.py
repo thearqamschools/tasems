@@ -37,4 +37,6 @@ def test_notes_on_education_and_experience(app, client, login_as):  # noqa: F811
     assert Qualification.objects.get(employee=app["teacher"]).notes == "Gold medal"
     assert Experience.objects.get(employee=app["teacher"]).notes == "Head of English"
     html = client.get("/staff-app/about/").content.decode()
-    assert '<span class="sa-note">Gold medal</span>' in html and '<span class="sa-note">Head of English</span>' in html
+    assert (
+        '<small class="sa-note">Gold medal</small>' in html and '<small class="sa-note">Head of English</small>' in html
+    )

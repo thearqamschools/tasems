@@ -16,6 +16,7 @@ urlpatterns = [
     path("about/", views.about, name="about"),
     path("about/change/", views.about_change, name="about_change"),
     path("about/withdraw/", views.about_withdraw, name="about_withdraw"),
+    path("about/<slug:kind>/", views.about_list, name="about_list"),
     path("about/<slug:kind>/add/", views.about_item, name="about_add"),
     path("about/<slug:kind>/<int:item_id>/", views.about_item, name="about_item"),
     path("about/<slug:kind>/<int:item_id>/remove/", views.about_item_remove, name="about_item_remove"),

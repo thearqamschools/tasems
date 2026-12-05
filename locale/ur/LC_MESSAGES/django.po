@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 10:33+0500\n"
+"POT-Creation-Date: 2026-12-05 11:12+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1240,7 +1240,7 @@ msgid "Stops the same code being used twice."
 msgstr "ایک ہی کوڈ دو بار استعمال ہونے سے روکتا ہے۔"
 
 #: apps/accounts/views.py:82 apps/parents/views.py:70 apps/parents/views.py:91
-#: apps/staffapp/views.py:64
+#: apps/staffapp/views.py:63
 msgid "Too many failed attempts. Please wait 15 minutes and try again."
 msgstr "بہت زیادہ ناکام کوششیں۔ براہ کرم 15 منٹ انتظار کر کے دوبارہ کوشش کریں۔"
 
@@ -1265,7 +1265,7 @@ msgid ""
 "This code is not correct. Scan the QR code again and enter the new code."
 msgstr "یہ کوڈ درست نہیں۔ QR کوڈ دوبارہ اسکین کر کے نیا کوڈ درج کریں۔"
 
-#: apps/accounts/views.py:170 apps/staffapp/views.py:413
+#: apps/accounts/views.py:170 apps/staffapp/views.py:427
 msgid "Your password is changed."
 msgstr "آپ کا پاس ورڈ بدل گیا ہے۔"
 
@@ -1492,7 +1492,7 @@ msgid "Inquiry saved for %(n)s."
 msgstr "%(n)s کی انکوائری محفوظ ہو گئی۔"
 
 #: apps/admissions/views.py:129 apps/hiring/views.py:284 apps/hr/views.py:181
-#: apps/payroll/views.py:668 apps/staffapp/views.py:376
+#: apps/payroll/views.py:668 apps/staffapp/views.py:390
 msgid "Saved."
 msgstr "محفوظ ہو گیا۔"
 
@@ -4086,13 +4086,13 @@ msgstr "موجودہ پتہ"
 msgid "Permanent address"
 msgstr "مستقل پتہ"
 
-#: apps/hr/forms.py:56 apps/staffapp/views.py:281
+#: apps/hr/forms.py:56 apps/staffapp/views.py:280
 #: templates/hr/duty_times.html:10 templates/hr/duty_times.html:25
 #: templates/hr/index.html:29
 msgid "Staff type"
 msgstr "عملے کی قسم"
 
-#: apps/hr/forms.py:57 apps/hr/views.py:119 apps/staffapp/views.py:282
+#: apps/hr/forms.py:57 apps/hr/views.py:119 apps/staffapp/views.py:281
 #: templates/hiring/application.html:33 templates/hr/employee.html:27
 #: templates/hr/index.html:40
 msgid "Joining date"
@@ -4114,7 +4114,7 @@ msgstr ""
 "ایک ماہ کی تنخواہ سکول کے پاس رہتی ہے اور نوٹس دے کر چھوڑنے پر واپس ملتی ہے۔"
 
 #: apps/hr/forms.py:94 apps/hr/views.py:118 apps/payroll/views.py:84
-#: apps/staffapp/views.py:280 templates/hr/day.html:25 templates/hr/day.html:41
+#: apps/staffapp/views.py:279 templates/hr/day.html:25 templates/hr/day.html:41
 #: templates/hr/index.html:40 templates/hr/month.html:11
 #: templates/payroll/index.html:17 templates/payroll/index.html:47
 #: templates/payroll/pay_many.html:13 templates/payroll/salaries.html:9
@@ -4914,7 +4914,7 @@ msgstr "حیثیت چنیں اور وجہ لکھیں۔"
 msgid "Leave request saved. It counts once the principal approves it."
 msgstr "رخصت کی درخواست محفوظ ہو گئی۔ پرنسپل کی منظوری کے بعد شمار ہو گی۔"
 
-#: apps/hr/views.py:1020 apps/staffapp/views.py:193
+#: apps/hr/views.py:1020 apps/staffapp/views.py:192
 msgid "Leave request withdrawn."
 msgstr "رخصت کی درخواست واپس لے لی گئی۔"
 
@@ -7395,86 +7395,94 @@ msgstr "لاگ اِن کھول دیا گیا۔"
 msgid "Login switched off. They can no longer sign in."
 msgstr "لاگ اِن بند کر دیا گیا۔ اب یہ سائن اِن نہیں کر سکیں گے۔"
 
-#: apps/staffapp/views.py:39
+#: apps/staffapp/views.py:38
 msgid "This sign-in is not linked to a working staff member. Ask the office."
 msgstr "یہ سائن اِن کسی موجودہ اسٹاف ممبر سے جڑا ہوا نہیں۔ دفتر سے رابطہ کریں۔"
 
-#: apps/staffapp/views.py:58
+#: apps/staffapp/views.py:57
 msgid "Type your mobile number, e.g. 0300 1234567."
 msgstr "اپنا موبائل نمبر لکھیں، مثلاً 0300 1234567۔"
 
-#: apps/staffapp/views.py:60
+#: apps/staffapp/views.py:59
 msgid ""
 "This mobile number is on more than one staff record. Ask the office to "
 "correct it."
 msgstr "یہ موبائل نمبر ایک سے زیادہ اسٹاف ریکارڈ میں ہے۔ دفتر سے درست کروائیں۔"
 
-#: apps/staffapp/views.py:62
+#: apps/staffapp/views.py:61
 msgid "No app sign-in for this mobile number. Ask the office to make one."
 msgstr "اس موبائل نمبر کا ایپ سائن اِن نہیں بنا۔ دفتر سے بنوائیں۔"
 
-#: apps/staffapp/views.py:68
+#: apps/staffapp/views.py:67
 msgid "Mobile number or password is incorrect."
 msgstr "موبائل نمبر یا پاس ورڈ درست نہیں۔"
 
-#: apps/staffapp/views.py:169
+#: apps/staffapp/views.py:168
 msgid "Reason / details"
 msgstr "وجہ / تفصیل"
 
-#: apps/staffapp/views.py:177
+#: apps/staffapp/views.py:176
 msgid "Leave request sent. It counts once it is approved."
 msgstr "چھٹی کی درخواست بھیج دی گئی۔ منظوری کے بعد شمار ہوگی۔"
 
-#: apps/staffapp/views.py:231
+#: apps/staffapp/views.py:230
 msgid "Attendance can be marked only today, on a school day."
 msgstr "حاضری صرف آج، اسکول کے دن لگائی جا سکتی ہے۔"
 
-#: apps/staffapp/views.py:242
+#: apps/staffapp/views.py:241
 #, python-format
 msgid "Attendance saved for %(section)s."
 msgstr "%(section)s کی حاضری محفوظ ہو گئی۔"
 
-#: apps/staffapp/views.py:267 apps/staffapp/views.py:279
+#: apps/staffapp/views.py:266 apps/staffapp/views.py:278
 #: templates/setup/fees.html:54
 msgid "Not set"
 msgstr "طے نہیں"
 
-#: apps/staffapp/views.py:278 templates/staffapp/about.html:6
+#: apps/staffapp/views.py:277 templates/staffapp/about.html:6
 msgid "Emp. Code"
 msgstr "Emp. Code"
 
-#: apps/staffapp/views.py:279
+#: apps/staffapp/views.py:278
 msgid "Biometric ID"
 msgstr "بائیومیٹرک آئی ڈی"
 
-#: apps/staffapp/views.py:283 templates/payroll/index.html:47
+#: apps/staffapp/views.py:282 templates/payroll/index.html:47
 #: templates/payroll/manual.html:12
 msgid "Monthly salary"
 msgstr "ماہانہ تنخواہ"
 
-#: apps/staffapp/views.py:315
+#: apps/staffapp/views.py:314
 msgid "Sent to the school office. Your details change once they approve."
 msgstr "اسکول آفس کو بھیج دیا گیا۔ منظوری کے بعد آپ کی تفصیلات بدل جائیں گی۔"
 
-#: apps/staffapp/views.py:338
+#: apps/staffapp/views.py:337
 msgid "Your change request is withdrawn."
 msgstr "آپ کی تبدیلی کی درخواست واپس لے لی گئی۔"
 
-#: apps/staffapp/views.py:349
+#: apps/staffapp/views.py:348
 msgid "Add education"
 msgstr "تعلیم شامل کریں"
 
-#: apps/staffapp/views.py:349
+#: apps/staffapp/views.py:348
 msgid "Change education"
 msgstr "تعلیم تبدیل کریں"
 
-#: apps/staffapp/views.py:350
+#: apps/staffapp/views.py:348
+msgid "My education"
+msgstr "میری تعلیم"
+
+#: apps/staffapp/views.py:349
 msgid "Add a certificate or course"
 msgstr "سرٹیفکیٹ یا کورس شامل کریں"
 
-#: apps/staffapp/views.py:350
+#: apps/staffapp/views.py:349
 msgid "Change certificate or course"
 msgstr "سرٹیفکیٹ یا کورس تبدیل کریں"
+
+#: apps/staffapp/views.py:350
+msgid "My certificates and courses"
+msgstr "میرے سرٹیفکیٹ اور کورسز"
 
 #: apps/staffapp/views.py:351 templates/hr/employee_form.html:14
 msgid "Add experience"
@@ -7484,11 +7492,15 @@ msgstr "تجربہ شامل کریں"
 msgid "Change experience"
 msgstr "تجربہ تبدیل کریں"
 
-#: apps/staffapp/views.py:371
+#: apps/staffapp/views.py:351
+msgid "My experience"
+msgstr "میرا تجربہ"
+
+#: apps/staffapp/views.py:385
 msgid "— level —"
 msgstr "— درجہ —"
 
-#: apps/staffapp/views.py:396
+#: apps/staffapp/views.py:410
 msgid "Removed."
 msgstr "ہٹا دیا گیا۔"
 
@@ -10897,7 +10909,7 @@ msgstr "قطار شامل کریں"
 #: templates/hiring/candidate.html:57 templates/hiring/edit.html:21
 #: templates/hiring/index.html:26 templates/hiring/vacancy.html:30
 #: templates/hr/employee.html:48 templates/hr/employee_form.html:14
-#: templates/staffapp/about.html:35
+#: templates/staffapp/about.html:29
 msgid "Experience"
 msgstr "تجربہ"
 
@@ -11862,7 +11874,7 @@ msgid "Grade / division"
 msgstr "گریڈ / ڈویژن"
 
 #: templates/hr/employee.html:45 templates/hr/employee_form.html:13
-#: templates/staffapp/about.html:27
+#: templates/staffapp/about.html:25
 msgid "Certificates and courses"
 msgstr "سرٹیفکیٹ اور کورسز"
 
@@ -11882,7 +11894,7 @@ msgstr "ادارہ / سکول"
 msgid "Designation / post"
 msgstr "عہدہ"
 
-#: templates/hr/employee.html:49 templates/staffapp/about.html:38
+#: templates/hr/employee.html:49 templates/staffapp/_about_rows.html:5
 msgid "Reason for leaving"
 msgstr "چھوڑنے کی وجہ"
 
@@ -12152,8 +12164,7 @@ msgstr "ایک جیسا نام، خود منتخب کریں"
 msgid "Save the ticked rows"
 msgstr "نشان زدہ قطاریں محفوظ کریں"
 
-#: templates/hr/machines.html:32 templates/staffapp/about.html:25
-#: templates/staffapp/about.html:31 templates/staffapp/about.html:39
+#: templates/hr/machines.html:32
 msgid "Change"
 msgstr "تبدیل کریں"
 
@@ -12638,8 +12649,7 @@ msgstr ""
 msgid "Barcode or name"
 msgstr "بارکوڈ یا نام"
 
-#: templates/inventory/sell.html:14 templates/staffapp/about.html:21
-#: templates/staffapp/about.html:27 templates/staffapp/about.html:35
+#: templates/inventory/sell.html:14
 msgid "Add"
 msgstr "شامل کریں"
 
@@ -14748,6 +14758,18 @@ msgstr "کھلا"
 msgid "Nobody matches these filters."
 msgstr "ان شرائط کے مطابق کوئی نہیں۔"
 
+#: templates/staffapp/_about_rows.html:4
+msgid "Course"
+msgstr "کورس"
+
+#: templates/staffapp/_about_rows.html:5
+msgid "now"
+msgstr "اب تک"
+
+#: templates/staffapp/_about_rows.html:5
+msgid "Job"
+msgstr "ملازمت"
+
 #: templates/staffapp/_bonus.html:1
 msgid "The attendance bonus is not given for your designation."
 msgstr "آپ کے عہدے کے لیے حاضری بونس نہیں ہے۔"
@@ -14797,11 +14819,11 @@ msgid "no bonus"
 msgstr "بونس نہیں"
 
 #: templates/staffapp/about.html:2 templates/staffapp/about_change.html:4
-#: templates/staffapp/about_item.html:4 templates/staffapp/base.html:23
+#: templates/staffapp/about_list.html:4 templates/staffapp/base.html:23
 msgid "About me"
 msgstr "میرے بارے میں"
 
-#: templates/staffapp/about.html:7 templates/staffapp/about.html:46
+#: templates/staffapp/about.html:7 templates/staffapp/about.html:36
 #: templates/staffapp/about_change.html:5
 msgid "Change or add my details"
 msgstr "اپنی تفصیلات بدلیں یا شامل کریں"
@@ -14823,28 +14845,29 @@ msgstr "آپ کی پچھلی تبدیلی کی درخواست منظور نہی�
 msgid "Personal information"
 msgstr "ذاتی معلومات"
 
-#: templates/staffapp/about.html:26
+#: templates/staffapp/about.html:21 templates/staffapp/about.html:25
+#: templates/staffapp/about.html:29
+msgid "Add or change"
+msgstr "شامل یا تبدیل کریں"
+
+#: templates/staffapp/about.html:22
 msgid "Nothing added yet. Add Matric, Inter, Bachelor's and so on."
 msgstr "ابھی کچھ شامل نہیں۔ میٹرک، انٹر، بیچلرز وغیرہ شامل کریں۔"
 
-#: templates/staffapp/about.html:32
+#: templates/staffapp/about.html:26 templates/staffapp/about_list.html:9
 msgid "Nothing added yet."
 msgstr "ابھی کچھ شامل نہیں۔"
 
-#: templates/staffapp/about.html:38
-msgid "now"
-msgstr "اب تک"
-
-#: templates/staffapp/about.html:40
+#: templates/staffapp/about.html:30
 msgid "Nothing added yet. Add the schools or places where you worked before."
 msgstr ""
 "ابھی کچھ شامل نہیں۔ وہ اسکول یا ادارے شامل کریں جہاں آپ پہلے کام کر چکے ہیں۔"
 
-#: templates/staffapp/about.html:43
+#: templates/staffapp/about.html:33
 msgid "At school"
 msgstr "اسکول میں"
 
-#: templates/staffapp/about.html:43
+#: templates/staffapp/about.html:33
 msgid "These are set by the office."
 msgstr "یہ دفتر طے کرتا ہے۔"
 
@@ -14875,6 +14898,10 @@ msgstr "کوئی اور بات جو دفتر کو معلوم ہونی چاہیے
 #: templates/staffapp/about_item.html:13
 msgid "Remove this from your record?"
 msgstr "کیا اسے اپنے ریکارڈ سے ہٹا دیں؟"
+
+#: templates/staffapp/about_list.html:8
+msgid "Tap a line to change or remove it."
+msgstr "تبدیل کرنے یا ہٹانے کے لیے لائن پر ٹیپ کریں۔"
 
 #: templates/staffapp/attendance.html:5
 msgid "Previous month"
