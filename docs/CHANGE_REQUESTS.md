@@ -1517,3 +1517,15 @@ bells", the hand-fill forms (Classes 3–5, PG & Nursery), and TASEMS bell times
 - 5 Dec: lead approved the Friday proposal ("ye time table theek lag raha hai"). Hand-fill forms (52 pages, Excel +
   PDF) rebuilt on the new Mon–Thu (Classes 3–5 break 11:15–11:30) and Friday times. TASEMS bell presets still to be
   updated (waiting for "kar do").
+
+## Round 44 — Staff app About me, more (5 Dec 2026)
+
+Lead (voice note; noted, waiting for "kar do"). Some points repeat Round 42 (already in v43: Education /
+Certificates / Experience with + Add, values same size as label, "(These are set by the office.)" next to "At school")
+— the lead may still be on v42 or older.
+1. Code label is **"Emp. Code: 7"** (E capital, "mp" small, dot, space, "Code", colon), under the name; replaces
+   "Emp. C".
+2. Show the **Biometric ID** (attendance machine ID) in the app (At school).
+3. Show the **current salary** (At school / a Salary row).
+4. A **Notes** field on education, certificate/course and experience entries.
+5. Values (Full name, Mobile, Other phone…) smaller; overall more user-friendly; keep Joining date.
