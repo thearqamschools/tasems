@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.71.0 — 2026-12-05 — Round 43: approved winter bell times in TASEMS (installer v47)
+- **Load school bell times** now gives the times the lead approved (same as the hand-fill timetable forms):
+  - **Classes 3–5, Monday–Thursday:** P4 10:45–11:15, **Break 11:15–11:30**, P5 from 11:30.
+  - **Play Group & Nursery:** plain P1–P7 (no activity names); Friday P5 11:15–11:35.
+  - **Friday** (breaks in the same order as Monday–Thursday): PG–Class 2 P1–P3 30 min, Break 10:30–10:45 (Prep and
+    Class 1–2 P4 10:45–11:20, P5 11:20–11:50); Girls 6–10 Break 10:45–10:55; Classes 3–5 P4 10:30–10:55, Break
+    10:55–11:10, P5 11:10–11:50; Boys 6–10 Break 11:10–11:20. Assembly 8:30 and Dispersal 11:50–12:00 as before.
+- A set that timetables already use is **updated in place**: each lecture keeps its subject and teacher and only its
+  time changes (before, such sets were skipped). Branches that loaded the bells in v42–v46: press **Load school bell
+  times** once on the Bell times page.
+
 ## 0.70.0 — 2026-12-05 — Round 45: Users and roles — staff app logins, Kind filter, Reset password in the list, WhatsApp (installer v46)
 - **Staff app logins** now appear in Setup → Users and roles for the branch's own staff, with a grey **"Staff app
   only · branch"** badge and the mobile number taken from the staff record (was "—").

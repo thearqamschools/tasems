@@ -59,8 +59,8 @@ def test_school_bell_times_load_with_friday_and_boys_girls_sets(school):
     boys_break = next(p for p in T.periods_for(school["pansy"], 0) if p.label == "Break")
     assert girls_break.starts_at == dt.time(11, 0) and boys_break.starts_at == dt.time(11, 35)
     nursery = BellSet.objects.get(name="Play Group & Nursery")
-    assert Period.objects.filter(bell_set=nursery, note="Board Reading + Activity").count() == 2
-    # loading again changes nothing that timetables use
+    assert not Period.objects.filter(bell_set=nursery).exclude(note="").exists()  # R43: no activity names
+    # loading again keeps what timetables use (R43: times refreshed in place)
     english = Subject.objects.get(code="english")
     T.save_grid(school["rose"], {(0, _lecture(school["rose"], 0, 1).id): english}, school["principal"])
     loaded, kept = bell_presets.load(school["branch"])

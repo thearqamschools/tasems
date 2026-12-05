@@ -100,9 +100,9 @@ def periods(request):
         if loaded:
             messages.success(request, _("School bell times loaded: %(n)s.") % {"n": ", ".join(loaded)})
         if kept:
-            messages.warning(
+            messages.success(
                 request,
-                _("Not changed, because timetables already use them: %(n)s.") % {"n": ", ".join(kept)},
+                _("Times updated; the subjects and teachers on timetables are kept: %(n)s.") % {"n": ", ".join(kept)},
             )
         return redirect("academics:periods")
     if request.method == "POST" and request.POST.get("action") == "delete" and bell is not None:

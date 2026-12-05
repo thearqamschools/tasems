@@ -19,4 +19,4 @@ class Command(BaseCommand):
             loaded, kept = bell_presets.load(b)
         self.stdout.write(f"Loaded: {', '.join(loaded) or '—'}")
         if kept:
-            self.stdout.write(f"Kept (timetables use them): {', '.join(kept)}")
+            self.stdout.write(f"Updated in place (timetables kept): {', '.join(kept)}")

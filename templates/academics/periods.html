@@ -6,7 +6,7 @@
   <div><h1>{% trans "Bell times" %}</h1>
   <p class="lede">{% trans "Classes and campuses can have their own bell times, e.g. Play Group to Two; Three to Five (girls campus); Six to Ten for the boys campus and for the girls campus. Each section uses the set that fits its class and campus most closely." %}</p></div>
   <div class="actions">
-    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="load_school"><button class="button secondary" type="submit" data-confirm="{% trans 'Load the school’s winter bell times (Monday–Thursday and Friday) for Play Group & Nursery, Prep, Class 1–2, Classes 3–5, Girls 6–10 and Boys 6–10? Sets that timetables already use are not changed.' %}">{% icon "download" %}{% trans "Load school bell times" %}</button></form>
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="load_school"><button class="button secondary" type="submit" data-confirm="{% trans 'Load the school’s winter bell times (Monday–Thursday and Friday) for Play Group & Nursery, Prep, Class 1–2, Classes 3–5, Girls 6–10 and Boys 6–10? Sets that timetables already use get the new times; their subjects and teachers stay.' %}">{% icon "download" %}{% trans "Load school bell times" %}</button></form>
     <a class="button" href="?set=new">{% icon "clock" %}{% trans "Add bell times" %}</a></div>
 </div>
 {% if sets %}<nav class="class-tabs" aria-label="{% trans 'Bell-time sets' %}">{% for b in sets %}<a class="button sm {% if bell and b.id == bell.id %}{% else %}quiet{% endif %}" href="?set={{ b.id }}"{% if bell and b.id == bell.id %} aria-current="page"{% endif %}>{{ b.name }}</a>{% endfor %}{% if new %}<span class="button sm" aria-current="page">{% trans "New" %}</span>{% endif %}</nav>{% endif %}

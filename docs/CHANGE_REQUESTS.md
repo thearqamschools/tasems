@@ -1517,6 +1517,9 @@ bells", the hand-fill forms (Classes 3–5, PG & Nursery), and TASEMS bell times
 - 5 Dec: lead approved the Friday proposal ("ye time table theek lag raha hai"). Hand-fill forms (52 pages, Excel +
   PDF) rebuilt on the new Mon–Thu (Classes 3–5 break 11:15–11:30) and Friday times. TASEMS bell presets still to be
   updated (waiting for "kar do").
+- **Approved 5 Dec ("haan ji, Round 43 bhi kar do") — built in v47:** TASEMS bell presets now match the approved sheet
+  (Classes 3–5 Mon–Thu break 11:15–11:30, PG & Nursery without activity names, new Friday times). Loading again over
+  sets that timetables use updates the times in place and keeps subjects and teachers.
 
 ## Round 44 — Staff app About me, more (5 Dec 2026)
 
