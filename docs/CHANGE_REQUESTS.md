@@ -1531,3 +1531,16 @@ Certificates / Experience with + Add, values same size as label, "(These are set
 5. Values (Full name, Mobile, Other phone…) smaller; overall more user-friendly; keep Joining date.
 
 **Approved 5 Dec ("haan ji, Round 44 kar do") — built in v44:** all five points.
+
+## Round 45 — Users and roles: staff app logins, layout; forgotten passwords (5 Dec 2026)
+
+Lead sent a screenshot of Setup → Users and roles (staff-app logins with "—" for mobile and role; Username / Mobile
+right-aligned under left-aligned headings; TAS-master with no role). Proposed: "Staff app only" badge and mobile from
+the staff record; filter Office logins / Staff app logins / All; left-align columns; show TAS-master's real role.
+Lead (5 Dec, for the next update): the master login (TAS-master; maybe also the principal) should **see users'
+passwords** on this page, so a forgotten password can be read out.
+Our advice (agreed with the lead before building): TASEMS keeps passwords only as one-way hashes, so they cannot be
+shown, and keeping readable passwords would let anyone with the master login (or a copy of the database / backup)
+read every password. Instead: **"Reset password"** for the master (and principal, if wanted) on the user's page and in
+the staff record → TASEMS makes a new temporary password, shows it **once** to copy / send on WhatsApp, and the person
+must set their own at the next sign-in; the reset is recorded in the audit trail. Waiting for "kar do".
