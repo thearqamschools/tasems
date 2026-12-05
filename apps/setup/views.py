@@ -824,7 +824,7 @@ def users(request):
         cond = Q(username__icontains=q) | Q(first_name__icontains=q) | Q(last_name__icontains=q)
         digits = "".join(c for c in q if c.isdigit())
         if len(digits) >= 4:
-            cond |= Q(phone__contains=digits[-10:])
+            cond |= Q(phone__contains=digits[-10:]) | Q(employee__phone__contains=digits[-10:])
         qs = qs.filter(cond)
     role = request.GET.get("role", "")
     if role.isdigit():
@@ -832,9 +832,16 @@ def users(request):
     status = request.GET.get("status", "active")
     if status in ("active", "inactive"):
         qs = qs.filter(is_active=status == "active")
+    kind = request.GET.get("kind", "")  # R45: office logins / staff app logins
+    office = Q(role_assignments__is_active=True) | Q(is_superuser=True)
+    if kind == "office":
+        qs = qs.filter(office)
+    elif kind == "app":
+        qs = qs.filter(employee__isnull=False).exclude(office)
     qs = (
         qs.order_by("first_name", "last_name", "username")
         .distinct()
+        .select_related("employee")
         .prefetch_related(
             "role_assignments__role",
             "role_assignments__branch",
@@ -845,6 +852,10 @@ def users(request):
     page = Paginator(qs, 50).get_page(request.GET.get("page"))
     for u in page:
         u.current_roles = [a for a in u.role_assignments.all() if a.is_active]
+        staff = getattr(u, "employee", None)
+        u.app_only = bool(staff) and not u.current_roles and not u.is_superuser
+        u.mobile = u.phone or (staff.phone if staff else "")
+        u.can_reset = access.can_manage_user(request.user, u)
     return render(
         request,
         "setup/users.html",
@@ -853,6 +864,7 @@ def users(request):
             "q": q,
             "role": role,
             "status": status,
+            "kind": kind,
             "roles": Role.objects.all(),
             "can_add": bool(request.user.accessible_branch_ids(access.ADD_USER_PERM)) or request.user.is_superuser,
         },
@@ -967,7 +979,34 @@ def reset_password(request, pk):
     target.set_password(password)
     target.save()
     _log_password_reset(request, target)
-    return render(request, "setup/password.html", {"target": target, "password": password, "new": False})
+    return render(request, "setup/password.html", _password_context(target, password, new=False))
+
+
+def _password_context(target, password, new):
+    """R45: the new password once, plus a WhatsApp message to the person's own mobile (staff app: sign in with it)."""
+    from urllib.parse import quote
+
+    from apps.staffapp.services import normalise_mobile
+
+    staff = getattr(target, "employee", None)
+    app_only = (
+        staff is not None and not target.role_assignments.filter(is_active=True).exists() and not target.is_superuser
+    )
+    mobile = normalise_mobile(target.phone or (staff.phone if staff else "")) or ""
+    name = target.get_full_name() or target.username
+    if app_only:
+        text = _(
+            "Assalamualaikum %(name)s. Your new password for the TASEMS staff app: %(password)s. Sign in with your "
+            "mobile number %(mobile)s and this password, then change it under Password. — The Arqam Schools"
+        ) % {"name": name, "password": password, "mobile": mobile}
+    else:
+        text = _(
+            "Assalamualaikum %(name)s. Your new TASEMS password: %(password)s (username: %(username)s). Please change "
+            "it after signing in: My password, in the top bar. — The Arqam Schools"
+        ) % {"name": name, "password": password, "username": target.username}
+    whatsapp = f"https://wa.me/92{mobile[1:]}?text={quote(text)}" if mobile.startswith("03") else ""
+    return {"target": target, "password": password, "new": new, "mobile": mobile, "app_only": app_only,
+            "whatsapp": whatsapp}  # fmt: skip
 
 
 @login_required

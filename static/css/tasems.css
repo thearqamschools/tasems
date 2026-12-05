@@ -1207,3 +1207,9 @@ body.staff-app img { max-inline-size: 100%; }
   font-weight: 600; font-size: 0.95rem; color: var(--brand); text-decoration: none; }
 .sa-back svg { inline-size: 1.15rem; block-size: 1.15rem; transform: scaleX(-1); }
 [dir="rtl"] .sa-back svg { transform: none; }
+/* R45: Users and roles — reset password next to Open */
+.users-list td.name { min-width: 9rem; }
+.users-list .badge { white-space: normal; text-align: start; border-radius: 0.6rem; } /* R45: long branch names wrap so Reset and Open stay in view */
+td.row-actions { white-space: nowrap; text-align: end; }
+td.row-actions form { display: inline; margin: 0; }
+td.row-actions .button + .button, td.row-actions form + .button { margin-inline-start: 0.35rem; }

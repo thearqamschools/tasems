@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.70.0 — 2026-12-05 — Round 45: Users and roles — staff app logins, Kind filter, Reset password in the list, WhatsApp (installer v46)
+- **Staff app logins** now appear in Setup → Users and roles for the branch's own staff, with a grey **"Staff app
+  only · branch"** badge and the mobile number taken from the staff record (was "—").
+- New **Kind** filter: All / Office logins (TASEMS) / Staff app logins. Search also finds a mobile number.
+- Username and Mobile columns left-aligned and kept on one line; long role badges wrap so the buttons stay in view.
+- A main admin with no role (e.g. TAS-master) shows **"Main admin · All of TASEMS"** instead of an empty cell.
+- **Reset password** button on each row (for those allowed to change logins: Head Office admin / main admin). The new
+  temporary password is shown **once**, with a **Send on WhatsApp** button that opens WhatsApp with the message
+  ready (staff app: sign in with mobile). Passwords are still never shown or stored readable.
+- Not in this update: forcing the person to choose their own password at the next sign-in.
+
 ## 0.69.0 — 2026-12-05 — Round 46: staff app — education, courses and experience redesigned; back bar (installer v45)
 - **About me:** Education, Certificates and courses and Experience are three cards in the same style as Personal
   information (level / year on the left; degree or name with institute, year and notes on the right). No buttons on

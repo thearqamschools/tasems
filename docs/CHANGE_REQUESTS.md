@@ -1543,7 +1543,11 @@ Our advice (agreed with the lead before building): TASEMS keeps passwords only a
 shown, and keeping readable passwords would let anyone with the master login (or a copy of the database / backup)
 read every password. Instead: **"Reset password"** for the master (and principal, if wanted) on the user's page and in
 the staff record → TASEMS makes a new temporary password, shows it **once** to copy / send on WhatsApp, and the person
-must set their own at the next sign-in; the reset is recorded in the audit trail. Waiting for "kar do".
+must set their own at the next sign-in; the reset is recorded in the audit trail.
+Approved 5 Dec ("haan ji, Round 45 bhi kar do") — built in v46: staff app logins listed with "Staff app only" badge and
+mobile; Kind filter; left-aligned columns; "Main admin · All of TASEMS" badge; Reset password in the list (Head Office
+admin / main admin; branch owner and principal only view) with the temporary password shown once and **Send on
+WhatsApp**. Forced password change at the next sign-in is **not** built yet.
 
 ## Round 46 — Staff app About me: Education / Courses / Experience design, fewer buttons, back button (5 Dec 2026)
 

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 11:12+0500\n"
+"POT-Creation-Date: 2026-12-05 11:28+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -137,7 +137,7 @@ msgstr "طلبہ، عملہ یا دونوں منتخب کریں۔"
 #: templates/people/student_detail.html:55
 #: templates/people/student_list.html:45 templates/people/students_move.html:12
 #: templates/reports/new_admissions.html:18 templates/setup/fees.html:40
-#: templates/setup/password.html:7 templates/setup/users.html:19
+#: templates/setup/password.html:7 templates/setup/users.html:20
 msgid "Name"
 msgstr "نام"
 
@@ -1192,7 +1192,7 @@ msgstr ""
 "اپنی تصدیقی ایپ کھولیں۔ فون گم ہو گیا ہے؟ اس کی جگہ بیک اپ کوڈ درج کریں۔"
 
 #: apps/accounts/models.py:21 apps/accounts/models.py:159
-#: templates/setup/user_detail.html:29 templates/setup/users.html:23
+#: templates/setup/user_detail.html:29 templates/setup/users.html:24
 msgid "Whole network"
 msgstr "پورا نیٹ ورک"
 
@@ -3738,7 +3738,7 @@ msgstr "سال"
 #: templates/core/design_system.html:59 templates/core/design_system.html:60
 #: templates/exams/papers.html:29 templates/hiring/vacancy.html:21
 #: templates/people/promotion.html:21 templates/setup/branches.html:13
-#: templates/setup/users.html:24
+#: templates/setup/users.html:25
 msgid "Open"
 msgstr "زیرِ عمل"
 
@@ -3897,7 +3897,7 @@ msgstr "والد / شریکِ حیات کا نام"
 #: templates/hiring/candidate.html:16 templates/hiring/import.html:15
 #: templates/hiring/index.html:26 templates/hiring/interviews.html:7
 #: templates/hr/employee.html:24 templates/hr/index.html:40
-#: templates/notices/compose.html:28 templates/setup/users.html:19
+#: templates/notices/compose.html:28 templates/setup/users.html:20
 msgid "Mobile"
 msgstr "موبائل"
 
@@ -6978,7 +6978,7 @@ msgid "Choose where this role applies."
 msgstr "منتخب کریں کہ یہ کردار کہاں لاگو ہو گا۔"
 
 #: apps/setup/forms.py:378 templates/setup/password.html:8
-#: templates/setup/users.html:19
+#: templates/setup/users.html:20
 msgid "Username"
 msgstr "یوزر نیم"
 
@@ -7370,28 +7370,50 @@ msgstr ""
 "اس کردار میں وہاں لاگ اِن یا سیٹ اپ کا ایسا اختیار ہے جو آپ کے پاس خود نہیں، "
 "اس لیے آپ یہ نہیں دے سکتے۔"
 
-#: apps/setup/views.py:873
+#: apps/setup/views.py:885
 msgid "You can only add logins for people inside your own area."
 msgstr "آپ صرف اپنے دائرے کے لوگوں کے لاگ اِن بنا سکتے ہیں۔"
 
-#: apps/setup/views.py:904
+#: apps/setup/views.py:916
 msgid "Details saved."
 msgstr "تفصیلات محفوظ ہو گئیں۔"
 
-#: apps/setup/views.py:915
+#: apps/setup/views.py:927
 msgid "Role given."
 msgstr "کردار دے دیا گیا۔"
 
-#: apps/setup/views.py:953
+#: apps/setup/views.py:965
 #, python-format
 msgid "%(role)s ended for %(name)s."
 msgstr "%(name)s کا کردار %(role)s ختم کر دیا گیا۔"
 
-#: apps/setup/views.py:982
+#: apps/setup/views.py:999
+#, python-format
+msgid ""
+"Assalamualaikum %(name)s. Your new password for the TASEMS staff app: "
+"%(password)s. Sign in with your mobile number %(mobile)s and this password, "
+"then change it under Password. — The Arqam Schools"
+msgstr ""
+"السلام علیکم %(name)s۔ TASEMS اسٹاف ایپ کے لیے آپ کا نیا پاس ورڈ: "
+"%(password)s۔ اپنے موبائل نمبر %(mobile)s اور اس پاس ورڈ سے سائن اِن کریں، "
+"پھر Password میں جا کر اسے بدل لیں۔ — The Arqam Schools"
+
+#: apps/setup/views.py:1004
+#, python-format
+msgid ""
+"Assalamualaikum %(name)s. Your new TASEMS password: %(password)s (username: "
+"%(username)s). Please change it after signing in: My password, in the top "
+"bar. — The Arqam Schools"
+msgstr ""
+"السلام علیکم %(name)s۔ آپ کا نیا TASEMS پاس ورڈ: %(password)s (یوزر نیم: "
+"%(username)s)۔ سائن اِن کے بعد اوپر والی پٹی میں My password سے اسے بدل لیں۔ "
+"— The Arqam Schools"
+
+#: apps/setup/views.py:1021
 msgid "Login switched on."
 msgstr "لاگ اِن کھول دیا گیا۔"
 
-#: apps/setup/views.py:982
+#: apps/setup/views.py:1021
 msgid "Login switched off. They can no longer sign in."
 msgstr "لاگ اِن بند کر دیا گیا۔ اب یہ سائن اِن نہیں کر سکیں گے۔"
 
@@ -7870,7 +7892,7 @@ msgstr "حسابات"
 #: templates/payroll/salaries.html:10 templates/people/students_move.html:9
 #: templates/reports/attendance_month.html:7
 #: templates/reports/new_admissions.html:12 templates/setup/branches.html:15
-#: templates/setup/users.html:15
+#: templates/setup/users.html:16
 msgid "Show"
 msgstr "دکھائیں"
 
@@ -8300,6 +8322,7 @@ msgstr "آج کے"
 #: templates/hr/index.html:29 templates/hr/index.html:30
 #: templates/people/students_move.html:12 templates/setup/branches.html:12
 #: templates/setup/branches.html:13 templates/setup/users.html:13
+#: templates/setup/users.html:14
 msgid "All"
 msgstr "سب"
 
@@ -8328,14 +8351,14 @@ msgstr "بچہ"
 #: templates/admissions/index.html:51 templates/core/design_system.html:101
 #: templates/fees/vouchers.html:37 templates/hiring/index.html:39
 #: templates/inventory/_pages.html:1 templates/people/student_list.html:64
-#: templates/setup/branches.html:26 templates/setup/users.html:27
+#: templates/setup/branches.html:26 templates/setup/users.html:28
 msgid "Previous"
 msgstr "پچھلا"
 
 #: templates/admissions/index.html:51 templates/core/design_system.html:101
 #: templates/fees/vouchers.html:37 templates/hiring/index.html:41
 #: templates/inventory/_pages.html:1 templates/people/student_list.html:66
-#: templates/setup/branches.html:26 templates/setup/users.html:27
+#: templates/setup/branches.html:26 templates/setup/users.html:28
 #: templates/staffapp/home.html:30
 msgid "Next"
 msgstr "اگلا"
@@ -11339,7 +11362,7 @@ msgid "yrs"
 msgstr "سال"
 
 #: templates/hiring/index.html:40 templates/people/student_list.html:65
-#: templates/setup/branches.html:26 templates/setup/users.html:27
+#: templates/setup/branches.html:26 templates/setup/users.html:28
 #, python-format
 msgid "Page %(a)s of %(b)s"
 msgstr "صفحہ %(a)s از %(b)s"
@@ -11808,7 +11831,7 @@ msgstr "درج نہیں — حاضری ہاتھ سے لگتی ہے؛ مشین ا
 msgid "TASEMS login"
 msgstr "TASEMS لاگ اِن"
 
-#: templates/hr/employee.html:31
+#: templates/hr/employee.html:31 templates/setup/users.html:24
 msgid "Staff app only"
 msgstr "صرف اسٹاف ایپ"
 
@@ -14374,7 +14397,7 @@ msgstr ""
 
 #: templates/setup/fees.html:30 templates/setup/fees.html:42
 #: templates/setup/user_detail.html:7 templates/setup/users.html:13
-#: templates/setup/users.html:21
+#: templates/setup/users.html:22
 msgid "Switched off"
 msgstr "بند"
 
@@ -14449,6 +14472,10 @@ msgid "Password reset"
 msgstr "پاس ورڈ ری سیٹ"
 
 #: templates/setup/password.html:9
+msgid "Staff app: sign in with mobile"
+msgstr "اسٹاف ایپ: اس موبائل سے سائن اِن"
+
+#: templates/setup/password.html:9
 msgid "Or sign in with mobile"
 msgstr "یا موبائل نمبر سے سائن اِن کریں"
 
@@ -14461,6 +14488,19 @@ msgstr ""
 "یہ پاس ورڈ صرف ابھی دکھایا جا رہا ہے، دوبارہ کہیں نظر نہیں آئے گا۔ متعلقہ "
 "شخص کو علیحدگی میں دیں (گروپ چیٹ میں نہیں)۔ وہ سائن اِن کے بعد اسے بدل لیں: "
 "اوپر والی پٹی میں \"میرا پاس ورڈ\"۔"
+
+#: templates/setup/password.html:14
+msgid "Send on WhatsApp"
+msgstr "واٹس ایپ پر بھیجیں"
+
+#: templates/setup/password.html:15
+#, python-format
+msgid ""
+"Opens WhatsApp with the message ready for %(m)s (the person's own number); "
+"check it and press send."
+msgstr ""
+"واٹس ایپ میں %(m)s (اسی شخص کا اپنا نمبر) کے لیے پیغام تیار کھلے گا؛ دیکھ کر "
+"بھیج دیں۔"
 
 #: templates/setup/printer.html:7
 msgid ""
@@ -14631,7 +14671,7 @@ msgstr "آخری سائن اِن %(d)s"
 msgid "has not signed in yet"
 msgstr "ابھی تک سائن اِن نہیں کیا"
 
-#: templates/setup/user_detail.html:12
+#: templates/setup/user_detail.html:12 templates/setup/users.html:25
 msgid ""
 "A new temporary password will replace the current one. The person will need "
 "the new password to sign in."
@@ -14639,7 +14679,7 @@ msgstr ""
 "موجودہ پاس ورڈ کی جگہ نیا عارضی پاس ورڈ بن جائے گا۔ سائن اِن کے لیے اس شخص کو "
 "نیا پاس ورڈ درکار ہوگا۔"
 
-#: templates/setup/user_detail.html:12
+#: templates/setup/user_detail.html:12 templates/setup/users.html:25
 msgid "Reset password"
 msgstr "پاس ورڈ ری سیٹ کریں"
 
@@ -14674,7 +14714,7 @@ msgstr ""
 "سسٹم ایڈمنسٹریٹر (سپر یوزر): ہر جگہ سب کچھ کر سکتا ہے۔ یہ لاگ اِن صرف کوئی "
 "دوسرا سپر یوزر بدل سکتا ہے۔"
 
-#: templates/setup/user_detail.html:23 templates/setup/users.html:19
+#: templates/setup/user_detail.html:23 templates/setup/users.html:20
 msgid "Roles"
 msgstr "کردار"
 
@@ -14754,7 +14794,23 @@ msgstr "لاگ اِن"
 msgid "Switched on"
 msgstr "کھلا"
 
-#: templates/setup/users.html:28
+#: templates/setup/users.html:14
+msgid "Kind"
+msgstr "قسم"
+
+#: templates/setup/users.html:14
+msgid "Office logins (TASEMS)"
+msgstr "دفتر کے لاگ اِن (TASEMS)"
+
+#: templates/setup/users.html:14
+msgid "Staff app logins"
+msgstr "اسٹاف ایپ کے لاگ اِن"
+
+#: templates/setup/users.html:24
+msgid "Main admin · All of TASEMS"
+msgstr "مین ایڈمن · پورا TASEMS"
+
+#: templates/setup/users.html:29
 msgid "Nobody matches these filters."
 msgstr "ان شرائط کے مطابق کوئی نہیں۔"
 

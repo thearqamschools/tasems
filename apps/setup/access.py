@@ -119,6 +119,7 @@ def visible_users(viewer):
     )
     if covers(viewer, VIEW_USERS_PERM, scope_branch_ids(Scope.NETWORK)):
         cond |= Q(role_assignments__scope=Scope.NETWORK)
+    cond |= Q(employee__branch_id__in=ids)  # R45: staff app logins of the branch's staff
     return User.objects.filter(cond).distinct()
 
 
@@ -134,7 +135,8 @@ def can_manage_user(manager, target, permission=CHANGE_USER_PERM):
         return True
     assignments = list(target.role_assignments.filter(is_active=True))
     if not assignments:
-        return False
+        employee = getattr(target, "employee", None)  # R45: a staff app login only — managed in its branch
+        return employee is not None and covers(manager, permission, {employee.branch_id})
     return all(covers(manager, permission, assignment_branch_ids(a)) for a in assignments)
 
 
