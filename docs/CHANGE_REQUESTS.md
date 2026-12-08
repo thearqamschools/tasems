@@ -1614,3 +1614,20 @@ Also made 7–8 Dec (not code): **TASEMS Staff App user guide** PDFs, English (1
 link and QR code, install steps, first-time password by WhatsApp to 0339-2406479 (name + mobile number), "works during
 school timings only", every screen, updates, problems and answers, contacts.
 
+## Round 49 — Staff app: my salary history (lead, 8 Dec 2026, voice note) — noted only
+
+Lead: the staff app should show the salary history — for each month how much salary was made, how much the person has
+received, and how it was received (cash or otherwise).
+What TASEMS already keeps (Payroll): for each **finalised** month a payslip (monthly salary, unpaid days, attendance
+bonus, GP Fund, EOBI, advance and security cuts, other deduction / addition, **net pay**) and, once the office records
+it, the **payment** (amount, date paid, **Cash / Bank transfer / Online (JazzCash / Easypaisa)**, reference); advances
+with their monthly cuts.
+Proposal: a **"My salary"** page in the staff app (from About me → At school → Monthly salary, and the ⋮ menu):
+1. One line per finalised month, newest first: month, **salary made** (net pay), **received** (amount, date, Cash /
+   Bank / Online) or **"Not paid yet"**.
+2. Tap a month → the payslip: salary, cuts and additions line by line, net pay, and the payment.
+3. Advance (if any): amount taken, cut so far, still to cut.
+4. Only the person's own figures; only finalised months (a month being worked on or cancelled is not shown).
+Questions for the lead before building: show it to every staff member, or only some designations? Show the
+cuts in detail, or only net pay and received?
+
