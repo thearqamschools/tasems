@@ -1573,7 +1573,7 @@ Proposal:
 
 **Approved 5 Dec ("haan ji, Round 46 kar do") — built in v45:** points 1–4 as proposed.
 
-## Round 47 — Duplicate subjects: merge them (lead, 8 Dec 2026, three screenshots) — noted, waiting for "kar do"
+## Round 47 — Duplicate subjects: merge them (lead, 8 Dec 2026, three screenshots) — noted only; lead: "abhi na banayein, bas note kar lein"
 
 Lead's screenshots: Django admin → Subjects shows 26 subjects, seven of them twice — Al-Quran, Computer, English,
 Islamiyat, Mathematics, Science, Urdu: one copy with a word code (`al-quran`, `computer`, `english` …, TASEMS's own)
@@ -1600,4 +1600,17 @@ Do not delete subjects from the Django admin meanwhile.
   order — part of R38-5). Proposed fix (part of Round 47): the starter subjects and Four's list are made only on a
   brand-new TASEMS (no subjects yet / Four has no subjects); after that TASEMS never adds them back or changes Four's
   order. Then the merge above, once, removes the duplicates for good.
+
+## Round 48 — Staff app in Urdu: three small fixes (found 7 Dec 2026 while making the Urdu user guide) — noted only
+
+Seen on the Urdu screenshots of the staff app (lead: "abhi na banayein, bas note kar lein", 8 Dec):
+1. Lecture times show reversed in Urdu on **Today** and **My classes** (e.g. "09:35–09:00" for 09:00–09:35): the
+   time range needs to stay left-to-right (`.sa-time`).
+2. "New password confirmation" on Change password is not translated.
+3. "Old password" shows "پرانا لفظ اجازت" (Django's own wording): should be "پرانا پاس ورڈ".
+After the fix: retake the Urdu screenshots and resend the Urdu staff app guide.
+
+Also made 7–8 Dec (not code): **TASEMS Staff App user guide** PDFs, English (12 pages) and Urdu (11 pages) — download
+link and QR code, install steps, first-time password by WhatsApp to 0339-2406479 (name + mobile number), "works during
+school timings only", every screen, updates, problems and answers, contacts.
 
