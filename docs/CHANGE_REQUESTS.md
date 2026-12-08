@@ -1572,3 +1572,25 @@ Proposal:
    inner page of the app).
 
 **Approved 5 Dec ("haan ji, Round 46 kar do") — built in v45:** points 1–4 as proposed.
+
+## Round 47 — Duplicate subjects: merge them (lead, 8 Dec 2026, three screenshots) — noted, waiting for "kar do"
+
+Lead's screenshots: Django admin → Subjects shows 26 subjects, seven of them twice — Al-Quran, Computer, English,
+Islamiyat, Mathematics, Science, Urdu: one copy with a word code (`al-quran`, `computer`, `english` …, TASEMS's own)
+and one with a number code (17, 9, 1, 4, 3, 10, 2 — from the school's earlier entry). The lead ticked the seven
+word-code copies and chose "Delete selected subjects": Django refused ("Cannot delete subjects") because Four's class
+subjects and its Periodic Assessment - II papers (with marks) use them — **nothing was deleted**. Setup → Class
+subjects → Ten shows both copies of each in the Add list (highlighted). This is the cause of R38-5 (Four's I.S out of
+order on the marks table).
+Proposal: **Setup → Class subjects → "Merge duplicate subjects"** (for Head Office admin / main admin):
+1. Lists subjects whose names match (ignoring case and spaces), each copy with where it is used: classes, papers,
+   marks, timetable lines, subject teachers, diary entries, ratings.
+2. Choose the copy to keep (pre-chosen: the one with more use; Four's results use the word-code copies). Merge moves
+   everything from the other copy onto it, then removes the other copy; recorded in the audit trail.
+3. Where both copies are on the same class (or have a paper in the same exam for the same class, or the same
+   section's teacher) TASEMS keeps one: the class keeps its place in the order; two papers with marks are **not**
+   merged automatically — the screen names them so the office decides.
+4. The Add list on Class subjects then shows each subject once; the marks table / result card order follows the class
+   order again (R38-5).
+Do not delete subjects from the Django admin meanwhile.
+
