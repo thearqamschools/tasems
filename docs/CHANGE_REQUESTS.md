@@ -1684,3 +1684,25 @@ Next: analyse the documents as they arrive, then one proposal (documents + proce
   evaluation, staff clearance form; the agreement from before) — decisions in `docs/HIRING_PROCESS.md`. TASEMS / app
   parts not built yet.
 
+
+## Round 52 — Staff app: education, certificates and experience by request, with document uploads; CNIC images (lead, 8 Dec 2026) — noted only
+
+Lead (voice note):
+1. In the staff app, **Education, Certificates and Experience are no longer saved directly** (today, R42/R46: saved
+   straight away). The staff member makes the change and **sends a request**; once **approved** the entry is
+   **locked**. To change it again they edit it and send a new request; it changes only if approved, otherwise it stays
+   as it was.
+2. **Every entry gets a document upload** under it — e.g. Matric under Education gets "Upload certificate"; the same
+   for each certificate / course and each experience (letter).
+3. A place to upload the **CNIC — front and back** (images).
+
+Proposal (to confirm before building):
+- Add / change / remove of an entry all go as requests; the office sees the old and new values and the document side
+  by side and approves or rejects (with a note). Approvers: principal, admin or HR of the branch (as Round 51).
+- Each entry shows its state: Waiting for approval / Approved (locked) / Rejected (with the reason).
+- Uploads: photo or scan (JPG, PNG or PDF); one file per entry, replaced by a new request.
+- CNIC front and back in "About me"; with Round 51 the father's / spouse's CNIC (front and back) the same way.
+- Entries already saved before this change: treated as approved (locked), so nothing is lost.
+- Documents are private: only the staff member and their branch's principal, admin and HR can open them.
+
+Fits Round 51 step 6 (joining documents in the staff app). Not built; waiting for "kar do".
