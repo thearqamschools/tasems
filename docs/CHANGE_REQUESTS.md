@@ -1635,3 +1635,17 @@ cuts in detail, or only net pay and received?
   (Cash / Bank / Online), or "Not paid yet". Advance (point 3): not asked — leave out unless the lead wants it.
   Still noted only (waiting for "kar do").
 
+## Round 50 — Employee code made by TASEMS (lead, 8 Dec 2026, screenshot of Staff → Add staff member) — noted only
+
+Lead: the **Employee code** should be generated automatically and be unique (today it is a required box the office
+types in; the screenshot shows "Please fill out this field").
+Today: TASEMS already refuses a code used twice **in the same branch** (database rule); the code is typed by hand.
+Proposal:
+1. On **Add staff member** the code is filled in already with the **next number** for the branch (highest number
+   used + 1, e.g. after 41 → 42); the office just saves. The box stays changeable for keeping an old code; a code
+   already used shows a clear message instead of saving.
+2. Also on the staff Excel import and CV → staff (Hiring): an empty code gets the next number.
+3. Existing staff keep their codes.
+Question for the lead: unique **within each branch** (as now — branch A and branch B may both have code 7), or
+**across all branches** (one series for the whole network, e.g. 1001, 1002 …, or with a branch prefix)?
+
