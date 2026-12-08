@@ -1655,3 +1655,22 @@ Question for the lead: unique **within each branch** (as now — branch A and br
   per branch). Still to confirm when building: each branch's prefix letters and the starting number; existing staff
   keep their current codes unless the lead asks to renumber. Noted only (waiting for "kar do").
 
+## Round 51 — Hiring and joining: documents refined, process improved, parts on the staff app (lead, 8 Dec 2026) — in progress (analysis), nothing built
+
+Lead (voice note) after the redesigned teacher contract ("overall achha hai"):
+1. Contract letterhead: **THE ARQAM SCHOOLS** in capitals in Helvetica Inserat, **no tagline**; title then its
+   sub-title — done in the contract PDF; the rule kept in `docs/DOCUMENT_STANDARDS.md` for all documents.
+2. **Personal details order** for every document (also kept in DOCUMENT_STANDARDS.md): Name, Father's name,
+   Spouse's name (if married), CNIC, Date of birth, Phone 1, Phone 2 / Mobile 2, Father's / Spouse's phone, Email
+   address, Current address. Father's / spouse's CNIC is also taken.
+3. The lead is sending the other documents used in hiring and joining. Task: make each more professional, summarise
+   where possible, show how the hiring process can be better, and which steps go on the **staff app**. Examples given:
+   - **Terms and conditions**: signed on paper, and also accepted in the staff app with a tick; TASEMS puts an
+     **automatic reference number and date** on the acceptance.
+   - **Teacher demo evaluation sheet**: the filled (manual) sheet attached to the person's record.
+   - **Documents uploaded by the staff member in the app** (photo or scan): degrees, **CNIC front and back**,
+     father's / spouse's CNIC and the others; the hard copies are still taken.
+4. The lead's design philosophy is in another claude.ai chat ("TS design material"), which Claude here cannot open —
+   asked the lead to paste or upload it.
+Next: analyse the documents as they arrive, then one proposal (documents + process + app) for the lead's approval.
+
