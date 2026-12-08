@@ -1673,4 +1673,9 @@ Lead (voice note) after the redesigned teacher contract ("overall achha hai"):
 4. The lead's design philosophy is in another claude.ai chat ("TS design material"), which Claude here cannot open —
    asked the lead to paste or upload it.
 Next: analyse the documents as they arrive, then one proposal (documents + process + app) for the lead's approval.
+- 8 Dec: documents received (photos): Teacher Application Form, Teacher Demo Evaluation Sheet, Profile — Demo
+  Report, Document Check List, Teacher Clearance Form, Teacher's Item Issuance Form (and the contract). Review and
+  proposal written in **`docs/HIRING_PROCESS.md`** (7 paper documents → 4; one evaluation sheet instead of three
+  scorings; staff record from the candidate; terms accepted and documents uploaded in the staff app; items issued and
+  clearance linked; resignation in the app). Six questions for the lead there. Nothing built.
 
