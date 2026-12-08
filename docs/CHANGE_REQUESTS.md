@@ -1593,4 +1593,11 @@ Proposal: **Setup → Class subjects → "Merge duplicate subjects"** (for Head 
 4. The Add list on Class subjects then shows each subject once; the marks table / result card order follows the class
    order again (R38-5).
 Do not delete subjects from the Django admin meanwhile.
+- 8 Dec (lead, voice note): these subjects were deleted many times but **keep coming back** as duplicates; Four
+  shows them again. **Cause found:** every time TASEMS starts, the Windows launcher runs `seed_tasems`, which
+  re-creates the seven starter subjects (English, Science, Mathematics, Computer, Islamiyat, Urdu, Al-Quran — word
+  codes) and puts them back on **Four's class subjects in their original order** (also undoing any change to Four's
+  order — part of R38-5). Proposed fix (part of Round 47): the starter subjects and Four's list are made only on a
+  brand-new TASEMS (no subjects yet / Four has no subjects); after that TASEMS never adds them back or changes Four's
+  order. Then the merge above, once, removes the duplicates for good.
 
