@@ -63,7 +63,7 @@
           <button class="button sm quiet" name="action" value="extend" type="submit">{% trans "Extend 3 months" %}</button></form>{% endif %}{% endif %}
     </div>
   </div>
-  <h3>{% trans "Items issued" %}</h3>
+  <h3 class="h3-row">{% trans "Items issued" %} <a class="button sm quiet" href="{% url 'hr:issuance_pdf' employee.id %}" target="_blank" rel="noopener">{% icon "printer" %}{% trans "Item Issuance Form" %}</a></h3>
   {% if items_out %}<div class="table-wrap"><table><thead><tr><th>{% trans "Item" %}</th><th class="num">{% trans "Quantity" %}</th><th>{% trans "Condition" %}</th><th>{% trans "Issued on" %}</th><th>{% trans "Staff member confirmed" %}</th><th></th></tr></thead>
   <tbody>{% for i in items_out %}<tr><td>{{ i.name }}{% if i.note %}<br><span class="small muted">{{ i.note }}</span>{% endif %}</td><td class="num">{{ i.quantity }}</td><td>{{ i.get_condition_display }}</td><td>{{ i.issued_on|date:"d M Y" }}</td><td>{% if i.received_at %}<span class="badge ok">{{ i.received_at|date:"d M Y" }}</span>{% else %}<span class="badge muted">{% trans "Not yet" %}</span>{% endif %}</td>
   <td class="row-actions">{% if can_edit %}<form method="post" action="{% url 'hr:joining_action' employee.id %}">{% csrf_token %}<input type="hidden" name="id" value="{{ i.id }}"><button class="button sm quiet" name="action" value="return" type="submit">{% trans "Returned" %}</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></div>

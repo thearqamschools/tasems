@@ -1725,7 +1725,7 @@ Proposal (to confirm before building):
 Fits Round 51 step 6 (joining documents in the staff app).
 - 8 Dec: "haan ji, ab Round 51 aur 52 kar do" — **built in v48** as proposed (see CHANGELOG 0.72.0).
 
-## Round 53 — Hiring papers: evaluation inside the application form; Item Issuance Form for a new teacher (lead, 8 Dec 2026) — noted only
+## Round 53 — Hiring papers: evaluation inside the application form; Item Issuance Form for a new teacher (lead, 8 Dec 2026) — **built v48**
 Two voice notes while Rounds 51–52 were being built (a photo of a filled Item Issuance Form was sent; it has a
 teacher's personal details, so it is **not** kept in the repository).
 
@@ -1742,3 +1742,9 @@ teacher's personal details, so it is **not** kept in the repository).
    Proposal: the same form in the new document design (ink-light, B&W), **printed from TASEMS** with the teacher's
    details and the items already entered on the staff page (Joining → Items issued) filled in, blank rows for the
    rest; the name written THE ARQAM SCHOOLS with the campus under it; "Father's / spouse's name" split as in R51.
+
+**Built (v48, "Round 53 bhi kar do"):** the paper set now has the evaluation as **page 4 of the Teacher Application
+Form** (one document, 4 pages). Staff page → Items issued → **Item Issuance Form** prints the form (1 page) with the
+session, campus, teacher's details, class / section, the items already given (with "Confirmed in the staff app" and
+the date where the teacher ticked), then the school's usual items not given yet (New / Used to tick), blank rows,
+class decoration, notes, acknowledgement and signatures. A blank printed copy is in the forms set.

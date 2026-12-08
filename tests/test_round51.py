@@ -192,3 +192,25 @@ def test_online_application_form(hire, client):
     assert f"/apply/{token}/" in office_page and "<svg" in office_page and "Hina Tariq" in office_page
     answers = hire["client"].get(f"/hiring/{c.id}/").content.decode()
     assert "Ms. Amna" in answers and "I love teaching." in answers
+
+
+def test_item_issuance_form_pdf(app, client, office, monkeypatch):  # noqa: F811
+    """R53: the Teacher's Item Issuance Form — items given are filled in once, the usual ones not given follow."""
+    from django.template import loader
+
+    teacher = app["teacher"]
+    office.post(f"/staff/{teacher.id}/joining/", {"action": "issue", "name": "Board markers", "quantity": "3"})
+    seen = {}
+    real = loader.render_to_string
+
+    def capture(template, context=None, request=None):
+        seen["html"] = real(template, context, request=request)
+        return seen["html"]
+
+    monkeypatch.setattr(loader, "render_to_string", capture)
+    pdf = office.get(f"/staff/{teacher.id}/item-issuance.pdf")
+    assert pdf.status_code == 200 and pdf["Content-Type"] == "application/pdf"
+    html = seen["html"]
+    assert "Item Issuance Form" in html and teacher.full_name in html
+    assert html.count("Board markers") == 1  # given, so not repeated among the usual items
+    assert client.get(f"/staff/{teacher.id}/item-issuance.pdf").status_code in (302, 403)

@@ -446,6 +446,32 @@ def clearance_pdf(request, employee_id):
 
 
 @login_required
+def issuance_pdf(request, employee_id):
+    """R53: the Teacher's Item Issuance Form (on joining) with the items already given filled in, then the school's
+    usual items not given yet, and blank rows."""
+    from apps.organisation.models import AcademicSession
+
+    from . import joining as J
+    from .models import ITEM_SUGGESTIONS
+
+    branch = _branch(request, S.EDIT_PERM)
+    e = _employee(branch, employee_id)
+    items = list(J.items_with(e).order_by("issued_on", "id"))
+
+    def key(name):  # "Board markers (red, blue …)" and "Board markers" are the same item
+        return str(name).split("(")[0].strip().lower()
+
+    given = {key(i.name) for i in items}
+    usual = [str(s) for s in ITEM_SUGGESTIONS[:-1] if key(s) not in given]  # not "Class decoration items"
+    session = AcademicSession.objects.filter(is_current=True).first()
+    return _paper(request, "hr/paper_issuance.html",
+                  {"e": e, "items": items, "usual": usual, "session": session,
+                   "sections": ", ".join(str(x) for x in e.class_sections.filter(is_active=True)),
+                   "blank_rows": range(max(1, 10 - len(items) - len(usual)))},
+                  f"Item issuance - {e.full_name}")  # fmt: skip
+
+
+@login_required
 def change_photo(request, change_id):
     from .models import ProfileChange
 

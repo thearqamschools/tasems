@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.72.0 — 2026-12-08 — Rounds 51 and 52: hiring and joining; staff app records by request (installer v48)
+## 0.72.0 — 2026-12-08 — Rounds 51–53: hiring and joining; staff app records by request; Item Issuance Form (installer v48)
+**Office (Round 53)**
+- Staff page → Items issued → **Item Issuance Form** (PDF, 1 page): teacher's details, class / section, items already
+  given (with the staff app confirmation date), the usual items not given yet, blank rows, class decoration, notes,
+  acknowledgement and signatures.
+- Paper set: the **Demo and Interview Evaluation is now page 4 of the Teacher Application Form** (one document).
+
 **Staff app (Round 52)**
 - **Education, Certificates and Experience change only by request.** Add, change or remove is sent to the office; the
   record changes only when the **principal, admin or HR** approves. Approved entries show **Approved (locked)**; changing one

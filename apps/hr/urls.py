@@ -29,6 +29,7 @@ urlpatterns = [
     path("<int:employee_id>/joining/", views.joining_action, name="joining_action"),
     path("<int:employee_id>/agreement.pdf", views.agreement_pdf, name="agreement_pdf"),
     path("<int:employee_id>/clearance.pdf", views.clearance_pdf, name="clearance_pdf"),
+    path("<int:employee_id>/item-issuance.pdf", views.issuance_pdf, name="issuance_pdf"),  # R53
     path("<int:employee_id>/photo/", views.employee_photo, name="employee_photo"),
     path("me/", views.mine, name="mine"),
     path("me/leave/", views.my_leave, name="my_leave"),

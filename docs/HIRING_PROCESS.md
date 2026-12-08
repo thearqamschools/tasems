@@ -41,12 +41,13 @@ The lead sent the paper documents used today (photos of filled samples; personal
 | 4 Offer | Principal | **Appointment and Employment Agreement**, printed from TASEMS with name, salary, **ref. no. and date filled in** | Candidate → Selected | — |
 | 5 Joining day | Office | Agreement signed on paper (two copies) | **Staff record made from the candidate** (no retyping); **Emp. code automatic** (R50); staff app login; password sent on WhatsApp | — |
 | 6 First week | Teacher | — | Office checks each upload: **Verified / Upload again** | **Accept the terms** (tick → automatic **ref. no., date and time**, kept with the version of the terms); **upload documents**: photo, CNIC front and back, father's / spouse's CNIC, degrees, experience letters, certificates; personal details in the lead's order |
-| 7 Items issued | Store / admin | (no paper) | Items issued to the teacher recorded (Inventory) | **"Items with me"** list; teacher confirms receipt with a tick |
+| 7 Items issued | Store / admin | **Item Issuance Form** printed from TASEMS (R53) | Items issued to the teacher recorded (Inventory) | **"Items with me"** list; teacher confirms receipt with a tick |
 | 8 Probation | Principal | — | Reminder at 3 and 6 months: confirm / extend | Teacher sees "Confirmed on …" |
 | 9 Leaving | Teacher, office | **Clearance form** printed from TASEMS with the items still with the teacher | Resignation date, one month's notice, last working day; each department ticks; Payroll settlement, advance, security (already in TASEMS); experience certificate | **Resignation request** in the app (date, reason) |
 
-Paper documents go from **7 to 4**: Application form, Demo and Interview Evaluation, Appointment and Employment
-Agreement, Clearance form. The document checklist and item issuance become TASEMS screens (printable when needed).
+Paper documents go from **7 to 4**: Application form (with the Demo and Interview Evaluation as its page 4, R53),
+Appointment and Employment Agreement, Item Issuance Form and Clearance form — the last two printed from TASEMS. The
+document checklist becomes a TASEMS screen.
 
 ## Lead's decisions (8 Dec 2026)
 1. Evaluation marks and pass rule: "jo behtar lagta hai" — decided as below.
@@ -82,5 +83,5 @@ certificates (if any); joining letter (original); CV; degrees (Matric, Intermedi
 Built in TASEMS v48 (Rounds 51 and 52): online application form; evaluation sheet in TASEMS (10 criteria); staff
 record from the candidate (with experience); terms tick and document uploads in the staff app with verification;
 items issued and "Items with me"; probation reminder; resignation in the app and the clearance print. Step 5's
-automatic Emp. code (R50) is not built. Round 53 (noted): the evaluation as page 4 of the application form, and the
-Item Issuance Form printed from TASEMS.
+automatic Emp. code (R50) is not built. Round 53 (built v48): the evaluation as page 4 of the application form, and
+the Item Issuance Form printed from TASEMS.
