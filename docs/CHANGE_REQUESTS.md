@@ -1687,6 +1687,10 @@ Next: analyse the documents as they arrive, then one proposal (documents + proce
   of black, **larger** and **closer to the logo**; in the agreement, "Terms and Conditions" on **its own line under**
   "Teaching staff" instead of "Teaching staff · Terms and conditions". The personal-details order is confirmed. Done in
   all five PDFs (other forms' sub-titles split the same way); rule added to `docs/DOCUMENT_STANDARDS.md`.
+- 8 Dec (voice): Teacher Application Form order changed to: 1 Personal information, 2 Academic qualifications,
+  **3 Skills and certifications**, 4 Professional experience, 5 Teaching preference, **6 Salary**, **7 References**,
+  8 Other questions (travel, motivation, social media, strengths), 9 Essay. **More space to sign** after the
+  declaration. "For office use only": demo date and time, principal's remarks and signature. Done (PDF).
 
 
 ## Round 52 — Staff app: education, certificates and experience by request, with document uploads; CNIC images (lead, 8 Dec 2026) — noted only

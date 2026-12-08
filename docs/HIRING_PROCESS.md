@@ -72,7 +72,8 @@ certificates (if any); joining letter (original); CV; degrees (Matric, Intermedi
 
 ### Forms made (PDFs sent to the lead; not in the repository)
 1. Hiring and Joining Process (2 pages: what happens to each of the 7 papers; 9 steps; rules).
-2. Teacher Application Form (3 pages; questions unchanged; personal details in the new order; photo box; principal's
+2. Teacher Application Form (3 pages; questions unchanged; order: personal, academic, skills, experience,
+   teaching preference, salary, references, other questions, essay; personal details in the new order; photo box; principal's
    remarks moved to "For office use" at the end).
 3. Demo and Interview Evaluation (1 page).
 4. Appointment and Employment Agreement (3 pages, made earlier).
