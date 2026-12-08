@@ -1691,6 +1691,10 @@ Next: analyse the documents as they arrive, then one proposal (documents + proce
   **3 Skills and certifications**, 4 Professional experience, 5 Teaching preference, **6 Salary**, **7 References**,
   8 Other questions (travel, motivation, social media, strengths), 9 Essay. **More space to sign** after the
   declaration. "For office use only": demo date and time, principal's remarks and signature. Done (PDF).
+- 8 Dec (voice): print is usually black and white — the filled heading bars use a lot of ink. **All documents made
+  ink-light** (outlined headings and boxes, no fills) and given **in black and white** too (and in colour). The
+  **agreement on 2 pages** instead of 3 (tighter spacing, appraisal points in 3 columns, employee details in 3 columns,
+  signatures in one row with the stamp). **More room to sign** under the Demo and Interview Evaluation. Done (PDFs).
 
 
 ## Round 52 — Staff app: education, certificates and experience by request, with document uploads; CNIC images (lead, 8 Dec 2026) — noted only

@@ -33,3 +33,10 @@ degree, salary …) come after these.
 ## The lead's design material
 The lead keeps the full design philosophy in a claude.ai chat named "TS design material". Claude in this repository
 cannot open other chats: the lead to paste or upload it here, then it is summarised into this file.
+
+## Printing — ink-light, black and white (lead, 8 Dec 2026)
+Most documents are printed in black and white, so no solid filled bars or shaded boxes: section headings are coloured
+text with a thin line under them and the number in a small outlined circle; table headers have a line, not a fill;
+boxes are outlined. Every document is also given as a **black-and-white PDF** (black text, grey lines, grey logo) next
+to the colour one.
+
