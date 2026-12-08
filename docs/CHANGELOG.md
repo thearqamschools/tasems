@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.73.1 — 2026-12-08 — fix (installer v50)
+- Staff app: asking to **remove** an education / certificate / experience entry, and the office's **Staff detail
+  changes** page, could give an error after the office had opened a staff member's edit form. Fixed.
+
 ## 0.73.0 — 2026-12-08 — Round 50: employee code made by TASEMS (installer v49)
 - **Setup → Branches → Staff code letters** (e.g. SMB), set by head office.
 - **Add staff member** (and staff from a hired CV) comes with the **next employee code** filled in: one running

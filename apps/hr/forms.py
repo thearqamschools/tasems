@@ -259,7 +259,9 @@ def staff_formsets(data=None, instance=None):
     )
     # A form sent without a part (e.g. from an older page) keeps that part as it is.
     return {
-        prefix: make(Employee, model, form=form, extra=1, can_delete=True)(
+        # fields= a copy: Django adds "employee" to the list it is given, and the form's own list is also used for the
+        # staff app's change requests (R52), which must not get "employee".
+        prefix: make(Employee, model, form=form, fields=list(form._meta.fields), extra=1, can_delete=True)(
             data if data is not None and f"{prefix}-TOTAL_FORMS" in data else None,
             instance=instance or Employee(),
             prefix=prefix,

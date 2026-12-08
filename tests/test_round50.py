@@ -108,3 +108,12 @@ def test_head_office_sets_the_letters_on_the_branch(org):
     b = org["fsd_franchise"]
     form = BranchForm(instance=b, head_offices=[org["fsd"]])
     assert "staff_code_prefix" in form.fields
+
+
+def test_staff_page_formsets_do_not_change_the_app_request_fields():
+    """The office's staff form (formsets) must not add "employee" to the fields the staff app's requests use."""
+    from apps.hr.forms import CertificateForm, ExperienceForm, QualificationForm, staff_formsets
+
+    staff_formsets()
+    for form in (QualificationForm, CertificateForm, ExperienceForm):
+        assert "employee" not in form._meta.fields
