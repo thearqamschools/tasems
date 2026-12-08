@@ -1630,4 +1630,8 @@ Proposal: a **"My salary"** page in the staff app (from About me → At school �
 4. Only the person's own figures; only finalised months (a month being worked on or cancelled is not shown).
 Questions for the lead before building: show it to every staff member, or only some designations? Show the
 cuts in detail, or only net pay and received?
+- 8 Dec (lead's answers): **every staff member** sees it; show **only net salary and the salary received** (no cuts
+  line by line). So point 2 (payslip detail) is dropped: each month shows net salary, received amount, date and how
+  (Cash / Bank / Online), or "Not paid yet". Advance (point 3): not asked — leave out unless the lead wants it.
+  Still noted only (waiting for "kar do").
 
