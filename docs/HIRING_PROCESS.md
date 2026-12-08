@@ -48,14 +48,36 @@ The lead sent the paper documents used today (photos of filled samples; personal
 Paper documents go from **7 to 4**: Application form, Demo and Interview Evaluation, Appointment and Employment
 Agreement, Clearance form. The document checklist and item issuance become TASEMS screens (printable when needed).
 
-## Questions for the lead
-1. One evaluation sheet: which criteria and how many marks (proposal: 10 criteria × 5 = 50, with the pass rule)?
-   Does it replace TASEMS's interview sheet too?
-2. Pass rule: Recommended / Conditional / Not recommended — from which percentages?
-3. Which documents are **required** for every teacher, and which only if the person has them?
-4. Keep the essay in both English and Urdu? Keep the travel and social media questions (social media optional)?
-5. Should candidates also fill the application online (a link / QR at reception), or paper only?
-6. Who checks the uploaded documents in each branch (principal, admin, HR)?
+## Lead's decisions (8 Dec 2026)
+1. Evaluation marks and pass rule: "jo behtar lagta hai" — decided as below.
+2. Required joining documents: the ones on today's Document Check List.
+3. Application form questions stay as they are.
+4. **Online application form: yes** (candidates fill it from a link / QR).
+5. Uploads are made in each branch; **principal, admin or HR** can check (verify) them.
+6. First make the paper forms as PDFs to show, plus a one-page view of "7 papers → 4".
 
-Nothing is built yet. Next, after the lead's answers: the four paper documents redesigned (letterhead and details order
-from `DOCUMENT_STANDARDS.md`), then the TASEMS / staff app parts as numbered rounds.
+### Demo and Interview Evaluation (replaces the Demo Evaluation Sheet and the Demo Report)
+10 criteria × 5 (Excellent 5, Good 4, Average 3, Needs to improve 2, Poor 1) = **50**.
+- A · Demo lesson: 1 Knowledge of the topic and subject; 2 Lesson plan and structure; 3 Teaching method; 4 Use of the
+  white board and teaching aids; 5 Student engagement and questioning; 6 Communication; 7 Time and summary.
+- B · Interview: 8 Appearance, confidence and manners; 9 Attitude, character and values; 10 Interview answers,
+  qualification and experience.
+- Rule: **35–50 Recommended**; **28–34 Conditional** (only with the training written on the sheet, reviewed in
+  probation); **below 28 Not recommended**, and also when criterion 1 or 9 is "Poor". All "Average" = 30 → Conditional.
+- The principal's decision stays Select / Waiting list / Not selected (as in TASEMS today).
+
+### Required joining documents (uploaded in the staff app; hard copies and originals seen by the office)
+CNIC front and back; father's / spouse's CNIC front and back; experience letter(s) (if worked before); training
+certificates (if any); joining letter (original); CV; degrees (Matric, Intermediate, Bachelor, Master, others).
+
+### Forms made (PDFs sent to the lead; not in the repository)
+1. Hiring and Joining Process (2 pages: what happens to each of the 7 papers; 9 steps; rules).
+2. Teacher Application Form (3 pages; questions unchanged; personal details in the new order; photo box; principal's
+   remarks moved to "For office use" at the end).
+3. Demo and Interview Evaluation (1 page).
+4. Appointment and Employment Agreement (3 pages, made earlier).
+5. Staff Clearance Form (1 page; items still with the employee filled in by TASEMS).
+
+Next (after approval of the forms, each as a numbered round): online application form; evaluation sheet in TASEMS
+(10 criteria); staff record from the candidate; terms tick and document uploads in the staff app with verification;
+items issued and "Items with me"; probation reminder; resignation in the app and the clearance print.

@@ -1678,4 +1678,9 @@ Next: analyse the documents as they arrive, then one proposal (documents + proce
   proposal written in **`docs/HIRING_PROCESS.md`** (7 paper documents → 4; one evaluation sheet instead of three
   scorings; staff record from the candidate; terms accepted and documents uploaded in the staff app; items issued and
   clearance linked; resignation in the app). Six questions for the lead there. Nothing built.
+- 8 Dec (voice): evaluation marks and pass rule "jo behtar lagta hai"; required documents as on the check list;
+  application questions unchanged; **online application form — yes**; uploads checked by principal, admin or HR; make
+  the forms in PDF first and show the 7 → 4 document. Done as PDFs (overview, application form, demo and interview
+  evaluation, staff clearance form; the agreement from before) — decisions in `docs/HIRING_PROCESS.md`. TASEMS / app
+  parts not built yet.
 
