@@ -9,6 +9,7 @@ from apps.organisation.models import Campus
 from .models import (
     LEVELS,
     MARKS,
+    SCALE,
     SUBJECTS,
     Application,
     Candidate,
@@ -148,20 +149,37 @@ class StepForm(forms.ModelForm):
 
 
 class InterviewSheetForm(forms.ModelForm):
+    """The Demo and Interview Evaluation (R51): each criterion Excellent 5 … Poor 1."""
+
     class Meta:
         model = InterviewSheet
         fields = [
-            "held_on", "interviewers", "subject_knowledge", "teaching", "communication", "character",
-            "experience", "impression", "remarks", "decision",
+            "held_on", "demo_topic", "demo_class", "demo_observed_by", "interviewers",
+            *[f for f, _h, _m in MARKS],
+            "strengths", "improvement", "training", "remarks", "decision",
         ]  # fmt: skip
-        widgets = {"held_on": DATE, "remarks": forms.Textarea(attrs={"rows": 3}), "decision": forms.RadioSelect}
+        widgets = {
+            "held_on": DATE, "decision": forms.RadioSelect,
+            **{f: forms.Textarea(attrs={"rows": 2}) for f in ("strengths", "improvement", "training", "remarks")},
+        }  # fmt: skip
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["held_on"].initial = timezone.localdate()
-        for name, _heading, out_of in MARKS:
-            self.fields[name].label = f"{self.fields[name].label} (/{out_of})"
-            self.fields[name].widget.attrs.update({"min": 0, "max": out_of, "style": "max-inline-size:6rem"})
+        if not self.instance.pk:
+            self.fields["held_on"].initial = timezone.localdate()
+        self.fields["decision"].choices = InterviewSheet.Decision.choices  # no empty "---------" choice
+        for name, _heading, _out_of in MARKS:
+            field = self.fields[name]
+            self.fields[name] = forms.TypedChoiceField(
+                label=field.label, choices=SCALE, coerce=int, widget=forms.RadioSelect, required=True
+            )
+
+    def clean(self):
+        data = super().clean()
+        sheet = InterviewSheet(**{f: data.get(f) for f, _h, _m in MARKS})
+        if all(data.get(f) for f, _h, _m in MARKS) and sheet.result == "conditional" and not data.get("training"):
+            self.add_error("training", _("Conditional: write the training needed (it is reviewed in probation)."))
+        return data
 
 
 class PostForm(forms.ModelForm):

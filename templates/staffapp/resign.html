@@ -1,0 +1,18 @@
+{% extends "staffapp/base.html" %}{% load i18n tasems_tags %}
+{% block title %}{% trans "Resignation" %}{% endblock %}
+{% block content %}
+{% url 'staffapp:about' as back %}{% trans "About me" as back_label %}{% include "staffapp/_back.html" with href=back label=back_label %}
+<h1 class="sa-h1">{% trans "Resignation" %}</h1>
+{% if current %}<section class="card sa-card sa-asked"><h2>{% trans "Your resignation is with the office" %}</h2>
+  <ul class="sa-rows"><li><span>{% trans "Sent on" %}</span><span class="num">{{ current.created_at|date:"d M Y" }}</span></li><li><span>{% trans "Last working day" %}</span><span class="num">{{ current.last_day|date:"d M Y" }}</span></li><li><span>{% trans "Reason" %}</span><span>{{ current.reason|linebreaksbr }}</span></li></ul>
+  <form method="post" onsubmit="return confirm(this.dataset.ask)" data-ask="{% trans 'Withdraw your resignation?' %}">{% csrf_token %}<input type="hidden" name="action" value="withdraw"><button class="button quiet sm" type="submit">{% trans "Withdraw" %}</button></form></section>
+{% else %}
+<div class="callout attention">{% blocktrans with d=notice_day|date:"d M Y" %}As in your agreement, one month's notice is needed: a last working day from {{ d }}. Leaving earlier may cost your security and one month's salary.{% endblocktrans %}</div>
+<form method="post" class="card sa-card sa-form" novalidate data-busy>{% csrf_token %}
+  {% if error %}<div class="callout attention" role="alert">{{ error }}</div>{% endif %}
+  <div class="field"><label for="last_day">{% trans "Last working day" %}<span class="req" aria-hidden="true">*</span></label><input type="date" id="last_day" name="last_day" min="{{ today|date:'Y-m-d' }}" value="{{ last_day }}" required></div>
+  <div class="field"><label for="reason">{% trans "Reason" %}<span class="req" aria-hidden="true">*</span></label><textarea id="reason" name="reason" rows="4" maxlength="1000" required>{{ reason }}</textarea></div>
+  <button class="button sa-wide danger-soft" type="submit">{% icon "log-out" %}{% trans "Send resignation" %}</button>
+  <p class="muted small">{% trans "The office will talk to you. Before leaving: return the school's items and complete the clearance form." %}</p>
+</form>{% endif %}
+{% endblock %}

@@ -198,16 +198,46 @@ def _waiting(user, branch):
             )
             waiting.append((url, text % {"n": n}))
     if user.has_branch_perm("hr.change_employee", branch.id):
-        n = ProfileChange.objects.filter(branch=branch, status=ProfileChange.Status.PENDING).count()
-        if n:
-            url = reverse("hr:changes")
-            counts[url] = n
+        from apps.hr import joining as J
+        from apps.hr.models import RecordChange, Resignation, StaffDocument
+
+        url = reverse("hr:changes")
+        details = ProfileChange.objects.filter(branch=branch, status=ProfileChange.Status.PENDING).count()
+        records = RecordChange.objects.filter(branch=branch, status=RecordChange.Status.PENDING).count()
+        docs = StaffDocument.objects.filter(branch=branch, status=StaffDocument.Status.PENDING).count()
+        resignations = Resignation.objects.filter(branch=branch, status=Resignation.Status.PENDING).count()
+        if details + records + docs + resignations:
+            counts[url] = details + records + docs + resignations
+        if resignations:
+            text = ngettext("%(n)s resignation is waiting", "%(n)s resignations are waiting", resignations)
+            waiting.append((url, text % {"n": resignations}))
+        if details:
             text = ngettext(
                 "%(n)s staff member asked to change their details",
                 "%(n)s staff members asked to change their details",
-                n,
+                details,
             )
-            waiting.append((url, text % {"n": n}))
+            waiting.append((url, text % {"n": details}))
+        if records:  # R52: education, certificates, experience
+            text = ngettext(
+                "%(n)s education / certificate / experience request is waiting",
+                "%(n)s education / certificate / experience requests are waiting",
+                records,
+            )
+            waiting.append((url, text % {"n": records}))
+        if docs:  # R51: CNIC images to verify
+            text = ngettext("%(n)s staff document to check", "%(n)s staff documents to check", docs)
+            waiting.append((url, text % {"n": docs}))
+        due = J.probation_due(branch.id)  # R51: confirm or extend probation
+        if due:
+            first = due[0]
+            target = reverse("hr:employee", args=[first.pk]) + "#joining"
+            text = ngettext(
+                "%(n)s staff member's probation review is due — confirm or extend",
+                "%(n)s staff members' probation reviews are due — confirm or extend",
+                len(due),
+            )
+            waiting.append((target, text % {"n": len(due)}))
     return counts, waiting
 
 

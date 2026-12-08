@@ -4,6 +4,8 @@
 <p><a href="{% url 'hr:index' %}">‹ {% trans "Staff" %}</a></p>
 {% if employee.photo %}<img class="staff-photo" src="{% url 'hr:employee_photo' employee.id %}?v={{ employee.updated_at|date:'U' }}" alt="">{% endif %}
 <h1>{{ employee.full_name }}</h1>
+{% if waiting_records %}<div class="callout attention">{% icon "info" %}<div>{% blocktrans count n=waiting_records %}{{ n }} document or entry from the staff app is waiting to be checked.{% plural %}{{ n }} documents or entries from the staff app are waiting to be checked.{% endblocktrans %} <a href="{% url 'hr:changes' %}">{% trans "See and approve" %}</a></div></div>{% endif %}
+{% if resignation and employee.status == "active" %}<div class="callout attention">{% icon "info" %}<div>{% if resignation.status == "pending" %}{% blocktrans with d=resignation.last_day|date:"d M Y" %}Resignation sent from the staff app — last working day {{ d }}.{% endblocktrans %} <a href="{% url 'hr:changes' %}">{% trans "See" %}</a>{% else %}{% blocktrans with d=resignation.last_day|date:"d M Y" %}Resignation accepted — last working day {{ d }}.{% endblocktrans %}{% if can_edit %} <a href="{% url 'hr:leaving' employee.id %}?resignation={{ resignation.id }}">{% trans "Record the leaving" %}</a>{% endif %}{% endif %}</div></div>{% endif %}
 {% if asked %}<div class="callout attention">{% icon "info" %}<div>{% trans "This person asked from the staff app to change their details." %} <a href="{% url 'hr:changes' %}">{% trans "See and approve" %}</a></div></div>{% endif %}
 <p class="lede">{{ employee.designation }} · {{ employee.get_staff_type_display }} · {% trans "EMP.code" %} <span class="num">{{ employee.code }}</span> · {% trans "MAC.ID" %} {% if employee.machine_id %}<span class="num">{{ employee.machine_id }}</span>{% else %}<span class="badge attention">{% trans "Biometric ID not set" %}</span>{% endif %}{% if employee.status != "active" %} · {{ employee.get_status_display }}{% endif %}</p>
 {% if employee.status != "active" %}<div class="callout attention">{% icon "info" %}<div><strong>{% if employee.left_on %}{% blocktrans with d=employee.left_on|date:"d M Y" r=employee.get_status_display %}Left on {{ d }} — {{ r }}{% endblocktrans %}{% else %}{{ employee.get_status_display }}{% endif %}</strong>{% if employee.leaving_note %} · {{ employee.leaving_note }}{% endif %}<br><span class="small">{% trans "No attendance and no salary after the last working day; the record stays." %}</span>
@@ -15,12 +17,15 @@
   {% if can_leave %}<a class="button secondary" href="{% url 'hr:leave_new' employee.id %}">{% trans "Record leave" %}</a>{% endif %}
   {% if can_edit and employee.status == "active" %}<a class="button quiet" href="{% url 'hr:leaving' employee.id %}">{% trans "Staff member is leaving" %}</a>{% endif %}
   {% if employee.cv %}<a class="button quiet" href="{% url 'hr:employee_cv' employee.id %}">{% icon "file-text" %}{% trans "Open CV" %}</a>{% endif %}
+  {% if can_edit %}<a class="button quiet" href="{% url 'hr:agreement_pdf' employee.id %}" target="_blank" rel="noopener">{% icon "printer" %}{% trans "Agreement" %}</a>
+  <a class="button quiet" href="{% url 'hr:clearance_pdf' employee.id %}" target="_blank" rel="noopener">{% icon "printer" %}{% trans "Clearance form" %}</a>{% endif %}
   <span class="actions-end">{% delete_button "employee" employee %}</span>
 </div>
 <div class="table-wrap"><table class="details"><tbody>
   <tr><th>{% trans "Father name" %}</th><td>{{ employee.father_name|default:"—" }}</td></tr>
   {% if employee.husband_name %}<tr><th>{% trans "Spouse name" %}</th><td>{{ employee.husband_name }}</td></tr>{% endif %}
   <tr><th>{% trans "CNIC" %}</th><td><span class="num">{{ employee.cnic|cnic|default:"—" }}</span></td></tr>
+  {% if employee.guardian_phone or employee.guardian_cnic %}<tr><th>{% trans "Father's / spouse's phone" %}</th><td><span class="num">{{ employee.guardian_phone|default:"—" }}</span>{% if employee.guardian_cnic %} · {% trans "CNIC" %} <span class="num">{{ employee.guardian_cnic|cnic }}</span>{% endif %}</td></tr>{% endif %}
   <tr><th>{% trans "Mobile" %}</th><td>{% if employee.phone %}<a href="tel:{{ employee.phone }}" class="num">{{ employee.phone }}</a>{% else %}—{% endif %}</td></tr>
   <tr><th>{% trans "Present address" %}</th><td>{{ employee.address|default:"—"|linebreaksbr }}</td></tr>
   <tr><th>{% trans "Permanent address" %}</th><td>{{ employee.permanent_address|default:"—"|linebreaksbr }}</td></tr>
@@ -38,16 +43,51 @@
     <button class="button" type="submit">{% if employee.user %}{% trans "Set a new password" %}{% else %}{% trans "Make app sign-in" %}{% endif %}</button></form>{% endif %}
 </details>{% endif %}
 
+<section class="card joining-card" id="joining">
+  <h2>{% trans "Joining" %}</h2>
+  <div class="joining-grid">
+    <div><h3>{% trans "Agreement" %}</h3>
+      {% if agreement and agreement.accepted_at %}<p><span class="badge ok">{% icon "circle-check" %}{% trans "Terms accepted in the staff app" %}</span></p><p class="small">{% trans "Ref. No." %} <span class="num">{{ agreement.ref_no }}</span> · {{ agreement.accepted_at|date:"d M Y, H:i" }}</p>
+      {% else %}<p><span class="badge attention">{% trans "Not accepted in the app yet" %}</span></p>{% if agreement %}<p class="small">{% trans "Ref. No." %} <span class="num">{{ agreement.ref_no }}</span></p>{% endif %}{% endif %}
+      {% if can_edit %}<a class="button sm quiet" href="{% url 'hr:agreement_pdf' employee.id %}" target="_blank" rel="noopener">{% icon "printer" %}{% trans "Print agreement" %}</a>{% endif %}
+    </div>
+    <div><h3>{% trans "Documents" %}</h3>
+      <ul class="doc-status">{% for kind, label, doc, verified in docs %}<li><span>{{ label }}</span>{% if verified %}<a href="{% url 'hr:staff_document' verified.id %}" target="_blank" rel="noopener" class="badge ok">{% icon "circle-check" %}{% trans "Verified" %}</a>{% elif doc and doc.status == "pending" %}<a href="{% url 'hr:changes' %}" class="badge attention">{% trans "To check" %}</a>{% elif doc and doc.status == "rejected" %}<span class="badge danger">{% trans "Asked again" %}</span>{% else %}<span class="badge muted">{% trans "Not uploaded" %}</span>{% endif %}</li>{% endfor %}</ul>
+    </div>
+    <div><h3>{% trans "Probation" %}</h3>
+      {% if employee.confirmed_on %}<p><span class="badge ok">{% icon "circle-check" %}{% blocktrans with d=employee.confirmed_on|date:"d M Y" %}Confirmed on {{ d }}{% endblocktrans %}</span></p>
+      {% elif review_on %}<p class="small">{% blocktrans with d=review_on|date:"d M Y" %}Review on {{ d }} (3 to 6 months).{% endblocktrans %}</p>
+        {% if probation_due %}<p><span class="badge attention">{% trans "Review due" %}</span></p>{% endif %}
+        {% if can_edit and employee.status == "active" %}<form method="post" action="{% url 'hr:joining_action' employee.id %}" class="actions">{% csrf_token %}
+          <button class="button sm" name="action" value="confirm" type="submit" data-confirm="{% trans 'Confirm this person’s service from today?' %}">{% trans "Confirm service" %}</button>
+          <button class="button sm quiet" name="action" value="extend" type="submit">{% trans "Extend 3 months" %}</button></form>{% endif %}{% endif %}
+    </div>
+  </div>
+  <h3>{% trans "Items issued" %}</h3>
+  {% if items_out %}<div class="table-wrap"><table><thead><tr><th>{% trans "Item" %}</th><th class="num">{% trans "Quantity" %}</th><th>{% trans "Condition" %}</th><th>{% trans "Issued on" %}</th><th>{% trans "Staff member confirmed" %}</th><th></th></tr></thead>
+  <tbody>{% for i in items_out %}<tr><td>{{ i.name }}{% if i.note %}<br><span class="small muted">{{ i.note }}</span>{% endif %}</td><td class="num">{{ i.quantity }}</td><td>{{ i.get_condition_display }}</td><td>{{ i.issued_on|date:"d M Y" }}</td><td>{% if i.received_at %}<span class="badge ok">{{ i.received_at|date:"d M Y" }}</span>{% else %}<span class="badge muted">{% trans "Not yet" %}</span>{% endif %}</td>
+  <td class="row-actions">{% if can_edit %}<form method="post" action="{% url 'hr:joining_action' employee.id %}">{% csrf_token %}<input type="hidden" name="id" value="{{ i.id }}"><button class="button sm quiet" name="action" value="return" type="submit">{% trans "Returned" %}</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<p class="muted small">{% trans "No items with this person." %}</p>{% endif %}
+  {% if can_edit and employee.status == "active" %}<form method="post" action="{% url 'hr:joining_action' employee.id %}" class="filter-inline item-form">{% csrf_token %}<input type="hidden" name="action" value="issue">
+    <input name="name" list="item-names" maxlength="120" required placeholder="{% trans 'Item' %}" aria-label="{% trans 'Item' %}">
+    <datalist id="item-names">{% for n in item_suggestions %}<option value="{{ n }}">{% endfor %}</datalist>
+    <input name="quantity" type="number" min="1" max="999" value="1" aria-label="{% trans 'Quantity' %}" class="qty">
+    <select name="condition" aria-label="{% trans 'Condition' %}"><option value="new">{% trans "New" %}</option><option value="used">{% trans "Used" %}</option></select>
+    <input name="note" maxlength="200" placeholder="{% trans 'Note (optional)' %}" aria-label="{% trans 'Note (optional)' %}">
+    <button class="button" type="submit">{% trans "Give item" %}</button></form>{% endif %}
+  {% if items_back %}<details class="small"><summary>{% trans "Returned items" %}</summary><ul>{% for i in items_back %}<li>{{ i.name }} × {{ i.quantity }} — {{ i.returned_on|date:"d M Y" }}</li>{% endfor %}</ul></details>{% endif %}
+</section>
+
 {% with q=employee.qualifications.all c=employee.certificates.all x=employee.experiences.all %}
 {% if q %}<h2>{% trans "Qualifications" %}</h2><div class="table-wrap"><table>
-  <thead><tr><th>{% trans "Level" %}</th><th>{% trans "Degree / title" %}</th><th>{% trans "Subjects / major" %}</th><th>{% trans "Board / university" %}</th><th class="num">{% trans "Year" %}</th><th>{% trans "Marks % / CGPA" %}</th><th>{% trans "Grade / division" %}</th><th>{% trans "Notes" %}</th></tr></thead>
-  <tbody>{% for r in q %}<tr><td>{{ r.get_level_display }}</td><td>{{ r.degree|default:"—" }}</td><td>{{ r.subjects|default:"—" }}</td><td>{{ r.institute|default:"—" }}</td><td class="num">{{ r.year|default:"—" }}</td><td>{{ r.marks|default:"—" }}</td><td>{{ r.grade|default:"—" }}</td><td>{{ r.notes|default:"—" }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+  <thead><tr><th>{% trans "Level" %}</th><th>{% trans "Degree / title" %}</th><th>{% trans "Subjects / major" %}</th><th>{% trans "Board / university" %}</th><th class="num">{% trans "Year" %}</th><th>{% trans "Marks % / CGPA" %}</th><th>{% trans "Grade / division" %}</th><th>{% trans "Notes" %}</th><th>{% trans "Document" %}</th></tr></thead>
+  <tbody>{% for r in q %}<tr><td>{{ r.get_level_display }}</td><td>{{ r.degree|default:"—" }}</td><td>{{ r.subjects|default:"—" }}</td><td>{{ r.institute|default:"—" }}</td><td class="num">{{ r.year|default:"—" }}</td><td>{{ r.marks|default:"—" }}</td><td>{{ r.grade|default:"—" }}</td><td>{{ r.notes|default:"—" }}</td><td>{% if r.document %}<a href="{% url 'hr:entry_document' employee.id 'education' r.id %}" target="_blank" rel="noopener">{% icon "paperclip" %}{% trans "Open" %}</a>{% else %}—{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
 {% if c %}<h2>{% trans "Certificates and courses" %}</h2><div class="table-wrap"><table>
-  <thead><tr><th>{% trans "Certificate / course" %}</th><th>{% trans "Institute" %}</th><th class="num">{% trans "Year" %}</th><th>{% trans "Duration" %}</th><th>{% trans "Notes" %}</th></tr></thead>
-  <tbody>{% for r in c %}<tr><td>{{ r.name }}</td><td>{{ r.institute|default:"—" }}</td><td class="num">{{ r.year|default:"—" }}</td><td>{{ r.duration|default:"—" }}</td><td>{{ r.notes|default:"—" }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+  <thead><tr><th>{% trans "Certificate / course" %}</th><th>{% trans "Institute" %}</th><th class="num">{% trans "Year" %}</th><th>{% trans "Duration" %}</th><th>{% trans "Notes" %}</th><th>{% trans "Document" %}</th></tr></thead>
+  <tbody>{% for r in c %}<tr><td>{{ r.name }}</td><td>{{ r.institute|default:"—" }}</td><td class="num">{{ r.year|default:"—" }}</td><td>{{ r.duration|default:"—" }}</td><td>{{ r.notes|default:"—" }}</td><td>{% if r.document %}<a href="{% url 'hr:entry_document' employee.id 'course' r.id %}" target="_blank" rel="noopener">{% icon "paperclip" %}{% trans "Open" %}</a>{% else %}—{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
 {% if x %}<h2>{% trans "Experience" %}</h2><div class="table-wrap"><table>
-  <thead><tr><th>{% trans "Organisation / school" %}</th><th>{% trans "Designation / post" %}</th><th>{% trans "From" %}</th><th>{% trans "To" %}</th><th>{% trans "Reason for leaving" %}</th><th>{% trans "Classes / subjects taught" %}</th><th>{% trans "Notes" %}</th></tr></thead>
-  <tbody>{% for r in x %}<tr><td>{{ r.organisation }}</td><td>{{ r.designation|default:"—" }}</td><td>{{ r.started_on|date:"M Y"|default:"—" }}</td><td>{% if r.ended_on %}{{ r.ended_on|date:"M Y" }}{% else %}{% trans "Still working" %}{% endif %}</td><td>{{ r.reason_left|default:"—" }}</td><td>{{ r.taught|default:"—" }}</td><td>{{ r.notes|default:"—" }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+  <thead><tr><th>{% trans "Organisation / school" %}</th><th>{% trans "Designation / post" %}</th><th>{% trans "From" %}</th><th>{% trans "To" %}</th><th>{% trans "Reason for leaving" %}</th><th>{% trans "Classes / subjects taught" %}</th><th>{% trans "Notes" %}</th><th>{% trans "Document" %}</th></tr></thead>
+  <tbody>{% for r in x %}<tr><td>{{ r.organisation }}</td><td>{{ r.designation|default:"—" }}</td><td>{{ r.started_on|date:"M Y"|default:"—" }}</td><td>{% if r.ended_on %}{{ r.ended_on|date:"M Y" }}{% else %}{% trans "Still working" %}{% endif %}</td><td>{{ r.reason_left|default:"—" }}</td><td>{{ r.taught|default:"—" }}</td><td>{{ r.notes|default:"—" }}</td><td>{% if r.document %}<a href="{% url 'hr:entry_document' employee.id 'experience' r.id %}" target="_blank" rel="noopener">{% icon "paperclip" %}{% trans "Open" %}</a>{% else %}—{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
 {% endwith %}
 
 <h2>{% trans "Leave this session" %}</h2>

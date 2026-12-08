@@ -1655,7 +1655,7 @@ Question for the lead: unique **within each branch** (as now — branch A and br
   per branch). Still to confirm when building: each branch's prefix letters and the starting number; existing staff
   keep their current codes unless the lead asks to renumber. Noted only (waiting for "kar do").
 
-## Round 51 — Hiring and joining: documents refined, process improved, parts on the staff app (lead, 8 Dec 2026) — in progress (analysis), nothing built
+## Round 51 — Hiring and joining: documents refined, process improved, parts on the staff app (lead, 8 Dec 2026) — built (v48)
 
 Lead (voice note) after the redesigned teacher contract ("overall achha hai"):
 1. Contract letterhead: **THE ARQAM SCHOOLS** in capitals in Helvetica Inserat, **no tagline**; title then its
@@ -1695,9 +1695,14 @@ Next: analyse the documents as they arrive, then one proposal (documents + proce
   ink-light** (outlined headings and boxes, no fills) and given **in black and white** too (and in colour). The
   **agreement on 2 pages** instead of 3 (tighter spacing, appraisal points in 3 columns, employee details in 3 columns,
   signatures in one row with the stamp). **More room to sign** under the Demo and Interview Evaluation. Done (PDFs).
+- 8 Dec: "haan ji, ab Round 51 aur 52 kar do" — **built in v48** (CHANGELOG 0.72.0): terms accepted in the app with
+  Ref. No.; agreement and clearance printed from TASEMS; joining documents uploaded and verified; items issued and
+  "Items with me"; probation confirm / extend with reminder; resignation from the app; the Demo and Interview
+  Evaluation (10 × 5) in TASEMS; online application form with link and QR; candidate experience copied to the staff
+  record. **Not built (not approved): automatic Emp. code (R50).**
 
 
-## Round 52 — Staff app: education, certificates and experience by request, with document uploads; CNIC images (lead, 8 Dec 2026) — noted only
+## Round 52 — Staff app: education, certificates and experience by request, with document uploads; CNIC images (lead, 8 Dec 2026) — built (v48)
 
 Lead (voice note):
 1. In the staff app, **Education, Certificates and Experience are no longer saved directly** (today, R42/R46: saved
@@ -1717,4 +1722,23 @@ Proposal (to confirm before building):
 - Entries already saved before this change: treated as approved (locked), so nothing is lost.
 - Documents are private: only the staff member and their branch's principal, admin and HR can open them.
 
-Fits Round 51 step 6 (joining documents in the staff app). Not built; waiting for "kar do".
+Fits Round 51 step 6 (joining documents in the staff app).
+- 8 Dec: "haan ji, ab Round 51 aur 52 kar do" — **built in v48** as proposed (see CHANGELOG 0.72.0).
+
+## Round 53 — Hiring papers: evaluation inside the application form; Item Issuance Form for a new teacher (lead, 8 Dec 2026) — noted only
+Two voice notes while Rounds 51–52 were being built (a photo of a filled Item Issuance Form was sent; it has a
+teacher's personal details, so it is **not** kept in the repository).
+
+1. **Teacher Application Form + Demo and Interview Evaluation = one document.** The application form is 3 pages; the
+   Demo and Interview Evaluation becomes its **4th page** (the back of the form), not a separate document. Paper
+   documents then go from 4 to 3 (Application form with evaluation, Agreement, Clearance) plus the issuance form below.
+2. **Teacher's Item Issuance Form** (for a new teacher, when items are given — the Staff Clearance Form is only for
+   leaving). Today's paper: "THE ARQAM SCHOOLS SAMANABAD"; session; teacher details (name, father / husband name,
+   grade / section, contact number); items issued — S.N., date, item, quantity, condition New / Used, issued by
+   (signature), received by (signature); the usual items listed (board markers, attendance register, cabinet keys,
+   marker / painting / pencil colours, duster, scissors, stapler, books — course and reference); items for class
+   decoration; additional notes; acknowledgement "I confirm that I have received the above-listed items and will
+   return them as required"; teacher's signature and date; issued by (Admin / Store In-charge) and date.
+   Proposal: the same form in the new document design (ink-light, B&W), **printed from TASEMS** with the teacher's
+   details and the items already entered on the staff page (Joining → Items issued) filled in, blank rows for the
+   rest; the name written THE ARQAM SCHOOLS with the campus under it; "Father's / spouse's name" split as in R51.

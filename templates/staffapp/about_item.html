@@ -3,12 +3,23 @@
 {% block content %}
 {% url 'staffapp:about_list' kind as back %}{% include "staffapp/_back.html" with href=back label=list_title %}
 <h1 class="sa-h1">{{ title }}</h1>
-<form method="post" class="card sa-card sa-form" novalidate>{% csrf_token %}
+{% if waiting %}<div class="callout attention sa-waiting">{% if waiting.action == "remove" %}{% blocktrans with d=waiting.created_at|date:"d M Y" %}You asked on {{ d }} to remove this. It stays until the office approves.{% endblocktrans %}{% else %}{% blocktrans with d=waiting.created_at|date:"d M Y" %}Sent on {{ d }} — waiting for approval. You can still correct it below.{% endblocktrans %}{% endif %}
+  <form method="post" action="{% url 'staffapp:about_request_withdraw' waiting.id %}" onsubmit="return confirm(this.dataset.ask)" data-ask="{% trans 'Your request will be withdrawn.' %}">{% csrf_token %}<button class="button quiet sm" type="submit">{% trans "Withdraw request" %}</button></form></div>
+{% elif item %}<div class="callout ok sa-locked">{% icon "lock" %}<span>{% trans "Approved and locked. To change it, correct it below and send — it changes once the office approves." %}</span></div>{% endif %}
+<form method="post" enctype="multipart/form-data" class="card sa-card sa-form" novalidate data-busy>{% csrf_token %}
   {% if form.non_field_errors %}<div class="callout attention" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  {% if error %}<div class="callout attention" role="alert">{{ error }}</div>{% endif %}
   {% for f in form %}<div class="field{% if f.errors %} has-error{% endif %}"><label for="{{ f.id_for_label }}">{{ f.label }}{% if f.field.required %}<span class="req" aria-hidden="true">*</span>{% endif %}</label>
     {{ f }}{% if f.help_text %}<p class="small muted">{{ f.help_text }}</p>{% endif %}
     {% for err in f.errors %}<p class="error small">{{ err }}</p>{% endfor %}</div>{% endfor %}
-  <button class="button sa-wide" type="submit">{% trans "Save" %}</button>
+  <div class="field sa-upload">
+    <label for="id_document">{{ doc_label }}</label>
+    {% if waiting and waiting.document %}<p class="small"><a href="{% url 'staffapp:request_document' kind waiting.id %}" target="_blank" rel="noopener">{% icon "paperclip" %}{% trans "Document sent" %}</a></p>
+    {% elif item and item.document %}<p class="small"><a href="{% url 'staffapp:entry_document' kind item.id %}" target="_blank" rel="noopener">{% icon "paperclip" %}{% trans "Document on record" %}</a></p>{% endif %}
+    <input type="file" name="document" id="id_document" accept="image/*,application/pdf">
+    <p class="small muted">{% if has_document %}{% trans "Choose a file only to replace it." %}{% else %}{% trans "A clear photo or scan. The office also takes the hard copy." %}{% endif %}</p>
+  </div>
+  <button class="button sa-wide" type="submit">{% icon "send" %}{% trans "Send for approval" %}</button>
 </form>
-{% if item %}<form method="post" action="{% url 'staffapp:about_item_remove' kind item.id %}" class="sa-remove" onsubmit="return confirm(this.dataset.ask)" data-ask="{% trans 'Remove this from your record?' %}">{% csrf_token %}<button class="button quiet sm" type="submit">{% trans "Remove" %}</button></form>{% endif %}
+{% if item and not waiting %}<form method="post" action="{% url 'staffapp:about_item_remove' kind item.id %}" class="sa-remove" onsubmit="return confirm(this.dataset.ask)" data-ask="{% trans 'Ask the office to remove this from your record?' %}">{% csrf_token %}<button class="button quiet sm" type="submit">{% trans "Ask to remove" %}</button></form>{% endif %}
 {% endblock %}

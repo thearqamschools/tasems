@@ -1,0 +1,52 @@
+{% extends "hr/paper_base.html" %}{% load tasems_tags %}
+{% block title %}Appointment and Employment Agreement — {{ e.full_name }}{% endblock %}
+{% block footer %}Appointment and Employment Agreement — Teaching Staff · {{ agreement.ref_no }}{% endblock %}
+{% block footer_extra %} "   ·   Initials: ________"{% endblock %}
+{% block css %}
+.intro { border-left: 3px solid var(--brand); padding: 1.8mm 3.5mm; margin-bottom: 1.6mm; }
+ol.terms { margin: 0; padding: 0; list-style: none; }
+ol.terms > li { position: relative; padding: 0 0 .6mm 8mm; break-inside: avoid; }
+ol.terms > li > .n { position: absolute; left: 0; top: 0; width: 6mm; text-align: right; font-weight: 600; color: var(--brand); }
+ul.crit { margin: 1.2mm 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1mm 2mm; }
+ul.crit li { border: 1px solid var(--line); border-radius: 1.6mm; padding: .6mm 2mm; font-size: 7.6pt; line-height: 1.28; break-inside: avoid; }
+ul.crit li[style] { grid-column: 1 / span 3 !important; }
+ul.crit li b { display: block; font-weight: 600; color: var(--brand); }
+.aplus { margin-top: 1.6mm; padding: 1.6mm 3mm; border: 1.2px dashed var(--accent); border-radius: 2mm; }
+.aplus b { color: var(--accent); }
+table.f td { width: 33.3%; }
+.decl { border: 1.2px solid var(--brand); border-radius: 2.2mm; padding: 2.2mm 3.6mm; margin-top: 2.6mm; break-inside: avoid; }
+.decl h3 { font: 700 10pt "Poppins"; color: var(--brand); margin: 0 0 1mm; text-align: center; letter-spacing: .06em; }
+.endrow { display: flex; gap: 6mm; align-items: flex-end; margin-top: 3mm; break-inside: avoid; }
+.signs { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 5mm; margin-top: 11mm; }
+.stamp { width: 32mm; height: 20mm; border: 1px dashed #9aa0b4; border-radius: 2mm; font-size: 7.6pt; color: var(--soft); text-align: center; padding-top: 7mm; flex: none; }
+.note { font-size: 7.8pt; color: var(--soft); margin-top: 2.6mm; text-align: center; }
+{% endblock %}
+{% block body %}
+<div class="meta"><span><b>Date:</b> <span class="v">{{ today|date:"d M Y" }}</span></span><span><b>Ref. No.:</b> <span class="v">{{ agreement.ref_no }}</span></span></div>
+<h1>Appointment and Employment Agreement</h1>
+<div class="sub">Teaching staff</div>
+<div class="sub2">Terms and Conditions</div>
+<p class="intro">These terms are designed to maintain a professional, ethical, disciplined and productive educational
+environment. Every employee of The Arqam Schools is expected to uphold the highest standards of professionalism,
+integrity, confidentiality and commitment towards students and the institution.</p>
+{% include "hr/_agreement_terms.html" %}
+<h2><span class="l">H</span>Employee details</h2>
+<table class="f">
+  <tr><td><span class="k">Name</span><span class="val">{{ e.full_name }}</span></td><td><span class="k">Father's name</span><span class="val">{{ e.father_name }}</span></td><td><span class="k">Spouse's name (if married)</span><span class="val">{{ e.husband_name }}</span></td></tr>
+  <tr><td><span class="k">CNIC</span><span class="val">{{ e.cnic|cnic }}</span></td><td><span class="k">Date of birth</span><span class="val">{{ e.date_of_birth|date:"d M Y" }}</span></td><td><span class="k">Phone 1</span><span class="val">{{ e.phone }}</span></td></tr>
+  <tr><td><span class="k">Phone 2 / Mobile 2</span><span class="val">{{ e.alt_phone }}</span></td><td><span class="k">Father's / Spouse's phone</span><span class="val">{{ e.guardian_phone }}</span></td><td><span class="k">Email address</span><span class="val">{{ e.email }}</span></td></tr>
+  <tr><td colspan="2"><span class="k">Current address</span><span class="val">{{ e.address }}</span></td><td><span class="k">Father's / Spouse's CNIC</span><span class="val">{{ e.guardian_cnic|cnic }}</span></td></tr>
+  <tr><td><span class="k">Designation · Emp. code</span><span class="val">{{ e.designation }} · {{ e.code }}</span></td><td><span class="k">Last degree</span><span class="val">{{ last_degree }}</span></td><td><span class="k">Salary</span><span class="val">{{ salary }}</span></td></tr>
+</table>
+<div class="decl"><h3>EMPLOYEE DECLARATION</h3>
+<p style="margin:0">I hereby confirm that I have carefully read, understood and accepted all the terms and conditions set out in this
+Appointment and Employment Agreement. I further agree to abide by the policies, rules and professional standards of the
+institution. If I violate any of the above terms and conditions, the institution reserves the right to take appropriate action.</p></div>
+<div class="endrow"><div class="signs">
+  <div class="sign">Joining date<span>{{ e.joined_on|date:"d M Y" }}</span></div>
+  <div class="sign">Employee<span>Signature</span></div>
+  <div class="sign">Principal<span>Name, signature, date</span></div>
+  <div class="sign">Director<span>Name, signature, date</span></div></div>
+  <div class="stamp">School stamp</div></div>
+<p class="note">Two copies: one for the employee, one for the school record.{% if agreement.accepted_at %} · Terms accepted in the staff app on {{ agreement.accepted_at|date:"d M Y, h:i A" }}.{% endif %}</p>
+{% endblock %}

@@ -31,6 +31,8 @@ class EmployeeForm(forms.ModelForm):
             "date_of_birth",
             "phone",
             "alt_phone",
+            "guardian_phone",
+            "guardian_cnic",
             "email",
             "address",
             "permanent_address",

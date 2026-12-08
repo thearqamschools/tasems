@@ -6,6 +6,7 @@ import datetime as dt
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from .models import BIN_DAYS, KEEP_DAYS, Application, ApplicationStep, Candidate, CandidateCall, Vacancy
 
@@ -192,13 +193,42 @@ def mark_hired(candidate, employee, user):
         if first and first.file.name.lower().endswith((".pdf", ".jpg", ".jpeg", ".png")):
             with first.file.open("rb") as handle:
                 employee.cv.save(first.original_name or first.file.name.rsplit("/", 1)[-1], handle, save=True)
+    from apps.hr.models import Experience as StaffExperience
     from apps.hr.models import Qualification
 
     for e in candidate.education.all():
         Qualification.objects.get_or_create(
             branch_id=employee.branch_id, employee=employee, degree=e.degree[:120],
-            defaults={"level": Qualification.Level.OTHER, "institute": e.institute[:150], "year": e.year},
+            defaults={"level": level_of(e.degree), "institute": e.institute[:150], "year": e.year},
         )  # fmt: skip
+    # R51: experience comes across too (years only — the dates are written on the staff record if needed)
+    for x in candidate.experience.all():
+        StaffExperience.objects.get_or_create(
+            branch_id=employee.branch_id, employee=employee, organisation=x.organisation[:150],
+            defaults={"designation": x.post[:100],
+                      "notes": (_("%(y)s years (from the CV)") % {"y": x.years})[:300] if x.years else ""},
+        )  # fmt: skip
+
+
+def level_of(degree):
+    """The staff record's level for a degree written on a CV or the online form."""
+    from apps.hr.models import Qualification
+
+    d = (degree or "").lower()
+    for words, level in (
+        (("phd", "ph.d", "doctor"), Qualification.Level.PHD),
+        (("mphil", "m.phil", "ms ", "ms(", "m.s"), Qualification.Level.MPHIL),
+        (("master", "m.a", "m.sc", "msc", "m.com", "mba", "m.ed", "ma "), Qualification.Level.MASTER),
+        (("bachelor", "b.a", "b.sc", "bsc", "bs ", "b.com", "b.ed", "bba", "ba "), Qualification.Level.BACHELOR),
+        (("a level", "a-level"), Qualification.Level.A_LEVEL),
+        (("intermediate", "f.sc", "fsc", "f.a", "i.com", "ics"), Qualification.Level.INTER),
+        (("o level", "o-level"), Qualification.Level.O_LEVEL),
+        (("matric", "ssc"), Qualification.Level.MATRIC),
+        (("diploma", "dae"), Qualification.Level.DIPLOMA),
+    ):
+        if any(w in d + " " for w in words):
+            return level
+    return Qualification.Level.OTHER
 
 
 def staff_initial(candidate):
@@ -221,7 +251,22 @@ def staff_initial(candidate):
         else (Employee.StaffType.TEACHING if teaching else Employee.StaffType.ADMIN),
         "campus": candidate.campus_id,
         "joined_on": timezone.localdate(),
+        **_from_online_form(candidate),
     }
+
+
+def _from_online_form(candidate):
+    """R51: details only the online form asks (date of birth, spouse, other phones, email)."""
+    from .models import OnlineApplication
+
+    o = OnlineApplication.objects.filter(cv__candidate=candidate).order_by("-declared_at").first()
+    if o is None:
+        return {}
+    a = o.answers
+    return {k: v for k, v in {
+        "husband_name": a.get("spouse_name", ""), "date_of_birth": a.get("date_of_birth") or None,
+        "alt_phone": a.get("phone2", ""), "guardian_phone": a.get("guardian_phone", ""), "email": candidate.email,
+    }.items() if v}  # fmt: skip
 
 
 def cleanup(now=None):

@@ -1,0 +1,64 @@
+{% extends "hr/paper_base.html" %}{% load tasems_tags %}
+{% block title %}Staff Clearance Form — {{ e.full_name }}{% endblock %}
+{% block footer %}Staff Clearance Form · printed from TASEMS {{ today|date:"d M Y" }}{% endblock %}
+{% block css %}
+table.f td { width: 50%; padding-bottom: 1.6mm; }
+table.cl { width: 100%; border-collapse: collapse; }
+table.cl th { color: var(--brand); font: 600 7.5pt "Poppins"; text-align: left; padding: 1.1mm 2mm; border: 1px solid var(--line); border-bottom: 1.4px solid var(--brand); }
+table.cl td { border: 1px solid var(--line); padding: .8mm 2mm; height: 7.2mm; font-size: 8pt; vertical-align: middle; }
+table.cl td.d { font-weight: 600; width: 34mm; }
+table.cl td.i { color: var(--soft); font-size: 7.6pt; }
+table.cl td.ok { text-align: center; width: 15mm; }
+table.cl td.s { width: 30mm; }
+table.g td.lab { font-weight: 500; width: 40mm; height: 9mm; }
+.signs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10mm; margin-top: 11mm; break-inside: avoid; }
+em { font-style: normal; color: var(--soft); font-size: 7pt; text-transform: none; letter-spacing: 0; }
+{% endblock %}
+{% block body %}
+<div class="meta"><span><b>Date:</b> <span class="v">{{ today|date:"d M Y" }}</span></span><span><b>Campus:</b> <span class="v">{{ e.campus|default:e.branch }}</span></span></div>
+<h1>Staff Clearance Form</h1>
+<div class="sub">All staff</div>
+<div class="sub2">On leaving the school</div>
+
+<h2><span class="l">1</span>Employee details</h2>
+<table class="f">
+  <tr><td><span class="k">Name</span><span class="val">{{ e.full_name }}</span></td><td><span class="k">Father's name</span><span class="val">{{ e.father_name }}</span></td></tr>
+  <tr><td><span class="k">Emp. code</span><span class="val">{{ e.code }}</span></td><td><span class="k">CNIC</span><span class="val">{{ e.cnic|cnic }}</span></td></tr>
+  <tr><td><span class="k">Designation</span><span class="val">{{ e.designation }}</span></td><td><span class="k">Phone 1</span><span class="val">{{ e.phone }}</span></td></tr>
+  <tr><td><span class="k">Date of joining</span><span class="val">{{ e.joined_on|date:"d M Y" }}</span></td>
+      <td><span class="k">Resignation date <em>(or termination — write which)</em></span><span class="val">{% if resignation %}Resignation sent {{ resignation.created_at|date:"d M Y" }}{% endif %}</span></td></tr>
+  <tr><td><span class="k">Last working day</span><span class="val">{% if e.left_on %}{{ e.left_on|date:"d M Y" }}{% elif resignation %}{{ resignation.last_day|date:"d M Y" }}{% endif %}</span></td>
+      <td><span class="k">Notice given <em>(one month, as per the agreement)</em></span><span class="val">{% if resignation %}{{ resignation.notice_days }} days{% else %}<span class="tick"></span>Yes &nbsp; <span class="tick"></span>No{% endif %}</span></td></tr>
+</table>
+
+<h2><span class="l">2</span>Clearance checklist</h2>
+<table class="cl">
+  <tr><th>Department / section</th><th>To be cleared</th><th style="text-align:center">Cleared</th><th>Checked by</th><th>Signature and date</th></tr>
+  <tr><td class="d">Academic coordinator</td><td class="i">Lesson plans, DLPs, teaching aids, books, helping material</td><td class="ok"><span class="tick"></span></td><td class="s"></td><td class="s"></td></tr>
+  <tr><td class="d">Library</td><td class="i">Books, teaching resources</td><td class="ok"><span class="tick"></span></td><td class="s"></td><td class="s"></td></tr>
+  <tr><td class="d">School stationery</td><td class="i">Board markers, registers, colours, scissors, stapler, duster, cabinet keys and the items listed below</td><td class="ok"><span class="tick"></span></td><td class="s"></td><td class="s"></td></tr>
+  <tr><td class="d">IT department</td><td class="i">Email, access cards, school devices; TASEMS and staff app login closed</td><td class="ok"><span class="tick"></span></td><td class="s"></td><td class="s"></td></tr>
+  <tr><td class="d">Accounts department</td><td class="i">Salary settlement, advance payments, security, any pending dues</td><td class="ok"><span class="tick"></span></td><td class="s"></td><td class="s"></td></tr>
+  <tr><td class="d">Committees <em>(if any)</em></td><td class="i">Responsibilities handed over</td><td class="ok"><span class="tick"></span></td><td class="s"></td><td class="s"></td></tr>
+  <tr><td class="d">Principal / HR</td><td class="i">Final approval; experience certificate</td><td class="ok"><span class="tick"></span></td><td class="s"></td><td class="s"></td></tr>
+</table>
+
+<h2><span class="l">3</span>Items issued and still with the employee<small>From the items issued in TASEMS</small></h2>
+<table class="g">
+  <tr><th style="width:8mm">#</th><th>Item</th><th style="width:18mm">Quantity</th><th style="width:24mm">Issued on</th><th style="width:26mm">Returned</th><th style="width:32mm">Received by</th></tr>
+  {% for it in items %}<tr><td>{{ forloop.counter }}</td><td>{{ it.name }}{% if it.note %} <span class="small">· {{ it.note }}</span>{% endif %}</td><td>{{ it.quantity }}</td><td>{{ it.issued_on|date:"d M Y" }}</td><td><span class="tick"></span>Yes &nbsp;<span class="tick"></span>No</td><td></td></tr>
+  {% endfor %}{% for _ in blank_rows %}<tr><td>{{ items|length|add:forloop.counter }}</td><td></td><td></td><td></td><td><span class="tick"></span>Yes &nbsp;<span class="tick"></span>No</td><td></td></tr>
+  {% endfor %}
+</table>
+<p class="small" style="margin-top:1.6mm">All items must be returned and all dues cleared before the final signatures. The experience certificate is
+issued after the clearance is complete (agreement, term 22).</p>
+<table class="g" style="margin-top:1mm">
+  <tr><td class="lab">Remarks by the employee</td><td>{% if resignation and resignation.reason %}<span class="small">{{ resignation.reason|truncatechars:160 }}</span>{% endif %}</td></tr>
+  <tr><td class="lab">Remarks by the principal</td><td></td></tr>
+</table>
+<div class="signs">
+  <div class="sign">Employee<span>Signature and date</span></div>
+  <div class="sign">HR representative<span>Name, signature and date</span></div>
+  <div class="sign">Principal<span>Name, signature and stamp</span></div>
+</div>
+{% endblock %}

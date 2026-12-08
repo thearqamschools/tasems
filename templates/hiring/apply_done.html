@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Application received" %} · {% trans "The Arqam Schools" %}{% endblock %}
+{% block body %}
+<main class="apply">
+{% include "hiring/_apply_head.html" %}
+<section class="card apply-done">
+  <h1>{% trans "JazakAllah — your application has been received." %}</h1>
+  <p>{% trans "The school will contact you on your phone if your profile matches a vacancy. Please bring your CV, CNIC and documents when you are called for a demo and interview." %}</p>
+  <p class="small muted">{% trans "For questions: 041-2660265 · 041-2406479 · WhatsApp 0339-2406479" %}</p>
+</section>
+</main>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "staffapp/base.html" %}{% load i18n tasems_tags %}
+{% block title %}{% trans "My documents" %}{% endblock %}
+{% block content %}
+{% url 'staffapp:about' as back %}{% trans "About me" as back_label %}{% include "staffapp/_back.html" with href=back label=back_label %}
+<h1 class="sa-h1">{% trans "My documents" %}</h1>
+<p class="muted small sa-lede">{% trans "Take a clear photo of each side, or choose a scan (PDF). The principal, admin or HR checks it. Please also give the photocopies to the office." %}</p>
+{% for kind, label, doc, verified in docs %}<section class="card sa-card sa-doc">
+  <div class="sa-card-head"><h2>{{ label }}</h2>
+    {% if not doc %}<span class="badge muted">{% trans "Not uploaded" %}</span>
+    {% elif doc.status == "pending" %}<span class="badge attention">{% trans "Waiting to be checked" %}</span>
+    {% elif doc.status == "verified" %}<span class="badge ok">{% icon "circle-check" %}{% trans "Verified" %}</span>
+    {% else %}<span class="badge danger">{% trans "Upload again" %}</span>{% endif %}</div>
+  {% if doc %}<p class="small sa-doc-file"><a href="{% url 'staffapp:document_file' doc.id %}" target="_blank" rel="noopener">{% icon "paperclip" %}{% if doc.is_pdf %}{% trans "Open the PDF" %}{% else %}{% trans "See the photo" %}{% endif %}</a> <span class="muted">· {{ doc.created_at|date:"d M Y" }}</span></p>
+  {% if doc.status == "rejected" and doc.note %}<p class="small sa-why">{{ doc.note }}</p>{% endif %}{% endif %}
+  {% if not doc or doc.status != "verified" %}<form method="post" enctype="multipart/form-data" class="sa-upload-form" data-busy>{% csrf_token %}<input type="hidden" name="kind" value="{{ kind }}">
+    <input type="file" name="file" accept="image/*,application/pdf" required aria-label="{{ label }}">
+    <button class="button sm" type="submit">{% icon "send" %}{% if doc %}{% trans "Upload new" %}{% else %}{% trans "Upload" %}{% endif %}</button></form>
+  {% else %}<details class="sa-replace"><summary class="small">{% trans "Replace this document" %}</summary>
+    <form method="post" enctype="multipart/form-data" class="sa-upload-form" data-busy>{% csrf_token %}<input type="hidden" name="kind" value="{{ kind }}">
+    <input type="file" name="file" accept="image/*,application/pdf" required aria-label="{{ label }}">
+    <button class="button sm" type="submit">{% icon "send" %}{% trans "Upload new" %}</button></form></details>{% endif %}
+</section>{% endfor %}
+<p class="muted small">{% trans "Degrees, certificates and experience letters are uploaded with each entry under Education, Certificates and Experience." %}</p>
+{% endblock %}

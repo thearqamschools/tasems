@@ -14,7 +14,7 @@ from django.core.files.base import File
 from django.core.files.storage import default_storage
 from django.db import transaction
 from django.db.models import Count
-from django.http import FileResponse
+from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -489,7 +489,12 @@ def _with_calls(candidates):
 
 @login_required
 def sheet(request, application_id):
-    """Interview mark sheet (R8-14): 50 marks, who interviewed, remarks, decision."""
+    """The Demo and Interview Evaluation (R51; first mark sheet R8-14): 10 criteria × 5 = 50, the result by the rule,
+    strengths, improvement, training and the principal's decision."""
+    import json
+
+    from .models import CRITERIA, LEGACY_MARKS
+
     branch = _branch(request, S.SHEET_VIEW_PERM)
     app = get_object_or_404(Application.objects.select_related("candidate", "vacancy__post"), branch=branch,
                             pk=application_id)  # fmt: skip
@@ -502,17 +507,24 @@ def sheet(request, application_id):
         if form.is_valid():
             s = form.save(commit=False)
             s.branch_id, s.application, s.by = branch.id, app, request.user
+            for f, _h, _m in LEGACY_MARKS:  # a first-version sheet saved again becomes a new one
+                setattr(s, f, None)
             s.save()
             decision = {"select": "selected", "reject": "rejected"}.get(s.decision)
+            note = _("Evaluation: %(t)s / %(o)s, %(r)s") % {"t": s.total, "o": s.OUT_OF, "r": s.result_label}
             if decision and app.stage != decision and app.is_open:
-                S.move(app, decision, request.user, _("Interview: %(t)s / %(o)s") % {"t": s.total, "o": s.OUT_OF})
-            messages.success(request, _("Mark sheet saved: %(t)s / %(o)s.") % {"t": s.total, "o": s.OUT_OF})
+                S.move(app, decision, request.user, note)
+            messages.success(request, note)
             return redirect("hiring:vacancy", app.vacancy_id)
+    parts = {f: part for f, _h, part in CRITERIA}
+    score_fields = [{"field": form[f], "part": parts[f], "n": i} for i, (f, _h, _m) in enumerate(MARKS, 1)]
+    legacy = [(label, getattr(current, f), m) for f, label, m in LEGACY_MARKS] if current and current.is_legacy else []
     return render(
         request,
         "hiring/sheet.html",
-        {"app": app, "form": form, "current": current, "can_edit": can_edit, "marks": MARKS,
-         "out_of": InterviewSheet.OUT_OF},
+        {"app": app, "form": form, "current": current, "can_edit": can_edit, "score_fields": score_fields,
+         "parts": [("demo", _("A · Demo lesson")), ("interview", _("B · Interview"))], "legacy": legacy,
+         "score_names": json.dumps([f for f, _h, _m in MARKS]), "results": InterviewSheet.RESULTS},
     )  # fmt: skip
 
 
@@ -708,3 +720,50 @@ def import_skill(request):
     response = HttpResponse(buffer.getvalue(), content_type="application/zip")
     response["Content-Disposition"] = 'attachment; filename="tasems-cv-reader.zip"'
     return response
+
+
+# --- R51: the Teacher Application Form online -------------------------------------------------------------------
+
+
+def apply_online(request, token):
+    """The public form (no sign-in) from the branch's link or QR code."""
+    from apps.core.rls import branch_scope
+
+    from . import online as O
+
+    branch = O.branch_from(token)
+    if branch is None:
+        raise Http404
+    with branch_scope([branch.id]):
+        form = O.OnlineForm(request.POST or None, branch=branch)
+        if request.method == "POST":
+            if form.is_robot():
+                return render(request, "hiring/apply_done.html", {"branch": branch})
+            if O.too_many(branch):
+                messages.error(request, _("Many forms were sent in the last hour. Please try again a little later."))
+            elif form.is_valid():
+                O.save(form)
+                return render(request, "hiring/apply_done.html", {"branch": branch})
+        return render(request, "hiring/apply.html", {"form": form, "branch": branch})
+
+
+@login_required
+def online_form(request):
+    """The office: the branch's link and QR code for the online form, and the latest online applications."""
+    import qrcode
+    import qrcode.image.svg
+
+    from . import online as O
+    from .models import OnlineApplication
+
+    branch = _branch(request, S.ADD_PERM)
+    link = request.build_absolute_uri(reverse("apply_online", args=[O.token_for(branch)]))
+    svg = qrcode.make(link, image_factory=qrcode.image.svg.SvgPathImage, box_size=10, border=2).to_string(
+        encoding="unicode"
+    )
+    if request.GET.get("download") == "qr":
+        response = HttpResponse(svg, content_type="image/svg+xml")
+        response["Content-Disposition"] = 'attachment; filename="Teacher-application-form-QR.svg"'
+        return response
+    recent = OnlineApplication.objects.filter(branch=branch).select_related("cv__candidate", "cv__post")[:30]
+    return render(request, "hiring/online_form.html", {"link": link, "qr": svg, "recent": recent, "branch": branch})

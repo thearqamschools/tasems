@@ -34,6 +34,9 @@ def test_notes_on_education_and_experience(app, client, login_as):  # noqa: F811
     assert '<textarea name="notes"' in form
     client.post("/staff-app/about/education/add/", {"level": "master", "degree": "M.Ed", "notes": "Gold medal"})
     client.post("/staff-app/about/experience/add/", {"organisation": "City School", "notes": "Head of English"})
+    from .test_round42 import approve_all
+
+    approve_all(app["teacher"])
     assert Qualification.objects.get(employee=app["teacher"]).notes == "Gold medal"
     assert Experience.objects.get(employee=app["teacher"]).notes == "Head of English"
     html = client.get("/staff-app/about/").content.decode()

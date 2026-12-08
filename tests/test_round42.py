@@ -14,6 +14,15 @@ from .test_round25 import app, sign_in  # noqa: F401 (fixture)
 pytestmark = pytest.mark.django_db
 
 
+def approve_all(employee):
+    """R52 (8 Dec 2026): what staff send from the app waits for the office's approval."""
+    from apps.hr import joining as J
+    from apps.hr.models import RecordChange
+
+    for req in RecordChange.objects.filter(employee=employee, status="pending"):
+        J.decide_record(req, employee.user, True)
+
+
 def test_about_page_layout(app, client):  # noqa: F811
     sign_in(client)
     html = client.get("/staff-app/about/").content.decode()
@@ -35,25 +44,32 @@ def test_staff_add_change_and_remove_their_own_education(app, client):  # noqa: 
     r = client.post("/staff-app/about/education/add/", {"level": "bachelor", "degree": "BS English",
                                                         "institute": "GC University", "year": "2015"})  # fmt: skip
     assert r.status_code == 302 and r["Location"].endswith("/staff-app/about/education/")
+    assert not Qualification.objects.filter(employee=teacher).exists()  # R52: waits for approval
+    approve_all(teacher)
     q = Qualification.objects.get(employee=teacher)
     assert q.branch_id == teacher.branch_id and q.degree == "BS English"
-    assert AuditEvent.objects.filter(model_label="hr.Qualification", object_id=str(q.pk)).exists()
+    assert AuditEvent.objects.filter(model_label="hr.Employee", object_id=str(teacher.pk)).exists()
     html = client.get("/staff-app/about/").content.decode()
     assert "BS English" in html and "GC University" in html
     client.post(f"/staff-app/about/education/{q.id}/", {"level": "master", "degree": "MA English", "year": "2017"})
+    approve_all(teacher)
     q.refresh_from_db()
     assert q.level == "master" and q.degree == "MA English"
     client.post("/staff-app/about/course/add/", {"name": "Phonics training", "duration": "3 months"})
+    approve_all(teacher)
     assert Certificate.objects.get(employee=teacher).name == "Phonics training"
     wrong = {"organisation": "City School", "started_on": "2020-05-01", "ended_on": "2019-01-01"}
     bad = client.post("/staff-app/about/experience/add/", wrong)
     assert bad.status_code == 200 and "This is before the start date." in bad.content.decode()
     client.post("/staff-app/about/experience/add/", {"organisation": "City School", "designation": "Teacher",
                                                      "started_on": "2018-04-01", "ended_on": "2020-03-31"})  # fmt: skip
+    approve_all(teacher)
     x = Experience.objects.get(employee=teacher)
     assert "2018–2020" in client.get("/staff-app/about/").content.decode()
     r = client.post(f"/staff-app/about/experience/{x.id}/remove/")
-    assert r.status_code == 302 and not Experience.objects.filter(pk=x.pk).exists()
+    assert r.status_code == 302 and Experience.objects.filter(pk=x.pk).exists()  # removal is asked for too
+    approve_all(teacher)
+    assert not Experience.objects.filter(pk=x.pk).exists()
     assert client.get("/staff-app/about/nonsense/add/").status_code == 404
 
 

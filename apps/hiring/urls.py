@@ -21,4 +21,5 @@ urlpatterns = [
     path("report/", views.report, name="report"),
     path("bin/", views.bin_view, name="bin"),
     path("posts/", views.posts, name="posts"),
+    path("online-form/", views.online_form, name="online_form"),
 ]

@@ -9,7 +9,7 @@ from django.utils import timezone
 
 from apps.accounts.models import Scope
 from apps.hiring import services as S
-from apps.hiring.models import Application, Candidate, CVFile, Post, Vacancy
+from apps.hiring.models import MARKS, Application, Candidate, CVFile, Post, Vacancy
 from apps.hr.models import Employee, Qualification
 
 pytestmark = pytest.mark.django_db
@@ -101,14 +101,18 @@ def test_cv_bank_filters_and_vacancy_to_staff(hiring, login_as):
     assert newer.status == "in_process"
     client.post(f"/hiring/vacancies/{v.id}/", {"action": "move", "application": app.id, "stage": "interview",
                                                "interview_at": "2026-11-13T10:00"})  # fmt: skip
-    marks = {"held_on": "2026-11-13", "interviewers": "Principal, Coordinator", "subject_knowledge": "8",
-             "teaching": "7", "communication": "9", "character": "9", "experience": "4", "impression": "4",
-             "decision": "select"}  # fmt: skip
+    marks = {
+        "held_on": "2026-11-13",
+        "interviewers": "Principal, Coordinator",
+        "decision": "select",
+        **dict.fromkeys([f for f, _h, _m in MARKS], "4"),
+        "c_values": "5",
+    }  # fmt: skip  (R51: 10 × 5)
     client.post(f"/hiring/sheet/{app.id}/", marks)
     app.refresh_from_db()
-    assert app.stage == "selected" and app.sheet.total == 41
-    bad = client.post(f"/hiring/sheet/{app.id}/", {**marks, "experience": "9"}).content.decode()
-    assert "less than or equal to 5" in bad
+    assert app.stage == "selected" and app.sheet.total == 41 and app.sheet.result == "recommended"
+    bad = client.post(f"/hiring/sheet/{app.id}/", {**marks, "c_time": "9"}).content.decode()
+    assert "Select a valid choice" in bad
     form = client.get(f"/staff/new/?candidate={newer.id}").content.decode()
     assert 'value="Newer"' in form and "Filled in from the CV" in form
     staff = {"candidate": newer.id, "code": "T-21", "full_name": "Newer", "father_name": "Muhammad Aslam",

@@ -217,17 +217,46 @@ def employee_photo(request, employee_id):
 
 @login_required
 def profile_changes(request):
-    """R31: staff members' requests from the staff app to change their own details or photo — approve or reject."""
+    """R31: staff members' requests from the staff app to change their own details or photo — approve or reject.
+    R51/R52: also their education / certificate / experience requests (with the document), their uploaded documents
+    (CNIC images: Verified or Upload again) and resignations sent from the app."""
+    from . import joining as J
     from . import profile as P
-    from .models import ProfileChange
+    from .models import ProfileChange, RecordChange, Resignation, StaffDocument
 
     branch = _branch(request, S.EDIT_PERM)
     if request.method == "POST":
-        req = ProfileChange.objects.filter(pk=request.POST.get("id"), branch=branch).select_related("employee").first()
-        if req is None:
-            raise Http404
+        kind, pk = request.POST.get("type", "profile"), request.POST.get("id")
+        approve = request.POST.get("decision") == "approve"
+        note = request.POST.get("note", "")
         try:
-            P.decide(req, request.user, request.POST.get("decision") == "approve", request.POST.get("note", ""))
+            if kind == "record":
+                req = RecordChange.objects.filter(pk=pk, branch=branch).select_related("employee").first()
+                if req is None:
+                    raise Http404
+                J.decide_record(req, request.user, approve, note)
+            elif kind == "document":
+                doc = StaffDocument.objects.filter(pk=pk, branch=branch).select_related("employee").first()
+                if doc is None:
+                    raise Http404
+                if not approve and not note.strip():
+                    raise ValueError(_("Write why it should be uploaded again (the staff member sees it)."))
+                J.decide_document(doc, request.user, approve, note)
+            elif kind == "resignation":
+                res = Resignation.objects.filter(pk=pk, branch=branch, status=Resignation.Status.PENDING).first()
+                if res is None:
+                    raise Http404
+                res.status = Resignation.Status.ACCEPTED if approve else Resignation.Status.DECLINED
+                res.decided_by, res.decided_at, res.note = request.user, timezone.now(), note[:200]
+                res.save()
+                if approve:  # record the leaving: the form opens with the last day and reason filled in
+                    messages.success(request, _("Resignation accepted. Now record the leaving."))
+                    return redirect(f"{reverse('hr:leaving', args=[res.employee_id])}?resignation={res.id}")
+            else:
+                req = ProfileChange.objects.filter(pk=pk, branch=branch).select_related("employee").first()
+                if req is None:
+                    raise Http404
+                P.decide(req, request.user, approve, note)
             messages.success(request, _("Decision saved."))
         except ValueError as exc:
             messages.error(request, str(exc))
@@ -237,8 +266,183 @@ def profile_changes(request):
         (r, [(P.LABELS.get(k, k), r.before.get(k, ""), v) for k, v in r.changes.items()])
         for r in qs.filter(status=ProfileChange.Status.PENDING).order_by("created_at")
     ]
-    recent = qs.exclude(status=ProfileChange.Status.PENDING).order_by("-updated_at")[:50]
-    return render(request, "hr/profile_changes.html", {"pending": pending, "recent": recent})
+    kinds = J.kinds()
+    records = []
+    for r in (
+        RecordChange.objects.filter(branch=branch, status=RecordChange.Status.PENDING)
+        .select_related("employee")
+        .order_by("created_at")
+    ):
+        form_class = kinds[r.kind][1]
+        labels = {name: form_class.base_fields[name].label for name in form_class._meta.fields}
+        level_names = dict(kinds[r.kind][0].Level.choices) if r.kind == "education" else {}
+        lines = []
+        for name in form_class._meta.fields:
+            was, now = r.before.get(name, ""), r.data.get(name, "")
+            if name == "level":
+                was, now = level_names.get(was, was), level_names.get(now, now)
+            if r.action == "remove" or was or now:
+                lines.append((labels[name], was, "" if r.action == "remove" else now, was != now))
+        records.append((r, lines))
+    docs = (
+        StaffDocument.objects.filter(branch=branch, status=StaffDocument.Status.PENDING)
+        .select_related("employee")
+        .order_by("created_at")
+    )
+    resignations = Resignation.objects.filter(branch=branch, status=Resignation.Status.PENDING).select_related(
+        "employee"
+    )
+    recent = qs.exclude(status=ProfileChange.Status.PENDING).order_by("-updated_at")[:30]
+    recent_records = (
+        RecordChange.objects.filter(branch=branch)
+        .exclude(status__in=[RecordChange.Status.PENDING, RecordChange.Status.WITHDRAWN])
+        .select_related("employee", "decided_by")
+        .order_by("-updated_at")[:30]
+    )
+    return render(
+        request,
+        "hr/profile_changes.html",
+        {"pending": pending, "records": records, "docs": docs, "resignations": resignations, "recent": recent,
+         "recent_records": recent_records},
+    )  # fmt: skip
+
+
+@login_required
+def change_document(request, change_id):
+    """R52: the document sent with an education / certificate / experience request (private)."""
+    from .models import RecordChange
+
+    branch = _branch(request, S.EDIT_PERM)
+    req = RecordChange.objects.filter(pk=change_id, branch=branch).first()
+    if req is None or not req.document:
+        raise Http404
+    return FileResponse(req.document.open("rb"), filename=req.document.name.rsplit("/", 1)[-1])
+
+
+@login_required
+def entry_document(request, employee_id, kind, item_id):
+    """R52: the document of an approved entry (degree, certificate, experience letter)."""
+    from . import joining as J
+
+    branch = _branch(request)
+    e = _employee(branch, employee_id)
+    spec = J.kinds().get(kind)
+    item = spec[0].objects.filter(employee=e, pk=item_id).first() if spec else None
+    if item is None or not item.document:
+        raise Http404
+    return FileResponse(item.document.open("rb"), filename=item.document.name.rsplit("/", 1)[-1])
+
+
+@login_required
+def staff_document(request, doc_id):
+    """R51: a document the staff member uploaded (CNIC images) — private, branch staff viewers only."""
+    from .models import StaffDocument
+
+    branch = _branch(request)
+    doc = StaffDocument.objects.filter(pk=doc_id, branch=branch).first()
+    if doc is None:
+        raise Http404
+    return FileResponse(doc.file.open("rb"), filename=doc.file.name.rsplit("/", 1)[-1])
+
+
+@login_required
+@require_POST
+def joining_action(request, employee_id):
+    """R51 on the staff page: give an item, take it back, confirm service after probation, or extend probation."""
+    from . import joining as J
+    from .models import ItemIssue
+
+    branch = _branch(request, S.EDIT_PERM)
+    e = _employee(branch, employee_id)
+    action = request.POST.get("action")
+    today = timezone.localdate()
+    if action == "issue":
+        name = request.POST.get("name", "").strip()[:120]
+        try:
+            qty = max(1, min(999, int(request.POST.get("quantity") or 1)))
+        except ValueError:
+            qty = 1
+        if not name:
+            messages.error(request, _("Write the item."))
+        else:
+            ItemIssue.objects.create(
+                branch=branch, employee=e, name=name, quantity=qty, issued_on=today, issued_by=request.user,
+                condition=request.POST.get("condition") if request.POST.get("condition") in ItemIssue.Condition.values
+                else ItemIssue.Condition.NEW, note=request.POST.get("note", "").strip()[:200],
+            )  # fmt: skip
+            messages.success(request, _("Item recorded. The staff member confirms it in the staff app."))
+    elif action == "return":
+        item = e.items.filter(pk=request.POST.get("id"), returned_on__isnull=True).first()
+        if item is not None:
+            item.returned_on, item.returned_to = today, request.user
+            item.save(update_fields=["returned_on", "returned_to", "updated_at"])
+            messages.success(request, _("Marked as returned."))
+    elif action == "confirm":
+        e.confirmed_on = today
+        e.save(update_fields=["confirmed_on", "updated_at"])
+        messages.success(request, _("Service confirmed."))
+    elif action == "extend":
+        e.probation_review_on = J.add_months(max(today, J.review_date(e)), 3)
+        e.save(update_fields=["probation_review_on", "updated_at"])
+        messages.success(request, _("Probation extended to %(d)s.") % {"d": e.probation_review_on.strftime("%d %b %Y")})
+    return redirect(f"{reverse('hr:employee', args=[e.id])}#joining")
+
+
+def _paper(request, template, context, filename):
+    """R51: the agreement and the clearance form as PDF, in the school's document design (ink-light)."""
+    from django.conf import settings
+    from django.template.loader import render_to_string
+    from weasyprint import HTML
+
+    html = render_to_string(
+        template,
+        {**context, "font_base": paths.font_base(), "today": timezone.localdate(),
+         "logo": f"{paths.font_base()[: -len('fonts/')]}img/arqam-logo-512.png"},
+        request=request,
+    )  # fmt: skip
+    response = HttpResponse(HTML(string=html, base_url=str(settings.BASE_DIR)).write_pdf(),
+                            content_type="application/pdf")  # fmt: skip
+    response["Content-Disposition"] = f'inline; filename="{filename}.pdf"'
+    return response
+
+
+@login_required
+def agreement_pdf(request, employee_id):
+    """R51: the Appointment and Employment Agreement filled in from the staff record, with its Ref. No. and date."""
+    from . import joining as J
+
+    branch = _branch(request, S.EDIT_PERM)
+    e = _employee(branch, employee_id)
+    agreement = J.agreement_for(e)
+    if agreement.printed_at is None:
+        agreement.printed_at = timezone.now()
+        agreement.save(update_fields=["printed_at", "updated_at"])
+    salary = ""
+    from apps.payroll.models import EmployeePay
+
+    pay = EmployeePay.objects.filter(employee=e).first()
+    if pay is not None and request.user.has_branch_perm("payroll.view_employeepay", branch.id):
+        from apps.core.templatetags.tasems_tags import rupees
+
+        salary = f"Rs {rupees(pay.monthly_salary)}"
+    return _paper(request, "hr/paper_agreement.html",
+                  {"e": e, "agreement": agreement, "salary": salary, "guardian_cnic": e.guardian_cnic,
+                   "last_degree": e.qualification},
+                  f"Agreement - {e.full_name}")  # fmt: skip
+
+
+@login_required
+def clearance_pdf(request, employee_id):
+    """R51: the Staff Clearance Form with the items still with the staff member."""
+    from . import joining as J
+
+    branch = _branch(request, S.EDIT_PERM)
+    e = _employee(branch, employee_id)
+    resignation = e.resignations.exclude(status="withdrawn").first()
+    items = list(J.items_with(e))
+    return _paper(request, "hr/paper_clearance.html",
+                  {"e": e, "items": items, "blank_rows": range(max(0, 3 - len(items))), "resignation": resignation},
+                  f"Clearance - {e.full_name}")  # fmt: skip
 
 
 @login_required
@@ -298,10 +502,13 @@ def leaving(request, employee_id):
                 % {"n": e.full_name, "d": last_day.strftime("%d %b %Y")},
             )
             return redirect("hr:employee", employee_id=e.id)
+    resignation = None
+    if str(request.GET.get("resignation", "")).isdigit():  # R51: accepted resignation from the staff app
+        resignation = e.resignations.filter(pk=request.GET["resignation"]).first()
     return render(
         request,
         "hr/leaving.html",
-        {"employee": e, "reasons": LEAVING_REASONS, "today": today},
+        {"employee": e, "reasons": LEAVING_REASONS, "today": today, "resignation": resignation},
     )
 
 
@@ -328,8 +535,28 @@ def employee(request, employee_id):
             "app_only": bool(e.user_id) and not e.user.active_assignments().exists(),
             "can_correct": request.user.has_branch_perm(S.CORRECT_PERM, branch.id),
             "asked": e.profile_changes.filter(status="pending").first(),
+            **_joining_context(e),
         },
     )
+
+
+def _joining_context(e):
+    """R51/R52 on the staff page: agreement, documents, items, probation, resignation."""
+    from . import joining as J
+    from .models import ITEM_SUGGESTIONS
+
+    return {
+        "agreement": e.agreements.first(),
+        "docs": J.documents_of(e),
+        "items_out": list(J.items_with(e)),
+        "items_back": e.items.filter(returned_on__isnull=False)[:10],
+        "item_suggestions": ITEM_SUGGESTIONS,
+        "review_on": J.review_date(e) if e.joined_on else None,
+        "probation_due": J.is_due(e),
+        "resignation": e.resignations.filter(status__in=["pending", "accepted"]).first(),
+        "waiting_records": e.record_changes.filter(status="pending").count()
+        + e.documents.filter(status="pending").count(),
+    }
 
 
 @login_required

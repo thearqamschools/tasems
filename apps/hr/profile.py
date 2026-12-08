@@ -26,6 +26,8 @@ EDITABLE = [
     ("date_of_birth", _("Date of birth"), "date"),
     ("phone", _("Mobile"), "mobile"),
     ("alt_phone", _("Other phone"), "text"),
+    ("guardian_phone", _("Father's / spouse's phone"), "text"),
+    ("guardian_cnic", _("Father's / spouse's CNIC"), "cnic"),
     ("email", _("E-mail"), "email"),
     ("address", _("Present address"), "long"),
     ("permanent_address", _("Permanent address"), "long"),

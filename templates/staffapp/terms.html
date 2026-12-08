@@ -1,0 +1,15 @@
+{% extends "staffapp/base.html" %}{% load i18n tasems_tags %}
+{% block title %}{% trans "Terms and conditions" %}{% endblock %}
+{% block content %}
+{% url 'staffapp:about' as back %}{% trans "About me" as back_label %}{% include "staffapp/_back.html" with href=back label=back_label %}
+<h1 class="sa-h1">{% trans "Terms and conditions" %}</h1>
+<p class="muted small sa-lede">Appointment and Employment Agreement · Teaching staff</p>
+{% if agreement.accepted_at %}<div class="callout ok sa-accepted">{% icon "circle-check" %}<div><strong>{% trans "You accepted these terms." %}</strong><br>
+  <bdi dir="ltr">{% trans "Ref. No." %} <span class="num">{{ agreement.ref_no }}</span> · <span class="num">{{ agreement.accepted_at|date:"d M Y, h:i A" }}</span></bdi></div></div>{% endif %}
+<section class="card sa-card sa-terms" dir="ltr" lang="en">{% include "hr/_agreement_terms.html" %}</section>
+{% if not agreement.accepted_at %}<form method="post" class="card sa-card sa-accept" data-busy>{% csrf_token %}
+  <label class="sa-check"><input type="checkbox" name="accept" value="yes" required><span>{% trans "I have read, understood and accept all the terms and conditions above." %}</span></label>
+  <button class="button sa-wide" type="submit">{% icon "circle-check" %}{% trans "I accept" %}</button>
+  <p class="muted small">{% blocktrans with r=agreement.ref_no %}Saved with Ref. No. {{ r }} and today's date and time. You also sign the paper agreement in the office.{% endblocktrans %}</p>
+</form>{% endif %}
+{% endblock %}

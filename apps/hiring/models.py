@@ -306,8 +306,8 @@ class ApplicationStep(BranchOwnedModel):
         ordering = ["created_at", "id"]
 
 
-MARKS = [
-    # (field, heading, out of) — proposed by Claude 11 Nov 2026, accepted by the lead.
+LEGACY_MARKS = [
+    # The first sheet (R8-14, 11 Nov 2026), 50 marks; kept to show sheets saved before Round 51.
     ("subject_knowledge", _("Subject knowledge"), 10),
     ("teaching", _("Teaching method / demo lesson"), 10),
     ("communication", _("Communication (Urdu / English)"), 10),
@@ -316,9 +316,35 @@ MARKS = [
     ("impression", _("Overall impression"), 5),
 ]
 
+# Round 51 (8 Dec 2026): one Demo and Interview Evaluation in place of the Demo Evaluation Sheet (60) and the Demo
+# Report (40) — 10 criteria, each Excellent 5 … Poor 1, out of 50 (docs/HIRING_PROCESS.md).
+CRITERIA = [
+    ("c_knowledge", _("Knowledge of the topic and subject"), "demo"),
+    ("c_plan", _("Lesson plan and structure"), "demo"),
+    ("c_method", _("Teaching method"), "demo"),
+    ("c_board", _("Use of the white board and teaching aids"), "demo"),
+    ("c_engagement", _("Student engagement and questioning"), "demo"),
+    ("c_communication", _("Communication"), "demo"),
+    ("c_time", _("Time and summary"), "demo"),
+    ("c_manners", _("Appearance, confidence and manners"), "interview"),
+    ("c_values", _("Attitude, character and values"), "interview"),
+    ("c_answers", _("Interview answers, qualification and experience"), "interview"),
+]
+MARKS = [(f, label, 5) for f, label, _part in CRITERIA]
+SCALE = [(5, _("Excellent")), (4, _("Good")), (3, _("Average")), (2, _("Needs to improve")), (1, _("Poor"))]
+RECOMMEND_FROM, CONDITIONAL_FROM = 35, 28
+MUST_NOT_BE_POOR = ("c_knowledge", "c_values")
+
+
+def _score(**kwargs):
+    return models.PositiveSmallIntegerField(
+        null=True, blank=True, validators=[MinValueValidator(1), MaxValueValidator(5)], **kwargs
+    )
+
 
 class InterviewSheet(BranchOwnedModel):
-    """The interview mark sheet (R8-14): 50 marks, who interviewed, remarks and the decision."""
+    """The Demo and Interview Evaluation (R51; first sheet R8-14): 10 criteria × 5 = 50, the result by the rule, who
+    observed and interviewed, strengths, improvement, training, and the principal's decision."""
 
     class Decision(models.TextChoices):
         SELECT = "select", _("Select")
@@ -328,25 +354,66 @@ class InterviewSheet(BranchOwnedModel):
     application = models.OneToOneField(Application, on_delete=models.CASCADE, related_name="sheet")
     held_on = models.DateField(_("date"))
     interviewers = models.CharField(_("interviewed by"), max_length=200)
-    subject_knowledge = models.PositiveSmallIntegerField(_("Subject knowledge"), validators=[MaxValueValidator(10)])
-    teaching = models.PositiveSmallIntegerField(_("Teaching method / demo lesson"), validators=[MaxValueValidator(10)])
-    communication = models.PositiveSmallIntegerField(
-        _("Communication (Urdu / English)"), validators=[MaxValueValidator(10)]
-    )
-    character = models.PositiveSmallIntegerField(
-        _("Personality, manners, Islamic values"), validators=[MaxValueValidator(10)]
-    )
-    experience = models.PositiveSmallIntegerField(_("Experience and qualification"), validators=[MaxValueValidator(5)])
-    impression = models.PositiveSmallIntegerField(_("Overall impression"), validators=[MaxValueValidator(5)])
+    demo_observed_by = models.CharField(_("demo observed by"), max_length=200, blank=True)
+    demo_topic = models.CharField(_("demo topic"), max_length=150, blank=True)
+    demo_class = models.CharField(_("class / subject of the demo"), max_length=100, blank=True)
+    c_knowledge = _score(verbose_name=_("Knowledge of the topic and subject"))
+    c_plan = _score(verbose_name=_("Lesson plan and structure"))
+    c_method = _score(verbose_name=_("Teaching method"))
+    c_board = _score(verbose_name=_("Use of the white board and teaching aids"))
+    c_engagement = _score(verbose_name=_("Student engagement and questioning"))
+    c_communication = _score(verbose_name=_("Communication"))
+    c_time = _score(verbose_name=_("Time and summary"))
+    c_manners = _score(verbose_name=_("Appearance, confidence and manners"))
+    c_values = _score(verbose_name=_("Attitude, character and values"))
+    c_answers = _score(verbose_name=_("Interview answers, qualification and experience"))
+    strengths = models.TextField(_("strengths"), blank=True)
+    improvement = models.TextField(_("areas for improvement"), blank=True)
+    training = models.TextField(_("training needed"), blank=True, help_text=_("Needed for a Conditional result."))
+    # The first sheet's marks (R8-14), empty on sheets saved from Round 51 on.
+    subject_knowledge = models.PositiveSmallIntegerField(_("Subject knowledge"), null=True, blank=True)
+    teaching = models.PositiveSmallIntegerField(_("Teaching method / demo lesson"), null=True, blank=True)
+    communication = models.PositiveSmallIntegerField(_("Communication (Urdu / English)"), null=True, blank=True)
+    character = models.PositiveSmallIntegerField(_("Personality, manners, Islamic values"), null=True, blank=True)
+    experience = models.PositiveSmallIntegerField(_("Experience and qualification"), null=True, blank=True)
+    impression = models.PositiveSmallIntegerField(_("Overall impression"), null=True, blank=True)
     remarks = models.TextField(_("remarks"), blank=True)
     decision = models.CharField(_("decision"), max_length=8, choices=Decision.choices)
     by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
 
-    OUT_OF = sum(m for _f, _h, m in MARKS)
+    OUT_OF = 50
+
+    @property
+    def is_legacy(self):
+        return self.c_knowledge is None and self.subject_knowledge is not None
+
+    @property
+    def marks(self):
+        return LEGACY_MARKS if self.is_legacy else MARKS
 
     @property
     def total(self):
-        return sum(getattr(self, f) or 0 for f, _h, _m in MARKS)
+        return sum(getattr(self, f) or 0 for f, _h, _m in self.marks)
+
+    @property
+    def result(self):
+        """The rule (R51): 35–50 Recommended; 28–34 Conditional (training written, reviewed in probation); below 28
+        Not recommended — and also when criterion 1 or 9 is Poor. None for a first-version sheet."""
+        if self.is_legacy:
+            return None
+        if self.total < CONDITIONAL_FROM or any(getattr(self, f) == 1 for f in MUST_NOT_BE_POOR):
+            return "not_recommended"
+        return "recommended" if self.total >= RECOMMEND_FROM else "conditional"
+
+    RESULTS = {
+        "recommended": _("Recommended"),
+        "conditional": _("Conditional"),
+        "not_recommended": _("Not recommended"),
+    }
+
+    @property
+    def result_label(self):
+        return self.RESULTS.get(self.result, "")
 
 
 class CandidateCall(BranchOwnedModel):
@@ -371,3 +438,16 @@ class CandidateCall(BranchOwnedModel):
 
     class Meta:
         ordering = ["-created_at", "-id"]
+
+
+class OnlineApplication(BranchOwnedModel):
+    """The Teacher Application Form filled in online from the branch's link or QR code (R51, project lead 8 Dec 2026).
+    The candidate, CV, education and experience are saved as for any CV ("came by: Online"); the rest of the form's
+    answers (skills, references, the other questions, the essay in English and Urdu) are kept here."""
+
+    cv = models.OneToOneField(CandidateCV, on_delete=models.CASCADE, related_name="online")
+    answers = models.JSONField(default=dict)
+    declared_at = models.DateTimeField(_("declaration accepted at"))
+
+    class Meta:
+        ordering = ["-declared_at"]

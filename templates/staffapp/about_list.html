@@ -3,9 +3,16 @@
 {% block content %}
 {% url 'staffapp:about' as back %}{% trans "About me" as back_label %}{% include "staffapp/_back.html" with href=back label=back_label %}
 <h1 class="sa-h1">{{ title }}</h1>
+<p class="muted small sa-lede">{% trans "Changes are sent to the school office. Your record changes once the principal, admin or HR approves; approved entries are locked." %}</p>
+{% for r in refused %}<div class="callout attention">{% blocktrans with d=r.decided_at|date:"d M Y" %}Not approved ({{ d }}):{% endblocktrans %} {% firstof r.data.degree r.data.name r.data.organisation r.data.level %}{% if r.note %} — {{ r.note }}{% endif %}</div>{% endfor %}
 <section class="card sa-card">
-  {% if items %}{% include "staffapp/_about_rows.html" with link=True %}
-  <p class="muted small sa-hint">{% trans "Tap a line to change or remove it." %}</p>
+  {% if rows or adds %}<ul class="sa-rows sa-entries sa-tap">
+  {% for item, pending, refused_change in rows %}<li><a href="{% url 'staffapp:about_item' kind item.id %}">{% include "staffapp/_entry.html" with x=item %}
+    <span class="sa-state">{% if pending %}{% if pending.action == "remove" %}<span class="badge attention">{% trans "Removal waiting for approval" %}</span>{% else %}<span class="badge attention">{% trans "Change waiting for approval" %}</span>{% endif %}{% elif refused_change %}<span class="badge danger">{% trans "Change not approved" %}</span>{% else %}<span class="badge ok">{% icon "lock" %}{% trans "Approved" %}</span>{% endif %}{% if item.document %}<span class="badge muted">{% icon "paperclip" %}{% trans "Document" %}</span>{% else %}<span class="badge muted">{% trans "No document" %}</span>{% endif %}</span></a></li>{% endfor %}
+  {% for r in adds %}<li class="sa-new"><a href="{% url 'staffapp:about_request' kind r.id %}">{% include "staffapp/_entry.html" with x=r.data %}
+    <span class="sa-state"><span class="badge attention">{% trans "New — waiting for approval" %}</span>{% if r.document %}<span class="badge muted">{% icon "paperclip" %}{% trans "Document" %}</span>{% endif %}</span></a></li>{% endfor %}
+  </ul>
+  <p class="muted small sa-hint">{% trans "Tap a line to see it, upload its document or ask for a change." %}</p>
   {% else %}<p class="muted small sa-none">{% trans "Nothing added yet." %}</p>{% endif %}
 </section>
 <a class="button sa-wide" href="{% url 'staffapp:about_add' kind %}">+ {{ add }}</a>

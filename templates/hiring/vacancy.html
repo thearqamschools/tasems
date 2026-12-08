@@ -13,7 +13,7 @@
     <span class="muted">{{ a.candidate.mobile }}</span>
     {% if a.interview_at %}<span>{% trans "On" %} {{ a.interview_at|date:"d M, h:i A" }}</span>{% endif %}
     {% if a.demo_class %}<span>{% trans "Demo" %}: {{ a.demo_class }}</span>{% endif %}
-    {% if a.sheet_or_none %}<span><a href="{% url 'hiring:sheet' a.id %}">{% trans "Marks" %} {{ a.sheet_or_none.total }}/{{ a.sheet_or_none.OUT_OF }}</a> · {{ a.sheet_or_none.get_decision_display }}</span>{% elif can.sheet and a.is_open %}<a href="{% url 'hiring:sheet' a.id %}">{% trans "Interview mark sheet" %}</a>{% endif %}
+    {% if a.sheet_or_none %}<span><a href="{% url 'hiring:sheet' a.id %}">{% trans "Marks" %} {{ a.sheet_or_none.total }}/{{ a.sheet_or_none.OUT_OF }}</a>{% if a.sheet_or_none.result %} · {{ a.sheet_or_none.result_label }}{% endif %} · {{ a.sheet_or_none.get_decision_display }}</span>{% elif can.sheet and a.is_open %}<a href="{% url 'hiring:sheet' a.id %}">{% trans "Interview mark sheet" %}</a>{% endif %}
     {% if a.salary_offered %}<span>{% trans "Salary offered" %}: <span class="num">{{ a.salary_offered|rupees }}</span></span>{% endif %}
     {% if a.note %}<span class="muted">{{ a.note }}</span>{% endif %}
     {% if a.stage == "selected" and can.staff %}<a class="button sm" href="{% url 'hr:employee_new' %}?candidate={{ a.candidate_id }}">{% trans "Create staff record" %}</a>{% endif %}

@@ -1,0 +1,18 @@
+{% load i18n %}{% with a=o.answers %}<details class="online-answers" open><summary>{% trans "Online application form" %} · {{ o.declared_at|date:"d M Y, H:i" }}</summary>
+<dl class="online-dl">
+  {% if a.spouse_name %}<dt>{% trans "Spouse's name" %}</dt><dd>{{ a.spouse_name }}</dd>{% endif %}
+  {% if a.date_of_birth %}<dt>{% trans "Date of birth" %}</dt><dd>{{ a.date_of_birth }}</dd>{% endif %}
+  {% if a.phone2 %}<dt>{% trans "Phone 2" %}</dt><dd dir="ltr">{{ a.phone2 }}</dd>{% endif %}
+  {% if a.guardian_phone %}<dt>{% trans "Father's / spouse's phone" %}</dt><dd dir="ltr">{{ a.guardian_phone }}</dd>{% endif %}
+  {% if a.marital_status %}<dt>{% trans "Marital status" %}</dt><dd>{{ a.marital_status|capfirst }}{% if a.children %} · {{ a.children }}{% endif %}</dd>{% endif %}
+  {% if a.previous_salary or a.expected_salary %}<dt>{% trans "Salary (previous · expected)" %}</dt><dd>{{ a.previous_salary|default:"—" }} · {{ a.expected_salary|default:"—" }}</dd>{% endif %}
+  {% if a.experience_subjects %}<dt>{% trans "Subjects taught before" %}</dt><dd>{{ a.experience_subjects|join:" · " }}</dd>{% endif %}
+  {% if a.skills %}<dt>{% trans "Skills and certifications" %}</dt><dd>{{ a.skills|linebreaksbr }}</dd>{% endif %}
+  {% for r in a.references %}<dt>{% trans "Reference" %} {{ forloop.counter }}</dt><dd>{{ r.name }}{% if r.designation %}, {{ r.designation }}{% endif %}{% if r.institution %}, {{ r.institution }}{% endif %}{% if r.contact %} · <span dir="ltr">{{ r.contact }}</span>{% endif %}</dd>{% endfor %}
+  {% if a.travel %}<dt>{% trans "Travel to school" %}</dt><dd>{{ a.travel }}</dd>{% endif %}
+  {% if a.motivation %}<dt>{% trans "Why this institution" %}</dt><dd>{{ a.motivation|linebreaksbr }}</dd>{% endif %}
+  {% if a.social_media %}<dt>{% trans "Social media" %}</dt><dd>{{ a.social_media|linebreaksbr }}</dd>{% endif %}
+  {% if a.strengths %}<dt>{% trans "Strengths and areas for improvement" %}</dt><dd>{{ a.strengths|linebreaksbr }}</dd>{% endif %}
+  {% if a.essay_en %}<dt>{% trans "My Self" %}</dt><dd>{{ a.essay_en|linebreaksbr }}</dd>{% endif %}
+  {% if a.essay_ur %}<dt>میرا تعارف</dt><dd class="urdu" lang="ur" dir="rtl">{{ a.essay_ur|linebreaksbr }}</dd>{% endif %}
+</dl></details>{% endwith %}

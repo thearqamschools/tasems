@@ -1,19 +1,55 @@
 {% extends "base.html" %}{% load i18n %}
-{% block title %}{% trans "Interview mark sheet" %}{% endblock %}
+{% block title %}{% trans "Demo and interview evaluation" %}{% endblock %}
 {% block content %}
 <p><a href="{% url 'hiring:vacancy' app.vacancy_id %}">‹ {{ app.vacancy }}</a></p>
-<h1>{% trans "Interview mark sheet" %}</h1>
-<p class="lede">{{ app.candidate.full_name }} · {{ app.vacancy }}{% if current %} · <strong>{{ current.total }} / {{ out_of }}</strong>{% endif %}</p>
-<form method="post" class="card" data-busy>{% csrf_token %}{{ form.non_field_errors }}
-  <div class="form-grid">{% include "hiring/_field.html" with f=form.held_on %}{% include "hiring/_field.html" with f=form.interviewers %}</div>
-  <h2>{% blocktrans %}Marks (out of {{ out_of }}){% endblocktrans %}</h2>
+<h1>{% trans "Demo and interview evaluation" %}</h1>
+<p class="lede">{{ app.candidate.full_name }} · {{ app.vacancy }}{% if current %} · <strong>{{ current.total }} / {{ current.OUT_OF }}</strong>{% if current.result %} · <span class="ev-result ev-{{ current.result }}">{{ current.result_label }}</span>{% endif %}{% endif %}</p>
+{% if current.is_legacy %}
+<div class="card"><p class="small muted">{% trans "Saved on the first mark sheet (before Round 51)." %}</p>
+  <table class="table"><tbody>{% for label, value, out_of in legacy %}<tr><td>{{ label }}</td><td class="num">{{ value|default:"—" }} / {{ out_of }}</td></tr>{% endfor %}</tbody></table>
+  <p class="small">{% trans "Saving below replaces it with the new evaluation." %}</p></div>
+{% endif %}
+<form method="post" class="card ev-form" data-busy>{% csrf_token %}{{ form.non_field_errors }}
   <div class="form-grid">
-    {% include "hiring/_field.html" with f=form.subject_knowledge %}{% include "hiring/_field.html" with f=form.teaching %}
-    {% include "hiring/_field.html" with f=form.communication %}{% include "hiring/_field.html" with f=form.character %}
-    {% include "hiring/_field.html" with f=form.experience %}{% include "hiring/_field.html" with f=form.impression %}
+    {% include "hiring/_field.html" with f=form.held_on %}{% include "hiring/_field.html" with f=form.demo_topic %}
+    {% include "hiring/_field.html" with f=form.demo_class %}{% include "hiring/_field.html" with f=form.demo_observed_by %}
+    {% include "hiring/_field.html" with f=form.interviewers %}
   </div>
-  <div class="form-grid">{% include "hiring/_field.html" with f=form.remarks wide=True %}{% include "hiring/_field.html" with f=form.decision chips=True wide=True %}</div>
+  <h2>{% trans "Scores" %} <small class="muted">· {% trans "Excellent 5 · Good 4 · Average 3 · Needs to improve 2 · Poor 1" %}</small></h2>
+  {% for part, part_label in parts %}
+  <h3 class="ev-part">{{ part_label }}</h3>
+  <ol class="ev-list">
+    {% for f in score_fields %}{% if f.part == part %}<li class="ev-row">
+      <span class="ev-label"><span class="ev-num">{{ f.n }}.</span>{{ f.field.label }}</span>
+      <div class="ev-scale" role="radiogroup" aria-label="{{ f.field.label }}">{% for radio in f.field %}<label title="{{ radio.choice_label }}">{{ radio.tag }}<span>{{ radio.data.value }}</span></label>{% endfor %}</div>
+      {% for e in f.field.errors %}<div class="error small">{{ e }}</div>{% endfor %}
+    </li>{% endif %}{% endfor %}
+  </ol>
+  {% endfor %}
+  <p class="ev-total" data-ev-total>{% trans "Total" %}: <strong data-ev-sum>{% if current and not current.is_legacy %}{{ current.total }}{% else %}0{% endif %}</strong> / 50 <span class="ev-result" data-ev-result></span></p>
+  <p class="small muted">{% blocktrans %}Rule: 35–50 Recommended · 28–34 Conditional (write the training; it is reviewed in probation) · below 28 Not recommended — and also when criterion 1 or 9 is Poor.{% endblocktrans %}</p>
+  <div class="form-grid">
+    {% include "hiring/_field.html" with f=form.strengths %}{% include "hiring/_field.html" with f=form.improvement %}
+    {% include "hiring/_field.html" with f=form.training %}{% include "hiring/_field.html" with f=form.remarks %}
+    {% include "hiring/_field.html" with f=form.decision chips=True wide=True %}
+  </div>
   <p class="small muted">{% trans "Select moves the candidate to Selected; Not selected takes them off this vacancy (their CV stays in the CV bank)." %}</p>
-  {% if can_edit %}<button class="button" type="submit">{% trans "Save mark sheet" %}</button>{% endif %}
+  {% if can_edit %}<button class="button" type="submit">{% trans "Save evaluation" %}</button>{% endif %}
 </form>
+<script>
+(function () {
+  var form = document.querySelector(".ev-form"); if (!form) return;
+  var names = {{ score_names|safe }}, must = ["c_knowledge", "c_values"];
+  var labels = {recommended: "{{ results.recommended|escapejs }}", conditional: "{{ results.conditional|escapejs }}", not_recommended: "{{ results.not_recommended|escapejs }}"};
+  function update() {
+    var sum = 0, done = 0, poor = false;
+    names.forEach(function (n) { var c = form.querySelector('input[name="' + n + '"]:checked'); if (c) { sum += +c.value; done++; if (c.value === "1" && must.indexOf(n) >= 0) poor = true; } });
+    form.querySelector("[data-ev-sum]").textContent = sum;
+    var out = form.querySelector("[data-ev-result]"), r = "";
+    if (done === names.length) r = (sum < 28 || poor) ? "not_recommended" : (sum >= 35 ? "recommended" : "conditional");
+    out.className = "ev-result" + (r ? " ev-" + r : ""); out.textContent = r ? labels[r] : "";
+  }
+  form.addEventListener("change", update); update();
+})();
+</script>
 {% endblock %}

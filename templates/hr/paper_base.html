@@ -1,0 +1,45 @@
+<!doctype html>{% load i18n %}{# R51: printed staff documents in the school's document design (docs/DOCUMENT_STANDARDS.md): logo + THE ARQAM SCHOOLS in Helvetica Inserat, brand blue-purple, ink-light (prints well in black and white). #}
+<html lang="en"><head><meta charset="utf-8"><title>{% block title %}{% endblock %}</title>
+<style>
+@font-face { font-family: "Inserat"; src: url("{{ font_base }}HelveticaInseratLTStd-Roman.ttf"); }
+@font-face { font-family: "Poppins"; src: url("{{ font_base }}Poppins-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Poppins"; src: url("{{ font_base }}Poppins-Medium.ttf"); font-weight: 500; }
+@font-face { font-family: "Poppins"; src: url("{{ font_base }}Poppins-SemiBold.ttf"); font-weight: 600; }
+@font-face { font-family: "Poppins"; src: url("{{ font_base }}Poppins-Bold.ttf"); font-weight: 700; }
+@page { size: A4; margin: 10mm 14mm 13mm;
+  @bottom-left { content: "The Arqam Schools · {% block footer %}{% endblock %}"; font: 7.3pt "Poppins"; color: #6b7385; }
+  @bottom-right { content: "Page " counter(page) " of " counter(pages){% block footer_extra %}{% endblock %}; font: 7.3pt "Poppins"; color: #6b7385; } }
+:root { --brand: #3e4095; --ink: #1d2233; --soft: #5a6276; --line: #cfd3df; --accent: #ed3237; }
+* { box-sizing: border-box; }
+body { font: 8.4pt/1.34 "Poppins", sans-serif; color: var(--ink); margin: 0; }
+p { margin: 0 0 1.6mm; }
+.head { display: flex; align-items: center; gap: 2.8mm; padding-bottom: 2.6mm; border-bottom: 1.6px solid var(--brand); }
+.head img { width: 19mm; height: 19mm; }
+.head .name { font: 26pt/1 "Inserat", "Poppins", sans-serif; color: var(--brand); white-space: nowrap; text-transform: uppercase; }
+.head .contact { margin-left: auto; text-align: right; font-size: 7.4pt; line-height: 1.45; color: var(--soft); }
+h1 { font: 700 14.5pt/1.2 "Poppins"; color: var(--brand); text-align: center; margin: 2.4mm 0 .3mm; letter-spacing: .02em; }
+.sub { text-align: center; font: 500 8.3pt "Poppins"; color: var(--soft); text-transform: uppercase; letter-spacing: .14em; }
+.sub2 { text-align: center; font: 600 10pt "Poppins"; color: var(--accent); margin: .4mm 0 2.6mm; }
+.meta { display: flex; justify-content: space-between; margin: 2.4mm 0 1mm; font-size: 9pt; }
+.meta b { color: var(--brand); }
+.meta .v { border-bottom: 1px solid #8b90a3; padding: 0 2mm; min-width: 38mm; display: inline-block; }
+h2 { font: 600 9.6pt/1.3 "Poppins"; color: var(--brand); border-bottom: 1.3px solid var(--brand); padding: 0 0 .6mm; margin: 2.4mm 0 1mm; display: flex; gap: 2.4mm; align-items: center; break-after: avoid; }
+h2 .l { color: var(--accent); border: 1.2px solid var(--accent); border-radius: 50%; width: 5mm; height: 5mm; display: inline-flex; align-items: center; justify-content: center; font-size: 8pt; }
+h2 small { font: 400 7.6pt "Poppins"; color: var(--soft); margin-left: auto; }
+table.f { width: 100%; border-collapse: collapse; }
+table.f td { border: 1px solid var(--line); padding: .8mm 2.2mm 1mm; vertical-align: top; }
+table.f td .k { font: 600 7.1pt "Poppins"; color: var(--soft); text-transform: uppercase; letter-spacing: .05em; display: block; }
+table.f td .val { font-size: 8.8pt; min-height: 3.6mm; display: block; }
+table.g { width: 100%; border-collapse: collapse; }
+table.g th { color: var(--brand); font: 600 7.5pt "Poppins"; text-align: left; padding: 1.1mm 2mm; border: 1px solid var(--line); border-bottom: 1.4px solid var(--brand); }
+table.g td { border: 1px solid var(--line); padding: .7mm 2mm; height: 7mm; font-size: 8.2pt; vertical-align: middle; }
+.tick { display: inline-block; width: 3.4mm; height: 3.4mm; border: 1.1px solid #4a4f63; border-radius: .6mm; vertical-align: -.5mm; margin-right: 1mm; }
+.sign { border-top: 1px solid #4a4f63; padding-top: .8mm; font: 600 8.3pt "Poppins"; }
+.sign span { display: block; font: 400 7.4pt "Poppins"; color: var(--soft); }
+.small { font-size: 7.8pt; color: var(--soft); }
+{% block css %}{% endblock %}
+</style></head><body>
+<div class="head"><img src="{{ logo }}" alt=""><div class="name">The Arqam Schools</div>
+<div class="contact">Sanora Colony, Samanabad, Faisalabad<br>041-2660265 · 041-2406479<br>WhatsApp 0339-2406479<br>www.thearqam.com</div></div>
+{% block body %}{% endblock %}
+</body></html>

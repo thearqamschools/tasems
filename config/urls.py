@@ -6,6 +6,7 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.views import admin_login_redirect
 from apps.core import views as core_views
+from apps.hiring import views as hiring_views
 
 admin.site.site_header = _("TASEMS setup")
 admin.site.site_title = _("TASEMS setup")
@@ -36,6 +37,7 @@ urlpatterns = [
     path("attention/", include("apps.insights.urls")),
     path("staff/", include("apps.hr.urls")),
     path("hiring/", include("apps.hiring.urls")),
+    path("apply/<str:token>/", hiring_views.apply_online, name="apply_online"),  # R51: public application form
     path("parents/", include("apps.parents.urls")),
     path("admissions/", include("apps.admissions.urls")),
     path("staff-app/", include("apps.staffapp.urls")),

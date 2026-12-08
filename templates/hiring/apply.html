@@ -1,0 +1,64 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Teacher Application Form" %} · {% trans "The Arqam Schools" %}{% endblock %}
+{% block body %}
+<main class="apply">
+{% include "hiring/_apply_head.html" %}
+<h1>{% trans "Teacher Application Form" %}</h1>
+<p class="lede">{% trans "Please fill in every part carefully. Fields marked * are needed. It takes about 15 minutes." %}</p>
+{% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+{% if form.errors %}<p class="error" role="alert">{% trans "Please check the parts marked in red." %}</p>{% endif %}
+<form method="post" novalidate data-busy>{% csrf_token %}{{ form.started }}
+  <div class="apply-hp" aria-hidden="true"><label for="{{ form.website.id_for_label }}">Website</label>{{ form.website }}</div>
+  <section class="card"><div class="form-grid">{% include "hiring/_field.html" with f=form.post %}{% include "hiring/_field.html" with f=form.campus %}</div></section>
+
+  <section class="card"><h2><span class="apply-n">1</span>{% trans "Personal information" %}</h2>
+  <div class="form-grid">
+    {% include "hiring/_field.html" with f=form.full_name %}{% include "hiring/_field.html" with f=form.father_name %}
+    {% include "hiring/_field.html" with f=form.spouse_name %}{% include "hiring/_field.html" with f=form.cnic %}
+    {% include "hiring/_field.html" with f=form.date_of_birth %}{% include "hiring/_field.html" with f=form.gender chips=True %}
+    {% include "hiring/_field.html" with f=form.mobile %}{% include "hiring/_field.html" with f=form.phone2 %}
+    {% include "hiring/_field.html" with f=form.guardian_phone %}{% include "hiring/_field.html" with f=form.email %}
+    {% include "hiring/_field.html" with f=form.marital_status chips=True %}{% include "hiring/_field.html" with f=form.children %}
+    {% include "hiring/_field.html" with f=form.address wide=True %}
+  </div></section>
+
+  <section class="card"><h2><span class="apply-n">2</span>{% trans "Academic qualifications" %}</h2>
+  {% for label, fields in form.degree_rows %}<fieldset class="apply-row"><legend>{{ label }}</legend>
+    <div class="apply-cols">{% for f in fields %}{% include "hiring/_field.html" with f=f %}{% endfor %}</div></fieldset>{% endfor %}
+  </section>
+
+  <section class="card"><h2><span class="apply-n">3</span>{% trans "Skills and certifications" %}</h2>
+  {% include "hiring/_field.html" with f=form.skills %}</section>
+
+  <section class="card"><h2><span class="apply-n">4</span>{% trans "Professional experience" %}</h2>
+  {% for fields in form.experience_rows %}<fieldset class="apply-row"><legend>{% blocktrans with n=forloop.counter %}Job {{ n }}{% endblocktrans %}</legend>
+    <div class="apply-cols">{% for f in fields %}{% include "hiring/_field.html" with f=f %}{% endfor %}</div></fieldset>{% endfor %}
+  </section>
+
+  <section class="card"><h2><span class="apply-n">5</span>{% trans "Teaching preference" %}</h2>
+  {% include "hiring/_field.html" with f=form.subjects chips=True %}{% include "hiring/_field.html" with f=form.levels chips=True %}</section>
+
+  <section class="card"><h2><span class="apply-n">6</span>{% trans "Salary" %}</h2>
+  <div class="form-grid">{% include "hiring/_field.html" with f=form.previous_salary %}{% include "hiring/_field.html" with f=form.expected_salary %}</div></section>
+
+  <section class="card"><h2><span class="apply-n">7</span>{% trans "References" %} <small class="muted">· {% trans "two references" %}</small></h2>
+  {% for fields in form.reference_rows %}<fieldset class="apply-row"><legend>{% blocktrans with n=forloop.counter %}Reference {{ n }}{% endblocktrans %}</legend>
+    <div class="apply-cols">{% for f in fields %}{% include "hiring/_field.html" with f=f %}{% endfor %}</div></fieldset>{% endfor %}
+  </section>
+
+  <section class="card"><h2><span class="apply-n">8</span>{% trans "Other questions" %}</h2>
+  {% include "hiring/_field.html" with f=form.travel %}{% include "hiring/_field.html" with f=form.motivation %}
+  {% include "hiring/_field.html" with f=form.social_media %}{% include "hiring/_field.html" with f=form.strengths %}</section>
+
+  <section class="card"><h2><span class="apply-n">9</span>{% trans "A brief essay about yourself" %} <small class="muted">· {% trans "in both English and Urdu" %}</small></h2>
+  {% include "hiring/_field.html" with f=form.essay_en %}{% include "hiring/_field.html" with f=form.essay_ur %}</section>
+
+  <section class="card apply-decl"><h2>{% trans "Declaration" %}</h2>
+  <label class="apply-check">{{ form.declaration }} <span>{{ form.declaration.label }}</span></label>
+  {% for e in form.declaration.errors %}<div class="error small">{{ e }}</div>{% endfor %}
+  <button class="button" type="submit">{% trans "Send the application" %}</button>
+  <p class="small muted">{% trans "Your details are used only by The Arqam Schools for hiring." %}</p></section>
+</form>
+<footer class="apply-foot small muted">{% trans "The Arqam Schools" %} · Sanora Colony, Samanabad, Faisalabad · 041-2660265 · 041-2406479 · WhatsApp 0339-2406479 · www.thearqam.com</footer>
+</main>
+{% endblock %}

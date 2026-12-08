@@ -1,5 +1,44 @@
 # Changelog
 
+## 0.72.0 — 2026-12-08 — Rounds 51 and 52: hiring and joining; staff app records by request (installer v48)
+**Staff app (Round 52)**
+- **Education, Certificates and Experience change only by request.** Add, change or remove is sent to the office; the
+  record changes only when the **principal, admin or HR** approves. Approved entries show **Approved (locked)**; changing one
+  sends a new request, and the entry stays as approved until the office decides. Entries saved before this update
+  count as approved.
+- **A document with every entry** (degree, certificate, experience letter) — photo or PDF, up to 8 MB.
+- **My documents:** CNIC front and back, father's / spouse's CNIC front and back. The office marks each **Verified**
+  or **Upload again** (with the reason the staff member sees). All documents are private (the staff member and their
+  branch's principal, admin, HR).
+
+**Staff app (Round 51)**
+- **Terms and conditions**: the 24 terms of the Appointment and Employment Agreement; the tick **"I accept"** saves
+  an automatic **Ref. No. (AGR-2026-00001)** with the date and time.
+- **Items with me**: items the school gave; the teacher taps **I received it**.
+- **Resignation** from the app (last working day, reason; one month's notice shown). Withdraw possible.
+- "Confirmed on …" shown once the service is confirmed.
+
+**Office (TASEMS)**
+- Staff page → new **Joining** card: agreement status and **Print agreement** (PDF, 2 pages, name, details, Ref. No.
+  and date filled in; salary only for those who may see pay); documents status; **probation** — Confirm service /
+  Extend 3 months; **items issued** with Give item / Returned. **Clearance form** PDF lists the items still with the
+  person.
+- **Staff detail changes** page now also holds: resignations (Accept → the leaving form opens filled in), documents
+  to check (with preview), education / certificate / experience requests (old and new values, document).
+- Home "waiting" list and the menu count include these; **probation review due** reminder (3 months after joining;
+  staff whose review date passed more than 6 months ago are not listed).
+- Staff record: **Father's / spouse's phone** and **Father's / spouse's CNIC** (also on the agreement).
+- **Demo and interview evaluation** (replaces the mark sheet): 10 criteria × 5 = 50, live total; rule 35–50
+  Recommended, 28–34 Conditional (training must be written), below 28 or criterion 1 / 9 Poor → Not recommended.
+  Old sheets still show their marks.
+- **Online application form** (Hiring → Online form): a link and **QR code** per branch (copy, WhatsApp, download
+  QR). Candidates fill the same questions as the paper form; each comes into the CV bank as "came by: Online" with
+  education, experience and all answers (references, essay in English and Urdu …) on the candidate page. Same mobile
+  or CNIC → the existing person gets a new CV. Protected by a hidden field, a minimum fill time and 30 forms per
+  branch per hour.
+- A hired candidate's **experience** (and level of each degree) now comes onto the staff record too; date of birth,
+  spouse and phones from the online form fill the new staff form.
+
 ## 0.71.0 — 2026-12-05 — Round 43: approved winter bell times in TASEMS (installer v47)
 - **Load school bell times** now gives the times the lead approved (same as the hand-fill timetable forms):
   - **Classes 3–5, Monday–Thursday:** P4 10:45–11:15, **Break 11:15–11:30**, P5 from 11:30.

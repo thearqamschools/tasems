@@ -79,6 +79,8 @@ certificates (if any); joining letter (original); CV; degrees (Matric, Intermedi
 4. Appointment and Employment Agreement (3 pages, made earlier).
 5. Staff Clearance Form (1 page; items still with the employee filled in by TASEMS).
 
-Next (after approval of the forms, each as a numbered round): online application form; evaluation sheet in TASEMS
-(10 criteria); staff record from the candidate; terms tick and document uploads in the staff app with verification;
-items issued and "Items with me"; probation reminder; resignation in the app and the clearance print.
+Built in TASEMS v48 (Rounds 51 and 52): online application form; evaluation sheet in TASEMS (10 criteria); staff
+record from the candidate (with experience); terms tick and document uploads in the staff app with verification;
+items issued and "Items with me"; probation reminder; resignation in the app and the clearance print. Step 5's
+automatic Emp. code (R50) is not built. Round 53 (noted): the evaluation as page 4 of the application form, and the
+Item Issuance Form printed from TASEMS.

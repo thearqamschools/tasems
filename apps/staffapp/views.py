@@ -282,6 +282,13 @@ def about(request):
         (_("Monthly salary"), _salary_of(e)),
     ]  # fmt: skip  R44: Biometric ID and salary
     asked = e.profile_changes.order_by("-created_at").first()
+    from django.db.models import Count
+
+    from apps.hr import joining as J
+
+    waiting = dict(
+        e.record_changes.filter(status="pending").values_list("kind").annotate(n=Count("id")).values_list("kind", "n")
+    )
     return render(
         request,
         "staffapp/about.html",
@@ -297,6 +304,14 @@ def about(request):
             "qualifications": e.qualifications.all(),
             "certificates": e.certificates.all(),
             "experiences": e.experiences.all(),
+            # R51/R52
+            "waiting": waiting,
+            "docs": J.documents_of(e),
+            "agreement": e.agreements.filter(accepted_at__isnull=False).first(),
+            "items_count": J.items_with(e).count(),
+            "items_unconfirmed": J.items_with(e).filter(received_at__isnull=True).count(),
+            "resignation": e.resignations.filter(status="pending").first(),
+            "confirmed_on": e.confirmed_on,
         },  # fmt: skip
     )
 
@@ -338,77 +353,251 @@ def about_withdraw(request):
     return redirect("staffapp:about")
 
 
-# R42 (project lead, 4 Dec 2026): staff add and correct their own education, courses and experience here; saved
-# straight away (audited), unlike personal details, which the office approves.
-def _about_kinds():
-    from apps.hr.forms import CertificateForm, ExperienceForm, QualificationForm
-    from apps.hr.models import Certificate, Experience, Qualification
+# R42/R46: one page per part (education, courses, experience). R52 (project lead, 8 Dec 2026): the staff member does
+# not save these directly any more — they send a request with the document; the principal, admin or HR approves, and
+# the approved entry is locked until a new request changes it.
+TITLES = {
+    "education": (_("Add education"), _("Change education"), _("My education")),
+    "course": (_("Add a certificate or course"), _("Change certificate or course"), _("My certificates and courses")),
+    "experience": (_("Add experience"), _("Change experience"), _("My experience")),
+}  # fmt: skip
 
-    return {
-        "education": (Qualification, QualificationForm, _("Add education"), _("Change education"), _("My education")),
-        "course": (Certificate, CertificateForm, _("Add a certificate or course"), _("Change certificate or course"),
-                   _("My certificates and courses")),
-        "experience": (Experience, ExperienceForm, _("Add experience"), _("Change experience"), _("My experience")),
-    }  # fmt: skip
+
+def _spec(kind):
+    from apps.hr import joining as J
+
+    spec = J.kinds().get(kind)
+    if spec is None:
+        raise Http404
+    return spec
+
+
+def _model_form(form_class, data, instance=None, initial=None):
+    form = form_class(data, instance=instance, initial=initial)
+    if "notes" in form.fields:
+        form.fields["notes"].widget = forms.Textarea(attrs={"rows": 3, "maxlength": 300})
+    if "level" in form.fields:
+        form.fields["level"].choices = [("", _("— level —")), *form._meta.model.Level.choices]
+    return form
 
 
 @staff_only
 def about_list(request, kind):
-    """R46: one page per part (education, courses, experience): tap an entry to change it, or add one."""
-    spec = _about_kinds().get(kind)
-    if spec is None:
-        raise Http404
-    items = spec[0].objects.filter(employee=request.employee)
+    from apps.hr import joining as J
+
+    model = _spec(kind)[0]
+    rows, adds, refused = J.entry_states(request.employee, kind, model.objects.filter(employee=request.employee))
+    levels = dict(model.Level.choices) if hasattr(model, "Level") else {}
+    for r in [*adds, *refused]:
+        r.data["level_label"] = str(levels.get(r.data.get("level"), ""))
     return render(
         request,
         "staffapp/about_list.html",
-        {"tab": "about", "e": request.employee, "kind": kind, "items": items, "title": spec[4], "add": spec[2]},
-    )
+        {"tab": "about", "e": request.employee, "kind": kind, "rows": rows, "adds": adds, "refused": refused,
+         "title": TITLES[kind][2], "add": TITLES[kind][0]},
+    )  # fmt: skip
 
 
 @staff_only
-def about_item(request, kind, item_id=None):
-    spec = _about_kinds().get(kind)
-    if spec is None:
-        raise Http404
-    model, form_class, add_title, change_title, list_title = spec
+def about_item(request, kind, item_id=None, request_id=None):
+    """Add (no item), change an entry, or correct a request still waiting (request_id). Saving sends a request."""
+    from apps.hr import joining as J
+    from apps.hr.models import RecordChange
+
+    model, form_class, doc_label = _spec(kind)
     e = request.employee
-    item = None
+    item = waiting = None
     if item_id is not None:
         item = model.objects.filter(employee=e, pk=item_id).first()
         if item is None:
             raise Http404
-    form = form_class(request.POST or None, instance=item)
-    if "notes" in form.fields:
-        form.fields["notes"].widget = forms.Textarea(attrs={"rows": 3, "maxlength": 300})
-    if "level" in form.fields:
-        form.fields["level"].choices = [("", _("— level —")), *model.Level.choices]
+        waiting = J.pending_for(e, kind, item.pk)
+    elif request_id is not None:
+        waiting = RecordChange.objects.filter(
+            employee=e, kind=kind, pk=request_id, action=RecordChange.Action.ADD, status=RecordChange.Status.PENDING
+        ).first()
+        if waiting is None:
+            raise Http404
+    shown = None if waiting and waiting.action == RecordChange.Action.REMOVE else waiting
+    initial = dict(shown.data) if shown else None
+    form = _model_form(form_class, request.POST or None, instance=item, initial=initial)
+    error = ""
     if request.method == "POST" and form.is_valid():
-        saved = form.save(commit=False)
-        saved.employee, saved.branch_id = e, e.branch_id
-        saved.save()
-        messages.success(request, _("Saved."))
-        return redirect("staffapp:about_list", kind=kind)
+        req, error = J.ask_record(e, kind, item, form, request.FILES.get("document"), request.user,
+                                  replacing=waiting)  # fmt: skip
+        if req is not None:
+            messages.success(request, _("Sent to the school office. It changes on your record once they approve."))
+            return redirect("staffapp:about_list", kind=kind)
+    if item is None and waiting is None:
+        title = TITLES[kind][0]
+    else:
+        title = TITLES[kind][1]
     return render(
         request,
         "staffapp/about_item.html",
-        {"tab": "about", "e": e, "form": form, "kind": kind, "item": item,
-         "title": change_title if item else add_title, "list_title": list_title},
+        {"tab": "about", "e": e, "form": form, "kind": kind, "item": item, "waiting": waiting, "error": error,
+         "doc_label": doc_label, "title": title, "list_title": TITLES[kind][2],
+         "has_document": bool((shown and shown.document) or (item and item.document))},
     )  # fmt: skip
 
 
 @staff_only
 @require_POST
 def about_item_remove(request, kind, item_id):
-    spec = _about_kinds().get(kind)
-    if spec is None:
-        raise Http404
-    item = spec[0].objects.filter(employee=request.employee, pk=item_id).first()
+    """R52: asks the office to remove the entry (it stays until they approve)."""
+    from apps.hr import joining as J
+
+    model = _spec(kind)[0]
+    item = model.objects.filter(employee=request.employee, pk=item_id).first()
     if item is None:
         raise Http404
-    item.delete()
-    messages.success(request, _("Removed."))
+    J.ask_remove(request.employee, kind, item, request.user)
+    messages.success(request, _("Sent to the school office. It is removed once they approve."))
     return redirect("staffapp:about_list", kind=kind)
+
+
+@staff_only
+@require_POST
+def about_request_withdraw(request, request_id):
+    from apps.hr.models import RecordChange
+
+    req = RecordChange.objects.filter(
+        employee=request.employee, pk=request_id, status=RecordChange.Status.PENDING
+    ).first()
+    if req is None:
+        raise Http404
+    req.status = RecordChange.Status.WITHDRAWN
+    req.save(update_fields=["status", "updated_at"])
+    messages.success(request, _("Your request is withdrawn."))
+    return redirect("staffapp:about_list", kind=req.kind)
+
+
+@staff_only
+def entry_document(request, kind, item_id=None, request_id=None):
+    """The staff member's own document (of an entry or of a request still waiting)."""
+    from django.http import FileResponse
+
+    from apps.hr.models import RecordChange
+
+    model = _spec(kind)[0]
+    if request_id is not None:
+        owner = RecordChange.objects.filter(employee=request.employee, kind=kind, pk=request_id).first()
+    else:
+        owner = model.objects.filter(employee=request.employee, pk=item_id).first()
+    if owner is None or not owner.document:
+        raise Http404
+    return FileResponse(owner.document.open("rb"), filename=owner.document.name.rsplit("/", 1)[-1])
+
+
+# R51: joining documents (CNIC front and back, father's / spouse's CNIC) — uploaded here, checked in the office.
+@staff_only
+def documents(request):
+    from apps.hr import joining as J
+
+    e = request.employee
+    if request.method == "POST":
+        kind = request.POST.get("kind", "")
+        upload = request.FILES.get("file")
+        if not upload:
+            messages.error(request, _("Choose a photo or PDF first."))
+        else:
+            try:
+                J.upload_document(e, kind, upload, request.user)
+                messages.success(request, _("Uploaded. The school office will check it."))
+            except ValueError as exc:
+                messages.error(request, str(exc))
+        return redirect("staffapp:documents")
+    return render(request, "staffapp/documents.html", {"tab": "about", "e": e, "docs": J.documents_of(e)})
+
+
+@staff_only
+def document_file(request, doc_id):
+    from django.http import FileResponse
+
+    doc = request.employee.documents.filter(pk=doc_id).first()
+    if doc is None:
+        raise Http404
+    return FileResponse(doc.file.open("rb"), filename=doc.file.name.rsplit("/", 1)[-1])
+
+
+# R51: the terms of the Appointment and Employment Agreement, accepted with a tick (reference number, date and time).
+@staff_only
+def terms(request):
+    from apps.hr import joining as J
+
+    e = request.employee
+    agreement = J.agreement_for(e)
+    if request.method == "POST":
+        if request.POST.get("accept") != "yes":
+            messages.error(request, _("Tick the box to accept the terms."))
+        else:
+            agreement = J.accept_terms(e, request.user)
+            messages.success(
+                request, _("Thank you. Your acceptance is saved with Ref. No. %(r)s.") % {"r": agreement.ref_no}
+            )
+            return redirect("staffapp:terms")
+    return render(request, "staffapp/terms.html", {"tab": "about", "e": e, "agreement": agreement})
+
+
+# R51: items given to me (in place of the paper Item Issuance Form); I confirm I received them.
+@staff_only
+def items(request):
+    from apps.hr.models import ItemIssue
+
+    e = request.employee
+    if request.method == "POST":
+        item = ItemIssue.objects.filter(employee=e, pk=request.POST.get("id"), received_at__isnull=True).first()
+        if item is not None:
+            item.received_at = timezone.now()
+            item.save(update_fields=["received_at", "updated_at"])
+            messages.success(request, _("Thank you — receipt confirmed."))
+        return redirect("staffapp:items")
+    mine = e.items.all()
+    return render(
+        request,
+        "staffapp/items.html",
+        {"tab": "about", "e": e, "with_me": [i for i in mine if not i.returned_on],
+         "returned": [i for i in mine if i.returned_on][:20]},
+    )  # fmt: skip
+
+
+# R51: resignation from the app — one month's notice (agreement, term 20).
+@staff_only
+def resign(request):
+    from apps.hr import joining as J
+    from apps.hr.models import Resignation
+
+    e = request.employee
+    today = timezone.localdate()
+    current = e.resignations.filter(status=Resignation.Status.PENDING).first()
+    error = ""
+    if request.method == "POST":
+        if request.POST.get("action") == "withdraw" and current is not None:
+            current.status = Resignation.Status.WITHDRAWN
+            current.save(update_fields=["status", "updated_at"])
+            messages.success(request, _("Your resignation is withdrawn."))
+            return redirect("staffapp:about")
+        try:
+            last_day = dt.date.fromisoformat(request.POST.get("last_day", ""))
+        except ValueError:
+            last_day = None
+        reason = request.POST.get("reason", "").strip()
+        if last_day is None or last_day < today:
+            error = _("Choose your last working day (today or later).")
+        elif not reason:
+            error = _("Write the reason.")
+        else:
+            J.resign(e, last_day, reason, request.user)
+            messages.success(request, _("Your resignation is sent to the school office."))
+            return redirect("staffapp:about")
+    return render(
+        request,
+        "staffapp/resign.html",
+        {"tab": "about", "e": e, "current": current, "error": error, "today": today,
+         "notice_day": J.add_months(today, 1),
+         "last_day": request.POST.get("last_day") or J.add_months(today, 1).isoformat(),
+         "reason": request.POST.get("reason", "")},
+    )  # fmt: skip
 
 
 @staff_only

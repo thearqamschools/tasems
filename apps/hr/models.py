@@ -63,6 +63,11 @@ def cv_path(employee, filename):
     return f"private/staff-cv/{employee.branch_id}/{secrets.token_hex(16)}{extension}"
 
 
+def doc_path(instance, filename):
+    """Staff documents (R51/R52): CNIC images, degree and experience letters — private folder, random name."""
+    return f"private/staff-docs/{instance.branch_id}/{secrets.token_hex(16)}{Path(filename).suffix.lower()}"
+
+
 @audited
 class Employee(BranchOwnedModel):
     class StaffType(models.TextChoices):
@@ -100,6 +105,9 @@ class Employee(BranchOwnedModel):
     date_of_birth = models.DateField(null=True, blank=True)
     phone = models.CharField(_("mobile"), max_length=11, blank=True)
     alt_phone = models.CharField(_("other phone"), max_length=20, blank=True)
+    # R51 (lead's order of personal details, 8 Dec 2026): father's / spouse's phone and CNIC
+    guardian_phone = models.CharField(_("father's / spouse's phone"), max_length=20, blank=True)
+    guardian_cnic = models.CharField(_("father's / spouse's CNIC"), max_length=13, blank=True)
     email = models.EmailField(blank=True)
     address = models.TextField(_("present address"), blank=True)
     permanent_address = models.TextField(blank=True)
@@ -130,6 +138,11 @@ class Employee(BranchOwnedModel):
     security_from = models.DateField(_("security from month"), null=True, blank=True)
     cv = models.FileField(_("CV"), upload_to=cv_path, blank=True, help_text=_("JPG, PNG or PDF, up to 5 MB."))
     photo = models.FileField(_("photo"), upload_to=photo_path, blank=True)  # R31: from the staff app, approved
+    # R51: probation (3 to 6 months, agreement term 2). TASEMS reminds the office; the principal confirms or extends.
+    confirmed_on = models.DateField(_("service confirmed on"), null=True, blank=True)
+    probation_review_on = models.DateField(
+        _("probation review on"), null=True, blank=True, help_text=_("Empty: 3 months after joining.")
+    )
 
     class Meta:
         ordering = ["full_name"]
@@ -407,7 +420,7 @@ class StaffDay(BranchOwnedModel):
 
 
 # Qualifications, certificates and experience of a staff member (project lead, 31 Oct 2026).
-@audited  # R42: staff can change these themselves in the staff app
+@audited  # R42; R52: staff ask for changes in the staff app, the office approves
 class Qualification(BranchOwnedModel):
     class Level(models.TextChoices):
         MATRIC = "matric", _("Matric")
@@ -430,12 +443,13 @@ class Qualification(BranchOwnedModel):
     marks = models.CharField(_("marks % / CGPA"), max_length=20, blank=True)
     grade = models.CharField(_("grade / division"), max_length=20, blank=True)
     notes = models.CharField(_("notes"), max_length=300, blank=True)  # R44
+    document = models.FileField(_("document"), upload_to=doc_path, blank=True)  # R52: photo or scan
 
     class Meta:
         ordering = ["employee", "year", "id"]
 
 
-@audited  # R42: staff can change these themselves in the staff app
+@audited  # R42; R52: staff ask for changes in the staff app, the office approves
 class Certificate(BranchOwnedModel):
     employee = models.ForeignKey(Employee, on_delete=models.CASCADE, related_name="certificates")
     name = models.CharField(_("certificate / course"), max_length=150)
@@ -443,12 +457,13 @@ class Certificate(BranchOwnedModel):
     year = models.PositiveSmallIntegerField(_("year"), null=True, blank=True)
     duration = models.CharField(_("duration"), max_length=40, blank=True, help_text=_("e.g. 3 months"))
     notes = models.CharField(_("notes"), max_length=300, blank=True)  # R44
+    document = models.FileField(_("document"), upload_to=doc_path, blank=True)  # R52: photo or scan
 
     class Meta:
         ordering = ["employee", "year", "id"]
 
 
-@audited  # R42: staff can change these themselves in the staff app
+@audited  # R42; R52: staff ask for changes in the staff app, the office approves
 class Experience(BranchOwnedModel):
     employee = models.ForeignKey(Employee, on_delete=models.CASCADE, related_name="experiences")
     organisation = models.CharField(_("organisation / school"), max_length=150)
@@ -458,6 +473,7 @@ class Experience(BranchOwnedModel):
     reason_left = models.CharField(_("reason for leaving"), max_length=200, blank=True)
     taught = models.CharField(_("classes / subjects taught"), max_length=150, blank=True)
     notes = models.CharField(_("notes"), max_length=300, blank=True)  # R44
+    document = models.FileField(_("document"), upload_to=doc_path, blank=True)  # R52: photo or scan
 
     class Meta:
         ordering = ["employee", "-started_on", "id"]
@@ -536,3 +552,175 @@ class ProfileChange(BranchOwnedModel):
 
     def __str__(self):
         return f"{self.employee} — {self.get_status_display()}"
+
+
+# --- Round 51 / 52 (project lead, 8 Dec 2026): joining documents, terms, items issued, resignation --------------------
+
+DOC_TYPES = ".jpg .jpeg .png .pdf"
+
+
+class RecordChange(BranchOwnedModel):
+    """R52: a staff member asks to add, change or remove an education, certificate / course or experience entry from
+    the staff app, with its document. Nothing changes until the principal, admin or HR approves; approved entries are
+    locked (only a new request can change them)."""
+
+    class Kind(models.TextChoices):
+        EDUCATION = "education", _("Education")
+        COURSE = "course", _("Certificate or course")
+        EXPERIENCE = "experience", _("Experience")
+
+    class Action(models.TextChoices):
+        ADD = "add", _("Add")
+        CHANGE = "change", _("Change")
+        REMOVE = "remove", _("Remove")
+
+    Status = ProfileChange.Status
+
+    employee = models.ForeignKey(Employee, on_delete=models.CASCADE, related_name="record_changes")
+    kind = models.CharField(max_length=10, choices=Kind.choices)
+    action = models.CharField(max_length=6, choices=Action.choices)
+    item_id = models.PositiveIntegerField(null=True, blank=True, help_text="The entry changed or removed.")
+    data = models.JSONField(default=dict, blank=True, help_text="field → new value")
+    before = models.JSONField(default=dict, blank=True, help_text="field → value when asked")
+    document = models.FileField(upload_to=doc_path, blank=True)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING, db_index=True)
+    requested_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    decided_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name="+"
+    )
+    decided_at = models.DateTimeField(null=True, blank=True)
+    note = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+
+class StaffDocument(BranchOwnedModel):
+    """R51/R52: a document the staff member uploads in the staff app (CNIC front and back, father's / spouse's CNIC).
+    The principal, admin or HR marks it Verified, or asks for it again with a reason. Hard copies are still taken."""
+
+    class Kind(models.TextChoices):
+        CNIC_FRONT = "cnic_front", _("CNIC — front")
+        CNIC_BACK = "cnic_back", _("CNIC — back")
+        GUARDIAN_CNIC_FRONT = "guardian_front", _("Father's / spouse's CNIC — front")
+        GUARDIAN_CNIC_BACK = "guardian_back", _("Father's / spouse's CNIC — back")
+
+    class Status(models.TextChoices):
+        PENDING = "pending", _("Waiting to be checked")
+        VERIFIED = "verified", _("Verified")
+        REJECTED = "rejected", _("Upload again")
+        REPLACED = "replaced", _("Replaced")
+
+    employee = models.ForeignKey(Employee, on_delete=models.CASCADE, related_name="documents")
+    kind = models.CharField(max_length=16, choices=Kind.choices)
+    file = models.FileField(upload_to=doc_path)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING, db_index=True)
+    uploaded_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    decided_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name="+"
+    )
+    decided_at = models.DateTimeField(null=True, blank=True)
+    note = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        ordering = ["employee", "kind", "-created_at"]
+
+    @property
+    def is_pdf(self):
+        return self.file.name.lower().endswith(".pdf")
+
+
+TERMS_VERSION = "2026-12"  # the Appointment and Employment Agreement (teaching staff) approved by the lead, Dec 2026
+
+
+class Agreement(BranchOwnedModel):
+    """R51: the Appointment and Employment Agreement of one staff member: its reference number (printed on the paper
+    agreement) and when the staff member accepted the terms in the staff app. The signed paper stays the main record."""
+
+    employee = models.ForeignKey(Employee, on_delete=models.CASCADE, related_name="agreements")
+    version = models.CharField(max_length=20, default=TERMS_VERSION)
+    ref_no = models.CharField(_("Ref. No."), max_length=30, unique=True, blank=True)
+    printed_at = models.DateTimeField(null=True, blank=True)
+    accepted_at = models.DateTimeField(_("accepted in the staff app"), null=True, blank=True)
+    accepted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name="+"
+    )
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [models.UniqueConstraint(fields=["employee", "version"], name="one_agreement_per_version")]
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        if not self.ref_no:  # e.g. AGR-2026-00042: the year and a number no other agreement has
+            self.ref_no = f"AGR-{self.created_at:%Y}-{self.pk:05d}"
+            super().save(update_fields=["ref_no"])
+
+
+ITEM_SUGGESTIONS = [
+    _("Board markers (red, blue, green, black)"),
+    _("Attendance register"),
+    _("Cabinet keys (wall, table)"),
+    _("Marker colours, painting colours, pencil colours"),
+    _("Duster"),
+    _("Scissors"),
+    _("Stapler"),
+    _("Books (course, reference)"),
+    _("Class decoration items"),
+]  # fmt: skip  from the school's Teacher's Item Issuance Form
+
+
+class ItemIssue(BranchOwnedModel):
+    """R51: an item given to a staff member (in place of the paper Item Issuance Form). The staff member confirms
+    receiving it in the staff app; the items not returned are printed on the clearance form when they leave."""
+
+    class Condition(models.TextChoices):
+        NEW = "new", _("New")
+        USED = "used", _("Used")
+
+    employee = models.ForeignKey(Employee, on_delete=models.CASCADE, related_name="items")
+    name = models.CharField(_("item"), max_length=120)
+    quantity = models.PositiveSmallIntegerField(_("quantity"), default=1)
+    condition = models.CharField(_("condition"), max_length=4, choices=Condition.choices, default=Condition.NEW)
+    issued_on = models.DateField(_("issued on"))
+    issued_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    note = models.CharField(_("note"), max_length=200, blank=True)
+    received_at = models.DateTimeField(_("receipt confirmed"), null=True, blank=True)
+    returned_on = models.DateField(_("returned on"), null=True, blank=True)
+    returned_to = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name="+"
+    )
+
+    class Meta:
+        ordering = ["returned_on", "-issued_on", "-id"]
+
+
+class Resignation(BranchOwnedModel):
+    """R51: a resignation sent from the staff app (one month's notice, agreement term 20). The office accepts it —
+    which records the leaving on the last working day — or it is withdrawn."""
+
+    class Status(models.TextChoices):
+        PENDING = "pending", _("Waiting")
+        ACCEPTED = "accepted", _("Accepted")
+        WITHDRAWN = "withdrawn", _("Withdrawn")
+        DECLINED = "declined", _("Not accepted")
+
+    employee = models.ForeignKey(Employee, on_delete=models.CASCADE, related_name="resignations")
+    last_day = models.DateField(_("last working day asked for"))
+    reason = models.TextField(_("reason"), max_length=1000)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING, db_index=True)
+    sent_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    decided_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name="+"
+    )
+    decided_at = models.DateTimeField(null=True, blank=True)
+    note = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    @property
+    def notice_days(self):
+        from django.utils import timezone
+
+        return (self.last_day - timezone.localtime(self.created_at).date()).days
