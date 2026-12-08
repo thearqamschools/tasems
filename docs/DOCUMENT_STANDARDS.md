@@ -5,10 +5,13 @@ Rules for every printed / PDF document TASEMS or Claude makes for the school (co
 ## Letterhead
 - The logo, and beside it **THE ARQAM SCHOOLS** in **capital letters** in **Helvetica Inserat**
   (`static/fonts/HelveticaInseratLTStd-Roman.ttf`, licensed font sent by the lead) — the same as the result card (R15-9).
+- (8 Dec, lead) The name is in the **brand blue-purple `#3e4095`** (not black), **larger** (about 26pt) and set
+  **close to the logo** (about 2.5–3 mm gap), on one line.
 - **No tagline** under the name (do not use "Knowledge with values. Education with purpose." on documents).
 - Everything else in **Poppins**. Brand colours: blue `#3e4095`, logo red `#ed3237` (accents only).
 - The document title, and directly under it its sub-title (e.g. "Appointment and Employment Agreement" /
-  "Teaching staff · Terms and conditions").
+  "Teaching staff"), and under that, on its own line in the logo red, what the document is (e.g. "Terms and
+  Conditions") — not run together with a "·" (lead, 8 Dec).
 - Official contacts only: Sanora Colony, Samanabad, Faisalabad · 041-2660265 · 041-2406479 · WhatsApp 0339-2406479 ·
   www.thearqam.com.
 

@@ -1683,6 +1683,10 @@ Next: analyse the documents as they arrive, then one proposal (documents + proce
   the forms in PDF first and show the 7 → 4 document. Done as PDFs (overview, application form, demo and interview
   evaluation, staff clearance form; the agreement from before) — decisions in `docs/HIRING_PROCESS.md`. TASEMS / app
   parts not built yet.
+- 8 Dec (voice, after seeing the forms): "THE ARQAM SCHOOLS" beside the logo in the **purple (brand blue)** instead
+  of black, **larger** and **closer to the logo**; in the agreement, "Terms and Conditions" on **its own line under**
+  "Teaching staff" instead of "Teaching staff · Terms and conditions". The personal-details order is confirmed. Done in
+  all five PDFs (other forms' sub-titles split the same way); rule added to `docs/DOCUMENT_STANDARDS.md`.
 
 
 ## Round 52 — Staff app: education, certificates and experience by request, with document uploads; CNIC images (lead, 8 Dec 2026) — noted only
