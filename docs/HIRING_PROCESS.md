@@ -83,5 +83,5 @@ certificates (if any); joining letter (original); CV; degrees (Matric, Intermedi
 Built in TASEMS v48 (Rounds 51 and 52): online application form; evaluation sheet in TASEMS (10 criteria); staff
 record from the candidate (with experience); terms tick and document uploads in the staff app with verification;
 items issued and "Items with me"; probation reminder; resignation in the app and the clearance print. Step 5's
-automatic Emp. code (R50) is not built. Round 53 (built v48): the evaluation as page 4 of the application form, and
+automatic Emp. code (R50) is built in v49. Round 53 (built v48): the evaluation as page 4 of the application form, and
 the Item Issuance Form printed from TASEMS.

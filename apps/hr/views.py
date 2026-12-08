@@ -164,6 +164,12 @@ def employee_form(request, employee_id=None):
     sets = staff_formsets(request.POST or None, instance)
     if request.method == "POST" and form.is_valid() and all(f.is_valid() for f in sets.values() if f.is_bound):
         with transaction.atomic():
+            if instance is None:  # R50: taken by another office a moment ago → the next free code
+                from . import codes
+
+                codes.lock()
+                if codes.is_used(form.instance.code):
+                    form.instance.code = codes.next_code(branch)
             e = form.save()
             if candidate is not None:  # made from a hired candidate (Hiring, R8)
                 from apps.hiring.services import mark_hired

@@ -268,6 +268,7 @@ class BranchForm(Labelled, forms.ModelForm):
             "mobile_2",
             "receipt_printer",
             "reference_prefix",
+            "staff_code_prefix",
             "is_active",
         ]
         widgets = {
@@ -278,6 +279,7 @@ class BranchForm(Labelled, forms.ModelForm):
             "mobile_2": LTR,
             "receipt_printer": forms.TextInput(attrs={"dir": "ltr", "placeholder": "192.168.1.100"}),
             "reference_prefix": LTR,
+            "staff_code_prefix": forms.TextInput(attrs={"dir": "ltr", "placeholder": "SMB"}),
             "city_code": LTR,
             "address": forms.Textarea(attrs={"rows": 2}),
         }

@@ -1635,7 +1635,7 @@ cuts in detail, or only net pay and received?
   (Cash / Bank / Online), or "Not paid yet". Advance (point 3): not asked — leave out unless the lead wants it.
   Still noted only (waiting for "kar do").
 
-## Round 50 — Employee code made by TASEMS (lead, 8 Dec 2026, screenshot of Staff → Add staff member) — noted only
+## Round 50 — Employee code made by TASEMS (lead, 8 Dec 2026, screenshot of Staff → Add staff member) — **built v49**
 
 Lead: the **Employee code** should be generated automatically and be unique (today it is a required box the office
 types in; the screenshot shows "Please fill out this field").
@@ -1654,6 +1654,21 @@ Question for the lead: unique **within each branch** (as now — branch A and br
   member in another branch **GLB-1002**. A code is unique across all branches (database rule network-wide, not only
   per branch). Still to confirm when building: each branch's prefix letters and the starting number; existing staff
   keep their current codes unless the lead asks to renumber. Noted only (waiting for "kar do").
+
+**Built (v49, "Round 50 bhi kar do"):**
+- Setup → Branches → **Staff code letters** (e.g. SMB), set by head office; stored in capitals. Empty → the code is
+  the number only. **The letters for each branch are still to be given by the lead** — none are filled in.
+- **Add staff member** (also from a hired CV): the box comes filled with the next code — highest number used in any
+  branch + 1 (existing codes like 41 or E-12 count by their number), e.g. SMB-1001. It can be changed to keep an old
+  code; left empty, TASEMS gives the next one. A code used by anyone in **any** branch is refused with a message.
+  Two offices saving at the same moment get different codes (the second gets the next free one).
+- **Staff Excel import:** Employee Code is no longer required; empty rows get the next codes in order; a code used in
+  any branch is shown as a problem.
+- Existing staff keep their codes; editing someone keeps their old code even if another branch has the same one.
+- Not done: a database rule across all branches — older records may already share codes between branches (each
+  branch started its own numbers), so the check is made by TASEMS when a code is given or changed. The rule within one
+  branch stays in the database. The starting number is not set separately: the series continues after the highest
+  number in use (the lead can say if it should start at e.g. 1001).
 
 ## Round 51 — Hiring and joining: documents refined, process improved, parts on the staff app (lead, 8 Dec 2026) — built (v48)
 

@@ -2,7 +2,7 @@
 {% block title %}{% trans "Import staff from Excel" %}{% endblock %}
 {% block content %}
 <h1>{% trans "Import staff from Excel" %}</h1>
-<p class="lede">{% trans "Fill the template, then check it here. Nothing is saved until you choose to import: all rows together, or only the rows without problems." %}</p>
+<p class="lede">{% trans "Fill the template, then check it here. Nothing is saved until you choose to import: all rows together, or only the rows without problems." %} <span class="muted">{% trans "An empty Employee Code gets the next code from TASEMS." %}</span></p>
 {% if result %}{% include "includes_import_notes.html" %}{% endif %}
 {% if result and result.ok %}
 <div class="card">

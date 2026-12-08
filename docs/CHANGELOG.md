@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.73.0 — 2026-12-08 — Round 50: employee code made by TASEMS (installer v49)
+- **Setup → Branches → Staff code letters** (e.g. SMB), set by head office.
+- **Add staff member** (and staff from a hired CV) comes with the **next employee code** filled in: one running
+  number for the whole network with the branch's letters in front (SMB-1001, then GLB-1002 in another branch). It can
+  be changed to keep an old code; left empty, TASEMS gives the next one.
+- A code is now refused if **any branch** already uses it (before: only the same branch).
+- **Staff Excel import:** Employee Code may be left empty — TASEMS gives the next codes; a code used in any branch is
+  shown as a problem.
+- Existing staff keep their codes.
+
 ## 0.72.0 — 2026-12-08 — Rounds 51–53: hiring and joining; staff app records by request; Item Issuance Form (installer v48)
 **Office (Round 53)**
 - Staff page → Items issued → **Item Issuance Form** (PDF, 1 page): teacher's details, class / section, items already

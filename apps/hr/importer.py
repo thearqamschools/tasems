@@ -17,7 +17,7 @@ from .models import Employee
 MAX_ROWS = 2000
 
 COLUMNS = [
-    ("code", "Employee Code", True),
+    ("code", "Employee Code", False),  # R50: empty → TASEMS gives the next code
     ("full_name", "Full Name", True),
     ("father_name", "Father Name", False),
     ("gender", "Gender", True),
@@ -155,7 +155,9 @@ def check(content, *, branch):
         result.errors.append((None, "", _("Missing columns: %(c)s") % {"c": ", ".join(missing)}))
         return result
     headers = {k: h for k, h, _r in COLUMNS}
-    codes = {c.lower() for c in Employee.objects.filter(branch=branch).values_list("code", flat=True)}
+    from . import codes as C
+
+    codes = {c.strip().lower() for c in C._all_codes()}  # R50: every branch
     machines = set(Employee.objects.filter(branch=branch).exclude(machine_id="").values_list("machine_id", flat=True))
     seen_codes, seen_machines = {}, {}
     for number, values in enumerate(rows, start=2):
@@ -178,7 +180,7 @@ def check(content, *, branch):
                 err(k, _("Required"))
         if d["code"]:
             if d["code"].lower() in codes:
-                err("code", _("Already exists in this branch"))
+                err("code", _("Already used (codes are unique across all branches)"))
             elif d["code"].lower() in seen_codes:
                 err("code", _("Repeated in this file (row %(r)s)") % {"r": seen_codes[d["code"].lower()]})
             seen_codes.setdefault(d["code"].lower(), number)
@@ -226,7 +228,14 @@ def check(content, *, branch):
 def run_import(result, *, branch):
     if not result.ok:
         raise ValueError("Import called on a file with problems")
+    from . import codes as C
+
+    C.lock()
+    given = [d["code"] for d in result.rows if d["code"]]
+    new = iter(C.next_codes(branch, sum(1 for d in result.rows if not d["code"]), taken=given))
     for d in result.rows:
+        if not d["code"]:  # R50
+            d["code"] = next(new)
         e = Employee(branch=branch, **d)
         e.full_clean()
         e.save()

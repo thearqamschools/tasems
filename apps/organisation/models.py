@@ -3,7 +3,7 @@
 from decimal import Decimal
 
 from django.core.exceptions import ValidationError
-from django.core.validators import MaxValueValidator, MinValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
 from django.db import models
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
@@ -102,6 +102,17 @@ class Branch(TimeStampedModel):
             "TAS-HO-FSD-0001. Each branch has its own. Change it only if needed."
         ),
     )
+    # R50: staff codes are one running number for the whole network, with this branch's letters in front (SMB-1001)
+    staff_code_prefix = models.CharField(
+        _("staff code letters"),
+        max_length=8,
+        blank=True,
+        validators=[RegexValidator(r"^[A-Za-z]{1,8}$", _("Letters only, e.g. SMB."))],
+        help_text=_(
+            "Put in front of the employee code of new staff, e.g. SMB gives SMB-1001. The number is one series for "
+            "all branches. Empty: the number only."
+        ),
+    )
     is_active = models.BooleanField(default=True)
 
     class Meta:
@@ -138,6 +149,7 @@ class Branch(TimeStampedModel):
         from .references import city_code, make_prefix
 
         self.city_code = (self.city_code or city_code(self.city)).upper()
+        self.staff_code_prefix = (self.staff_code_prefix or "").strip().upper()
         if not self.reference_prefix:
             taken = set(
                 Branch.objects.exclude(pk=self.pk)

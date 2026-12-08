@@ -124,7 +124,8 @@ def branch_scope(branch_ids):
 @contextmanager
 def unrestricted():
     """Lifts the branch restriction for one small look-up and puts it back as it was. Only for a look-up that must
-    happen before anyone is signed in — the staff app finding the staff record of a mobile number (R25)."""
+    happen before anyone is signed in — the staff app finding the staff record of a mobile number (R25) — or that
+    must see the whole network: the employee codes in use, for the next code and the "already used" check (R50)."""
     with connection.cursor() as cursor:
         cursor.execute("SELECT current_setting('tasems.enforce', true), current_setting('tasems.branches', true)")
         enforce, branches = cursor.fetchone()

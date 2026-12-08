@@ -106,12 +106,28 @@ class EmployeeForm(forms.ModelForm):
         if not self.instance.pk:
             self.fields.pop("status")
             self.fields.pop("left_on")
+        if not self.instance.pk:  # R50: the next code is filled in; it can still be changed (e.g. an old code)
+            from . import codes
+
+            self.fields["code"].required = False
+            if not self.is_bound and not self.initial.get("code"):
+                self.initial["code"] = codes.next_code(self.branch)
+            self.fields["code"].help_text = _(
+                "Given by TASEMS (one series for all branches). Change it only to keep an old code."
+            )
 
     def clean_code(self):
-        code = self.cleaned_data["code"].strip()
-        clash = Employee.objects.filter(branch=self.branch, code__iexact=code).exclude(pk=self.instance.pk)
-        if clash.exists():
-            raise forms.ValidationError(_("This employee code is already used in this branch."))
+        from . import codes
+
+        code = (self.cleaned_data.get("code") or "").strip()
+        if not code:  # R50: left empty — TASEMS gives the next number
+            return codes.next_code(self.branch)
+        if self.instance.pk and code.lower() == (self.instance.code or "").lower():
+            return code  # unchanged: existing codes stay as they are
+        if codes.is_used(code, self.instance.pk):
+            raise forms.ValidationError(
+                _("This employee code is already used (codes are unique across all branches). Leave it as given.")
+            )
         return code
 
     def clean_machine_id(self):
