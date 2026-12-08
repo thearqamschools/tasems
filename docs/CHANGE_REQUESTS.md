@@ -1648,4 +1648,10 @@ Proposal:
 3. Existing staff keep their codes.
 Question for the lead: unique **within each branch** (as now — branch A and branch B may both have code 7), or
 **across all branches** (one series for the whole network, e.g. 1001, 1002 …, or with a branch prefix)?
+- 8 Dec (lead's answer): **one series across all branches, with a branch prefix.** So: each branch gets a short
+  **staff code prefix** (e.g. SMB for Samanabad), set by head office in Setup → Branches; the number is one running
+  series for the whole network (the next free number anywhere), so a code looks like **SMB-1001**, the next new staff
+  member in another branch **GLB-1002**. A code is unique across all branches (database rule network-wide, not only
+  per branch). Still to confirm when building: each branch's prefix letters and the starting number; existing staff
+  keep their current codes unless the lead asks to renumber. Noted only (waiting for "kar do").
 
