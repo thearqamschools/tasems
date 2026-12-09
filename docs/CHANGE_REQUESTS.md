@@ -1573,7 +1573,7 @@ Proposal:
 
 **Approved 5 Dec ("haan ji, Round 46 kar do") — built in v45:** points 1–4 as proposed.
 
-## Round 47 — Duplicate subjects: merge them (lead, 8 Dec 2026, three screenshots) — noted only; lead: "abhi na banayein, bas note kar lein"
+## Round 47 — Duplicate subjects: merge them (lead, 8 Dec 2026, three screenshots) — noted; **to be built in the next build** (lead, 9 Dec)
 
 Lead's screenshots: Django admin → Subjects shows 26 subjects, seven of them twice — Al-Quran, Computer, English,
 Islamiyat, Mathematics, Science, Urdu: one copy with a word code (`al-quran`, `computer`, `english` …, TASEMS's own)
@@ -1600,6 +1600,11 @@ Do not delete subjects from the Django admin meanwhile.
   order — part of R38-5). Proposed fix (part of Round 47): the starter subjects and Four's list are made only on a
   brand-new TASEMS (no subjects yet / Four has no subjects); after that TASEMS never adds them back or changes Four's
   order. Then the merge above, once, removes the duplicates for good.
+- 9 Dec (lead, voice note): merge all seven that come twice — **Al-Quran, Computer, English, Islamiyat, Mathematics,
+  Science, Urdu**. The code shown must be **the school's own numbering** (the number-code copies: 1, 2, 3, 4, 9, 10,
+  17), **not the word codes** (`english`, `urdu` …). So the copy kept is the number-code one; the word-code copy's
+  classes, papers and marks move onto it. Lead: "note kar lein abhi — nayi build banani, us mein ye bhi changing
+  karni" → include in the next build (with the seed fix above so the word-code copies do not come back).
 
 ## Round 48 — Staff app in Urdu: three small fixes (found 7 Dec 2026 while making the Urdu user guide) — noted only
 
