@@ -1768,3 +1768,9 @@ Form** (one document, 4 pages). Staff page → Items issued → **Item Issuance 
 session, campus, teacher's details, class / section, the items already given (with "Confirmed in the staff app" and
 the date where the teacher ticked), then the school's usual items not given yet (New / Used to tick), blank rows,
 class decoration, notes, acknowledgement and signatures. A blank printed copy is in the forms set.
+
+## Round 54 — Timetable page: Emp. code with the class teacher's name (lead, 9 Dec 2026, voice note) — noted; for the next build
+Academics → Timetable lists Class, Section, **Class teacher** … The lead wants the teacher's **employee code** shown
+with the name, **in brackets**, so it is clear it is the Emp. code — e.g. **Sana Ahmed (SMB-1001)**.
+Proposal: the Class teacher column shows "Name (Emp. code)"; the same on the teacher cards under the table (each
+teacher's timetable). A teacher without a staff record shows the name only.
