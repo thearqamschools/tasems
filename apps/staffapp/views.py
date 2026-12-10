@@ -12,7 +12,7 @@ from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
 from django.utils import timezone
 from django.utils.translation import gettext as _
-from django.utils.translation import gettext_lazy as _l
+from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
@@ -363,11 +363,17 @@ def about_withdraw(request):
 # not save these directly any more — they send a request with the document; the principal, admin or HR approves, and
 # the approved entry is locked until a new request changes it.
 TITLES = {
-    "education": (_l("Add education"), _l("Change education"), _l("My education")),
-    "course": (
-        _l("Add a certificate or course"), _l("Change certificate or course"), _l("My certificates and courses")
+    "education": (
+        gettext_lazy("Add education"), gettext_lazy("Change education"), gettext_lazy("My education")
     ),
-    "experience": (_l("Add experience"), _l("Change experience"), _l("My experience")),
+    "course": (
+        gettext_lazy("Add a certificate or course"),
+        gettext_lazy("Change certificate or course"),
+        gettext_lazy("My certificates and courses"),
+    ),
+    "experience": (
+        gettext_lazy("Add experience"), gettext_lazy("Change experience"), gettext_lazy("My experience")
+    ),
 }  # fmt: skip
 
 

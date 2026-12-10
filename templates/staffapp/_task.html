@@ -5,4 +5,4 @@
   {% elif t.do == "upload" %}{% if t.doc_kind %}{% url 'staffapp:documents' as go %}{% elif t.request %}{% url 'staffapp:request_upload' t.kind t.request as go %}{% else %}{% url 'staffapp:entry_upload' t.kind t.item as go %}{% endif %}
     <a class="button sm" href="{% if t.doc_kind %}{% url 'staffapp:documents' %}{% else %}{% url 'staffapp:about_list' t.kind %}{% endif %}" data-sheet data-action="{{ go }}" data-title="{{ t.title }}" data-sub="{% if t.state == 'again' and t.note %}{{ t.note }}{% else %}{% trans 'Take a photo or choose a PDF' %}{% endif %}"{% if t.doc_kind %} data-kind="{{ t.doc_kind }}"{% endif %}{% if t.replaces %} data-replaces="{{ t.replaces }}" data-name="{{ t.title }}"{% endif %}>{% trans "Upload" %}</a>
   {% elif t.do == "add" %}<a class="button sm" href="{{ t.url }}">{% trans "Add" %}</a>
-  {% else %}<a class="button sm" href="{{ t.url }}">{% trans "Open" %}</a>{% endif %}</li>
+  {% else %}<a class="button sm" href="{{ t.url }}">{% trans "Open" context "button" %}</a>{% endif %}</li>

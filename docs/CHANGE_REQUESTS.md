@@ -1805,3 +1805,9 @@ teacher's timetable). A teacher without a staff record shows the name only.
   does not change).
 - What is approved and who approves is unchanged (principal, admin or HR).
 - Also fixed: the page titles on these three pages stayed in English in Urdu.
+
+**After v51 (10 Dec 2026, found while making the user manual; in the next build):** the "Accept the terms" line on About
+me showed "زیرِ عمل" in Urdu on its Open button (the word for an open status) — now "کھولیں". The Urdu translations of
+the Education / Certificates / Experience page titles are kept in the translation file (they were marked in a way the
+translation tool did not pick up). Also made: **TASEMS Staff App User Manual** — one PDF, Part 1 English and Part 2
+Urdu (28 pages), with the new About me flow, sending documents, My documents, Terms and conditions and resignation.
