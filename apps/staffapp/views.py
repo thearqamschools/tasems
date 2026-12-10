@@ -308,8 +308,6 @@ def about(request):
             "waiting": waiting,
             "docs": J.documents_of(e),
             "agreement": e.agreements.filter(accepted_at__isnull=False).first(),
-            "items_count": J.items_with(e).count(),
-            "items_unconfirmed": J.items_with(e).filter(received_at__isnull=True).count(),
             "resignation": e.resignations.filter(status="pending").first(),
             "confirmed_on": e.confirmed_on,
         },  # fmt: skip
@@ -489,7 +487,7 @@ def entry_document(request, kind, item_id=None, request_id=None):
     return FileResponse(owner.document.open("rb"), filename=owner.document.name.rsplit("/", 1)[-1])
 
 
-# R51: joining documents (CNIC front and back, father's / spouse's CNIC) — uploaded here, checked in the office.
+# R51: joining documents (CNIC front and back; R55: other documents named by the staff member) — checked in the office.
 @staff_only
 def documents(request):
     from apps.hr import joining as J
@@ -502,12 +500,15 @@ def documents(request):
             messages.error(request, _("Choose a photo or PDF first."))
         else:
             try:
-                J.upload_document(e, kind, upload, request.user)
+                r = request.POST.get("replaces", "")
+                J.upload_document(e, kind, upload, request.user, title=request.POST.get("title", ""),
+                                  replaces=int(r) if r.isdigit() else None)  # fmt: skip
                 messages.success(request, _("Uploaded. The school office will check it."))
             except ValueError as exc:
                 messages.error(request, str(exc))
         return redirect("staffapp:documents")
-    return render(request, "staffapp/documents.html", {"tab": "about", "e": e, "docs": J.documents_of(e)})
+    return render(request, "staffapp/documents.html",
+                  {"tab": "about", "e": e, "docs": J.documents_of(e), "others": J.other_documents(e)})  # fmt: skip
 
 
 @staff_only
@@ -540,10 +541,17 @@ def terms(request):
 
 
 # R51: items given to me (in place of the paper Item Issuance Form); I confirm I received them.
+# R55 (lead, 10 Dec 2026): hidden from the app for now — the office keeps items on the staff page and the printed
+# Item Issuance Form. Set SHOW_ITEMS = True to bring the page back.
+SHOW_ITEMS = False
+
+
 @staff_only
 def items(request):
     from apps.hr.models import ItemIssue
 
+    if not SHOW_ITEMS:
+        return redirect("staffapp:about")
     e = request.employee
     if request.method == "POST":
         item = ItemIssue.objects.filter(employee=e, pk=request.POST.get("id"), received_at__isnull=True).first()

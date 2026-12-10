@@ -1774,3 +1774,18 @@ Academics → Timetable lists Class, Section, **Class teacher** … The lead wan
 with the name, **in brackets**, so it is clear it is the Emp. code — e.g. **Sana Ahmed (SMB-1001)**.
 Proposal: the Class teacher column shows "Name (Emp. code)"; the same on the teacher cards under the table (each
 teacher's timetable). A teacher without a staff record shows the name only.
+
+## Round 55 — Staff app: terms note, My documents, Items with me; About me flow to be redesigned (lead, 10 Dec 2026, photo of the app + voice note)
+1. **Text above "Duties and appointment"** on Terms and conditions (a developer's note, "{# R51: … #}") showed in the
+   app — not needed: removed (it was a template comment written over two lines; also showed on the printed
+   agreement). **Built.**
+2. **My documents:** CNIC front and back stay; **father's / spouse's CNIC front and back removed** from the app (older
+   uploads stay on the staff page). New **"Other documents"**: the staff member writes the name (e.g. Domicile) and
+   attaches a photo or PDF; any number; each checked by the office (Verified / Upload again with the reason).
+   **Built.**
+3. **Items with me:** hidden from the app for now; stays in TASEMS (staff page → Items issued, Item Issuance Form).
+   **Built.**
+4. **About me — design review** (lead: "pehle screenshots dikhane hain, functionality change nahi karni"): the flow
+   (Education → open → upload; "Approved", "No document" badges) should be one easy flow, uploads in the same place,
+   and the app should say what is still missing ("aap ka ye reh gaya hai"). **Mock-up screenshots first; nothing
+   changed in the app until the lead approves.**

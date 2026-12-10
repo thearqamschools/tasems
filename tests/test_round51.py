@@ -56,12 +56,9 @@ def test_items_issued_confirmed_returned_and_clearance(app, client, office):  # 
     office.post(f"/staff/{teacher.id}/joining/", {"action": "issue", "name": "Cabinet keys", "condition": "used"})
     markers, keys = ItemIssue.objects.filter(employee=teacher).order_by("id")
     assert markers.quantity == 3 and keys.condition == "used" and markers.issued_by is not None
-    sign_in(client)
-    page = client.get("/staff-app/about/items/").content.decode()
-    assert "Board markers" in page and "Cabinet keys" in page
-    client.post("/staff-app/about/items/", {"id": markers.id})
-    markers.refresh_from_db()
-    assert markers.received_at is not None
+    sign_in(client)  # R55: "Items with me" is hidden in the app for now
+    assert client.get("/staff-app/about/items/").status_code == 302
+    assert "Items with me" not in client.get("/staff-app/about/").content.decode()
     office.post(f"/staff/{teacher.id}/joining/", {"action": "return", "id": keys.id})
     keys.refresh_from_db()
     assert keys.returned_on == timezone.localdate()

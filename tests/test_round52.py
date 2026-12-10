@@ -88,7 +88,7 @@ def test_cnic_images_uploaded_and_checked(app, client, office):  # noqa: F811
     teacher = app["teacher"]
     sign_in(client)
     page = client.get("/staff-app/about/documents/").content.decode()
-    assert "CNIC" in page and "father" in page.lower()
+    assert "CNIC" in page and "father" not in page.lower()  # R55: father's / spouse's CNIC no longer asked
     bad = client.post(
         "/staff-app/about/documents/", {"kind": "cnic_front", "file": SimpleUploadedFile("x.txt", b"hello")}
     )

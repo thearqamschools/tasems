@@ -206,12 +206,22 @@ def entry_states(employee, kind, items):
 # --- R51: joining documents (CNIC images) -------------------------------------------------------------------------
 
 
+APP_KINDS = (StaffDocument.Kind.CNIC_FRONT, StaffDocument.Kind.CNIC_BACK)  # R55: asked in the staff app
+
+
 def documents_of(employee):
-    """Per kind: (kind, label, the document shown — pending first, then verified, then the latest rejected)."""
-    docs = list(employee.documents.exclude(status=StaffDocument.Status.REPLACED).order_by("-created_at"))
+    """Per kind: (kind, label, the document shown — pending first, then verified, then the latest rejected, the one
+    verified). CNIC front and back always; father's / spouse's CNIC (no longer asked, R55) only if one was uploaded."""
+    docs = list(
+        employee.documents.exclude(status=StaffDocument.Status.REPLACED)
+        .exclude(kind=StaffDocument.Kind.OTHER)
+        .order_by("-created_at")
+    )
     out = []
     for kind, label in StaffDocument.Kind.choices:
         mine = [d for d in docs if d.kind == kind]
+        if kind == StaffDocument.Kind.OTHER or (kind not in APP_KINDS and not mine):
+            continue
         pick = (
             next((d for d in mine if d.status == StaffDocument.Status.PENDING), None)
             or next((d for d in mine if d.status == StaffDocument.Status.VERIFIED), None)
@@ -222,15 +232,34 @@ def documents_of(employee):
     return out
 
 
+def other_documents(employee):
+    """R55: documents the staff member named themselves (Domicile …), newest first; replaced ones left out."""
+    return list(
+        employee.documents.filter(kind=StaffDocument.Kind.OTHER)
+        .exclude(status=StaffDocument.Status.REPLACED)
+        .order_by("-created_at")
+    )
+
+
 @transaction.atomic
-def upload_document(employee, kind, upload, user):
-    if kind not in StaffDocument.Kind.values:
+def upload_document(employee, kind, upload, user, title="", replaces=None):
+    if kind not in APP_KINDS and kind != StaffDocument.Kind.OTHER:
         raise ValueError(_("Unknown document."))
+    title = " ".join((title or "").split())[:80]
+    if kind == StaffDocument.Kind.OTHER and not title:
+        raise ValueError(_("Write the name of the document, e.g. Domicile."))
     content = document_file(upload)
-    employee.documents.filter(
-        kind=kind, status__in=[StaffDocument.Status.PENDING, StaffDocument.Status.REJECTED]
-    ).update(status=StaffDocument.Status.REPLACED, updated_at=timezone.now())
-    doc = StaffDocument(branch_id=employee.branch_id, employee=employee, kind=kind, uploaded_by=user)
+    if kind == StaffDocument.Kind.OTHER:  # each one is its own; "upload again" replaces only that one
+        if replaces:
+            employee.documents.filter(
+                kind=kind, pk=replaces, status__in=[StaffDocument.Status.PENDING, StaffDocument.Status.REJECTED]
+            ).update(status=StaffDocument.Status.REPLACED, updated_at=timezone.now())
+    else:
+        employee.documents.filter(
+            kind=kind, status__in=[StaffDocument.Status.PENDING, StaffDocument.Status.REJECTED]
+        ).update(status=StaffDocument.Status.REPLACED, updated_at=timezone.now())
+    doc = StaffDocument(branch_id=employee.branch_id, employee=employee, kind=kind, uploaded_by=user,
+                        title=title if kind == StaffDocument.Kind.OTHER else "")  # fmt: skip
     doc.file.save(content.name, content, save=False)
     doc.save()
     return doc
@@ -240,7 +269,7 @@ def upload_document(employee, kind, upload, user):
 def decide_document(doc, user, verify, note=""):
     if doc.status != StaffDocument.Status.PENDING:
         raise ValueError(_("This document has already been checked."))
-    if verify:  # the one verified before is now replaced by this one
+    if verify and doc.kind != StaffDocument.Kind.OTHER:  # the one verified before is now replaced by this one
         doc.employee.documents.filter(kind=doc.kind, status=StaffDocument.Status.VERIFIED).update(
             status=StaffDocument.Status.REPLACED, updated_at=timezone.now()
         )

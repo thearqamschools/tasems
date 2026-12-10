@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 14:59+0500\n"
+"POT-Creation-Date: 2026-12-10 11:21+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -68,7 +68,7 @@ msgstr "وقفہ"
 #: templates/accounting/profit_loss.html:11 templates/admissions/report.html:6
 #: templates/fees/collections.html:8 templates/fees/student.html:64
 #: templates/hr/duty_times.html:10 templates/hr/duty_times.html:51
-#: templates/hr/employee.html:89 templates/inventory/sales.html:10
+#: templates/hr/employee.html:90 templates/inventory/sales.html:10
 #: templates/payroll/advances.html:10 templates/people/student_detail.html:70
 #: templates/reports/new_admissions.html:9 templates/setup/fees.html:12
 #: templates/setup/user_detail.html:26
@@ -375,7 +375,7 @@ msgid "days"
 msgstr "دن"
 
 #: apps/academics/models.py:273 apps/hiring/models.py:168
-#: apps/hiring/models.py:285 apps/hiring/models.py:436 apps/hr/models.py:687
+#: apps/hiring/models.py:285 apps/hiring/models.py:436 apps/hr/models.py:694
 msgid "note"
 msgstr "نوٹ"
 
@@ -754,7 +754,7 @@ msgstr "نفع و نقصان"
 
 #: apps/accounting/views.py:318 apps/inventory/forms.py:49
 #: apps/inventory/views.py:55 apps/inventory/views.py:312
-#: templates/hr/employee.html:67 templates/hr/employee.html:72
+#: templates/hr/employee.html:68 templates/hr/employee.html:73
 #: templates/inventory/index.html:28 templates/inventory/receipt.html:16
 #: templates/inventory/sales.html:24 templates/inventory/sell.html:18
 msgid "Item"
@@ -845,7 +845,7 @@ msgstr "میرے پرنٹ کام"
 #: apps/accounts/context_processors.py:60 apps/reports/catalogue.py:103
 #: templates/attendance/branches.html:7 templates/attendance/today.html:2
 #: templates/attendance/today.html:4 templates/attendance/today.html:20
-#: templates/core/design_system.html:100 templates/hr/employee.html:97
+#: templates/core/design_system.html:100 templates/hr/employee.html:98
 #: templates/parents/child.html:9 templates/parents/child.html:18
 #: templates/staffapp/base.html:40 templates/staffapp/register.html:2
 msgid "Attendance"
@@ -1306,7 +1306,7 @@ msgid ""
 "This code is not correct. Scan the QR code again and enter the new code."
 msgstr "یہ کوڈ درست نہیں۔ QR کوڈ دوبارہ اسکین کر کے نیا کوڈ درج کریں۔"
 
-#: apps/accounts/views.py:170 apps/staffapp/views.py:616
+#: apps/accounts/views.py:170 apps/staffapp/views.py:624
 msgid "Your password is changed."
 msgstr "آپ کا پاس ورڈ بدل گیا ہے۔"
 
@@ -1417,9 +1417,9 @@ msgstr "سکول کی تقریب"
 msgid "Other"
 msgstr "دیگر"
 
-#: apps/admissions/models.py:33 apps/hr/models.py:678
+#: apps/admissions/models.py:33 apps/hr/models.py:685
 #: templates/academics/periods.html:12 templates/core/home.html:15
-#: templates/hr/employee.html:75 templates/parents/home.html:8
+#: templates/hr/employee.html:76 templates/parents/home.html:8
 #: templates/parents/notices.html:6
 msgid "New"
 msgstr "نئی"
@@ -1728,7 +1728,7 @@ msgstr "اسٹاف ممبر"
 msgid "admission inquiry"
 msgstr "داخلہ انکوائری"
 
-#: apps/core/deletion.py:51 apps/hr/models.py:682
+#: apps/core/deletion.py:51 apps/hr/models.py:689
 msgid "item"
 msgstr "چیز"
 
@@ -2173,7 +2173,7 @@ msgstr "ادا شدہ"
 
 #: apps/events/views.py:293 templates/events/class_list.html:10
 #: templates/events/detail.html:26 templates/hifz/index.html:26
-#: templates/hr/employee.html:68
+#: templates/hr/employee.html:69
 msgid "Not yet"
 msgstr "ابھی نہیں"
 
@@ -2513,8 +2513,8 @@ msgid "Choose an Excel file (.xlsx) smaller than 10 MB."
 msgstr "10 MB سے چھوٹی ایکسل فائل (.xlsx) چنیں۔"
 
 #: apps/exams/views_year.py:809 apps/exams/views_year.py:815
-#: apps/fees/views.py:1101 apps/fees/views.py:1107 apps/hr/views.py:761
-#: apps/hr/views.py:767 apps/hr/views.py:820 apps/hr/views.py:826
+#: apps/fees/views.py:1101 apps/fees/views.py:1107 apps/hr/views.py:762
+#: apps/hr/views.py:768 apps/hr/views.py:821 apps/hr/views.py:827
 #: apps/people/views.py:600 apps/people/views.py:606
 msgid "This import has expired. Please check the file again."
 msgstr "اس درآمد کی مدت ختم ہو گئی۔ براہ کرم فائل دوبارہ چیک کریں۔"
@@ -2975,8 +2975,8 @@ msgstr "طے شدہ فیس (یہی رقم ادا کرے گا)"
 
 #: apps/fees/models.py:433 apps/hr/models.py:308 apps/hr/models.py:532
 #: templates/fees/concessions.html:5 templates/hr/leaves.html:6
-#: templates/staffapp/about.html:31 templates/staffapp/about.html:35
-#: templates/staffapp/about.html:39
+#: templates/staffapp/about.html:30 templates/staffapp/about.html:34
+#: templates/staffapp/about.html:38
 msgid "Waiting for approval"
 msgstr "منظوری کا انتظار"
 
@@ -3127,7 +3127,7 @@ msgid "Voucher %(n)s changed. Its Voucher ID stays the same."
 msgstr "واؤچر %(n)s تبدیل ہو گیا۔ اس کی واؤچر آئی ڈی وہی رہے گی۔"
 
 #: apps/fees/views.py:632 apps/hr/joining.py:125 apps/hr/profile.py:121
-#: apps/hr/views.py:693
+#: apps/hr/views.py:694
 msgid "Nothing was changed."
 msgstr "کچھ تبدیل نہیں ہوا۔"
 
@@ -3156,7 +3156,7 @@ msgstr ""
 msgid "Someone else must approve a discount you asked for."
 msgstr "آپ کی مانگی ہوئی رعایت کوئی دوسرا منظور کرے گا۔"
 
-#: apps/fees/views.py:712 apps/hr/views.py:266 apps/hr/views.py:1200
+#: apps/fees/views.py:712 apps/hr/views.py:266 apps/hr/views.py:1201
 msgid "Decision saved."
 msgstr "فیصلہ محفوظ ہو گیا۔"
 
@@ -3733,7 +3733,7 @@ msgstr "مطلوبہ تنخواہ (روپے)"
 msgid "relevant?"
 msgstr "متعلقہ؟"
 
-#: apps/hiring/models.py:106 apps/hr/models.py:710 apps/payroll/models.py:120
+#: apps/hiring/models.py:106 apps/hr/models.py:717 apps/payroll/models.py:120
 #: apps/people/models.py:254
 msgid "reason"
 msgstr "وجہ"
@@ -3807,8 +3807,8 @@ msgstr "سال"
 #: templates/base.html:88 templates/core/design_system.html:58
 #: templates/core/design_system.html:59 templates/core/design_system.html:60
 #: templates/exams/papers.html:29 templates/hiring/vacancy.html:21
-#: templates/hr/employee.html:84 templates/hr/employee.html:87
-#: templates/hr/employee.html:90 templates/people/promotion.html:21
+#: templates/hr/employee.html:85 templates/hr/employee.html:88
+#: templates/hr/employee.html:91 templates/people/promotion.html:21
 #: templates/setup/branches.html:13 templates/setup/users.html:25
 msgid "Open"
 msgstr "زیرِ عمل"
@@ -4209,7 +4209,7 @@ msgid "Grade / marks"
 msgstr "گریڈ / نمبر"
 
 #: apps/hiring/online.py:143 templates/hiring/candidate.html:56
-#: templates/hr/employee.html:83 templates/hr/employee.html:86
+#: templates/hr/employee.html:84 templates/hr/employee.html:87
 msgid "Year"
 msgstr "سال"
 
@@ -4296,7 +4296,7 @@ msgstr "کیا پڑھا سکتا ہے"
 #: apps/hiring/views.py:123 templates/hiring/candidate.html:23
 #: templates/hiring/candidate.html:58 templates/hiring/index.html:15
 #: templates/hiring/index.html:26 templates/hiring/vacancy.html:30
-#: templates/hr/employee.html:83
+#: templates/hr/employee.html:84
 msgid "Level"
 msgstr "درجہ"
 
@@ -4536,7 +4536,7 @@ msgstr "رخصت کی قسم"
 #: apps/hr/forms.py:190 templates/accounting/book.html:12
 #: templates/accounting/branches.html:10
 #: templates/accounting/profit_loss.html:12 templates/admissions/report.html:7
-#: templates/fees/collections.html:9 templates/hr/employee.html:89
+#: templates/fees/collections.html:9 templates/hr/employee.html:90
 #: templates/inventory/sales.html:11 templates/notices/compose.html:13
 #: templates/people/student_detail.html:70
 #: templates/reports/new_admissions.html:10
@@ -4654,11 +4654,15 @@ msgstr "اس درخواست کا فیصلہ ہو چکا ہے۔"
 msgid "This entry is no longer on the staff record."
 msgstr "یہ اندراج اب اسٹاف ریکارڈ میں نہیں ہے۔"
 
-#: apps/hr/joining.py:228
+#: apps/hr/joining.py:247
 msgid "Unknown document."
 msgstr "نامعلوم دستاویز۔"
 
-#: apps/hr/joining.py:242
+#: apps/hr/joining.py:250
+msgid "Write the name of the document, e.g. Domicile."
+msgstr "دستاویز کا نام لکھیں، مثلاً ڈومیسائل۔"
+
+#: apps/hr/joining.py:271
 msgid "This document has already been checked."
 msgstr "یہ دستاویز پہلے ہی چیک ہو چکی ہے۔"
 
@@ -4958,7 +4962,7 @@ msgstr "اس مدت کے کام کے دن"
 msgid "Attendance machine file"
 msgstr "حاضری مشین کی فائل"
 
-#: apps/hr/models.py:346 apps/hr/views.py:926 templates/hr/day.html:20
+#: apps/hr/models.py:346 apps/hr/views.py:927 templates/hr/day.html:20
 msgid "Entered by hand"
 msgstr "ہاتھ سے درج"
 
@@ -5132,7 +5136,7 @@ msgstr "خود بخود پڑھے"
 msgid "Rejected"
 msgstr "نامنظور"
 
-#: apps/hr/models.py:535 apps/hr/models.py:705
+#: apps/hr/models.py:535 apps/hr/models.py:712
 #: templates/core/design_system.html:86 templates/notices/index.html:16
 msgid "Withdrawn"
 msgstr "سکول چھوڑ دیا"
@@ -5143,7 +5147,7 @@ msgstr "کچھ اور"
 
 #: apps/hr/models.py:568 templates/hiring/add.html:39
 #: templates/hiring/candidate.html:56 templates/hiring/edit.html:20
-#: templates/staffapp/about.html:31
+#: templates/staffapp/about.html:30
 msgid "Education"
 msgstr "تعلیم"
 
@@ -5154,8 +5158,8 @@ msgstr "سرٹیفکیٹ یا کورس"
 #: apps/hr/models.py:570 templates/hiring/add.html:40
 #: templates/hiring/candidate.html:21 templates/hiring/candidate.html:58
 #: templates/hiring/edit.html:21 templates/hiring/index.html:26
-#: templates/hiring/vacancy.html:30 templates/hr/employee.html:88
-#: templates/hr/employee_form.html:14 templates/staffapp/about.html:39
+#: templates/hiring/vacancy.html:30 templates/hr/employee.html:89
+#: templates/hr/employee_form.html:14 templates/staffapp/about.html:38
 msgid "Experience"
 msgstr "تجربہ"
 
@@ -5173,123 +5177,133 @@ msgstr "تبدیل کریں"
 msgid "Remove"
 msgstr "ہٹائیں"
 
-#: apps/hr/models.py:603
+#: apps/hr/models.py:604
 msgid "CNIC — front"
 msgstr "شناختی کارڈ — سامنے"
 
-#: apps/hr/models.py:604
+#: apps/hr/models.py:605
 msgid "CNIC — back"
 msgstr "شناختی کارڈ — پیچھے"
 
-#: apps/hr/models.py:605
+#: apps/hr/models.py:606
 msgid "Father's / spouse's CNIC — front"
 msgstr "والد / شریکِ حیات کا شناختی کارڈ — سامنے"
 
-#: apps/hr/models.py:606
+#: apps/hr/models.py:607
 msgid "Father's / spouse's CNIC — back"
 msgstr "والد / شریکِ حیات کا شناختی کارڈ — پیچھے"
 
-#: apps/hr/models.py:609 templates/staffapp/documents.html:10
+#: apps/hr/models.py:608 templates/staffapp/documents.html:34
+msgid "Other document"
+msgstr "دیگر دستاویز"
+
+#: apps/hr/models.py:611 templates/staffapp/documents.html:10
+#: templates/staffapp/documents.html:27
 msgid "Waiting to be checked"
 msgstr "جانچ کا منتظر"
 
-#: apps/hr/models.py:610 templates/hr/employee.html:55
-#: templates/hr/profile_changes.html:26 templates/staffapp/documents.html:11
+#: apps/hr/models.py:612 templates/hr/employee.html:55
+#: templates/hr/employee.html:56 templates/hr/profile_changes.html:26
+#: templates/staffapp/documents.html:11 templates/staffapp/documents.html:27
 msgid "Verified"
 msgstr "تصدیق شدہ"
 
-#: apps/hr/models.py:611 templates/hr/profile_changes.html:27
-#: templates/staffapp/documents.html:12
+#: apps/hr/models.py:613 templates/hr/profile_changes.html:27
+#: templates/staffapp/documents.html:12 templates/staffapp/documents.html:27
 msgid "Upload again"
 msgstr "دوبارہ اپ لوڈ کریں"
 
-#: apps/hr/models.py:612 templates/setup/fees.html:17
+#: apps/hr/models.py:614 templates/setup/fees.html:17
 msgid "Replaced"
 msgstr "تبدیل شدہ"
 
-#: apps/hr/models.py:642 templates/hr/employee.html:50
+#: apps/hr/models.py:626
+msgid "document name"
+msgstr "دستاویز کا نام"
+
+#: apps/hr/models.py:649 templates/hr/employee.html:50
 #: templates/hr/employee.html:51 templates/staffapp/terms.html:8
 msgid "Ref. No."
 msgstr "حوالہ نمبر"
 
-#: apps/hr/models.py:644
+#: apps/hr/models.py:651
 msgid "accepted in the staff app"
 msgstr "اسٹاف ایپ میں قبول کیا"
 
-#: apps/hr/models.py:661
+#: apps/hr/models.py:668
 msgid "Board markers (red, blue, green, black)"
 msgstr "بورڈ مارکر (سرخ، نیلا، سبز، سیاہ)"
 
-#: apps/hr/models.py:662
+#: apps/hr/models.py:669
 msgid "Attendance register"
 msgstr "حاضری رجسٹر"
 
-#: apps/hr/models.py:663
+#: apps/hr/models.py:670
 msgid "Cabinet keys (wall, table)"
 msgstr "کیبنٹ کی چابیاں (دیوار، میز)"
 
-#: apps/hr/models.py:664
+#: apps/hr/models.py:671
 msgid "Marker colours, painting colours, pencil colours"
 msgstr "مارکر کلر، پینٹنگ کلر، پنسل کلر"
 
-#: apps/hr/models.py:665
+#: apps/hr/models.py:672
 msgid "Duster"
 msgstr "ڈسٹر"
 
-#: apps/hr/models.py:666
+#: apps/hr/models.py:673
 msgid "Scissors"
 msgstr "قینچی"
 
-#: apps/hr/models.py:667
+#: apps/hr/models.py:674
 msgid "Stapler"
 msgstr "اسٹیپلر"
 
-#: apps/hr/models.py:668
+#: apps/hr/models.py:675
 msgid "Books (course, reference)"
 msgstr "کتابیں (نصابی، حوالہ جاتی)"
 
-#: apps/hr/models.py:669
+#: apps/hr/models.py:676
 msgid "Class decoration items"
 msgstr "کلاس کی سجاوٹ کی اشیاء"
 
-#: apps/hr/models.py:679 templates/hr/employee.html:75
+#: apps/hr/models.py:686 templates/hr/employee.html:76
 msgid "Used"
 msgstr "استعمال شدہ"
 
-#: apps/hr/models.py:683
+#: apps/hr/models.py:690
 msgid "quantity"
 msgstr "تعداد"
 
-#: apps/hr/models.py:684
+#: apps/hr/models.py:691
 msgid "condition"
 msgstr "حالت"
 
-#: apps/hr/models.py:685
+#: apps/hr/models.py:692
 msgid "issued on"
 msgstr "جاری کرنے کی تاریخ"
 
-#: apps/hr/models.py:688
+#: apps/hr/models.py:695
 msgid "receipt confirmed"
 msgstr "وصولی کی تصدیق"
 
-#: apps/hr/models.py:689
+#: apps/hr/models.py:696
 msgid "returned on"
 msgstr "واپسی کی تاریخ"
 
-#: apps/hr/models.py:703 apps/jobs/models.py:19
+#: apps/hr/models.py:710 apps/jobs/models.py:19
 #: templates/hr/_leave_balance.html:3
 msgid "Waiting"
 msgstr "زیرِ انتظار"
 
-#: apps/hr/models.py:704
+#: apps/hr/models.py:711
 msgid "Accepted"
 msgstr "منظور"
 
-#: apps/hr/models.py:706 templates/hr/profile_changes.html:16
+#: apps/hr/models.py:713 templates/hr/profile_changes.html:16
 msgid "Not accepted"
 msgstr "منظور نہیں"
 
-#: apps/hr/models.py:709
+#: apps/hr/models.py:716
 msgid "last working day asked for"
 msgstr "مطلوبہ آخری کام کا دن"
 
@@ -5446,22 +5460,22 @@ msgstr ""
 "%(n)s نے %(d)s کو چھوڑ دیا۔ اس دن کے بعد نہ حاضری لگے گی نہ تنخواہ بنے گی؛ "
 "ریکارڈ محفوظ رہے گا۔"
 
-#: apps/hr/views.py:610
+#: apps/hr/views.py:611
 msgid ""
 "Put this person's mobile number (e.g. 03001234567) on the staff record "
 "first."
 msgstr ""
 "پہلے اسٹاف ریکارڈ میں اس شخص کا موبائل نمبر لکھیں (مثلاً 03001234567)۔"
 
-#: apps/hr/views.py:613
+#: apps/hr/views.py:614
 msgid "This mobile number is on more than one staff record. Correct it first."
 msgstr "یہ موبائل نمبر ایک سے زیادہ اسٹاف ریکارڈ میں ہے۔ پہلے اسے درست کریں۔"
 
-#: apps/hr/views.py:618
+#: apps/hr/views.py:619
 msgid "This person has a TASEMS login: they use its password in the app."
 msgstr "اس شخص کا TASEMS لاگ اِن موجود ہے: ایپ میں وہی پاس ورڈ استعمال ہوگا۔"
 
-#: apps/hr/views.py:633
+#: apps/hr/views.py:634
 #, python-format
 msgid ""
 "App sign-in ready: mobile %(mobile)s and the password you typed. Give it to "
@@ -5470,43 +5484,43 @@ msgstr ""
 "ایپ سائن اِن تیار ہے: موبائل %(mobile)s اور آپ کا لکھا ہوا پاس ورڈ۔ یہ اس "
 "شخص کو علیحدگی میں دیں۔"
 
-#: apps/hr/views.py:683
+#: apps/hr/views.py:684
 msgid ""
 "Some days could not be read. Check the times (e.g. 07:45) and try again."
 msgstr ""
 "کچھ دن پڑھے نہیں جا سکے۔ وقت چیک کریں (مثلاً 07:45) اور دوبارہ کوشش کریں۔"
 
-#: apps/hr/views.py:685
+#: apps/hr/views.py:686
 msgid "Write the reason for the change (e.g. machine was not working)."
 msgstr "تبدیلی کی وجہ لکھیں (مثلاً مشین کام نہیں کر رہی تھی)۔"
 
-#: apps/hr/views.py:691
+#: apps/hr/views.py:692
 #, python-format
 msgid "%(n)s day(s) of %(name)s saved."
 msgstr "%(name)s کے %(n)s دن محفوظ ہو گئے۔"
 
-#: apps/hr/views.py:745
+#: apps/hr/views.py:746
 msgid "Choose an Excel file (.xlsx) smaller than 5 MB."
 msgstr "5 MB سے چھوٹی ایکسل فائل (.xlsx) چنیں۔"
 
-#: apps/hr/views.py:777 apps/people/views.py:616
+#: apps/hr/views.py:778 apps/people/views.py:616
 msgid "The data changed since the check. Please check the file again."
 msgstr "چیک کے بعد ڈیٹا بدل گیا ہے۔ براہ کرم فائل دوبارہ چیک کریں۔"
 
-#: apps/hr/views.py:780
+#: apps/hr/views.py:781
 #, python-format
 msgid "%(n)s staff members added."
 msgstr "عملے کے %(n)s افراد شامل ہو گئے۔"
 
-#: apps/hr/views.py:802
+#: apps/hr/views.py:803
 msgid "Choose the machine's export file (.xlsx, .csv, .dat or .txt)."
 msgstr "مشین کی نکالی ہوئی فائل چنیں (.xlsx، .csv، .dat یا .txt)۔"
 
-#: apps/hr/views.py:804
+#: apps/hr/views.py:805
 msgid "The file is larger than 10 MB. Export one month at a time."
 msgstr "فائل 10 MB سے بڑی ہے۔ ایک وقت میں ایک مہینے کی فائل نکالیں۔"
 
-#: apps/hr/views.py:834
+#: apps/hr/views.py:835
 #, python-format
 msgid ""
 "%(n)s new punches saved for %(e)s staff; attendance worked out from %(a)s to"
@@ -5515,62 +5529,62 @@ msgstr ""
 "%(e)s افراد کے %(n)s نئے اندراجات محفوظ ہو گئے؛ %(a)s سے %(b)s تک حاضری کا "
 "حساب ہو گیا۔"
 
-#: apps/hr/views.py:866
+#: apps/hr/views.py:867
 #, python-format
 msgid "Attendance entered for %(n)s staff."
 msgstr "%(n)s ملازمین کی حاضری درج ہو گئی۔"
 
-#: apps/hr/views.py:868
+#: apps/hr/views.py:869
 msgid "Choose a status for at least one person."
 msgstr "کم از کم ایک شخص کی حالت منتخب کریں۔"
 
-#: apps/hr/views.py:873
+#: apps/hr/views.py:874
 #, python-format
 msgid "Correction removed for %(n)s."
 msgstr "%(n)s کی درستی ختم کر دی گئی۔"
 
-#: apps/hr/views.py:879
+#: apps/hr/views.py:880
 #, python-format
 msgid "Attendance corrected for %(n)s."
 msgstr "%(n)s کی حاضری درست کر دی گئی۔"
 
-#: apps/hr/views.py:881
+#: apps/hr/views.py:882
 msgid "Choose a status and write the reason."
 msgstr "حیثیت چنیں اور وجہ لکھیں۔"
 
-#: apps/hr/views.py:1224
+#: apps/hr/views.py:1225
 msgid "Leave request saved. It counts once the principal approves it."
 msgstr "رخصت کی درخواست محفوظ ہو گئی۔ پرنسپل کی منظوری کے بعد شمار ہو گی۔"
 
-#: apps/hr/views.py:1279 apps/staffapp/views.py:192
+#: apps/hr/views.py:1280 apps/staffapp/views.py:192
 msgid "Leave request withdrawn."
 msgstr "رخصت کی درخواست واپس لے لی گئی۔"
 
-#: apps/hr/views.py:1305
+#: apps/hr/views.py:1306
 msgid "Give the machine's IP address, port and comm key (numbers)."
 msgstr "مشین کا IP ایڈریس، پورٹ اور کام کی (نمبر) لکھیں۔"
 
-#: apps/hr/views.py:1308 apps/setup/views.py:153 templates/hr/machines.html:2
+#: apps/hr/views.py:1309 apps/setup/views.py:153 templates/hr/machines.html:2
 #: templates/hr/machines.html:5
 msgid "Attendance machine"
 msgstr "حاضری مشین"
 
-#: apps/hr/views.py:1317
+#: apps/hr/views.py:1318
 msgid "Machine saved."
 msgstr "مشین محفوظ ہو گئی۔"
 
-#: apps/hr/views.py:1324
+#: apps/hr/views.py:1325
 #, python-format
 msgid "Connected (%(t)s). Machine clock %(c)s · %(u)s users · %(r)s records."
 msgstr ""
 "رابطہ ہو گیا (%(t)s)۔ مشین کا وقت %(c)s · %(u)s صارفین · %(r)s ریکارڈ۔"
 
-#: apps/hr/views.py:1328
+#: apps/hr/views.py:1329
 #, python-format
 msgid "The machine did not answer: %(e)s"
 msgstr "مشین نے جواب نہیں دیا: %(e)s"
 
-#: apps/hr/views.py:1345
+#: apps/hr/views.py:1346
 #, python-format
 msgid ""
 "Biometric ID given to %(n)s staff: %(names)s. Their punches come in at the "
@@ -5579,17 +5593,17 @@ msgstr ""
 "%(n)s ملازمین کو بائیومیٹرک آئی ڈی دی گئی: %(names)s۔ ان کی حاضری اگلی بار "
 "مشین پڑھنے پر آ جائے گی۔"
 
-#: apps/hr/views.py:1351
+#: apps/hr/views.py:1352
 msgid "Tick the rows to save and choose the staff member in each."
 msgstr ""
 "محفوظ کرنے والی قطاروں پر نشان لگائیں اور ہر ایک میں ملازم منتخب کریں۔"
 
-#: apps/hr/views.py:1398
+#: apps/hr/views.py:1399
 #, python-format
 msgid "Times from %(d)s removed."
 msgstr "%(d)s سے اوقات ہٹا دیے گئے۔"
 
-#: apps/hr/views.py:1433
+#: apps/hr/views.py:1434
 #, python-format
 msgid ""
 "Give the date the times start from, and an In time before the Out time for: "
@@ -5598,11 +5612,11 @@ msgstr ""
 "اوقات شروع ہونے کی تاریخ دیں، اور آنے کا وقت جانے کے وقت سے پہلے رکھیں: "
 "%(t)s۔"
 
-#: apps/hr/views.py:1434
+#: apps/hr/views.py:1435
 msgid "at least one staff type"
 msgstr "کم از کم ایک قسم کا عملہ"
 
-#: apps/hr/views.py:1446
+#: apps/hr/views.py:1447
 #, python-format
 msgid "Staff duty times saved, from %(d)s."
 msgstr "عملے کے ڈیوٹی اوقات %(d)s سے محفوظ ہو گئے۔"
@@ -5737,7 +5751,7 @@ msgid "Stock count correction"
 msgstr "گنتی کے بعد درستی"
 
 #: apps/inventory/forms.py:52 apps/inventory/views.py:106
-#: templates/hr/employee.html:67 templates/hr/employee.html:74
+#: templates/hr/employee.html:68 templates/hr/employee.html:75
 #: templates/inventory/item.html:20 templates/inventory/receipt.html:16
 #: templates/inventory/sell.html:13 templates/inventory/sell.html:18
 msgid "Quantity"
@@ -5816,7 +5830,7 @@ msgstr "فروخت ہوا"
 msgid "Issued free"
 msgstr "مفت دیا گیا"
 
-#: apps/inventory/models.py:63 templates/hr/employee.html:69
+#: apps/inventory/models.py:63 templates/hr/employee.html:70
 #: templates/staffapp/items.html:14
 msgid "Returned"
 msgstr "واپس آیا"
@@ -6686,8 +6700,8 @@ msgid "Subject group"
 msgstr "مضامین کا گروپ"
 
 #: apps/people/forms.py:107 templates/hiring/candidate.html:26
-#: templates/hiring/import.html:15 templates/hr/employee.html:83
-#: templates/hr/employee.html:86 templates/hr/employee.html:89
+#: templates/hiring/import.html:15 templates/hr/employee.html:84
+#: templates/hr/employee.html:87 templates/hr/employee.html:90
 #: templates/people/student_detail.html:38
 msgid "Notes"
 msgstr "نوٹس"
@@ -8119,69 +8133,69 @@ msgstr "بائیومیٹرک آئی ڈی"
 msgid "Monthly salary"
 msgstr "ماہانہ تنخواہ"
 
-#: apps/staffapp/views.py:329
+#: apps/staffapp/views.py:327
 msgid "Sent to the school office. Your details change once they approve."
 msgstr "اسکول آفس کو بھیج دیا گیا۔ منظوری کے بعد آپ کی تفصیلات بدل جائیں گی۔"
 
-#: apps/staffapp/views.py:352
+#: apps/staffapp/views.py:350
 msgid "Your change request is withdrawn."
 msgstr "آپ کی تبدیلی کی درخواست واپس لے لی گئی۔"
 
-#: apps/staffapp/views.py:360
+#: apps/staffapp/views.py:358
 msgid "Add education"
 msgstr "تعلیم شامل کریں"
 
-#: apps/staffapp/views.py:360
+#: apps/staffapp/views.py:358
 msgid "Change education"
 msgstr "تعلیم تبدیل کریں"
 
-#: apps/staffapp/views.py:360
+#: apps/staffapp/views.py:358
 msgid "My education"
 msgstr "میری تعلیم"
 
-#: apps/staffapp/views.py:361
+#: apps/staffapp/views.py:359
 msgid "Add a certificate or course"
 msgstr "سرٹیفکیٹ یا کورس شامل کریں"
 
-#: apps/staffapp/views.py:361
+#: apps/staffapp/views.py:359
 msgid "Change certificate or course"
 msgstr "سرٹیفکیٹ یا کورس تبدیل کریں"
 
-#: apps/staffapp/views.py:361
+#: apps/staffapp/views.py:359
 msgid "My certificates and courses"
 msgstr "میرے سرٹیفکیٹ اور کورسز"
 
-#: apps/staffapp/views.py:362 templates/hr/employee_form.html:14
+#: apps/staffapp/views.py:360 templates/hr/employee_form.html:14
 msgid "Add experience"
 msgstr "تجربہ شامل کریں"
 
-#: apps/staffapp/views.py:362
+#: apps/staffapp/views.py:360
 msgid "Change experience"
 msgstr "تجربہ تبدیل کریں"
 
-#: apps/staffapp/views.py:362
+#: apps/staffapp/views.py:360
 msgid "My experience"
 msgstr "میرا تجربہ"
 
-#: apps/staffapp/views.py:380
+#: apps/staffapp/views.py:378
 msgid "— level —"
 msgstr "— درجہ —"
 
-#: apps/staffapp/views.py:429
+#: apps/staffapp/views.py:427
 msgid ""
 "Sent to the school office. It changes on your record once they approve."
 msgstr ""
 "سکول آفس کو بھیج دیا گیا۔ منظوری کے بعد آپ کے ریکارڈ میں تبدیل ہو جائے گا۔"
 
-#: apps/staffapp/views.py:455
+#: apps/staffapp/views.py:453
 msgid "Sent to the school office. It is removed once they approve."
 msgstr "سکول آفس کو بھیج دیا گیا۔ منظوری کے بعد ہٹا دیا جائے گا۔"
 
-#: apps/staffapp/views.py:471
+#: apps/staffapp/views.py:469
 msgid "Your request is withdrawn."
 msgstr "آپ کی درخواست واپس لے لی گئی۔"
 
-#: apps/staffapp/views.py:502
+#: apps/staffapp/views.py:500
 msgid "Choose a photo or PDF first."
 msgstr "پہلے تصویر یا PDF منتخب کریں۔"
 
@@ -8189,32 +8203,32 @@ msgstr "پہلے تصویر یا PDF منتخب کریں۔"
 msgid "Uploaded. The school office will check it."
 msgstr "اپ لوڈ ہو گیا۔ سکول آفس اسے چیک کرے گا۔"
 
-#: apps/staffapp/views.py:532
+#: apps/staffapp/views.py:533
 msgid "Tick the box to accept the terms."
 msgstr "شرائط قبول کرنے کے لیے خانے پر نشان لگائیں۔"
 
-#: apps/staffapp/views.py:536
+#: apps/staffapp/views.py:537
 #, python-format
 msgid "Thank you. Your acceptance is saved with Ref. No. %(r)s."
 msgstr "شکریہ۔ آپ کی منظوری حوالہ نمبر %(r)s کے ساتھ محفوظ ہو گئی۔"
 
-#: apps/staffapp/views.py:553
+#: apps/staffapp/views.py:561
 msgid "Thank you — receipt confirmed."
 msgstr "شکریہ — وصولی کی تصدیق ہو گئی۔"
 
-#: apps/staffapp/views.py:578
+#: apps/staffapp/views.py:586
 msgid "Your resignation is withdrawn."
 msgstr "آپ کا استعفیٰ واپس لے لیا گیا۔"
 
-#: apps/staffapp/views.py:586
+#: apps/staffapp/views.py:594
 msgid "Choose your last working day (today or later)."
 msgstr "اپنا آخری کام کا دن منتخب کریں (آج یا اس کے بعد)۔"
 
-#: apps/staffapp/views.py:588
+#: apps/staffapp/views.py:596
 msgid "Write the reason."
 msgstr "وجہ لکھیں۔"
 
-#: apps/staffapp/views.py:591
+#: apps/staffapp/views.py:599
 msgid "Your resignation is sent to the school office."
 msgstr "آپ کا استعفیٰ سکول آفس کو بھیج دیا گیا۔"
 
@@ -8564,7 +8578,7 @@ msgstr "حسابات"
 #: templates/fees/index.html:38 templates/fees/royalty.html:8
 #: templates/fees/royalty_branch.html:12 templates/fees/vouchers.html:16
 #: templates/hifz/index.html:11 templates/hifz/report.html:11
-#: templates/hr/day.html:8 templates/hr/employee.html:98
+#: templates/hr/day.html:8 templates/hr/employee.html:99
 #: templates/hr/index.html:32 templates/hr/mine.html:12
 #: templates/hr/month.html:7 templates/hr/month_edit.html:8
 #: templates/insights/attention.html:15 templates/inventory/index.html:25
@@ -9143,7 +9157,7 @@ msgid "Everyone starts as present. Tap only the students who are not."
 msgstr "سب حاضر سے شروع ہوتے ہیں۔ صرف انہی طلبہ پر ٹیپ کریں جو حاضر نہیں۔"
 
 #: templates/attendance/take.html:20 templates/hiring/application.html:20
-#: templates/hiring/application.html:34 templates/hr/employee.html:76
+#: templates/hiring/application.html:34 templates/hr/employee.html:77
 #: templates/hr/leaves.html:15 templates/hr/leaving.html:12
 #: templates/hr/profile_changes.html:14 templates/hr/profile_changes.html:25
 #: templates/hr/profile_changes.html:38 templates/hr/profile_changes.html:52
@@ -11761,7 +11775,7 @@ msgstr ""
 msgid "Please check the parts marked in red."
 msgstr "براہِ کرم سرخ نشان والے حصے دیکھیں۔"
 
-#: templates/hiring/apply.html:14 templates/staffapp/about.html:27
+#: templates/hiring/apply.html:14 templates/staffapp/about.html:26
 msgid "Personal information"
 msgstr "ذاتی معلومات"
 
@@ -11957,7 +11971,7 @@ msgstr "سی وی شامل کریں"
 msgid "Degree"
 msgstr "ڈگری"
 
-#: templates/hiring/candidate.html:56 templates/hr/employee.html:86
+#: templates/hiring/candidate.html:56 templates/hr/employee.html:87
 msgid "Institute"
 msgstr "ادارہ"
 
@@ -12814,11 +12828,11 @@ msgstr "معاہدہ پرنٹ کریں"
 msgid "Documents"
 msgstr "دستاویزات"
 
-#: templates/hr/employee.html:55
+#: templates/hr/employee.html:55 templates/hr/employee.html:56
 msgid "To check"
 msgstr "چیک کرنا ہے"
 
-#: templates/hr/employee.html:55
+#: templates/hr/employee.html:55 templates/hr/employee.html:56
 msgid "Asked again"
 msgstr "دوبارہ مانگا گیا"
 
@@ -12826,137 +12840,137 @@ msgstr "دوبارہ مانگا گیا"
 msgid "Not uploaded"
 msgstr "اپ لوڈ نہیں"
 
-#: templates/hr/employee.html:57
+#: templates/hr/employee.html:58
 msgid "Probation"
 msgstr "پروبیشن"
 
-#: templates/hr/employee.html:58
+#: templates/hr/employee.html:59
 #, python-format
 msgid "Confirmed on %(d)s"
 msgstr "%(d)s کو تصدیق ہوئی"
 
-#: templates/hr/employee.html:59
+#: templates/hr/employee.html:60
 #, python-format
 msgid "Review on %(d)s (3 to 6 months)."
 msgstr "جائزہ %(d)s کو (3 سے 6 ماہ)۔"
 
-#: templates/hr/employee.html:60
+#: templates/hr/employee.html:61
 msgid "Review due"
 msgstr "جائزے کا وقت"
 
-#: templates/hr/employee.html:62
+#: templates/hr/employee.html:63
 msgid "Confirm this person’s service from today?"
 msgstr "کیا آج سے اس فرد کی ملازمت کی تصدیق کریں؟"
 
-#: templates/hr/employee.html:62
+#: templates/hr/employee.html:63
 msgid "Confirm service"
 msgstr "ملازمت کی تصدیق کریں"
 
-#: templates/hr/employee.html:63
+#: templates/hr/employee.html:64
 msgid "Extend 3 months"
 msgstr "3 ماہ توسیع"
 
-#: templates/hr/employee.html:66
+#: templates/hr/employee.html:67
 msgid "Items issued"
 msgstr "جاری کی گئی اشیاء"
 
-#: templates/hr/employee.html:66
+#: templates/hr/employee.html:67
 msgid "Item Issuance Form"
 msgstr "اشیاء کے اجراء کا فارم"
 
-#: templates/hr/employee.html:67 templates/hr/employee.html:75
+#: templates/hr/employee.html:68 templates/hr/employee.html:76
 msgid "Condition"
 msgstr "حالت"
 
-#: templates/hr/employee.html:67
+#: templates/hr/employee.html:68
 msgid "Issued on"
 msgstr "جاری کرنے کی تاریخ"
 
-#: templates/hr/employee.html:67
+#: templates/hr/employee.html:68
 msgid "Staff member confirmed"
 msgstr "اسٹاف ممبر نے تصدیق کی"
 
-#: templates/hr/employee.html:70
+#: templates/hr/employee.html:71
 msgid "No items with this person."
 msgstr "اس فرد کے پاس کوئی چیز نہیں۔"
 
-#: templates/hr/employee.html:77
+#: templates/hr/employee.html:78
 msgid "Give item"
 msgstr "چیز دیں"
 
-#: templates/hr/employee.html:78
+#: templates/hr/employee.html:79
 msgid "Returned items"
 msgstr "واپس شدہ اشیاء"
 
-#: templates/hr/employee.html:82 templates/hr/employee_form.html:12
+#: templates/hr/employee.html:83 templates/hr/employee_form.html:12
 msgid "Qualifications"
 msgstr "تعلیمی قابلیت"
 
-#: templates/hr/employee.html:83
+#: templates/hr/employee.html:84
 msgid "Degree / title"
 msgstr "ڈگری / نام"
 
-#: templates/hr/employee.html:83
+#: templates/hr/employee.html:84
 msgid "Subjects / major"
 msgstr "مضامین / میجر"
 
-#: templates/hr/employee.html:83
+#: templates/hr/employee.html:84
 msgid "Board / university"
 msgstr "بورڈ / یونیورسٹی"
 
-#: templates/hr/employee.html:83
+#: templates/hr/employee.html:84
 #, python-format
 msgid "Marks %% / CGPA"
 msgstr "نمبر %% / سی جی پی اے"
 
-#: templates/hr/employee.html:83
+#: templates/hr/employee.html:84
 msgid "Grade / division"
 msgstr "گریڈ / ڈویژن"
 
-#: templates/hr/employee.html:83 templates/hr/employee.html:86
-#: templates/hr/employee.html:89 templates/staffapp/about_list.html:11
+#: templates/hr/employee.html:84 templates/hr/employee.html:87
+#: templates/hr/employee.html:90 templates/staffapp/about_list.html:11
 #: templates/staffapp/about_list.html:13
 msgid "Document"
 msgstr "دستاویز"
 
-#: templates/hr/employee.html:85 templates/hr/employee_form.html:13
-#: templates/staffapp/about.html:35
+#: templates/hr/employee.html:86 templates/hr/employee_form.html:13
+#: templates/staffapp/about.html:34
 msgid "Certificates and courses"
 msgstr "سرٹیفکیٹ اور کورسز"
 
-#: templates/hr/employee.html:86
+#: templates/hr/employee.html:87
 msgid "Certificate / course"
 msgstr "سرٹیفکیٹ / کورس"
 
-#: templates/hr/employee.html:86
+#: templates/hr/employee.html:87
 msgid "Duration"
 msgstr "دورانیہ"
 
-#: templates/hr/employee.html:89
+#: templates/hr/employee.html:90
 msgid "Organisation / school"
 msgstr "ادارہ / سکول"
 
-#: templates/hr/employee.html:89
+#: templates/hr/employee.html:90
 msgid "Designation / post"
 msgstr "عہدہ"
 
-#: templates/hr/employee.html:89 templates/staffapp/_about_rows.html:5
+#: templates/hr/employee.html:90 templates/staffapp/_about_rows.html:5
 msgid "Reason for leaving"
 msgstr "چھوڑنے کی وجہ"
 
-#: templates/hr/employee.html:89
+#: templates/hr/employee.html:90
 msgid "Classes / subjects taught"
 msgstr "پڑھائی گئی کلاسیں / مضامین"
 
-#: templates/hr/employee.html:90
+#: templates/hr/employee.html:91
 msgid "Still working"
 msgstr "ابھی کام کر رہے ہیں"
 
-#: templates/hr/employee.html:93
+#: templates/hr/employee.html:94
 msgid "Leave this session"
 msgstr "اس سیشن کی رخصتیں"
 
-#: templates/hr/employee.html:99 templates/hr/month.html:12
+#: templates/hr/employee.html:100 templates/hr/month.html:12
 #: templates/hr/month_edit.html:2 templates/hr/month_edit.html:6
 msgid "Edit attendance"
 msgstr "حاضری تبدیل کریں"
@@ -13334,6 +13348,7 @@ msgid "Documents to check"
 msgstr "چیک کرنے والی دستاویزات"
 
 #: templates/hr/profile_changes.html:23 templates/staffapp/documents.html:13
+#: templates/staffapp/documents.html:25
 msgid "Open the PDF"
 msgstr "PDF کھولیں"
 
@@ -15981,7 +15996,7 @@ msgstr "بونس نہیں"
 msgid "About me"
 msgstr "میرے بارے میں"
 
-#: templates/staffapp/about.html:7 templates/staffapp/about.html:46
+#: templates/staffapp/about.html:7 templates/staffapp/about.html:45
 #: templates/staffapp/about_change.html:5
 msgid "Change or add my details"
 msgstr "اپنی تفصیلات بدلیں یا شامل کریں"
@@ -16028,57 +16043,41 @@ msgid "My documents"
 msgstr "میری دستاویزات"
 
 #: templates/staffapp/about.html:21
-msgid "CNIC, father's / spouse's CNIC"
-msgstr "شناختی کارڈ، والد / شریکِ حیات کا شناختی کارڈ"
+msgid "CNIC and other documents"
+msgstr "شناختی کارڈ اور دیگر دستاویزات"
 
-#: templates/staffapp/about.html:22 templates/staffapp/items.html:2
-#: templates/staffapp/items.html:5
-msgid "Items with me"
-msgstr "میرے پاس اشیاء"
-
-#: templates/staffapp/about.html:22
-#, python-format
-msgid "%(n)s item"
-msgid_plural "%(n)s items"
-msgstr[0] "%(n)s چیز"
-msgstr[1] "%(n)s اشیاء"
-
-#: templates/staffapp/about.html:22
-msgid "Confirm"
-msgstr "تصدیق کریں"
-
-#: templates/staffapp/about.html:24
+#: templates/staffapp/about.html:23
 #, python-format
 msgid "Service confirmed on %(d)s"
 msgstr "ملازمت کی تصدیق %(d)s کو ہوئی"
 
-#: templates/staffapp/about.html:31 templates/staffapp/about.html:35
-#: templates/staffapp/about.html:39
+#: templates/staffapp/about.html:30 templates/staffapp/about.html:34
+#: templates/staffapp/about.html:38
 msgid "Add or change"
 msgstr "شامل یا تبدیل کریں"
 
-#: templates/staffapp/about.html:32
+#: templates/staffapp/about.html:31
 msgid "Nothing added yet. Add Matric, Inter, Bachelor's and so on."
 msgstr "ابھی کچھ شامل نہیں۔ میٹرک، انٹر، بیچلرز وغیرہ شامل کریں۔"
 
-#: templates/staffapp/about.html:36 templates/staffapp/about_list.html:16
+#: templates/staffapp/about.html:35 templates/staffapp/about_list.html:16
 msgid "Nothing added yet."
 msgstr "ابھی کچھ شامل نہیں۔"
 
-#: templates/staffapp/about.html:40
+#: templates/staffapp/about.html:39
 msgid "Nothing added yet. Add the schools or places where you worked before."
 msgstr ""
 "ابھی کچھ شامل نہیں۔ وہ اسکول یا ادارے شامل کریں جہاں آپ پہلے کام کر چکے ہیں۔"
 
-#: templates/staffapp/about.html:43
+#: templates/staffapp/about.html:42
 msgid "At school"
 msgstr "اسکول میں"
 
-#: templates/staffapp/about.html:43
+#: templates/staffapp/about.html:42
 msgid "These are set by the office."
 msgstr "یہ دفتر طے کرتا ہے۔"
 
-#: templates/staffapp/about.html:47 templates/staffapp/resign.html:2
+#: templates/staffapp/about.html:46 templates/staffapp/resign.html:2
 #: templates/staffapp/resign.html:5
 msgid "Resignation"
 msgstr "استعفیٰ"
@@ -16247,21 +16246,26 @@ msgstr "میرا ہفتہ"
 
 #: templates/staffapp/documents.html:6
 msgid ""
-"Take a clear photo of each side, or choose a scan (PDF). The principal, "
-"admin or HR checks it. Please also give the photocopies to the office."
+"Take a clear photo of each side of your CNIC, or choose a scan (PDF). Any "
+"other document (e.g. Domicile) can be added below with its name. The "
+"principal, admin or HR checks each one. Please also give the photocopies to "
+"the office."
 msgstr ""
-"ہر طرف کی صاف تصویر لیں یا اسکین (PDF) منتخب کریں۔ پرنسپل، ایڈمن یا HR اسے "
-"چیک کرے گا۔ فوٹو کاپیاں بھی آفس میں جمع کرائیں۔"
+"اپنے شناختی کارڈ کی دونوں طرف کی صاف تصویر لیں، یا اسکین (PDF) منتخب کریں۔ "
+"کوئی اور دستاویز (مثلاً ڈومیسائل) نیچے اس کے نام کے ساتھ شامل کی جا سکتی ہے۔"
+" پرنسپل، ایڈمن یا HR ہر ایک کو چیک کرتے ہیں۔ فوٹو کاپیاں بھی دفتر میں جمع "
+"کروائیں۔"
 
-#: templates/staffapp/documents.html:13
+#: templates/staffapp/documents.html:13 templates/staffapp/documents.html:25
 msgid "See the photo"
 msgstr "تصویر دیکھیں"
 
 #: templates/staffapp/documents.html:17 templates/staffapp/documents.html:21
+#: templates/staffapp/documents.html:30
 msgid "Upload new"
 msgstr "نئی اپ لوڈ کریں"
 
-#: templates/staffapp/documents.html:17
+#: templates/staffapp/documents.html:17 templates/staffapp/documents.html:35
 msgid "Upload"
 msgstr "اپ لوڈ کریں"
 
@@ -16269,7 +16273,19 @@ msgstr "اپ لوڈ کریں"
 msgid "Replace this document"
 msgstr "یہ دستاویز بدلیں"
 
-#: templates/staffapp/documents.html:23
+#: templates/staffapp/documents.html:24
+msgid "Other documents"
+msgstr "دیگر دستاویزات"
+
+#: templates/staffapp/documents.html:32
+msgid "Name of the document"
+msgstr "دستاویز کا نام"
+
+#: templates/staffapp/documents.html:33
+msgid "e.g. Domicile"
+msgstr "مثلاً ڈومیسائل"
+
+#: templates/staffapp/documents.html:37
 msgid ""
 "Degrees, certificates and experience letters are uploaded with each entry "
 "under Education, Certificates and Experience."
@@ -16304,6 +16320,10 @@ msgstr "آج میرے لیکچرز"
 #: templates/staffapp/home.html:32
 msgid "No lectures on the timetable for you today."
 msgstr "آج ٹائم ٹیبل میں آپ کا کوئی لیکچر نہیں۔"
+
+#: templates/staffapp/items.html:2 templates/staffapp/items.html:5
+msgid "Items with me"
+msgstr "میرے پاس اشیاء"
 
 #: templates/staffapp/items.html:6
 msgid ""

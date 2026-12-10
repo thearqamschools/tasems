@@ -596,7 +596,8 @@ class RecordChange(BranchOwnedModel):
 
 
 class StaffDocument(BranchOwnedModel):
-    """R51/R52: a document the staff member uploads in the staff app (CNIC front and back, father's / spouse's CNIC).
+    """R51/R52: a document the staff member uploads in the staff app (CNIC front and back; R55: other documents they
+    name themselves, e.g. Domicile — father's / spouse's CNIC is no longer asked, older uploads stay).
     The principal, admin or HR marks it Verified, or asks for it again with a reason. Hard copies are still taken."""
 
     class Kind(models.TextChoices):
@@ -604,6 +605,7 @@ class StaffDocument(BranchOwnedModel):
         CNIC_BACK = "cnic_back", _("CNIC — back")
         GUARDIAN_CNIC_FRONT = "guardian_front", _("Father's / spouse's CNIC — front")
         GUARDIAN_CNIC_BACK = "guardian_back", _("Father's / spouse's CNIC — back")
+        OTHER = "other", _("Other document")  # R55: named by the staff member, e.g. Domicile
 
     class Status(models.TextChoices):
         PENDING = "pending", _("Waiting to be checked")
@@ -621,9 +623,14 @@ class StaffDocument(BranchOwnedModel):
     )
     decided_at = models.DateTimeField(null=True, blank=True)
     note = models.CharField(max_length=200, blank=True)
+    title = models.CharField(_("document name"), max_length=80, blank=True)  # R55: for "Other document"
 
     class Meta:
         ordering = ["employee", "kind", "-created_at"]
+
+    @property
+    def label(self):
+        return self.title if self.kind == self.Kind.OTHER and self.title else self.get_kind_display()
 
     @property
     def is_pdf(self):

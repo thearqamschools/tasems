@@ -19,8 +19,8 @@
 <h2>{% trans "Documents to check" %}</h2>
 {% if docs %}<div class="doc-grid">{% for d in docs %}<section class="card change-card doc-card">
   <h3><a href="{% url 'hr:employee' d.employee_id %}">({{ d.employee.code }}) {{ d.employee.full_name }}</a></h3>
-  <p class="muted small">{{ d.get_kind_display }} · {{ d.created_at|date:"d M Y" }}</p>
-  <a class="doc-preview" href="{% url 'hr:staff_document' d.id %}" target="_blank" rel="noopener">{% if d.is_pdf %}{% icon "file-text" %}<span>{% trans "Open the PDF" %}</span>{% else %}<img src="{% url 'hr:staff_document' d.id %}" alt="{{ d.get_kind_display }}" loading="lazy">{% endif %}</a>
+  <p class="muted small">{{ d.label }} · {{ d.created_at|date:"d M Y" }}</p>
+  <a class="doc-preview" href="{% url 'hr:staff_document' d.id %}" target="_blank" rel="noopener">{% if d.is_pdf %}{% icon "file-text" %}<span>{% trans "Open the PDF" %}</span>{% else %}<img src="{% url 'hr:staff_document' d.id %}" alt="{{ d.label }}" loading="lazy">{% endif %}</a>
   <form method="post" class="doc-decide">{% csrf_token %}<input type="hidden" name="type" value="document"><input type="hidden" name="id" value="{{ d.id }}">
     <input name="note" maxlength="200" placeholder="{% trans 'Why upload again? (if not clear)' %}" aria-label="{% trans 'Note (optional)' %}">
     <div class="actions"><button class="button sm" name="decision" value="approve" type="submit">{% icon "circle-check" %}{% trans "Verified" %}</button>

@@ -580,6 +580,7 @@ def _joining_context(e):
     return {
         "agreement": e.agreements.first(),
         "docs": J.documents_of(e),
+        "other_docs": J.other_documents(e),  # R55
         "items_out": list(J.items_with(e)),
         "items_back": e.items.filter(returned_on__isnull=False)[:10],
         "item_suggestions": ITEM_SUGGESTIONS,

@@ -3,7 +3,7 @@
 {% block content %}
 {% url 'staffapp:about' as back %}{% trans "About me" as back_label %}{% include "staffapp/_back.html" with href=back label=back_label %}
 <h1 class="sa-h1">{% trans "My documents" %}</h1>
-<p class="muted small sa-lede">{% trans "Take a clear photo of each side, or choose a scan (PDF). The principal, admin or HR checks it. Please also give the photocopies to the office." %}</p>
+<p class="muted small sa-lede">{% trans "Take a clear photo of each side of your CNIC, or choose a scan (PDF). Any other document (e.g. Domicile) can be added below with its name. The principal, admin or HR checks each one. Please also give the photocopies to the office." %}</p>
 {% for kind, label, doc, verified in docs %}<section class="card sa-card sa-doc">
   <div class="sa-card-head"><h2>{{ label }}</h2>
     {% if not doc %}<span class="badge muted">{% trans "Not uploaded" %}</span>
@@ -20,5 +20,19 @@
     <input type="file" name="file" accept="image/*,application/pdf" required aria-label="{{ label }}">
     <button class="button sm" type="submit">{% icon "send" %}{% trans "Upload new" %}</button></form></details>{% endif %}
 </section>{% endfor %}
+<section class="card sa-card sa-doc" id="other">
+  <div class="sa-card-head"><h2>{% trans "Other documents" %}</h2></div>
+  {% if others %}<ul class="sa-rows sa-other-docs">{% for doc in others %}<li><span><strong>{{ doc.title }}</strong><small class="sa-doc-file"><a href="{% url 'staffapp:document_file' doc.id %}" target="_blank" rel="noopener">{% icon "paperclip" %}{% if doc.is_pdf %}{% trans "Open the PDF" %}{% else %}{% trans "See the photo" %}{% endif %}</a> <span class="muted">· {{ doc.created_at|date:"d M Y" }}</span></small>
+    {% if doc.status == "rejected" and doc.note %}<small class="sa-why">{{ doc.note }}</small>{% endif %}</span>
+    <span>{% if doc.status == "pending" %}<span class="badge attention">{% trans "Waiting to be checked" %}</span>{% elif doc.status == "verified" %}<span class="badge ok">{% icon "circle-check" %}{% trans "Verified" %}</span>{% else %}<span class="badge danger">{% trans "Upload again" %}</span>{% endif %}</span>
+    {% if doc.status == "rejected" %}<form method="post" enctype="multipart/form-data" class="sa-upload-form" data-busy>{% csrf_token %}<input type="hidden" name="kind" value="other"><input type="hidden" name="replaces" value="{{ doc.id }}"><input type="hidden" name="title" value="{{ doc.title }}">
+      <input type="file" name="file" accept="image/*,application/pdf" required aria-label="{{ doc.title }}">
+      <button class="button sm" type="submit">{% icon "send" %}{% trans "Upload new" %}</button></form>{% endif %}</li>{% endfor %}</ul>{% endif %}
+  <form method="post" enctype="multipart/form-data" class="sa-upload-form sa-other-form" data-busy>{% csrf_token %}<input type="hidden" name="kind" value="other">
+    <label class="small" for="doc-title">{% trans "Name of the document" %}</label>
+    <input type="text" id="doc-title" name="title" maxlength="80" required placeholder="{% trans 'e.g. Domicile' %}">
+    <input type="file" name="file" accept="image/*,application/pdf" required aria-label="{% trans 'Other document' %}">
+    <button class="button sm" type="submit">{% icon "send" %}{% trans "Upload" %}</button></form>
+</section>
 <p class="muted small">{% trans "Degrees, certificates and experience letters are uploaded with each entry under Education, Certificates and Experience." %}</p>
 {% endblock %}
