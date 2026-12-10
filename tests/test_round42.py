@@ -27,8 +27,10 @@ def test_about_page_layout(app, client):  # noqa: F811
     sign_in(client)
     html = client.get("/staff-app/about/").content.decode()
     assert '<bdi dir="ltr">Emp. Code: <span class="num">T1</span></bdi>' in html and "EMP.code" not in html
-    order = [html.index(h) for h in ("Personal information", ">Education<", "Certificates and courses",
-                                     ">Experience<", "At school")]  # fmt: skip
+    # R56: "My file" (links to each part) comes before Personal information and At school
+    start = html.index("My file")
+    parts = ("My file", ">Education<", "Certificates and courses", ">Experience<", "Personal information", "At school")
+    order = [html.index(h, start) for h in parts]
     assert order == sorted(order)
     assert '<span class="sa-h2-note">(These are set by the office.)</span>' in html
     assert "/staff-app/about/education/" in html and "/staff-app/about/course/" in html  # R46: one pencil per part
@@ -49,7 +51,7 @@ def test_staff_add_change_and_remove_their_own_education(app, client):  # noqa: 
     q = Qualification.objects.get(employee=teacher)
     assert q.branch_id == teacher.branch_id and q.degree == "BS English"
     assert AuditEvent.objects.filter(model_label="hr.Employee", object_id=str(teacher.pk)).exists()
-    html = client.get("/staff-app/about/").content.decode()
+    html = client.get("/staff-app/about/education/").content.decode()  # R56: on its own page
     assert "BS English" in html and "GC University" in html
     client.post(f"/staff-app/about/education/{q.id}/", {"level": "master", "degree": "MA English", "year": "2017"})
     approve_all(teacher)
@@ -65,7 +67,7 @@ def test_staff_add_change_and_remove_their_own_education(app, client):  # noqa: 
                                                      "started_on": "2018-04-01", "ended_on": "2020-03-31"})  # fmt: skip
     approve_all(teacher)
     x = Experience.objects.get(employee=teacher)
-    assert "2018–2020" in client.get("/staff-app/about/").content.decode()
+    assert "2018–2020" in client.get("/staff-app/about/experience/").content.decode()  # R56: on its own page
     r = client.post(f"/staff-app/about/experience/{x.id}/remove/")
     assert r.status_code == 302 and Experience.objects.filter(pk=x.pk).exists()  # removal is asked for too
     approve_all(teacher)

@@ -4,6 +4,7 @@
 <p><a href="{% url 'setup:sections' %}">‹ {% trans "Classes and sections" %}</a></p>
 <h1>{% trans "Class subjects" %}</h1>
 <p class="lede">{% trans "Each class's subjects, in the order they show on result cards, marks tables, sheets and reports. Drag a subject (or use the arrows) to change the order. All sections of a class share them." %}</p>
+{% if has_duplicates %}<div class="callout attention">{% icon "triangle-alert" %}{% trans "Some subjects are entered twice (same name)." %} <a href="{% url 'setup:merge_subjects' %}">{% trans "Merge duplicate subjects" %}</a></div>{% endif %}
 <nav class="class-tabs" aria-label="{% trans 'Classes' %}">{% for lv, n in levels %}<a class="button sm {% if lv.id != level.id %}quiet{% endif %}" href="?class={{ lv.id }}"{% if lv.id == level.id %} aria-current="page"{% endif %}>{{ lv }} <span class="badge muted">{{ n }}</span></a>{% endfor %}</nav>
 <form method="post" class="card">{% csrf_token %}
   <h2>{{ level }}</h2>

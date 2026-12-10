@@ -16,7 +16,7 @@
 <div class="table-wrap"><table class="timetable-sections">
   <thead><tr><th>{% trans "Class" %}</th><th>{% trans "Section" %}</th><th>{% trans "Class teacher" %}</th><th class="center">{% trans "Subjects with a teacher" %}</th><th class="center">{% trans "Periods filled" %}</th><th></th></tr></thead>
   <tbody>{% for s in sections %}<tr>
-    <td>{{ s.class_level }}</td><td>{{ s.name }}</td><td>{{ s.class_teacher_name|default:"—" }}</td>
+    <td>{{ s.class_level }}</td><td>{{ s.name }}</td><td>{{ s.class_teacher_label|default:"—" }}</td>
     <td class="num center">{{ s.subjects }}</td><td class="num center">{{ s.cells }}</td>
     <td class="nowrap"><a class="button quiet sm" href="{% url 'academics:section_timetable' s.id %}">{% icon "clock" %}{% trans "Timetable" %}</a> <a class="button quiet sm" href="{% url 'academics:section_subjects' s.id %}">{% icon "users" %}{% trans "Subject teachers" %}</a></td>
   </tr>{% endfor %}</tbody>
@@ -25,6 +25,6 @@
 
 {% if teachers %}
 <h2>{% trans "Teachers" %}</h2>
-<div class="setup-cards">{% for t in teachers %}<a class="setup-card" href="{% url 'academics:teacher_timetable' t.id %}">{% icon "user" %}<span><strong>{{ t|person_name }}</strong></span></a>{% endfor %}</div>
+<div class="setup-cards">{% for t in teachers %}<a class="setup-card" href="{% url 'academics:teacher_timetable' t.id %}">{% icon "user" %}<span><strong>{{ t|person_label }}</strong></span></a>{% endfor %}</div>
 {% endif %}
 {% endblock %}

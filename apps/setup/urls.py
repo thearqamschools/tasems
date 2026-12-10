@@ -9,6 +9,7 @@ urlpatterns = [
     path("printer/", views.printer, name="printer"),
     path("branch-details/", views.branch_details, name="branch_details"),
     path("classes-subjects/", views.class_subjects, name="class_subjects"),
+    path("classes-subjects/merge/", views.merge_subjects, name="merge_subjects"),  # R47
     path("sections/", views.sections, name="sections"),
     path("sections/new/", views.section_form, name="section_new"),
     path("sections/<int:pk>/", views.section_form, name="section_edit"),

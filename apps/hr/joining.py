@@ -361,3 +361,146 @@ def waiting_counts(branch_id):
         + StaffDocument.objects.filter(branch_id=branch_id, status=StaffDocument.Status.PENDING).count()
         + Resignation.objects.filter(branch_id=branch_id, status=Resignation.Status.PENDING).count()
     )
+
+
+# --- R56: the staff app's "Still to do" list and uploads from the list (lead, 10 Dec 2026) ----------------------
+
+# What an entry's document is called in the list ("Matric certificate", "Experience letter — Al-Huda School").
+DOC_NAMES = {"education": _("certificate"), "course": _("certificate"), "experience": _("Experience letter")}
+PERSONAL_NEEDED = (("father_name", _("father's name")), ("cnic", _("CNIC")), ("date_of_birth", _("date of birth")),
+                   ("address", _("present address")))  # fmt: skip
+
+
+def entry_name(kind, values):
+    """A short name for an entry (an entry or the values of a request)."""
+    get = values.get if isinstance(values, dict) else (lambda f, d="": getattr(values, f, d))
+    if kind == "education":
+        return get("degree", "") or str(dict(Qualification.Level.choices).get(get("level", ""), ""))
+    if kind == "course":
+        return get("name", "")
+    return get("organisation", "")
+
+
+def document_name(kind, values):
+    name = entry_name(kind, values)
+    if kind == "experience":
+        return f"{DOC_NAMES[kind]} — {name}" if name else str(DOC_NAMES[kind])
+    return f"{name} {DOC_NAMES[kind]}".strip()
+
+
+def checklist(employee):
+    """The staff member's file: what is still to do (with where to do it), what waits for the office, and how many
+    parts are done. Each line: {"key", "title", "sub", "state" (todo / again / waiting / done), "do" (upload /
+    open / add), "kind", "item", "request", "doc_kind", "note", "at"}."""
+    from django.urls import reverse
+
+    lines = []
+
+    def line(key, title, state, sub="", do="", **extra):
+        lines.append({"key": key, "title": title, "state": state, "sub": sub, "do": do, **extra})
+
+    # 1. the terms
+    accepted = employee.agreements.filter(accepted_at__isnull=False).first()
+    line("terms", _("Accept the terms"), "done" if accepted else "todo", _('Read and tick "I accept"'), "open",
+         url=reverse("staffapp:terms"))  # fmt: skip
+    # 2. personal details
+    asked = employee.profile_changes.filter(status="pending").first()
+    missing = [str(label) for f, label in PERSONAL_NEEDED if not getattr(employee, f)]
+    if asked:
+        line("personal", _("Personal details"), "waiting", _("Change sent"), at=asked.created_at)
+    elif missing:
+        line("personal", _("Personal details"), "todo", _("Missing: %(m)s") % {"m": ", ".join(missing)}, "add",
+             url=reverse("staffapp:about_change"))  # fmt: skip
+    else:
+        line("personal", _("Personal details"), "done")
+    # 3. CNIC front and back
+    for kind, label, doc, verified in documents_of(employee):
+        if kind not in APP_KINDS:
+            continue
+        if doc is not None and doc.status == StaffDocument.Status.PENDING:
+            line(kind, label, "waiting", at=doc.created_at)
+        elif verified is not None:
+            line(kind, label, "done")
+        elif doc is not None and doc.status == StaffDocument.Status.REJECTED:
+            line(kind, label, "again", doc.note, "upload", doc_kind=kind, note=doc.note)
+        else:
+            line(kind, label, "todo", _("Photo or PDF"), "upload", doc_kind=kind)
+    # 4. education, certificates, experience: each entry needs its document
+    for kind, (model, _form, _label) in kinds().items():
+        items = list(model.objects.filter(employee=employee))
+        rows, adds, refused = entry_states(employee, kind, items)
+        if kind == "education" and not items and not adds:
+            line("education", _("Education"), "todo", _("Add Matric, Inter, degree …"), "add",
+                 url=reverse("staffapp:about_add", args=["education"]))  # fmt: skip
+        for item, pending, rejected in rows:
+            name = document_name(kind, item)
+            if pending is not None:
+                line(f"{kind}-{item.pk}", name if pending.document and not item.document else entry_name(kind, item),
+                     "waiting", _("Sent"), at=pending.created_at)  # fmt: skip
+            elif item.document:
+                line(f"{kind}-{item.pk}", name, "done")
+            elif rejected is not None:
+                line(f"{kind}-{item.pk}", name, "again", rejected.note, "upload", kind=kind, item=item.pk,
+                     note=rejected.note)  # fmt: skip
+            else:
+                line(f"{kind}-{item.pk}", name, "todo", _("Document missing"), "upload", kind=kind, item=item.pk)
+        for r in adds:
+            name = entry_name(kind, r.data)
+            if r.document:
+                line(f"{kind}-r{r.pk}", name, "waiting", _("Sent"), at=r.created_at)
+            else:
+                line(f"{kind}-r{r.pk}", document_name(kind, r.data), "todo", _("Sent without its document"), "upload",
+                     kind=kind, request=r.pk)  # fmt: skip
+    # 5. other documents (e.g. Domicile)
+    for doc in other_documents(employee):
+        if doc.status == StaffDocument.Status.PENDING:
+            line(f"other-{doc.pk}", doc.title, "waiting", at=doc.created_at)
+        elif doc.status == StaffDocument.Status.REJECTED:
+            line(f"other-{doc.pk}", doc.title, "again", doc.note, "upload", doc_kind="other", replaces=doc.pk,
+                 note=doc.note)  # fmt: skip
+        else:
+            line(f"other-{doc.pk}", doc.title, "done")
+    todo = [x for x in lines if x["state"] in ("again", "todo")]
+    todo.sort(key=lambda x: x["state"] != "again")  # asked again first
+    waiting = [x for x in lines if x["state"] == "waiting"]
+    done = sum(1 for x in lines if x["state"] == "done")
+    parts = {}  # per part of "My file": how many to do / waiting
+    for x in lines:
+        key = x["key"].split("-")[0]
+        part = "docs" if key in ("cnic_front", "cnic_back", "other") else key
+        counts = parts.setdefault(part, {"todo": 0, "waiting": 0})
+        if x["state"] in ("todo", "again"):
+            counts["todo"] += 1
+        elif x["state"] == "waiting":
+            counts["waiting"] += 1
+    return {"todo": todo, "waiting": waiting, "done": done, "total": len(lines), "parts": parts,
+            "percent": round(100 * done / len(lines)) if lines else 100}  # fmt: skip
+
+
+@transaction.atomic
+def send_entry_document(employee, kind, upload, user, item=None, request=None):
+    """R56: the document of an entry (or of a request still waiting), sent from the list in one step. For an entry
+    it is a change request with the same details and the document; a request waiting gets the document added."""
+    content = document_file(upload)
+    model, form_class, _label = kinds()[kind]
+    if request is not None:
+        if request.status != RecordChange.Status.PENDING or request.action == RecordChange.Action.REMOVE:
+            raise ValueError(_("This request is no longer waiting."))
+        request.document.save(content.name, content, save=False)
+        request.save()
+        return request
+    pending = pending_for(employee, kind, item.pk)
+    if pending is not None and pending.action == RecordChange.Action.REMOVE:
+        raise ValueError(_("You asked to remove this entry."))
+    if pending is not None:  # a change already waiting: the document goes with it
+        pending.document.save(content.name, content, save=False)
+        pending.save()
+        return pending
+    fields = list(form_class._meta.fields)
+    values = entry_values(item, fields)
+    req = RecordChange(branch_id=employee.branch_id, employee=employee, kind=kind,
+                       action=RecordChange.Action.CHANGE, item_id=item.pk, data=values, before=values,
+                       requested_by=user)  # fmt: skip
+    req.document.save(content.name, content, save=False)
+    req.save()
+    return req

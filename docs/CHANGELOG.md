@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.74.0 — 2026-12-10 — Rounds 47, 54, 55, 56 (installer v51)
+**Office**
+- **Setup → Class subjects → Merge duplicate subjects** (Round 47, head office): subjects entered twice with the same
+  name become one. The copy with the school's number code is chosen; classes, subject teachers, timetable, exam papers
+  with marks, ratings and diary entries move onto it. If both copies of a paper have marks (or a student has two
+  different ratings), TASEMS says so and does not merge that subject.
+- New installs no longer add the starter subjects again when subjects already exist; a subject added on Class subjects
+  with a name that exists is reused, and a new one gets the next number code.
+- **Academics → Timetable** (Round 54): the class teacher is shown as **(Emp. code) Name**.
+
+**Staff app**
+- Terms and conditions: the developer's note above "Duties and appointment" no longer shows (also on the print).
+- My documents: CNIC front and back, and **Other documents** with a name the staff member writes (e.g. Domicile).
+  Father's / spouse's CNIC removed from the app.
+- **Items with me** hidden from the app (stays in the office).
+- **About me redesigned** (Round 56): "Your file is X of Y complete", a **Still to do** list with an Upload button on
+  each line, **Waiting for the office**, and **My file**. Education / Certificates / Experience show each entry as a
+  card with its document or "+ Add …" under it. Upload: take a photo or choose a file, in one sheet.
+- Urdu: titles of the Education / Certificates / Experience pages now in Urdu.
+
 ## 0.73.1 — 2026-12-08 — fix (installer v50)
 - Staff app: asking to **remove** an education / certificate / experience entry, and the office's **Staff detail
   changes** page, could give an error after the office had opened a staff member's edit form. Fixed.

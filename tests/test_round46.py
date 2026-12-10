@@ -21,8 +21,9 @@ def test_cards_list_page_and_back_bar(app, client):  # noqa: F811
     about = client.get("/staff-app/about/").content.decode()
     for part in ("education", "course", "experience"):
         assert f'href="/staff-app/about/{part}/"' in about
-    assert "/add/" not in about and f"/staff-app/about/education/{q.id}/" not in about  # no buttons on the rows
-    order = [about.index(h) for h in ('id="education"', 'id="course"', 'id="experience"', "At school")]
+    assert f'href="/staff-app/about/education/{q.id}/"' not in about  # R56: parts are links in "My file"
+    order = [about.index(h) for h in ('href="/staff-app/about/education/"', 'href="/staff-app/about/course/"',
+                                      'href="/staff-app/about/experience/"', "At school")]  # fmt: skip
     assert order == sorted(order)
     page = client.get("/staff-app/about/education/").content.decode()
     assert "My education" in page and f'href="/staff-app/about/education/{q.id}/"' in page

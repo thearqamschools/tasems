@@ -1,0 +1,8 @@
+{% load i18n tasems_tags %}{# R56: one line of "Still to do" / "Waiting for the office" (t: a line of joining.checklist). #}
+<li class="sa-task sa-task-{{ t.state }}"><span class="sa-task-dot" aria-hidden="true">{% if t.state == "again" %}!{% elif t.state == "waiting" %}{% icon "hourglass" %}{% else %}{{ n }}{% endif %}</span>
+  <span class="sa-task-text"><strong>{{ t.title }}</strong>{% if t.state == "again" %}<small class="sa-why">{% trans "Office asked again" %}{% if t.note %}: “{{ t.note }}”{% endif %}</small>{% elif t.state == "waiting" %}<small>{% if t.at %}{% blocktrans with d=t.at|date:"d M" %}Sent {{ d }}{% endblocktrans %}{% else %}{{ t.sub }}{% endif %}</small>{% elif t.sub %}<small>{{ t.sub }}</small>{% endif %}</span>
+  {% if t.state == "waiting" %}<span class="badge muted sa-wait-badge">{% trans "Waiting" %}</span>
+  {% elif t.do == "upload" %}{% if t.doc_kind %}{% url 'staffapp:documents' as go %}{% elif t.request %}{% url 'staffapp:request_upload' t.kind t.request as go %}{% else %}{% url 'staffapp:entry_upload' t.kind t.item as go %}{% endif %}
+    <a class="button sm" href="{% if t.doc_kind %}{% url 'staffapp:documents' %}{% else %}{% url 'staffapp:about_list' t.kind %}{% endif %}" data-sheet data-action="{{ go }}" data-title="{{ t.title }}" data-sub="{% if t.state == 'again' and t.note %}{{ t.note }}{% else %}{% trans 'Take a photo or choose a PDF' %}{% endif %}"{% if t.doc_kind %} data-kind="{{ t.doc_kind }}"{% endif %}{% if t.replaces %} data-replaces="{{ t.replaces }}" data-name="{{ t.title }}"{% endif %}>{% trans "Upload" %}</a>
+  {% elif t.do == "add" %}<a class="button sm" href="{{ t.url }}">{% trans "Add" %}</a>
+  {% else %}<a class="button sm" href="{{ t.url }}">{% trans "Open" %}</a>{% endif %}</li>

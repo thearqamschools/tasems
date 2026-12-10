@@ -12,6 +12,7 @@ from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy as _l
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
@@ -301,15 +302,22 @@ def about(request):
             "asked_labels": [(P.LABELS.get(k, k), asked.before.get(k, ""), v) for k, v in asked.changes.items()]
             if asked
             else [],
-            "qualifications": e.qualifications.all(),
-            "certificates": e.certificates.all(),
-            "experiences": e.experiences.all(),
             # R51/R52
             "waiting": waiting,
             "docs": J.documents_of(e),
             "agreement": e.agreements.filter(accepted_at__isnull=False).first(),
             "resignation": e.resignations.filter(status="pending").first(),
             "confirmed_on": e.confirmed_on,
+            "file": J.checklist(e),  # R56
+            "counts": {
+                k: (n, waiting.get(k, 0))
+                for k, n in (
+                    ("education", e.qualifications.count()),
+                    ("course", e.certificates.count()),
+                    ("experience", e.experiences.count()),
+                )
+            },
+            "other_count": len(J.other_documents(e)),
         },  # fmt: skip
     )
 
@@ -355,9 +363,11 @@ def about_withdraw(request):
 # not save these directly any more — they send a request with the document; the principal, admin or HR approves, and
 # the approved entry is locked until a new request changes it.
 TITLES = {
-    "education": (_("Add education"), _("Change education"), _("My education")),
-    "course": (_("Add a certificate or course"), _("Change certificate or course"), _("My certificates and courses")),
-    "experience": (_("Add experience"), _("Change experience"), _("My experience")),
+    "education": (_l("Add education"), _l("Change education"), _l("My education")),
+    "course": (
+        _l("Add a certificate or course"), _l("Change certificate or course"), _l("My certificates and courses")
+    ),
+    "experience": (_l("Add experience"), _l("Change experience"), _l("My experience")),
 }  # fmt: skip
 
 
@@ -383,16 +393,22 @@ def _model_form(form_class, data, instance=None, initial=None):
 def about_list(request, kind):
     from apps.hr import joining as J
 
-    model = _spec(kind)[0]
+    model, _form, doc_label = _spec(kind)
     rows, adds, refused = J.entry_states(request.employee, kind, model.objects.filter(employee=request.employee))
     levels = dict(model.Level.choices) if hasattr(model, "Level") else {}
     for r in [*adds, *refused]:
         r.data["level_label"] = str(levels.get(r.data.get("level"), ""))
+    # R56: each entry as a card with its document, or a box to add it
+    cards = [
+        {"item": item, "pending": pending, "refused": refused_change, "doc_title": J.document_name(kind, item)}
+        for item, pending, refused_change in rows
+    ]
+    new = [{"req": r, "doc_title": J.document_name(kind, r.data)} for r in adds]
     return render(
         request,
         "staffapp/about_list.html",
         {"tab": "about", "e": request.employee, "kind": kind, "rows": rows, "adds": adds, "refused": refused,
-         "title": TITLES[kind][2], "add": TITLES[kind][0]},
+         "cards": cards, "new": new, "doc_label": doc_label, "title": TITLES[kind][2], "add": TITLES[kind][0]},
     )  # fmt: skip
 
 
@@ -503,12 +519,52 @@ def documents(request):
                 r = request.POST.get("replaces", "")
                 J.upload_document(e, kind, upload, request.user, title=request.POST.get("title", ""),
                                   replaces=int(r) if r.isdigit() else None)  # fmt: skip
-                messages.success(request, _("Uploaded. The school office will check it."))
+                messages.success(request, _("Sent. The school office will check it."))
             except ValueError as exc:
                 messages.error(request, str(exc))
-        return redirect("staffapp:documents")
+        return _back(request, "staffapp:documents")
     return render(request, "staffapp/documents.html",
                   {"tab": "about", "e": e, "docs": J.documents_of(e), "others": J.other_documents(e)})  # fmt: skip
+
+
+def _back(request, default, **kwargs):
+    """R56: back to the page the upload sheet was opened on (only a page of the staff app)."""
+    from django.utils.http import url_has_allowed_host_and_scheme
+
+    nxt = request.POST.get("next", "")
+    if nxt.startswith("/staff-app/") and url_has_allowed_host_and_scheme(nxt, allowed_hosts={request.get_host()}):
+        return redirect(nxt)
+    return redirect(default, **kwargs)
+
+
+@staff_only
+@require_POST
+def entry_upload(request, kind, item_id=None, request_id=None):
+    """R56: the document of an education / certificate / experience entry, sent in one step from the list."""
+    from apps.hr import joining as J
+    from apps.hr.models import RecordChange
+
+    model = _spec(kind)[0]
+    e = request.employee
+    item = req = None
+    if request_id is not None:
+        req = RecordChange.objects.filter(employee=e, kind=kind, pk=request_id).first()
+        if req is None:
+            raise Http404
+    else:
+        item = model.objects.filter(employee=e, pk=item_id).first()
+        if item is None:
+            raise Http404
+    upload = request.FILES.get("file")
+    if not upload:
+        messages.error(request, _("Choose a photo or PDF first."))
+    else:
+        try:
+            J.send_entry_document(e, kind, upload, request.user, item=item, request=req)
+            messages.success(request, _("Sent. The school office will check it."))
+        except ValueError as exc:
+            messages.error(request, str(exc))
+    return _back(request, "staffapp:about_list", kind=kind)
 
 
 @staff_only

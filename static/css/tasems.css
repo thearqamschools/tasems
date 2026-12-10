@@ -1342,3 +1342,57 @@ html[dir="rtl"] .sa-links a > .icon:last-child { transform: scaleX(-1); }
 .sa-other-docs > li > .sa-upload-form { grid-column: 1 / -1; }
 .sa-other-form { border-block-start: 1px solid var(--line, #e3e6ef); padding-block-start: 0.75rem; }
 .sa-other-form input[type="text"] { inline-size: 100%; }
+/* R56: About me — progress, "Still to do", waiting, entry cards with their document, upload sheet */
+.sa-meter { flex-basis: 100%; margin-block-start: 0.75rem; }
+.sa-profile { flex-wrap: wrap; }
+.sa-meter p { display: flex; justify-content: space-between; gap: 0.5rem; margin: 0 0 0.35rem; font-size: 0.85rem; font-weight: 600; }
+.sa-meter p .num { color: var(--brand); }
+.sa-track { block-size: 0.5rem; background: var(--brand-soft); border-radius: 999px; overflow: hidden; }
+.sa-track i { display: block; block-size: 100%; background: var(--brand); border-radius: 999px; }
+.sa-todo { border: 1.5px solid var(--attention-bar); background: linear-gradient(var(--attention-soft), var(--surface) 4rem); }
+.sa-todo h2 { color: var(--attention); }
+.sa-tasks { list-style: none; margin: 0; padding: 0; }
+.sa-task { display: flex; align-items: center; gap: 0.65rem; padding: 0.6rem 0; }
+.sa-task + .sa-task { border-block-start: 1px solid var(--line); }
+.sa-task-dot { inline-size: 1.7rem; block-size: 1.7rem; border-radius: 50%; display: grid; place-items: center; flex: none; font-size: 0.8rem; font-weight: 700; background: var(--attention-soft); color: var(--attention); }
+.sa-task-dot .icon { inline-size: 0.95rem; block-size: 0.95rem; }
+.sa-task-again .sa-task-dot { background: var(--danger-soft); color: var(--danger); }
+.sa-task-waiting .sa-task-dot { background: var(--brand-soft); color: var(--brand); }
+.sa-task-text { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: 0.1rem; }
+.sa-task-text strong { font-weight: 600; font-size: 0.92rem; }
+.sa-task-text small { color: var(--ink-soft); font-size: 0.78rem; }
+.sa-task-text small.sa-why { color: var(--danger); margin: 0; }
+.sa-task .button { flex: none; }
+.sa-alldone { display: flex; align-items: center; gap: 0.5rem; }
+.sa-entry-card { padding: 0.9rem; }
+.sa-entry-link { display: flex; align-items: flex-start; gap: 0.6rem; color: inherit; text-decoration: none; }
+.sa-entry-main { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: 0.15rem; }
+.sa-entry-main > span:first-child { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-soft); }
+.sa-entry-main > span:nth-child(2) { font-weight: 600; display: flex; flex-direction: column; gap: 0.1rem; }
+.sa-entry-main small { font-weight: 400; color: var(--ink-soft); font-size: 0.8rem; }
+.sa-entry-link .badge { flex: none; }
+.sa-doc-row { display: flex; align-items: center; gap: 0.65rem; margin-block-start: 0.7rem; padding: 0.55rem; background: var(--paper); border-radius: 0.65rem; color: inherit; text-decoration: none; }
+.sa-doc-row > span:last-child { display: flex; flex-direction: column; gap: 0.1rem; min-inline-size: 0; }
+.sa-doc-row strong { font-size: 0.85rem; font-weight: 600; }
+.sa-doc-row small { font-size: 0.78rem; display: inline-flex; align-items: center; gap: 0.25rem; }
+.sa-thumb { inline-size: 2.4rem; block-size: 3rem; flex: none; border-radius: 0.4rem; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; color: var(--brand); }
+.sa-doc-ok { color: var(--ok); }
+.sa-doc-wait { color: var(--brand); }
+.sa-add-doc { display: block; margin-block-start: 0.7rem; padding: 0.7rem; border: 1.5px dashed var(--brand); border-radius: 0.65rem; background: var(--brand-soft); color: var(--brand); text-align: center; font-weight: 700; font-size: 0.88rem; text-decoration: none; }
+.sa-add-doc small { display: block; font-weight: 400; color: var(--ink-soft); font-size: 0.76rem; margin-block-start: 0.1rem; }
+.sa-sheet { border: 0; padding: 0; margin: auto auto 0; inline-size: 100%; max-inline-size: 32rem; border-radius: 1.3rem 1.3rem 0 0; background: var(--surface); color: var(--ink); }
+.sa-sheet::backdrop { background: rgba(20, 24, 60, 0.45); }
+.sa-sheet form { padding: 0.6rem 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.sa-grab { inline-size: 2.6rem; block-size: 0.3rem; border-radius: 999px; background: var(--line); margin: 0 auto 0.3rem; }
+.sa-sheet h3 { margin: 0; font-size: 1.05rem; }
+.sa-sheet-sub { margin: 0; }
+.sa-sheet-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.sa-pick { border: 1.5px solid var(--line); border-radius: 0.9rem; padding: 0.9rem 0.4rem; display: flex; flex-direction: column; align-items: center; gap: 0.4rem; text-align: center; font-weight: 600; font-size: 0.88rem; cursor: pointer; position: relative; }
+.sa-pick .icon { inline-size: 1.6rem; block-size: 1.6rem; color: var(--brand); }
+.sa-pick small { display: block; font-weight: 400; color: var(--ink-soft); font-size: 0.75rem; }
+.sa-pick:focus-within { outline: 3px solid var(--attention-bar); outline-offset: 2px; }
+.sa-sheet-chosen { margin: 0; color: var(--ok); display: flex; align-items: center; gap: 0.35rem; word-break: break-all; }
+.sa-tips { margin: 0; padding: 0.55rem 0.7rem 0.55rem 1.6rem; background: var(--paper); border-radius: 0.65rem; color: var(--ink-soft); line-height: 1.6; }
+.sa-sheet .sa-wide { margin: 0; }
+.sa-task .sa-wait-badge { margin-inline-start: auto; flex: none; }
+.sa-sheet h3:focus { outline: none; }

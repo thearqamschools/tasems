@@ -1,0 +1,1 @@
+{% load i18n tasems_tags %}{% with c=file.parts|get_item:part %}{% if c.todo %}<span class="badge attention">{% blocktrans count n=c.todo %}{{ n }} to do{% plural %}{{ n }} to do{% endblocktrans %}</span>{% elif c.waiting %}<span class="badge muted">{% trans "Waiting" %}</span>{% elif c %}<span class="badge ok">{% trans "Done" %}</span>{% endif %}{% endwith %}

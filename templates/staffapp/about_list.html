@@ -3,17 +3,20 @@
 {% block content %}
 {% url 'staffapp:about' as back %}{% trans "About me" as back_label %}{% include "staffapp/_back.html" with href=back label=back_label %}
 <h1 class="sa-h1">{{ title }}</h1>
-<p class="muted small sa-lede">{% trans "Changes are sent to the school office. Your record changes once the principal, admin or HR approves; approved entries are locked." %}</p>
+<p class="muted small sa-lede">{% trans "Add each entry with a photo of its document. The principal, admin or HR approves; approved entries are locked." %}</p>
 {% for r in refused %}<div class="callout attention">{% blocktrans with d=r.decided_at|date:"d M Y" %}Not approved ({{ d }}):{% endblocktrans %} {% firstof r.data.degree r.data.name r.data.organisation r.data.level %}{% if r.note %} — {{ r.note }}{% endif %}</div>{% endfor %}
-<section class="card sa-card">
-  {% if rows or adds %}<ul class="sa-rows sa-entries sa-tap">
-  {% for item, pending, refused_change in rows %}<li><a href="{% url 'staffapp:about_item' kind item.id %}">{% include "staffapp/_entry.html" with x=item %}
-    <span class="sa-state">{% if pending %}{% if pending.action == "remove" %}<span class="badge attention">{% trans "Removal waiting for approval" %}</span>{% else %}<span class="badge attention">{% trans "Change waiting for approval" %}</span>{% endif %}{% elif refused_change %}<span class="badge danger">{% trans "Change not approved" %}</span>{% else %}<span class="badge ok">{% icon "lock" %}{% trans "Approved" %}</span>{% endif %}{% if item.document %}<span class="badge muted">{% icon "paperclip" %}{% trans "Document" %}</span>{% else %}<span class="badge muted">{% trans "No document" %}</span>{% endif %}</span></a></li>{% endfor %}
-  {% for r in adds %}<li class="sa-new"><a href="{% url 'staffapp:about_request' kind r.id %}">{% include "staffapp/_entry.html" with x=r.data %}
-    <span class="sa-state"><span class="badge attention">{% trans "New — waiting for approval" %}</span>{% if r.document %}<span class="badge muted">{% icon "paperclip" %}{% trans "Document" %}</span>{% endif %}</span></a></li>{% endfor %}
-  </ul>
-  <p class="muted small sa-hint">{% trans "Tap a line to see it, upload its document or ask for a change." %}</p>
-  {% else %}<p class="muted small sa-none">{% trans "Nothing added yet." %}</p>{% endif %}
-</section>
-<a class="button sa-wide" href="{% url 'staffapp:about_add' kind %}">+ {{ add }}</a>
+{% for c in new %}{% with r=c.req %}<article class="card sa-card sa-entry-card">
+  <a class="sa-entry-link" href="{% url 'staffapp:about_request' kind r.id %}"><span class="sa-entry-main">{% include "staffapp/_entry.html" with x=r.data %}</span><span class="badge attention">{% trans "New — waiting for approval" %}</span></a>
+  {% if r.document %}<a class="sa-doc-row" href="{% url 'staffapp:request_document' kind r.id %}" target="_blank" rel="noopener"><span class="sa-thumb" aria-hidden="true">{% icon "file-text" %}</span><span><strong>{{ c.doc_title }}</strong><small class="sa-doc-wait">{% trans "Sent · waiting for the office" %}</small></span></a>
+  {% else %}<a class="sa-add-doc" href="{% url 'staffapp:about_request' kind r.id %}" data-sheet data-action="{% url 'staffapp:request_upload' kind r.id %}" data-title="{{ c.doc_title }}" data-sub="{% trans 'Take a photo or choose a PDF' %}">+ {% blocktrans with d=c.doc_title %}Add {{ d }}{% endblocktrans %}<small>{% trans "Take a photo or choose a PDF" %}</small></a>{% endif %}
+</article>{% endwith %}{% endfor %}
+{% for c in cards %}{% with item=c.item pending=c.pending %}<article class="card sa-card sa-entry-card">
+  <a class="sa-entry-link" href="{% url 'staffapp:about_item' kind item.id %}"><span class="sa-entry-main">{% include "staffapp/_entry.html" with x=item %}</span>
+    {% if pending %}{% if pending.action == "remove" %}<span class="badge attention">{% trans "Removal waiting for approval" %}</span>{% else %}<span class="badge attention">{% trans "Change waiting for approval" %}</span>{% endif %}{% elif c.refused %}<span class="badge danger">{% trans "Change not approved" %}</span>{% else %}<span class="badge ok">{% icon "lock" %}{% trans "Approved" %}</span>{% endif %}</a>
+  {% if pending and pending.document and pending.action != "remove" %}<a class="sa-doc-row" href="{% url 'staffapp:request_document' kind pending.id %}" target="_blank" rel="noopener"><span class="sa-thumb" aria-hidden="true">{% icon "file-text" %}</span><span><strong>{{ c.doc_title }}</strong><small class="sa-doc-wait">{% trans "Sent · waiting for the office" %}</small></span></a>
+  {% elif item.document %}<a class="sa-doc-row" href="{% url 'staffapp:entry_document' kind item.id %}" target="_blank" rel="noopener"><span class="sa-thumb" aria-hidden="true">{% icon "file-text" %}</span><span><strong>{{ c.doc_title }}</strong><small class="sa-doc-ok">{% icon "circle-check" %}{% trans "Approved by the office" %}</small></span></a>
+  {% elif not pending or pending.action != "remove" %}<a class="sa-add-doc" href="{% url 'staffapp:about_item' kind item.id %}" data-sheet data-action="{% url 'staffapp:entry_upload' kind item.id %}" data-title="{{ c.doc_title }}" data-sub="{% trans 'Take a photo or choose a PDF' %}">+ {% blocktrans with d=c.doc_title %}Add {{ d }}{% endblocktrans %}<small>{% trans "Take a photo or choose a PDF" %}</small></a>{% endif %}
+</article>{% endwith %}{% empty %}{% if not new %}<section class="card sa-card"><p class="muted small sa-none">{% trans "Nothing added yet." %}</p></section>{% endif %}{% endfor %}
+<a class="button secondary sa-wide" href="{% url 'staffapp:about_add' kind %}">+ {{ add }}</a>
+{% include "staffapp/_upload_sheet.html" %}
 {% endblock %}

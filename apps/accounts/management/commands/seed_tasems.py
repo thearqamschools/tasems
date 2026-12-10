@@ -713,14 +713,20 @@ class Command(BaseCommand):
                 },
             )
 
-        for code, name, name_ur, rtl in SUBJECTS:
-            Subject.objects.update_or_create(code=code, defaults={"name": name, "name_ur": name_ur, "is_rtl": rtl})
-        for level_code, subject_codes in CONFIRMED_CURRICULUM.items():
-            level = ClassLevel.objects.get(code=level_code)
-            for order, subject_code in enumerate(subject_codes, start=1):
-                CurriculumSubject.objects.update_or_create(
-                    class_level=level, subject=Subject.objects.get(code=subject_code), defaults={"sort_order": order}
-                )
+        # R47 (project lead, 8 Dec 2026): the starter subjects and Class 4's list are made only on a brand-new TASEMS
+        # (no subjects yet). This runs every time TASEMS starts; before, it brought back subjects the school had
+        # merged or removed (the duplicates with word codes) and reset Class 4's order.
+        if not Subject.objects.exclude(code="summer-vacation-work").exists():  # made by a migration (R14-8)
+            for code, name, name_ur, rtl in SUBJECTS:
+                Subject.objects.create(code=code, name=name, name_ur=name_ur, is_rtl=rtl)
+            for level_code, subject_codes in CONFIRMED_CURRICULUM.items():
+                level = ClassLevel.objects.get(code=level_code)
+                if level.curriculum.exists():
+                    continue
+                for order, subject_code in enumerate(subject_codes, start=1):
+                    CurriculumSubject.objects.create(
+                        class_level=level, subject=Subject.objects.get(code=subject_code), sort_order=order
+                    )
 
         # Approved result pattern (D-030): every subject out of 100.
         scheme, created = GradingScheme.objects.get_or_create(

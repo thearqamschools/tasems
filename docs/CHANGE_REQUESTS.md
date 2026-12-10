@@ -1573,7 +1573,7 @@ Proposal:
 
 **Approved 5 Dec ("haan ji, Round 46 kar do") — built in v45:** points 1–4 as proposed.
 
-## Round 47 — Duplicate subjects: merge them (lead, 8 Dec 2026, three screenshots) — noted; **to be built in the next build** (lead, 9 Dec)
+## Round 47 — Duplicate subjects: merge them (lead, 8 Dec 2026, three screenshots) — **built v51**
 
 Lead's screenshots: Django admin → Subjects shows 26 subjects, seven of them twice — Al-Quran, Computer, English,
 Islamiyat, Mathematics, Science, Urdu: one copy with a word code (`al-quran`, `computer`, `english` …, TASEMS's own)
@@ -1769,13 +1769,13 @@ session, campus, teacher's details, class / section, the items already given (wi
 the date where the teacher ticked), then the school's usual items not given yet (New / Used to tick), blank rows,
 class decoration, notes, acknowledgement and signatures. A blank printed copy is in the forms set.
 
-## Round 54 — Timetable page: Emp. code with the class teacher's name (lead, 9 Dec 2026, voice note) — noted; for the next build
+## Round 54 — Timetable page: Emp. code with the class teacher's name (lead, 9 Dec 2026, voice note) — **built v51**
 Academics → Timetable lists Class, Section, **Class teacher** … The lead wants the teacher's **employee code** shown
 with the name, **in brackets**, so it is clear it is the Emp. code — e.g. **Sana Ahmed (SMB-1001)**.
 Proposal: the Class teacher column shows "Name (Emp. code)"; the same on the teacher cards under the table (each
 teacher's timetable). A teacher without a staff record shows the name only.
 
-## Round 55 — Staff app: terms note, My documents, Items with me; About me flow to be redesigned (lead, 10 Dec 2026, photo of the app + voice note)
+## Round 55 — Staff app: terms note, My documents, Items with me; About me flow redesigned (lead, 10 Dec 2026, photo of the app + voice note) — **built v51**
 1. **Text above "Duties and appointment"** on Terms and conditions (a developer's note, "{# R51: … #}") showed in the
    app — not needed: removed (it was a template comment written over two lines; also showed on the printed
    agreement). **Built.**
@@ -1788,4 +1788,20 @@ teacher's timetable). A teacher without a staff record shows the name only.
 4. **About me — design review** (lead: "pehle screenshots dikhane hain, functionality change nahi karni"): the flow
    (Education → open → upload; "Approved", "No document" badges) should be one easy flow, uploads in the same place,
    and the app should say what is still missing ("aap ka ye reh gaya hai"). **Mock-up screenshots first; nothing
-   changed in the app until the lead approves.**
+   changed in the app until the lead approves.** Mock-up (4 screens) approved — lead: "haan ji, design pasand hai, kar
+   do aur build bana do". **Built v51** (Round 56 below).
+
+## Round 56 — Staff app About me: one flow with a to-do list and uploads in place (lead approved the mock-up, 10 Dec 2026) — **built v51**
+- About me opens with **"Your file is X of Y complete"** and a bar.
+- **Still to do**: one line for each missing thing — accept the terms, missing personal details, CNIC front / back, and
+  every education / certificate / experience entry without its document — each with its own **Upload** button.
+- **Waiting for the office**: what was sent and is not decided yet.
+- **My file**: Terms, My documents, Education, Certificates and courses, Experience, each with "N to do" / Waiting /
+  Done.
+- Education, Certificates and Experience pages: one card per entry with its status, and the document (sent / approved)
+  or a dashed **"+ Add … certificate"** right under it.
+- Upload opens a sheet from the bottom: **Take a photo** or **Choose a file** (photo or PDF), with tips; nothing is
+  sent until a file is chosen. Adding a document to an approved entry goes to the office as a request (the entry itself
+  does not change).
+- What is approved and who approves is unchanged (principal, admin or HR).
+- Also fixed: the page titles on these three pages stayed in English in Urdu.

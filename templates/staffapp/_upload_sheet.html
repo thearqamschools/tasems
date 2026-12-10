@@ -1,0 +1,57 @@
+{% load i18n tasems_tags %}{# R56: one upload sheet per page. A button with data-sheet opens it: data-action (where to send), data-title, data-sub, and optional data-kind / data-replaces / data-name. Without JavaScript the button is a plain link to the page with the form. #}
+<dialog class="sa-sheet" id="upload-sheet" aria-labelledby="sheet-title">
+  <form method="post" enctype="multipart/form-data" data-busy>{% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <input type="hidden" name="kind" value=""><input type="hidden" name="replaces" value=""><input type="hidden" name="title" value="">
+    <div class="sa-grab" aria-hidden="true"></div>
+    <h3 id="sheet-title" tabindex="-1" autofocus></h3>
+    <p class="muted small sa-sheet-sub"></p>
+    <div class="sa-sheet-pick">
+      <label class="sa-pick">{% icon "camera" %}<span>{% trans "Take a photo" %}</span>
+        <input type="file" name="file" accept="image/*" capture="environment" class="visually-hidden"></label>
+      <label class="sa-pick">{% icon "paperclip" %}<span>{% trans "Choose a file" %}<small>{% trans "photo or PDF" %}</small></span>
+        <input type="file" name="file" accept="image/*,application/pdf" class="visually-hidden"></label>
+    </div>
+    <p class="sa-sheet-chosen small" hidden>{% icon "circle-check" %}<span></span></p>
+    <ul class="sa-tips small">
+      <li>{% trans "The whole page in the photo, flat, in good light" %}</li>
+      <li>{% trans "Up to 8 MB · the office checks it" %}</li>
+      <li>{% trans "Please also give a photocopy to the office" %}</li>
+    </ul>
+    <button class="button sa-wide" type="submit" disabled>{% icon "send" %}{% trans "Send to the office" %}</button>
+    <button class="button quiet sa-wide sa-sheet-cancel" type="button">{% trans "Cancel" %}</button>
+  </form>
+</dialog>
+<script>
+(function () {
+  var sheet = document.getElementById("upload-sheet");
+  if (!sheet || typeof sheet.showModal !== "function") return;  // old phone: the links open the plain form page
+  var form = sheet.querySelector("form"), files = form.querySelectorAll('input[type="file"]');
+  var send = form.querySelector('button[type="submit"]'), chosen = form.querySelector(".sa-sheet-chosen");
+  function reset() { files.forEach(function (f) { f.value = ""; f.disabled = false; }); send.disabled = true; chosen.hidden = true; }
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-sheet]");
+    if (!b) return;
+    ev.preventDefault();
+    reset();
+    form.action = b.dataset.action;
+    form.elements.kind.value = b.dataset.kind || "";
+    form.elements.replaces.value = b.dataset.replaces || "";
+    form.elements.title.value = b.dataset.name || "";
+    sheet.querySelector("h3").textContent = b.dataset.title || "";
+    sheet.querySelector(".sa-sheet-sub").textContent = b.dataset.sub || "";
+    sheet.showModal();
+  });
+  files.forEach(function (input) {
+    input.addEventListener("change", function () {
+      if (!input.files.length) return;
+      files.forEach(function (other) { if (other !== input) { other.value = ""; } });
+      chosen.querySelector("span").textContent = input.files[0].name;
+      chosen.hidden = false; send.disabled = false;
+    });
+  });
+  form.addEventListener("submit", function () { files.forEach(function (f) { if (!f.files.length) f.disabled = true; }); });
+  sheet.querySelector(".sa-sheet-cancel").addEventListener("click", function () { sheet.close(); });
+  sheet.addEventListener("click", function (ev) { if (ev.target === sheet) sheet.close(); });
+})();
+</script>

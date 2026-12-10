@@ -1,10 +1,13 @@
 {% extends "staffapp/base.html" %}{% load i18n tasems_tags %}
-{% block title %}{% trans "About me" %}{% endblock %}
+{% block title %}{% trans "About me" %}{% include "staffapp/_upload_sheet.html" %}
+{% endblock %}
 {% block content %}
 <section class="card sa-card sa-profile">
   {% include "staffapp/_avatar.html" with size="lg" %}
   <div class="sa-profile-text"><h1>{{ e.full_name }}</h1><p>{{ e.designation }}</p><p class="muted small"><bdi dir="ltr">{% trans "Emp. Code" %}: <span class="num">{{ e.code }}</span></bdi></p></div>
   <a class="sa-icon-btn" href="{% url 'staffapp:about_change' %}" aria-label="{% trans 'Change or add my details' %}">{% icon "notebook-pen" %}</a>
+  <div class="sa-meter"><p><span>{% blocktrans with d=file.done t=file.total %}Your file is {{ d }} of {{ t }} complete{% endblocktrans %}</span><span class="num">{{ file.percent }}%</span></p>
+    <div class="sa-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ file.percent }}"><i style="inline-size:{{ file.percent }}%"></i></div></div>
 </section>
 {% if asked and asked.status == "pending" %}<section class="card sa-card sa-asked">
   <h2>{% trans "Change request waiting for approval" %}</h2>
@@ -14,29 +17,28 @@
   <form method="post" action="{% url 'staffapp:about_withdraw' %}" onsubmit="return confirm(this.dataset.ask)" data-ask="{% trans 'Your change request will be withdrawn.' %}">{% csrf_token %}<button class="button quiet sm" type="submit">{% trans "Withdraw" %}</button></form>
 </section>{% elif asked and asked.status == "rejected" %}<div class="callout attention">{% blocktrans with d=asked.decided_at|date:"d M Y" %}Your last change request was not approved ({{ d }}).{% endblocktrans %}{% if asked.note %} {{ asked.note }}{% endif %}</div>{% endif %}
 {% if resignation %}<div class="callout attention">{% blocktrans with d=resignation.last_day|date:"d M Y" %}Your resignation is with the office (last working day {{ d }}).{% endblocktrans %} <a href="{% url 'staffapp:resign' %}">{% trans "See" %}</a></div>{% endif %}
-<section class="card sa-card sa-joining">
-  <h2>{% trans "Joining" %}</h2>
+{% if file.todo %}<section class="card sa-card sa-todo">
+  <h2>{% blocktrans count n=file.todo|length %}Still to do · {{ n }}{% plural %}Still to do · {{ n }}{% endblocktrans %}</h2>
+  <ol class="sa-tasks">{% for t in file.todo %}{% include "staffapp/_task.html" with n=forloop.counter %}{% endfor %}</ol>
+</section>{% else %}<div class="callout ok sa-alldone">{% icon "circle-check" %}{% trans "Your file is complete. Thank you." %}</div>{% endif %}
+{% if file.waiting %}<section class="card sa-card sa-waiting">
+  <h2>{% blocktrans count n=file.waiting|length %}Waiting for the office · {{ n }}{% plural %}Waiting for the office · {{ n }}{% endblocktrans %}</h2>
+  <ol class="sa-tasks">{% for t in file.waiting %}{% include "staffapp/_task.html" %}{% endfor %}</ol>
+</section>{% endif %}
+<section class="card sa-card sa-myfile">
+  <h2>{% trans "My file" %}</h2>
   <ul class="sa-links">
-    <li><a href="{% url 'staffapp:terms' %}">{% icon "file-text" %}<span><strong>{% trans "Terms and conditions" %}</strong><small>{% if agreement %}{% blocktrans with d=agreement.accepted_at|date:"d M Y" %}Accepted on {{ d }}{% endblocktrans %} · <bdi dir="ltr" class="num">{{ agreement.ref_no }}</bdi>{% else %}{% trans "Read and accept" %}{% endif %}</small></span>{% if agreement %}<span class="badge ok">{% icon "circle-check" %}</span>{% else %}<span class="badge attention">{% trans "To do" %}</span>{% endif %}{% icon "chevron-right" %}</a></li>
-    <li><a href="{% url 'staffapp:documents' %}">{% icon "id-card" %}<span><strong>{% trans "My documents" %}</strong><small>{% trans "CNIC and other documents" %}</small></span><span class="sa-doc-dots">{% for kind, label, doc, verified in docs %}<i class="{% if verified %}ok{% elif doc and doc.status == 'pending' %}wait{% elif doc and doc.status == 'rejected' %}bad{% endif %}" title="{{ label }}"></i>{% endfor %}</span>{% icon "chevron-right" %}</a></li>
+    <li><a href="{% url 'staffapp:terms' %}">{% icon "file-text" %}<span><strong>{% trans "Terms and conditions" %}</strong><small>{% if agreement %}{% blocktrans with d=agreement.accepted_at|date:"d M Y" %}Accepted on {{ d }}{% endblocktrans %} · <bdi dir="ltr" class="num">{{ agreement.ref_no }}</bdi>{% else %}{% trans "Read and accept" %}{% endif %}</small></span>{% if agreement %}<span class="badge ok">{% trans "Done" %}</span>{% else %}<span class="badge attention">{% trans "To do" %}</span>{% endif %}{% icon "chevron-right" %}</a></li>
+    <li><a href="{% url 'staffapp:documents' %}">{% icon "id-card" %}<span><strong>{% trans "My documents" %}</strong><small>{% trans "CNIC and other documents" %}{% if other_count %} · {{ other_count }}{% endif %}</small></span>{% include "staffapp/_file_chip.html" with part="docs" %}{% icon "chevron-right" %}</a></li>
+    <li><a href="{% url 'staffapp:about_list' 'education' %}">{% icon "graduation-cap" %}<span><strong>{% trans "Education" %}</strong><small>{% blocktrans count n=counts.education.0 %}{{ n }} entry{% plural %}{{ n }} entries{% endblocktrans %}</small></span>{% include "staffapp/_file_chip.html" with part="education" %}{% icon "chevron-right" %}</a></li>
+    <li><a href="{% url 'staffapp:about_list' 'course' %}">{% icon "book-open" %}<span><strong>{% trans "Certificates and courses" %}</strong><small>{% blocktrans count n=counts.course.0 %}{{ n }} entry{% plural %}{{ n }} entries{% endblocktrans %}</small></span>{% include "staffapp/_file_chip.html" with part="course" %}{% icon "chevron-right" %}</a></li>
+    <li><a href="{% url 'staffapp:about_list' 'experience' %}">{% icon "briefcase" %}<span><strong>{% trans "Experience" %}</strong><small>{% blocktrans count n=counts.experience.0 %}{{ n }} entry{% plural %}{{ n }} entries{% endblocktrans %}</small></span>{% include "staffapp/_file_chip.html" with part="experience" %}{% icon "chevron-right" %}</a></li>
   </ul>
   {% if confirmed_on %}<p class="small muted sa-confirmed">{% icon "circle-check" %}{% blocktrans with d=confirmed_on|date:"d M Y" %}Service confirmed on {{ d }}{% endblocktrans %}</p>{% endif %}
 </section>
 <section class="card sa-card">
   <h2>{% trans "Personal information" %}</h2>
   <ul class="sa-rows">{% for label, value in rows %}<li><span>{{ label }}</span><span>{% if value %}{{ value }}{% else %}<span class="muted">—</span>{% endif %}</span></li>{% endfor %}</ul>
-</section>
-<section class="card sa-card" id="education">
-  <div class="sa-card-head"><h2>{% trans "Education" %}{% if waiting.education %} <span class="badge attention">{% trans "Waiting for approval" %}</span>{% endif %}</h2><a class="sa-icon-btn sm" href="{% url 'staffapp:about_list' 'education' %}" aria-label="{% trans "Add or change" %}: {% trans "Education" %}">{% icon "notebook-pen" %}</a></div>
-  {% if qualifications %}{% include "staffapp/_about_rows.html" with items=qualifications kind="education" %}{% else %}<p class="muted small sa-none">{% trans "Nothing added yet. Add Matric, Inter, Bachelor's and so on." %}</p>{% endif %}
-</section>
-<section class="card sa-card" id="course">
-  <div class="sa-card-head"><h2>{% trans "Certificates and courses" %}{% if waiting.course %} <span class="badge attention">{% trans "Waiting for approval" %}</span>{% endif %}</h2><a class="sa-icon-btn sm" href="{% url 'staffapp:about_list' 'course' %}" aria-label="{% trans "Add or change" %}: {% trans "Certificates and courses" %}">{% icon "notebook-pen" %}</a></div>
-  {% if certificates %}{% include "staffapp/_about_rows.html" with items=certificates kind="course" %}{% else %}<p class="muted small sa-none">{% trans "Nothing added yet." %}</p>{% endif %}
-</section>
-<section class="card sa-card" id="experience">
-  <div class="sa-card-head"><h2>{% trans "Experience" %}{% if waiting.experience %} <span class="badge attention">{% trans "Waiting for approval" %}</span>{% endif %}</h2><a class="sa-icon-btn sm" href="{% url 'staffapp:about_list' 'experience' %}" aria-label="{% trans "Add or change" %}: {% trans "Experience" %}">{% icon "notebook-pen" %}</a></div>
-  {% if experiences %}{% include "staffapp/_about_rows.html" with items=experiences kind="experience" %}{% else %}<p class="muted small sa-none">{% trans "Nothing added yet. Add the schools or places where you worked before." %}</p>{% endif %}
 </section>
 <section class="card sa-card">
   <h2>{% trans "At school" %} <span class="sa-h2-note">({% trans "These are set by the office." %})</span></h2>

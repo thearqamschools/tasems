@@ -237,10 +237,12 @@ def class_subjects(request):
             if not name:
                 messages.error(request, _("Write the subject's name."))
                 return redirect(here)
-            from django.utils.text import slugify
-
-            code = slugify(name)[:40] or f"subject-{Subject.objects.count() + 1}"
-            subject, made = Subject.objects.get_or_create(code=code, defaults={"name": name})
+            # R47: the same name is the same subject (no second copy); a new one gets the next number as its code,
+            # like the school's own subject codes (1, 2, 3 …), not the name
+            subject = Subject.objects.filter(name__iexact=name).order_by("pk").first()
+            if subject is None:
+                numbers = [int(c) for c in Subject.objects.values_list("code", flat=True) if c.isdigit()]
+                subject = Subject.objects.create(code=str(max(numbers, default=0) + 1), name=name)
             if not subject.is_active:
                 subject.is_active = True
                 subject.save(update_fields=["is_active", "updated_at"])
@@ -285,10 +287,13 @@ def class_subjects(request):
         .annotate(n=Count("id"))
         .values_list("class_level_id", "n")
     )
+    from apps.academics.merge import duplicates
+
     return render(
         request,
         "setup/class_subjects.html",
         {
+            "has_duplicates": bool(duplicates()),  # R47
             "levels": [(lv, counts.get(lv.id, 0)) for lv in levels],
             "level": level,
             # Summer Vacation Work is not ticked here: it is part of every Mid-Term by itself (R14-8).
@@ -301,6 +306,38 @@ def class_subjects(request):
             "summer": Subject.objects.filter(code="summer-vacation-work").first(),
         },
     )
+
+
+@login_required
+def merge_subjects(request):
+    """R47: subjects entered twice (same name) merged into one — the copy with the school's number code is kept."""
+    from apps.academics import merge as M
+    from apps.academics.models import Subject
+
+    if not _network_wide(request.user, SUBJECTS_PERM) and not request.user.is_superuser:
+        raise PermissionDenied
+    if request.method == "POST":
+        ids = [int(x) for x in request.POST.getlist("subject") if x.isdigit()]
+        keep = Subject.objects.filter(pk=request.POST.get("keep") if str(request.POST.get("keep", "")).isdigit()
+                                      else None).first()  # fmt: skip
+        group = list(Subject.objects.filter(pk__in=ids))
+        if keep is None or keep not in group or len(group) < 2:
+            messages.error(request, _("Choose the copy to keep."))
+            return redirect("setup:merge_subjects")
+        others = [s for s in group if s.pk != keep.pk]
+        if any(M._key(s.name) != M._key(keep.name) for s in others):
+            messages.error(request, _("Only subjects with the same name are merged."))
+            return redirect("setup:merge_subjects")
+        for other in others:
+            result = M.merge(keep, other, request.user)
+            if not result.ok:
+                for problem in result.problems:
+                    messages.error(request, f"{keep.name}: {problem}")
+                return redirect("setup:merge_subjects")
+        messages.success(request, _("%(s)s merged: one subject now, code %(c)s.") % {"s": keep.name, "c": keep.code})
+        return redirect("setup:merge_subjects")
+    groups = [[(s, [(label, n) for label, n in M.usage(s).items() if n]) for s in g] for g in M.duplicates()]
+    return render(request, "setup/merge_subjects.html", {"groups": groups})
 
 
 # ---------- Receipt printer (branch) ----------
