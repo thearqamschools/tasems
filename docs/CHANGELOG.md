@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.75.0 — 2026-12-10 — Round 57: staff app, every screen easier
+- New **Me** tab with a red number of what is still to do in the staff member's file.
+- **Today**: greeting, In / Out / Status always shown, the class as one line with Mark attendance, a "Your file" card;
+  the bonus card only when the bonus is given for the designation.
+- **Attendance**: coloured totals and a month calendar — tap a day for In / Out.
+- **Leave**: tiles for leave taken; request cards with weekday dates; Apply with type buttons and a live working-day
+  count.
+- **Classes**: day buttons for the week (today open); **register** with short P / A / Lv / Lt buttons and live counts.
+- **Uploads**: "Take a photo" / "Choose a file" everywhere; My documents in one card; education level as buttons and
+  extra fields under "More details".
+- **About me**: details grouped with Missing / Change / Add per line (one detail at a time); photo camera button;
+  terms with section chips and a reading bar.
+- **Sign-in**: English | اردو switch, Show password, WhatsApp help.
+- Fixed: the upload sheet now opens on the About me page.
+
 ## 0.74.1 — 2026-12-10 — Round 48 and Urdu fixes (installer v52)
 - Staff app in Urdu: lecture times read **09:00–09:35** (not reversed) on Today and My classes.
 - Change password in Urdu: "پرانا پاس ورڈ", "نیا پاس ورڈ", "نیا پاس ورڈ دوبارہ".

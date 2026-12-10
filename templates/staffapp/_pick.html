@@ -1,0 +1,8 @@
+{% load i18n tasems_tags %}{# R57-5: "Take a photo" / "Choose a file" tiles in place of the phone's plain file box. name: the field; photo: a face photo (front camera, pictures only). #}
+<div class="sa-sheet-pick sa-picker">
+  <label class="sa-pick">{% icon "camera" %}<span>{% trans "Take a photo" %}</span>
+    <input type="file" name="{{ name }}" accept="image/*" capture="{% if photo %}user{% else %}environment{% endif %}" class="visually-hidden"></label>
+  <label class="sa-pick">{% icon "paperclip" %}<span>{% if photo %}{% trans "Choose from gallery" %}{% else %}{% trans "Choose a file" %}<small>{% trans "photo or PDF" %}</small>{% endif %}</span>
+    <input type="file" name="{{ name }}" accept="{% if photo %}image/*{% else %}image/*,application/pdf{% endif %}" class="visually-hidden"{% if id %} id="{{ id }}"{% endif %}></label>
+</div>
+<p class="sa-sheet-chosen small" hidden>{% icon "circle-check" %}<span></span></p>

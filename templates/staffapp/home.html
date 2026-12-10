@@ -1,29 +1,32 @@
-{% extends "staffapp/base.html" %}{% load i18n %}
+{% extends "staffapp/base.html" %}{% load i18n tasems_tags %}
 {% block title %}{% trans "Today" %}{% endblock %}
-{% block content %}
+{% block content %}{# R57-1: a greeting, my time today (always shown), my class as one line, my lectures, and a nudge for my file. #}
 <a class="sa-hello" href="{% url 'staffapp:about' %}">
   {% include "staffapp/_avatar.html" with size="md" %}
-  <span><span class="muted small">{{ today|date:"l, j F Y" }}</span><strong>{{ e.full_name }}</strong><span class="muted small">{{ e.designation }}</span></span>
+  <span><span class="muted small">{{ today|date:"l, j F Y" }}</span><strong>{% trans "Assalamualaikum," %} {{ e.full_name }}</strong><span class="muted small">{{ e.designation }}</span></span>
 </a>
 
 <section class="card sa-card">
-  <h2>{% trans "My attendance today" %}</h2>
-  {% if me_today %}<div class="sa-times">
+  <h2>{% icon "clock" %}{% trans "My attendance today" %}</h2>
+  <div class="sa-times">
     <div><span>{% trans "In" %}</span><strong>{{ me_today.first_in|time:"g:i A"|default:"—" }}</strong></div>
     <div><span>{% trans "Out" %}</span><strong>{{ me_today.last_out|time:"g:i A"|default:"—" }}</strong></div>
-    <div><span>{% trans "Status" %}</span><strong class="sa-st {{ me_today.status }}">{{ me_today.get_status_display }}</strong></div>
-  </div>{% else %}<p class="muted">{% trans "No time from the machine yet today." %}</p>{% endif %}
+    <div><span>{% trans "Status" %}</span>{% if me_today %}<strong class="sa-st {{ me_today.status }}">{{ me_today.get_status_display }}</strong>{% else %}<strong class="sa-st none">{% trans "Not yet" %}</strong>{% endif %}</div>
+  </div>
+  {% if not me_today %}<p class="muted small sa-note">{% trans "No time from the machine yet today." %}</p>{% endif %}
 </section>
 
-{% for s, taken, can in sections %}<section class="card sa-card sa-classteacher">
-  <h2>{% trans "Class teacher" %}</h2>
-  <p class="sa-big">{{ s.class_level }} · {{ s.name }}</p>
-  {% if can %}<a class="button sa-wide{% if taken %} quiet{% endif %}" href="{% url 'staffapp:register' s.id %}">{% if taken %}{% trans "Attendance marked — change" %}{% else %}{% trans "Mark today's attendance" %}{% endif %}</a>
-  {% else %}<p class="muted small">{% trans "No attendance today (holiday or off day)." %}</p>{% endif %}
+{% for s, taken, can, n in sections %}<section class="card sa-card sa-classteacher">
+  <h2>{% icon "users" %}{% trans "Class teacher" %}</h2>
+  <div class="sa-ct-row">
+    <span><strong class="sa-ct-name">{{ s.class_level }} · {{ s.name }}</strong>
+      <small class="{% if taken %}sa-ok{% elif can %}sa-due{% else %}muted{% endif %}">{% blocktrans count n=n %}{{ n }} student{% plural %}{{ n }} students{% endblocktrans %} · {% if taken %}{% trans "marked today" %}{% elif can %}{% trans "not marked yet" %}{% else %}{% trans "no attendance today" %}{% endif %}</small></span>
+    {% if can %}<a class="button sm{% if taken %} quiet{% endif %}" href="{% url 'staffapp:register' s.id %}">{% if taken %}{% trans "Change" %}{% else %}{% icon "user-check" %}{% trans "Mark attendance" %}{% endif %}</a>{% endif %}
+  </div>
 </section>{% endfor %}
 
 <section class="card sa-card">
-  <h2>{% trans "My lectures today" %}</h2>
+  <h2>{% icon "book-open" %}{% trans "My lectures today" %}</h2>
   {% if lectures %}<ol class="sa-list">{% for l in lectures %}<li{% if l.now %} class="sa-now"{% elif l.next %} class="sa-next"{% endif %}>
     <span class="sa-time">{{ l.from|time:"h:i" }}–{{ l.to|time:"h:i" }}</span>
     <span><strong>{{ l.subject.name }}</strong><br><span class="muted small">{{ l.section.class_level }} · {{ l.section.name }}</span></span>
@@ -32,9 +35,16 @@
   {% else %}<p class="muted">{% trans "No lectures on the timetable for you today." %}</p>{% endif %}
 </section>
 
-<section class="card sa-card">
-  <h2>{% trans "Attendance bonus" %}</h2>
+{% if file.todo %}<a class="card sa-card sa-nudge" href="{% url 'staffapp:about' %}">
+  <span class="sa-nudge-icon" aria-hidden="true">{% icon "id-card" %}</span>
+  <span><strong>{% blocktrans count n=file.todo|length %}Your file: {{ n }} thing to do{% plural %}Your file: {{ n }} things to do{% endblocktrans %}</strong>
+    <small>{% for t in file.todo|slice:":3" %}{{ t.title }}{% if not forloop.last %} · {% endif %}{% endfor %}</small></span>
+  {% icon "chevron-right" %}
+</a>{% endif %}
+
+{% if bonus.applies %}<section class="card sa-card">
+  <h2>{% icon "circle-check" %}{% trans "Attendance bonus" %}</h2>
   {% include "staffapp/_bonus.html" %}
-</section>
+</section>{% endif %}
 
 {% endblock %}

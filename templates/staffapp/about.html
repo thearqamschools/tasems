@@ -1,9 +1,9 @@
 {% extends "staffapp/base.html" %}{% load i18n tasems_tags %}
-{% block title %}{% trans "About me" %}{% include "staffapp/_upload_sheet.html" %}
-{% endblock %}
+{% block title %}{% trans "About me" %}{% endblock %}
+{% block sheet %}{% include "staffapp/_upload_sheet.html" %}{% endblock %}
 {% block content %}
 <section class="card sa-card sa-profile">
-  {% include "staffapp/_avatar.html" with size="lg" %}
+  <a class="sa-photo-edit" href="{% url 'staffapp:about_change' %}?f=photo" aria-label="{% trans 'Change my photo' %}">{% include "staffapp/_avatar.html" with size="lg" %}<span class="sa-photo-cam" aria-hidden="true">{% icon "camera" %}</span></a>
   <div class="sa-profile-text"><h1>{{ e.full_name }}</h1><p>{{ e.designation }}</p><p class="muted small"><bdi dir="ltr">{% trans "Emp. Code" %}: <span class="num">{{ e.code }}</span></bdi></p></div>
   <a class="sa-icon-btn" href="{% url 'staffapp:about_change' %}" aria-label="{% trans 'Change or add my details' %}">{% icon "notebook-pen" %}</a>
   <div class="sa-meter"><p><span>{% blocktrans with d=file.done t=file.total %}Your file is {{ d }} of {{ t }} complete{% endblocktrans %}</span><span class="num">{{ file.percent }}%</span></p>
@@ -36,14 +36,17 @@
   </ul>
   {% if confirmed_on %}<p class="small muted sa-confirmed">{% icon "circle-check" %}{% blocktrans with d=confirmed_on|date:"d M Y" %}Service confirmed on {{ d }}{% endblocktrans %}</p>{% endif %}
 </section>
-<section class="card sa-card">
-  <h2>{% trans "Personal information" %}</h2>
-  <ul class="sa-rows">{% for label, value in rows %}<li><span>{{ label }}</span><span>{% if value %}{{ value }}{% else %}<span class="muted">—</span>{% endif %}</span></li>{% endfor %}</ul>
+<section class="card sa-card sa-info">
+  <h2>{% icon "user" %}{% trans "Personal information" %}</h2>
+  {% for group, lines in groups %}<h3 class="sa-group">{{ group }}</h3>
+  <ul class="sa-kv">{% for f, label, value, waiting in lines %}<li><span class="sa-kv-label">{{ label }}</span>
+    <span class="sa-kv-value">{% if value %}{{ value }}{% else %}<span class="badge attention">{% trans "Missing" %}</span>{% endif %}</span>
+    {% if waiting %}<span class="badge muted">{% trans "Waiting" %}</span>{% else %}<a class="sa-kv-edit" href="{% url 'staffapp:about_change' %}?f={{ f }}">{% if value %}{% trans "Change" %}{% else %}{% trans "Add" %}{% endif %}</a>{% endif %}</li>{% endfor %}</ul>{% endfor %}
 </section>
 <section class="card sa-card">
   <h2>{% trans "At school" %} <span class="sa-h2-note">({% trans "These are set by the office." %})</span></h2>
   <ul class="sa-rows">{% for label, value in fixed %}<li><span>{{ label }}</span><span>{{ value|default:"—" }}</span></li>{% endfor %}</ul>
 </section>
-<a class="button sa-wide" href="{% url 'staffapp:about_change' %}">{% icon "notebook-pen" %}{% trans "Change or add my details" %}</a>
+<a class="button secondary sa-wide" href="{% url 'staffapp:about_change' %}">{% icon "notebook-pen" %}{% trans "Change several details at once" %}</a>
 {% if not resignation %}<p class="sa-resign"><a href="{% url 'staffapp:resign' %}">{% trans "Resignation" %}</a></p>{% endif %}
 {% endblock %}

@@ -1,24 +1,53 @@
-{% extends "staffapp/base.html" %}{% load i18n %}
+{% extends "staffapp/base.html" %}{% load i18n tasems_tags %}
 {% block title %}{% trans "My attendance" %}{% endblock %}
-{% block content %}
+{% block content %}{# R57-2: coloured totals, the month as a calendar (tap a day for In / Out), both arrows always there. #}
 <div class="sa-month">
-  <a class="button quiet sm" href="?month={{ prev_month|date:'Y-m' }}" aria-label="{% trans 'Previous month' %}">‹</a>
+  <a class="sa-arrow" href="?month={{ prev_month|date:'Y-m' }}" aria-label="{% trans 'Previous month' %}">‹</a>
   <h1>{{ month|date:"F Y" }}</h1>
-  {% if next_month %}<a class="button quiet sm" href="?month={{ next_month|date:'Y-m' }}" aria-label="{% trans 'Next month' %}">›</a>{% else %}<span class="sa-gap"></span>{% endif %}
+  {% if next_month %}<a class="sa-arrow" href="?month={{ next_month|date:'Y-m' }}" aria-label="{% trans 'Next month' %}">›</a>{% else %}<span class="sa-arrow off" aria-hidden="true">›</span>{% endif %}
 </div>
 <div class="sa-counts">
-  <div><strong>{{ counts.present }}</strong><span>{% trans "Present" %}</span></div>
-  <div><strong>{{ counts.late }}</strong><span>{% trans "Late" %}</span></div>
-  <div><strong>{{ counts.absent }}</strong><span>{% trans "Absent" %}</span></div>
-  <div><strong>{{ counts.half_day }}</strong><span>{% trans "Half day" %}</span></div>
-  <div><strong>{{ counts.leave }}</strong><span>{% trans "Leave" %}</span></div>
+  <div class="present"><strong>{{ counts.present }}</strong><span>{% trans "Present" %}</span></div>
+  <div class="late"><strong>{{ counts.late }}</strong><span>{% trans "Late" %}</span></div>
+  <div class="absent"><strong>{{ counts.absent }}</strong><span>{% trans "Absent" %}</span></div>
+  <div class="half_day"><strong>{{ counts.half_day }}</strong><span>{% trans "Half day" %}</span></div>
+  <div class="leave"><strong>{{ counts.leave }}</strong><span>{% trans "Leave" %}</span></div>
 </div>
-<section class="card sa-card"><h2>{% trans "Attendance bonus" %}</h2>{% include "staffapp/_bonus.html" %}</section>
-<section class="card sa-card sa-days">
-  {% if days %}<table><thead><tr><th>{% trans "Date" %}</th><th>{% trans "In" %}</th><th>{% trans "Out" %}</th><th>{% trans "Status" %}</th></tr></thead>
+<section class="card sa-card sa-cal-card">
+  <div class="sa-cal" role="grid" aria-label="{{ month|date:'F Y' }}">
+    {% for w in weekdays %}<span class="sa-dw" role="columnheader">{{ w }}</span>{% endfor %}
+    {% for c in cal %}{% if not c %}<span class="sa-cd blank" aria-hidden="true"></span>
+    {% elif c.d %}<button type="button" class="sa-cd {{ c.d.status }}{% if c.today %} today{% endif %}" aria-pressed="false" data-day="{{ c.date|date:'l, j F' }}" data-in="{{ c.d.first_in|time:'g:i A'|default:'—' }}" data-out="{{ c.d.last_out|time:'g:i A'|default:'—' }}" data-status="{{ c.d.get_status_display }}"{% if c.d.early_left %} data-early="{% trans 'left early' %}"{% endif %}><span class="num">{{ c.date.day }}</span></button>
+    {% else %}<span class="sa-cd{% if c.future %} future{% else %} empty{% endif %}{% if c.today %} today{% endif %}"><span class="num">{{ c.date.day }}</span></span>{% endif %}{% endfor %}
+  </div>
+  <p class="sa-cal-info small" aria-live="polite" data-in="{% trans 'In' %}" data-out="{% trans 'Out' %}">{% if days %}{% trans "Tap a day to see its In and Out." %}{% else %}{% trans "No days for this month yet." %}{% endif %}</p>
+  <ul class="sa-legend small">
+    <li><i class="present"></i>{% trans "Present" %}</li><li><i class="late"></i>{% trans "Late" %}</li><li><i class="absent"></i>{% trans "Absent" %}</li>
+    <li><i class="half_day"></i>{% trans "Half day" %}</li><li><i class="leave"></i>{% trans "Leave" %}</li><li><i class="holiday"></i>{% trans "Holiday / off" %}</li>
+  </ul>
+</section>
+{% if bonus.applies %}<section class="card sa-card"><h2>{% icon "circle-check" %}{% trans "Attendance bonus" %}</h2>{% include "staffapp/_bonus.html" %}</section>{% endif %}
+{% if days %}<details class="card sa-card sa-days"><summary>{% icon "list-checks" %}{% trans "All days as a list" %}</summary>
+  <table><thead><tr><th>{% trans "Date" %}</th><th>{% trans "In" %}</th><th>{% trans "Out" %}</th><th>{% trans "Status" %}</th></tr></thead>
   <tbody>{% for d in days %}<tr><td><strong>{{ d.date|date:"d" }}</strong> <span class="muted small">{{ d.date|date:"D" }}</span></td>
     <td>{{ d.first_in|time:"g:i A"|default:"—" }}</td><td>{{ d.last_out|time:"g:i A"|default:"—" }}{% if d.early_left %} <span class="sa-tag">{% trans "early" %}</span>{% endif %}</td>
     <td><span class="sa-st {{ d.status }}">{{ d.get_status_display }}</span></td></tr>{% endfor %}</tbody></table>
-  {% else %}<p class="muted">{% trans "No days for this month yet." %}</p>{% endif %}
-</section>
+</details>{% endif %}
+<script>
+(function () {
+  var info = document.querySelector(".sa-cal-info");
+  document.querySelectorAll(".sa-cal button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      document.querySelectorAll('.sa-cal button[aria-pressed="true"]').forEach(function (o) { o.setAttribute("aria-pressed", "false"); });
+      b.setAttribute("aria-pressed", "true");
+      info.innerHTML = "";
+      var s = document.createElement("strong"); s.textContent = b.dataset.day + " · " + b.dataset.status; info.appendChild(s);
+      info.appendChild(document.createElement("br"));
+      var t = document.createElement("span"); t.className = "sa-io";
+      t.textContent = info.dataset.in + " " + b.dataset.in + "  ·  " + info.dataset.out + " " + b.dataset.out + (b.dataset.early ? " (" + b.dataset.early + ")" : "");
+      info.appendChild(t);
+    });
+  });
+})();
+</script>
 {% endblock %}

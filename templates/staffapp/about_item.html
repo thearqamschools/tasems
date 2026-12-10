@@ -9,14 +9,22 @@
 <form method="post" enctype="multipart/form-data" class="card sa-card sa-form" novalidate data-busy>{% csrf_token %}
   {% if form.non_field_errors %}<div class="callout attention" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
   {% if error %}<div class="callout attention" role="alert">{{ error }}</div>{% endif %}
-  {% for f in form %}<div class="field{% if f.errors %} has-error{% endif %}"><label for="{{ f.id_for_label }}">{{ f.label }}{% if f.field.required %}<span class="req" aria-hidden="true">*</span>{% endif %}</label>
+  {% for f in form %}{% if f.name == "level" %}<fieldset class="field sa-types{% if f.errors %} has-error{% endif %}"><legend>{{ f.label }}{% if f.field.required %}<span class="req" aria-hidden="true">*</span>{% endif %}</legend>
+    <div class="sa-type-grid three">{% for value, label in f.field.choices %}{% if value %}<label class="sa-type"><input type="radio" name="{{ f.html_name }}" value="{{ value }}"{% if f.value|stringformat:"s" == value %} checked{% endif %}><span><strong>{{ label }}</strong></span></label>{% endif %}{% endfor %}</div>
+    {% for err in f.errors %}<p class="error small">{{ err }}</p>{% endfor %}</fieldset>
+  {% elif f.name not in more %}<div class="field{% if f.errors %} has-error{% endif %}"><label for="{{ f.id_for_label }}">{{ f.label }}{% if f.field.required %}<span class="req" aria-hidden="true">*</span>{% endif %}</label>
     {{ f }}{% if f.help_text %}<p class="small muted">{{ f.help_text }}</p>{% endif %}
-    {% for err in f.errors %}<p class="error small">{{ err }}</p>{% endfor %}</div>{% endfor %}
+    {% for err in f.errors %}<p class="error small">{{ err }}</p>{% endfor %}</div>{% endif %}{% endfor %}
+  {% if more %}<details class="sa-more"{% if more_open %} open{% endif %}><summary>+ {% trans "More details" %}<small>{% trans "optional" %}</small></summary>
+  {% for f in form %}{% if f.name in more %}<div class="field{% if f.errors %} has-error{% endif %}"><label for="{{ f.id_for_label }}">{{ f.label }}{% if f.field.required %}<span class="req" aria-hidden="true">*</span>{% endif %}</label>
+    {{ f }}{% if f.help_text %}<p class="small muted">{{ f.help_text }}</p>{% endif %}
+    {% for err in f.errors %}<p class="error small">{{ err }}</p>{% endfor %}</div>{% endif %}{% endfor %}
+  </details>{% endif %}
   <div class="field sa-upload">
-    <label for="id_document">{{ doc_label }}</label>
+    <p class="sa-upload-label" id="doc-label">{{ doc_label }}</p>
     {% if waiting and waiting.document %}<p class="small"><a href="{% url 'staffapp:request_document' kind waiting.id %}" target="_blank" rel="noopener">{% icon "paperclip" %}{% trans "Document sent" %}</a></p>
     {% elif item and item.document %}<p class="small"><a href="{% url 'staffapp:entry_document' kind item.id %}" target="_blank" rel="noopener">{% icon "paperclip" %}{% trans "Document on record" %}</a></p>{% endif %}
-    <input type="file" name="document" id="id_document" accept="image/*,application/pdf">
+    {% include "staffapp/_pick.html" with name="document" id="id_document" %}
     <p class="small muted">{% if has_document %}{% trans "Choose a file only to replace it." %}{% else %}{% trans "A clear photo or scan. The office also takes the hard copy." %}{% endif %}</p>
   </div>
   <button class="button sa-wide" type="submit">{% icon "send" %}{% trans "Send for approval" %}</button>

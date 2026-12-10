@@ -1,4 +1,4 @@
-{% load static i18n tasems_tags %}<!doctype html>
+{% load static i18n tasems_tags staffapp_tags %}<!doctype html>
 {% get_current_language as LANG %}{% get_current_language_bidi as RTL %}
 <html lang="{{ LANG }}" dir="{% if RTL %}rtl{% else %}ltr{% endif %}">
 <head>
@@ -29,7 +29,7 @@
         <form method="post" action="{% url 'staffapp:logout' %}">{% csrf_token %}<button class="sa-menu-out" type="submit" role="menuitem">{% icon "log-out" %}{% trans "Sign out" %}</button></form>
       </div>
     </details>{% else %}<form method="post" action="{% url 'set_language' %}" class="sa-lang-plain">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
-      {% if LANG == "ur" %}<button name="language" value="en">English</button>{% else %}<button name="language" value="ur" class="ur">اردو</button>{% endif %}</form>{% endif %}
+      <span class="sa-seg sa-seg-top"><button name="language" value="en"{% if LANG == "en" %} aria-pressed="true"{% endif %}>English</button><button name="language" value="ur" class="ur"{% if LANG == "ur" %} aria-pressed="true"{% endif %}>اردو</button></span></form>{% endif %}
   </header>
   <main class="parent-main sa-main">
     {% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
@@ -40,13 +40,33 @@
     <a href="{% url 'staffapp:attendance' %}"{% if tab == "attendance" %} aria-current="page"{% endif %}>{% icon "clock" %}<span>{% trans "Attendance" %}</span></a>
     <a href="{% url 'staffapp:leave' %}"{% if tab == "leave" %} aria-current="page"{% endif %}>{% icon "calendar-check" %}<span>{% trans "Leave" %}</span></a>
     <a href="{% url 'staffapp:classes' %}"{% if tab == "classes" %} aria-current="page"{% endif %}>{% icon "graduation-cap" %}<span>{% trans "Classes" %}</span></a>
+    {% file_todo e as todo_n %}<a href="{% url 'staffapp:about' %}"{% if tab == "about" %} aria-current="page"{% endif %}>{% icon "user" %}<span>{% trans "Me" context "tab" %}</span>{% if todo_n %}<b class="sa-tab-badge" aria-label="{% blocktrans count n=todo_n %}{{ n }} thing to do{% plural %}{{ n }} things to do{% endblocktrans %}">{{ todo_n }}</b>{% endif %}</a>
   </nav>{% endif %}
+  {% block sheet %}{% endblock %}
   <script>
     (function () {
       // A form shows it is working after the first press, so nothing is sent twice on a slow connection.
       document.addEventListener("submit", function (e) {
         var b = e.target.querySelector("button[type=submit]:not([name]), button:not([type]):not([name])");
         if (b && !e.defaultPrevented) { setTimeout(function () { b.disabled = true; b.classList.add("busy"); }, 0); }
+      });
+      // R57: a "saved" message goes away by itself after a few seconds; errors stay.
+      document.querySelectorAll(".messages li.success, .messages li.info").forEach(function (m) {
+        setTimeout(function () { m.classList.add("sa-fade"); setTimeout(function () { m.remove(); }, 400); }, 4000);
+      });
+      // R57-5: "Take a photo" / "Choose a file" tiles — show the chosen file; only one of the two is sent.
+      document.querySelectorAll(".sa-picker").forEach(function (box) {
+        var inputs = box.querySelectorAll('input[type="file"]'), chosen = box.nextElementSibling;
+        inputs.forEach(function (input) {
+          input.addEventListener("change", function () {
+            if (!input.files.length) return;
+            inputs.forEach(function (o) { if (o !== input) o.value = ""; });
+            box.querySelectorAll(".sa-pick").forEach(function (l) { l.classList.toggle("on", l.contains(input)); });
+            if (chosen && chosen.classList.contains("sa-sheet-chosen")) { chosen.querySelector("span").textContent = input.files[0].name; chosen.hidden = false; }
+          });
+        });
+        var form = box.closest("form");
+        if (form) form.addEventListener("submit", function () { inputs.forEach(function (f) { if (!f.files.length) f.disabled = true; }); });
       });
       // The ⋮ menu closes on a tap outside it.
       document.addEventListener("click", function (e) {

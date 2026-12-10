@@ -18,5 +18,5 @@
   {% elif not pending or pending.action != "remove" %}<a class="sa-add-doc" href="{% url 'staffapp:about_item' kind item.id %}" data-sheet data-action="{% url 'staffapp:entry_upload' kind item.id %}" data-title="{{ c.doc_title }}" data-sub="{% trans 'Take a photo or choose a PDF' %}">+ {% blocktrans with d=c.doc_title %}Add {{ d }}{% endblocktrans %}<small>{% trans "Take a photo or choose a PDF" %}</small></a>{% endif %}
 </article>{% endwith %}{% empty %}{% if not new %}<section class="card sa-card"><p class="muted small sa-none">{% trans "Nothing added yet." %}</p></section>{% endif %}{% endfor %}
 <a class="button secondary sa-wide" href="{% url 'staffapp:about_add' kind %}">+ {{ add }}</a>
-{% include "staffapp/_upload_sheet.html" %}
 {% endblock %}
+{% block sheet %}{% include "staffapp/_upload_sheet.html" %}{% endblock %}

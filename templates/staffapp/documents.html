@@ -1,38 +1,41 @@
 {% extends "staffapp/base.html" %}{% load i18n tasems_tags %}
 {% block title %}{% trans "My documents" %}{% endblock %}
-{% block content %}
+{% block sheet %}{% include "staffapp/_upload_sheet.html" %}{% endblock %}
+{% block content %}{# R57-5: one card per document with its state; Upload only where it is needed, through the upload sheet. #}
 {% url 'staffapp:about' as back %}{% trans "About me" as back_label %}{% include "staffapp/_back.html" with href=back label=back_label %}
 <h1 class="sa-h1">{% trans "My documents" %}</h1>
-<p class="muted small sa-lede">{% trans "Take a clear photo of each side of your CNIC, or choose a scan (PDF). Any other document (e.g. Domicile) can be added below with its name. The principal, admin or HR checks each one. Please also give the photocopies to the office." %}</p>
-{% for kind, label, doc, verified in docs %}<section class="card sa-card sa-doc">
-  <div class="sa-card-head"><h2>{{ label }}</h2>
-    {% if not doc %}<span class="badge muted">{% trans "Not uploaded" %}</span>
-    {% elif doc.status == "pending" %}<span class="badge attention">{% trans "Waiting to be checked" %}</span>
-    {% elif doc.status == "verified" %}<span class="badge ok">{% icon "circle-check" %}{% trans "Verified" %}</span>
-    {% else %}<span class="badge danger">{% trans "Upload again" %}</span>{% endif %}</div>
-  {% if doc %}<p class="small sa-doc-file"><a href="{% url 'staffapp:document_file' doc.id %}" target="_blank" rel="noopener">{% icon "paperclip" %}{% if doc.is_pdf %}{% trans "Open the PDF" %}{% else %}{% trans "See the photo" %}{% endif %}</a> <span class="muted">· {{ doc.created_at|date:"d M Y" }}</span></p>
-  {% if doc.status == "rejected" and doc.note %}<p class="small sa-why">{{ doc.note }}</p>{% endif %}{% endif %}
-  {% if not doc or doc.status != "verified" %}<form method="post" enctype="multipart/form-data" class="sa-upload-form" data-busy>{% csrf_token %}<input type="hidden" name="kind" value="{{ kind }}">
-    <input type="file" name="file" accept="image/*,application/pdf" required aria-label="{{ label }}">
-    <button class="button sm" type="submit">{% icon "send" %}{% if doc %}{% trans "Upload new" %}{% else %}{% trans "Upload" %}{% endif %}</button></form>
-  {% else %}<details class="sa-replace"><summary class="small">{% trans "Replace this document" %}</summary>
-    <form method="post" enctype="multipart/form-data" class="sa-upload-form" data-busy>{% csrf_token %}<input type="hidden" name="kind" value="{{ kind }}">
-    <input type="file" name="file" accept="image/*,application/pdf" required aria-label="{{ label }}">
-    <button class="button sm" type="submit">{% icon "send" %}{% trans "Upload new" %}</button></form></details>{% endif %}
-</section>{% endfor %}
-<section class="card sa-card sa-doc" id="other">
-  <div class="sa-card-head"><h2>{% trans "Other documents" %}</h2></div>
-  {% if others %}<ul class="sa-rows sa-other-docs">{% for doc in others %}<li><span><strong>{{ doc.title }}</strong><small class="sa-doc-file"><a href="{% url 'staffapp:document_file' doc.id %}" target="_blank" rel="noopener">{% icon "paperclip" %}{% if doc.is_pdf %}{% trans "Open the PDF" %}{% else %}{% trans "See the photo" %}{% endif %}</a> <span class="muted">· {{ doc.created_at|date:"d M Y" }}</span></small>
+<p class="muted small sa-lede">{% trans "A clear photo of each side of your CNIC, or a scan (PDF). The office checks each one; please also give the photocopies." %}</p>
+{% url 'staffapp:documents' as here %}
+<section class="card sa-card sa-doclist">
+{% for kind, label, doc, verified in docs %}<div class="sa-docrow">
+  <span class="sa-thumb{% if doc.status == 'verified' %} ok{% elif doc.status == 'pending' %} wait{% elif doc %} bad{% endif %}" aria-hidden="true">{% if doc.status == "verified" %}{% icon "circle-check" %}{% else %}{% icon "id-card" %}{% endif %}</span>
+  <span class="sa-docrow-text"><strong>{{ label }}</strong>
+    {% if not doc %}<small class="muted">{% trans "Not uploaded" %}</small>
+    {% else %}<small><a href="{% url 'staffapp:document_file' doc.id %}" target="_blank" rel="noopener">{% if doc.is_pdf %}{% trans "Open the PDF" %}{% else %}{% trans "See the photo" %}{% endif %}</a> · {{ doc.created_at|date:"d M Y" }}</small>
+    {% if doc.status == "rejected" and doc.note %}<small class="sa-why">{{ doc.note }}</small>{% endif %}{% endif %}</span>
+  {% if not doc or doc.status == "rejected" %}<a class="button sm" href="{{ here }}" data-sheet data-action="{{ here }}" data-kind="{{ kind }}" data-title="{{ label }}" data-sub="{% if doc.note %}{{ doc.note }}{% else %}{% trans 'Take a photo or choose a PDF' %}{% endif %}">{% if doc %}{% trans "Upload again" %}{% else %}{% trans "Upload" %}{% endif %}</a>
+  {% elif doc.status == "pending" %}<span class="badge attention">{% trans "Waiting to be checked" %}</span>
+  {% else %}<span class="badge ok">{% trans "Verified" %}</span>{% endif %}
+  {% if not doc or doc.status != "verified" %}<form method="post" enctype="multipart/form-data" class="sa-upload-form sa-fallback" data-busy>{% csrf_token %}<input type="hidden" name="kind" value="{{ kind }}">
+    <input type="file" name="file" accept="image/*,application/pdf" required aria-label="{{ label }}"><button class="button sm" type="submit">{% trans "Upload" %}</button></form>{% endif %}
+</div>{% endfor %}
+{% for doc in others %}<div class="sa-docrow">
+  <span class="sa-thumb{% if doc.status == 'verified' %} ok{% elif doc.status == 'pending' %} wait{% else %} bad{% endif %}" aria-hidden="true">{% if doc.status == "verified" %}{% icon "circle-check" %}{% else %}{% icon "file-text" %}{% endif %}</span>
+  <span class="sa-docrow-text"><strong>{{ doc.title }}</strong>
+    <small><a href="{% url 'staffapp:document_file' doc.id %}" target="_blank" rel="noopener">{% if doc.is_pdf %}{% trans "Open the PDF" %}{% else %}{% trans "See the photo" %}{% endif %}</a> · {{ doc.created_at|date:"d M Y" }}</small>
     {% if doc.status == "rejected" and doc.note %}<small class="sa-why">{{ doc.note }}</small>{% endif %}</span>
-    <span>{% if doc.status == "pending" %}<span class="badge attention">{% trans "Waiting to be checked" %}</span>{% elif doc.status == "verified" %}<span class="badge ok">{% icon "circle-check" %}{% trans "Verified" %}</span>{% else %}<span class="badge danger">{% trans "Upload again" %}</span>{% endif %}</span>
-    {% if doc.status == "rejected" %}<form method="post" enctype="multipart/form-data" class="sa-upload-form" data-busy>{% csrf_token %}<input type="hidden" name="kind" value="other"><input type="hidden" name="replaces" value="{{ doc.id }}"><input type="hidden" name="title" value="{{ doc.title }}">
-      <input type="file" name="file" accept="image/*,application/pdf" required aria-label="{{ doc.title }}">
-      <button class="button sm" type="submit">{% icon "send" %}{% trans "Upload new" %}</button></form>{% endif %}</li>{% endfor %}</ul>{% endif %}
-  <form method="post" enctype="multipart/form-data" class="sa-upload-form sa-other-form" data-busy>{% csrf_token %}<input type="hidden" name="kind" value="other">
-    <label class="small" for="doc-title">{% trans "Name of the document" %}</label>
-    <input type="text" id="doc-title" name="title" maxlength="80" required placeholder="{% trans 'e.g. Domicile' %}">
-    <input type="file" name="file" accept="image/*,application/pdf" required aria-label="{% trans 'Other document' %}">
-    <button class="button sm" type="submit">{% icon "send" %}{% trans "Upload" %}</button></form>
+  {% if doc.status == "pending" %}<span class="badge attention">{% trans "Waiting to be checked" %}</span>
+  {% elif doc.status == "verified" %}<span class="badge ok">{% trans "Verified" %}</span>
+  {% else %}<a class="button sm" href="{{ here }}" data-sheet data-action="{{ here }}" data-kind="other" data-replaces="{{ doc.id }}" data-name="{{ doc.title }}" data-title="{{ doc.title }}" data-sub="{% if doc.note %}{{ doc.note }}{% else %}{% trans 'Take a photo or choose a PDF' %}{% endif %}">{% trans "Upload again" %}</a>
+    <form method="post" enctype="multipart/form-data" class="sa-upload-form sa-fallback" data-busy>{% csrf_token %}<input type="hidden" name="kind" value="other"><input type="hidden" name="replaces" value="{{ doc.id }}"><input type="hidden" name="title" value="{{ doc.title }}">
+      <input type="file" name="file" accept="image/*,application/pdf" required aria-label="{{ doc.title }}"><button class="button sm" type="submit">{% trans "Upload" %}</button></form>{% endif %}
+</div>{% endfor %}
 </section>
+<a class="sa-add-doc" href="{{ here }}#other" data-sheet data-ask-name data-action="{{ here }}" data-kind="other" data-title="{% trans 'Add another document' %}" data-sub="{% trans 'e.g. Domicile — write its name, then take a photo or choose a PDF' %}">+ {% trans "Add another document" %}<small>{% trans "Domicile, or any other document" %}</small></a>
+<form method="post" enctype="multipart/form-data" class="card sa-card sa-upload-form sa-other-form sa-fallback" id="other" data-busy>{% csrf_token %}<input type="hidden" name="kind" value="other">
+  <label class="small" for="doc-title">{% trans "Name of the document" %}</label>
+  <input type="text" id="doc-title" name="title" maxlength="80" required placeholder="{% trans 'e.g. Domicile' %}">
+  <input type="file" name="file" accept="image/*,application/pdf" required aria-label="{% trans 'Other document' %}">
+  <button class="button sm" type="submit">{% trans "Upload" %}</button></form>
 <p class="muted small">{% trans "Degrees, certificates and experience letters are uploaded with each entry under Education, Certificates and Experience." %}</p>
 {% endblock %}

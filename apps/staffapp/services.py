@@ -165,7 +165,8 @@ def mark_now(lectures, now=None):
 
 
 def week(employee):
-    """[(day name, [lectures])] for the days with at least one lecture."""
+    """[(weekday number, day name, [lectures])] for each school day of the week (R57-4: empty days too, so each day
+    has its button)."""
     from apps.academics import timetable as T
     from apps.organisation.models import AcademicSession, Branch
 
@@ -174,15 +175,14 @@ def week(employee):
         return []
     grid = T.teacher_grid(Branch.objects.get(pk=employee.branch_id), session, employee)
     out = []
-    for i, (_d, label) in enumerate(grid["days"]):
+    for i, (d, label) in enumerate(grid["days"]):
         items = []
         for row in grid["rows"]:
             for entry in row["cells"][i]:
                 items.append({"from": row["period"].starts_at, "to": row["period"].ends_at, "section": entry.section,
                               "subject": entry.subject})  # fmt: skip
-        if items:
-            out.append((label, sorted(items, key=lambda x: x["from"])))
-    return out
+        out.append((d, label, sorted(items, key=lambda x: x["from"])))
+    return out if any(items for _d, _l, items in out) else []
 
 
 def may_mark(employee, user, section, day):

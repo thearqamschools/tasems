@@ -1,11 +1,13 @@
-{% load i18n tasems_tags %}{# R56: one upload sheet per page. A button with data-sheet opens it: data-action (where to send), data-title, data-sub, and optional data-kind / data-replaces / data-name. Without JavaScript the button is a plain link to the page with the form. #}
+{% load i18n tasems_tags %}{# R56: one upload sheet per page. A button with data-sheet opens it: data-action (where to send), data-title, data-sub, and optional data-kind / data-replaces / data-name / data-ask-name (R57: ask the document's name). Without JavaScript the button is a plain link to the page with the form. #}
 <dialog class="sa-sheet" id="upload-sheet" aria-labelledby="sheet-title">
   <form method="post" enctype="multipart/form-data" data-busy>{% csrf_token %}
     <input type="hidden" name="next" value="{{ request.get_full_path }}">
-    <input type="hidden" name="kind" value=""><input type="hidden" name="replaces" value=""><input type="hidden" name="title" value="">
+    <input type="hidden" name="kind" value=""><input type="hidden" name="replaces" value="">
     <div class="sa-grab" aria-hidden="true"></div>
     <h3 id="sheet-title" tabindex="-1" autofocus></h3>
     <p class="muted small sa-sheet-sub"></p>
+    <div class="field sa-sheet-name" hidden><label for="sheet-doc-title">{% trans "Name of the document" %}</label>{# R57-5: "+ Add another document" asks its name here #}
+      <input type="text" id="sheet-doc-title" name="title" maxlength="80" placeholder="{% trans 'e.g. Domicile' %}"></div>
     <div class="sa-sheet-pick">
       <label class="sa-pick">{% icon "camera" %}<span>{% trans "Take a photo" %}</span>
         <input type="file" name="file" accept="image/*" capture="environment" class="visually-hidden"></label>
@@ -26,9 +28,12 @@
 (function () {
   var sheet = document.getElementById("upload-sheet");
   if (!sheet || typeof sheet.showModal !== "function") return;  // old phone: the links open the plain form page
+  document.documentElement.classList.add("has-sheet");  // R57: the plain upload boxes hide; the sheet does the work
   var form = sheet.querySelector("form"), files = form.querySelectorAll('input[type="file"]');
   var send = form.querySelector('button[type="submit"]'), chosen = form.querySelector(".sa-sheet-chosen");
-  function reset() { files.forEach(function (f) { f.value = ""; f.disabled = false; }); send.disabled = true; chosen.hidden = true; }
+  var nameBox = form.querySelector(".sa-sheet-name"), name = form.elements.title, picked = false;
+  function ready() { send.disabled = !(picked && (nameBox.hidden || name.value.trim())); }
+  function reset() { files.forEach(function (f) { f.value = ""; f.disabled = false; }); picked = false; send.disabled = true; chosen.hidden = true; }
   document.addEventListener("click", function (ev) {
     var b = ev.target.closest("[data-sheet]");
     if (!b) return;
@@ -37,7 +42,9 @@
     form.action = b.dataset.action;
     form.elements.kind.value = b.dataset.kind || "";
     form.elements.replaces.value = b.dataset.replaces || "";
-    form.elements.title.value = b.dataset.name || "";
+    name.value = b.dataset.name || "";
+    nameBox.hidden = !("askName" in b.dataset);
+    name.required = !nameBox.hidden;
     sheet.querySelector("h3").textContent = b.dataset.title || "";
     sheet.querySelector(".sa-sheet-sub").textContent = b.dataset.sub || "";
     sheet.showModal();
@@ -47,9 +54,10 @@
       if (!input.files.length) return;
       files.forEach(function (other) { if (other !== input) { other.value = ""; } });
       chosen.querySelector("span").textContent = input.files[0].name;
-      chosen.hidden = false; send.disabled = false;
+      chosen.hidden = false; picked = true; ready();
     });
   });
+  name.addEventListener("input", ready);
   form.addEventListener("submit", function () { files.forEach(function (f) { if (!f.files.length) f.disabled = true; }); });
   sheet.querySelector(".sa-sheet-cancel").addEventListener("click", function () { sheet.close(); });
   sheet.addEventListener("click", function (ev) { if (ev.target === sheet) sheet.close(); });

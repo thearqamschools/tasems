@@ -1,21 +1,22 @@
 {% extends "staffapp/base.html" %}{% load i18n %}
 {% block title %}{% trans "Change my details" %}{% endblock %}
-{% block content %}
+{% block content %}{# R57-6: one line at a time from About me (or everything at once); the photo with camera / gallery tiles. #}
 {% url 'staffapp:about' as back %}{% trans "About me" as back_label %}{% include "staffapp/_back.html" with href=back label=back_label %}
-<h1 class="sa-h1">{% trans "Change or add my details" %}</h1>
-<p class="muted small">{% trans "Change what is wrong or add what is missing. Nothing changes on your record until the school office approves it." %}</p>
+<h1 class="sa-h1">{% if photo_only %}{% trans "Change my photo" %}{% elif only %}{% with f=fields.0 %}{% if f.value %}{% blocktrans with l=f.label %}Change: {{ l }}{% endblocktrans %}{% else %}{% blocktrans with l=f.label %}Add: {{ l }}{% endblocktrans %}{% endif %}{% endwith %}{% else %}{% trans "Change or add my details" %}{% endif %}</h1>
+<p class="muted small">{% trans "Nothing changes on your record until the school office approves it." %}</p>
 {% if errors.general %}<div class="callout attention" role="alert">{{ errors.general }}</div>{% endif %}
-<form method="post" enctype="multipart/form-data" class="card sa-card sa-form" novalidate>{% csrf_token %}
-  <div class="field{% if errors.photo %} has-error{% endif %}"><label for="photo">{% trans "My photo" %}</label>
-    <input id="photo" name="photo" type="file" accept="image/*">
+<form method="post" enctype="multipart/form-data" class="card sa-card sa-form" novalidate data-busy>{% csrf_token %}
+  {% if photo_only or not only %}<div class="field{% if errors.photo %} has-error{% endif %}"><p class="sa-upload-label">{% trans "My photo" %}</p>
+    {% include "staffapp/_pick.html" with name="photo" photo=True id="photo" %}
     <p class="small muted">{% trans "A clear photo of your face, from the camera or the gallery." %}</p>
-    {% if errors.photo %}<p class="error small">{{ errors.photo }}</p>{% endif %}</div>
-  {% for f in fields %}<div class="field{% if f.error %} has-error{% endif %}"><label for="f_{{ f.name }}">{{ f.label }}</label>
-    {% if f.kind == "long" %}<textarea id="f_{{ f.name }}" name="{{ f.name }}" rows="3">{{ f.value }}</textarea>
-    {% else %}<input id="f_{{ f.name }}" name="{{ f.name }}" value="{{ f.value }}"{% if f.kind == "date" %} type="date"{% elif f.kind == "mobile" %} type="tel" inputmode="tel"{% elif f.kind == "cnic" %} inputmode="numeric" placeholder="3310012345671"{% elif f.kind == "email" %} type="email"{% endif %}{% if f.name == "full_name_ur" %} dir="rtl" lang="ur"{% endif %}>{% endif %}
-    {% if f.error %}<p class="error small">{{ f.error }}</p>{% endif %}</div>{% endfor %}
-  <div class="field"><label for="other">{% trans "Anything else" %}</label>
-    <textarea id="other" name="other" rows="4" maxlength="2000" placeholder="{% trans 'Anything else the office should know' %}">{{ other }}</textarea></div>
+    {% if errors.photo %}<p class="error small">{{ errors.photo }}</p>{% endif %}</div>{% endif %}
+  {% if not photo_only %}{% for f in fields %}<div class="field{% if f.error %} has-error{% endif %}"><label for="f_{{ f.name }}">{{ f.label }}</label>
+    {% if f.kind == "long" %}<textarea id="f_{{ f.name }}" name="{{ f.name }}" rows="3"{% if only %} autofocus{% endif %}>{{ f.value }}</textarea>
+    {% else %}<input id="f_{{ f.name }}" name="{{ f.name }}" value="{{ f.value }}"{% if only %} autofocus{% endif %}{% if f.kind == "date" %} type="date"{% elif f.kind == "mobile" %} type="tel" inputmode="tel"{% elif f.kind == "cnic" %} inputmode="numeric" placeholder="3310012345671"{% elif f.kind == "email" %} type="email"{% endif %}{% if f.name == "full_name_ur" %} dir="rtl" lang="ur"{% endif %}>{% endif %}
+    {% if f.error %}<p class="error small">{{ f.error }}</p>{% endif %}</div>{% endfor %}{% endif %}
+  {% if not only %}<div class="field"><label for="other">{% trans "Anything else" %}</label>
+    <textarea id="other" name="other" rows="4" maxlength="2000" placeholder="{% trans 'Anything else the office should know' %}">{{ other }}</textarea></div>{% endif %}
   <button class="button sa-wide" type="submit">{% trans "Send for approval" %}</button>
 </form>
+{% if only %}<p class="small sa-center"><a href="{% url 'staffapp:about_change' %}">{% trans "Change several details at once" %}</a></p>{% endif %}
 {% endblock %}

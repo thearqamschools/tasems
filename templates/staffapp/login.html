@@ -1,5 +1,15 @@
 {% extends "staffapp/base.html" %}{% load i18n static tasems_tags %}
-{% block title %}{% trans "Sign in" %}{% endblock %}
+{% block title %}{% trans "Sign in" %}<script>
+(function () {
+  var b = document.querySelector(".sa-pw-show"), input = document.getElementById("password"), show = b.textContent;
+  b.addEventListener("click", function () {
+    var on = input.type === "password";
+    input.type = on ? "text" : "password"; b.textContent = on ? b.dataset.hide : show; b.setAttribute("aria-pressed", on ? "true" : "false");
+    input.focus();
+  });
+})();
+</script>
+{% endblock %}
 {% block content %}
 <section class="sa-login">
   <img src="{% static 'img/arqam-logo-192.png' %}" alt="" width="72" height="72">
@@ -10,10 +20,14 @@
     <div class="field"><label for="mobile">{% trans "Mobile number" %}</label>
       <input id="mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel" placeholder="03001234567" value="{{ mobile }}" required></div>
     <div class="field"><label for="password">{% trans "Password" %}</label>
-      <input id="password" name="password" type="password" autocomplete="current-password" required></div>
+      <span class="sa-pw"><input id="password" name="password" type="password" autocomplete="current-password" required>
+        <button type="button" class="sa-pw-show" aria-controls="password" aria-pressed="false" data-hide="{% trans 'Hide' %}">{% trans "Show" %}</button></span></div>
     <button class="button sa-wide" type="submit">{% trans "Sign in" %}</button>
   </form>
-  <p class="small muted">{% trans "Forgot your password or no sign-in yet? Ask the school office." %}</p>
+  <div class="sa-help">{# R57-7: help in one tap — the school's official WhatsApp number #}
+    <p><strong>{% trans "Forgot your password or no sign-in yet?" %}</strong><br><span class="small">{% trans "Ask the school office, or send a WhatsApp message:" %}</span></p>
+    <a class="button sa-wide sa-wa" href="https://wa.me/923392406479?text={{ wa_text|urlencode }}" target="_blank" rel="noopener">{% icon "message-circle" %}<span>WhatsApp <bdi dir="ltr" class="num">0339-2406479</bdi></span></a>
+  </div>
   <div class="sa-download">
     {% if has_apk %}<a class="button secondary sa-wide" href="{% url 'staffapp:download' %}" download>{% icon "download" %}{% trans "Download app (Android)" %}</a>
     <p class="small muted">{% trans "After it downloads, open the file and allow the install." %}</p>
@@ -21,4 +35,14 @@
     <p class="small muted" id="sa-install-help">{% trans "To keep the app on your phone: open Chrome's menu (⋮) and choose “Add to Home screen” or “Install app”." %}</p>{% endif %}
   </div>
 </section>
+<script>
+(function () {
+  var b = document.querySelector(".sa-pw-show"), input = document.getElementById("password"), show = b.textContent;
+  b.addEventListener("click", function () {
+    var on = input.type === "password";
+    input.type = on ? "text" : "password"; b.textContent = on ? b.dataset.hide : show; b.setAttribute("aria-pressed", on ? "true" : "false");
+    input.focus();
+  });
+})();
+</script>
 {% endblock %}

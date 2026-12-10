@@ -1,13 +1,47 @@
-{% extends "staffapp/base.html" %}{% load i18n %}
+{% extends "staffapp/base.html" %}{% load i18n tasems_tags %}
 {% block title %}{% trans "Apply for leave" %}{% endblock %}
-{% block content %}
+{% block content %}{# R57-3: the type as big buttons, the dates side by side, and a live count of the working days. #}
 {% url 'staffapp:leave' as back %}{% trans "My leave" as back_label %}{% include "staffapp/_back.html" with href=back label=back_label %}
 <h1 class="sa-h1">{% trans "Apply for leave" %}</h1>
-<p class="muted small">{% trans "Your request goes to the school office. It counts once the principal or director approves it; you will see the answer under My leave requests." %}</p>
-<form method="post" class="card sa-card sa-form" novalidate>{% csrf_token %}
+<p class="muted small">{% trans "It goes to the office and counts once it is approved." %}</p>
+<form method="post" class="card sa-card sa-form sa-leave-form" novalidate data-days="{% url 'staffapp:leave_days' %}">{% csrf_token %}
   {% if form.non_field_errors %}<div class="callout danger" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
-  {% for f in form %}<div class="field{% if f.errors %} has-error{% endif %}"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}
-    {% for err in f.errors %}<p class="error small">{{ err }}</p>{% endfor %}</div>{% endfor %}
-  <button class="button sa-wide" type="submit">{% trans "Send request" %}</button>
+  <fieldset class="field sa-types{% if form.leave_type.errors %} has-error{% endif %}"><legend>{{ form.leave_type.label }}</legend>
+    <div class="sa-type-grid">{% for t in types %}<label class="sa-type"><input type="radio" name="leave_type" value="{{ t.id }}"{% if t.on %} checked{% endif %} data-name="{{ t.name }}"{% if t.left is not None %} data-left="{{ t.left }}"{% endif %}>
+      <span><strong>{{ t.name }}</strong>{% if t.left is not None %}<small>{% blocktrans with n=t.left %}{{ n }} left{% endblocktrans %}</small>{% endif %}</span></label>{% endfor %}</div>
+    {% for err in form.leave_type.errors %}<p class="error small">{{ err }}</p>{% endfor %}</fieldset>
+  <div class="sa-two">
+    {% for f in form %}{% if f.name == "starts_on" or f.name == "ends_on" %}<div class="field{% if f.errors %} has-error{% endif %}"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}
+      {% for err in f.errors %}<p class="error small">{{ err }}</p>{% endfor %}</div>{% endif %}{% endfor %}
+  </div>
+  <p class="sa-calc" hidden aria-live="polite" data-one="{% trans '1 working day' %}" data-many="{% trans 'N working days' %}" data-left="{% trans 'L left of TYPE' %}">{% icon "calendar-check" %}<span></span></p>
+  <div class="field{% if form.reason.errors %} has-error{% endif %}"><label for="{{ form.reason.id_for_label }}">{{ form.reason.label }}</label>{{ form.reason }}
+    {% for err in form.reason.errors %}<p class="error small">{{ err }}</p>{% endfor %}</div>
+  <button class="button sa-wide" type="submit">{% icon "send" %}{% trans "Send request" %}</button>
 </form>
+<script>
+(function () {
+  var form = document.querySelector(".sa-leave-form"), calc = form.querySelector(".sa-calc");
+  var from = form.elements.starts_on, to = form.elements.ends_on, asked = 0;
+  function show() {
+    if (from.value && to.value && !to.dataset.touched && to.value < from.value) to.value = from.value;
+    if (!from.value || !to.value) { calc.hidden = true; return; }
+    var n = ++asked;
+    fetch(form.dataset.days + "?from=" + from.value + "&to=" + to.value, { credentials: "same-origin" })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (n !== asked) return;
+        if (j.days === null || j.days === undefined) { calc.hidden = true; return; }
+        var text = j.days === 1 ? calc.dataset.one : calc.dataset.many.replace("N", j.days);
+        var t = form.querySelector('input[name="leave_type"]:checked');
+        if (t && t.dataset.left !== undefined) text += " · " + calc.dataset.left.replace("L", t.dataset.left).replace("TYPE", t.dataset.name);
+        calc.querySelector("span").textContent = text; calc.hidden = false;
+      }).catch(function () { calc.hidden = true; });
+  }
+  from.addEventListener("change", function () { if (!to.value) to.value = from.value; show(); });
+  to.addEventListener("change", function () { to.dataset.touched = "1"; show(); });
+  form.querySelectorAll('input[name="leave_type"]').forEach(function (r) { r.addEventListener("change", show); });
+  show();
+})();
+</script>
 {% endblock %}

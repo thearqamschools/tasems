@@ -58,7 +58,7 @@ def test_mobile_numbers_in_any_usual_form():
 def test_sign_in_with_mobile_and_password_stays_signed_in(app, client):
     assert "incorrect" in sign_in(client, password="wrong-one-123").content.decode()
     page = sign_in(client, "+92 300 1234567").content.decode()
-    assert "Sana Teacher" in page and "Mark today" in page
+    assert "Sana Teacher" in page and "Mark attendance" in page
     assert "English" in page and "08:00" in page  # today's lecture from the timetable
     assert client.session.get_expiry_age() > 60 * 60 * 24 * 365  # until the app is removed or signed out
     assert "No app sign-in" in sign_in(client.__class__(), "03009999999").content.decode()
@@ -95,7 +95,7 @@ def test_class_teacher_marks_her_class_today(app, client):
     client.post(url, {f"s{kids[0].id}": "absent", f"s{kids[1].id}": "present"})
     marks = dict(AttendanceRecord.objects.filter(section=section, date=TUESDAY).values_list("student_id", "status"))
     assert marks == {kids[0].id: "absent", kids[1].id: "present"}
-    assert "Attendance marked" in client.get("/staff-app/").content.decode()
+    assert "marked today" in client.get("/staff-app/").content.decode()
 
 
 def test_no_register_for_a_class_she_does_not_teach(app, client):

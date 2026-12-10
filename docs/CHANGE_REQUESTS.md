@@ -1817,3 +1817,28 @@ Urdu (28 pages), with the new About me flow, sending documents, My documents, Te
 Lead: just as the upload process was improved (Round 56), look at the app's other processes too — design, flow, buttons,
 icons, the whole user experience — and see what can be easier and more attractive. **Send screenshots / mock-ups
 first; nothing changed in the app until the lead approves.**
+
+7 proposals sent as mock-ups (R57-1 … R57-7). **Lead approved all 7 ("haan ji, saare 7 kar do"), 10 Dec 2026 — built:**
+1. **Me tab and Today** — a fifth tab "Me" (About me) with a red number of what is still to do; Today greets by name,
+   always shows In / Out / Status (— until the machine has a time), the class teacher's class as one line ("8 students
+   · not marked yet" + Mark attendance), a yellow "Your file: N things to do" card until the file is complete; the
+   attendance bonus card only for designations that get it; small icons on card headings.
+2. **Attendance** — coloured totals; the month as a calendar (present green, late orange, absent red, half day purple,
+   leave blue; tap a day for its In / Out); both month arrows (next greyed when in the future); the list still there
+   under "All days as a list".
+3. **Leave** — leave taken as tiles with "N days waiting"; requests as cards with a coloured stripe and weekday dates;
+   Apply: the type as big buttons (with days left), From / To side by side, a live "N working days · L left" line
+   (the same count the request gets), shorter intro.
+4. **Classes and register** — classes and subjects in one card (Class teacher badge); the week as day buttons with
+   today open; register one line per student with P / A / Lv / Lt (Urdu حاضر / غائب / چھٹی / دیر) and a key, live
+   counts and Save in a bar at the bottom.
+5. **Uploads and entries** — My documents as one card with each document's state, Upload / Upload again only where
+   needed (through the upload sheet), "+ Add another document" asks the name in the sheet; entries and the photo use
+   "Take a photo" / "Choose a file" tiles; Education level as buttons; subjects, marks, grade and notes behind
+   "+ More details".
+6. **Personal information and terms** — details in three groups (Personal / Contact / Address) with "Missing" and
+   Change / Add on each line (one detail at a time; what is already waiting is kept in the new request); a camera
+   button on the photo; the terms with A–G chips, a reading bar and accept once read to the end.
+7. **Sign-in** — English | اردو switch, Show inside the password box, help on WhatsApp 0339-2406479 (message
+   prefilled), Download app kept; success messages go away by themselves after a few seconds.
+- Also fixed: on About me the upload sheet was inside the page title, so it did not open from that page.

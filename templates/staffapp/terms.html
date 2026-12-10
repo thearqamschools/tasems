@@ -6,10 +6,45 @@
 <p class="muted small sa-lede">Appointment and Employment Agreement · Teaching staff</p>
 {% if agreement.accepted_at %}<div class="callout ok sa-accepted">{% icon "circle-check" %}<div><strong>{% trans "You accepted these terms." %}</strong><br>
   <bdi dir="ltr">{% trans "Ref. No." %} <span class="num">{{ agreement.ref_no }}</span> · <span class="num">{{ agreement.accepted_at|date:"d M Y, h:i A" }}</span></bdi></div></div>{% endif %}
+<nav class="sa-jump" aria-label="{% trans 'Sections' %}" hidden></nav>
 <section class="card sa-card sa-terms" dir="ltr" lang="en">{% include "hr/_agreement_terms.html" %}</section>
 {% if not agreement.accepted_at %}<form method="post" class="card sa-card sa-accept" data-busy>{% csrf_token %}
+  <div class="sa-read" hidden><div class="sa-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="{% trans 'Read so far' %}"><i></i></div>
+    <p class="small muted sa-read-hint">{% trans "Read to the end to accept." %}</p></div>
   <label class="sa-check"><input type="checkbox" name="accept" value="yes" required><span>{% trans "I have read, understood and accept all the terms and conditions above." %}</span></label>
   <button class="button sa-wide" type="submit">{% icon "circle-check" %}{% trans "I accept" %}</button>
   <p class="muted small">{% blocktrans with r=agreement.ref_no %}Saved with Ref. No. {{ r }} and today's date and time. You also sign the paper agreement in the office.{% endblocktrans %}</p>
 </form>{% endif %}
+<script>
+(function () {
+  // R57-6: A–G chips to jump to a section (green once read), and a bar that fills as you read; accept at the end.
+  var terms = document.querySelector(".sa-terms"), nav = document.querySelector(".sa-jump");
+  var heads = terms.querySelectorAll("h2"), chips = [];
+  heads.forEach(function (h, i) {
+    h.id = "part-" + i;
+    var l = h.querySelector(".l"), a = document.createElement("a");
+    a.href = "#part-" + i; a.textContent = l ? l.textContent : i + 1; a.title = h.textContent;
+    nav.appendChild(a); chips.push(a);
+  });
+  if (chips.length) nav.hidden = false;
+  var form = document.querySelector(".sa-accept");
+  var box = form && form.querySelector('input[name="accept"]'), button = form && form.querySelector('button[type="submit"]');
+  var read = form && form.querySelector(".sa-read"), bar = read && read.querySelector("i"), done = false;
+  if (form) { read.hidden = false; box.disabled = true; button.disabled = true; }
+  function onScroll() {
+    var r = terms.getBoundingClientRect(), view = window.innerHeight;
+    heads.forEach(function (h, i) { if (h.getBoundingClientRect().top < view * 0.6) chips[i].classList.add("read"); });
+    if (!form || done) return;
+    var p = Math.max(0, Math.min(100, Math.round((view - r.top) / r.height * 100)));
+    bar.style.inlineSize = p + "%"; bar.parentNode.setAttribute("aria-valuenow", p);
+    if (r.bottom <= view + 40) {
+      done = true; box.disabled = false; bar.style.inlineSize = "100%"; bar.parentNode.setAttribute("aria-valuenow", 100);
+      form.querySelector(".sa-read-hint").hidden = true;
+    }
+  }
+  if (box) box.addEventListener("change", function () { button.disabled = !box.checked; });
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+})();
+</script>
 {% endblock %}

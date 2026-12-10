@@ -12,7 +12,7 @@ from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
 from django.utils import timezone
 from django.utils.translation import gettext as _
-from django.utils.translation import gettext_lazy
+from django.utils.translation import gettext_lazy, pgettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
@@ -72,8 +72,11 @@ def login_view(request):
                 request.session[MFA_SESSION_KEY] = False  # the app opens only its own pages (R25: no two-step code)
                 request.session.set_expiry(S.STAY_SIGNED_IN)
                 return redirect("staffapp:home")
+    wa_text = _("Assalamualaikum. I need my TASEMS staff app password. My name and school:")  # R57-7
     return render(
-        request, "staffapp/login.html", {"error": error, "mobile": mobile_typed, "has_apk": S.apk_file() is not None}
+        request,
+        "staffapp/login.html",
+        {"error": error, "mobile": mobile_typed, "has_apk": S.apk_file() is not None, "wa_text": wa_text},
     )
 
 
@@ -89,8 +92,12 @@ def home(request):
     today = timezone.localdate()
     sections = S.class_sections(e)
     from apps.attendance.models import SectionAttendance
+    from apps.attendance.services import roster
+    from apps.hr import joining as J
 
     taken = set(SectionAttendance.objects.filter(section__in=sections, date=today).values_list("section_id", flat=True))
+    file = J.checklist(e)
+    e._file_todo = len(file["todo"])  # R57: the Me tab's number, without working it out twice
     return render(
         request,
         "staffapp/home.html",
@@ -100,10 +107,26 @@ def home(request):
             "today": today,
             "me_today": StaffDay.objects.filter(employee=e, date=today).first(),
             "lectures": S.mark_now(S.lectures_on(e, today)),
-            "sections": [(s, s.id in taken, S.may_mark(e, request.user, s, today)) for s in sections],
+            # R57: each class with how many students, whether marked today, and whether it can be marked
+            "sections": [(s, s.id in taken, S.may_mark(e, request.user, s, today), len(roster(s))) for s in sections],
             "bonus": S.bonus_status(e, today),
+            "file": file,
         },
     )
+
+
+# R57-4: the register's short buttons (English P / A / Lv / Lt with a key; Urdu short words).
+REGISTER_SHORT = {
+    "present": pgettext_lazy("register", "P"), "absent": pgettext_lazy("register", "A"),
+    "leave": pgettext_lazy("register", "Lv"), "late": pgettext_lazy("register", "Lt"),
+}  # fmt: skip
+
+# R57: short day names for the calendar and the day buttons (Monday first).
+WEEKDAYS_SHORT = [
+    pgettext_lazy("weekday", "Mon"), pgettext_lazy("weekday", "Tue"), pgettext_lazy("weekday", "Wed"),
+    pgettext_lazy("weekday", "Thu"), pgettext_lazy("weekday", "Fri"), pgettext_lazy("weekday", "Sat"),
+    pgettext_lazy("weekday", "Sun"),
+]  # fmt: skip
 
 
 def _month(request):
@@ -121,6 +144,15 @@ def attendance(request):
     days = list(StaffDay.objects.filter(employee=e, date__gte=first, date__lte=last).order_by("-date"))
     prev_month = (first - dt.timedelta(days=1)).replace(day=1)
     next_month = last + dt.timedelta(days=1)
+    # R57-2: the month as a calendar, Monday first; a tap on a day shows its In / Out.
+    today = timezone.localdate()
+    by_date = {d.date: d for d in days}
+    cal = [None] * first.weekday()
+    day = first
+    while day <= last:
+        cal.append({"date": day, "d": by_date.get(day), "future": day > today, "today": day == today})
+        day += dt.timedelta(days=1)
+    cal += [None] * (-len(cal) % 7)
     return render(
         request,
         "staffapp/attendance.html",
@@ -130,6 +162,8 @@ def attendance(request):
             "month": first,
             "days": days,
             "counts": S.month_summary(days),
+            "cal": cal,
+            "weekdays": WEEKDAYS_SHORT,
             "prev_month": prev_month,
             "next_month": next_month if next_month <= timezone.localdate() else None,
             "bonus": S.bonus_status(e),
@@ -176,7 +210,30 @@ def leave_apply(request):
         else:
             messages.success(request, _("Leave request sent. It counts once it is approved."))
             return redirect("staffapp:leave")
-    return render(request, "staffapp/leave_apply.html", {"tab": "leave", "e": e, "form": form})
+    from apps.organisation.models import AcademicSession
+
+    # R57-3: the type as big buttons, each with the days left this session
+    left = {
+        t.id: lft for t, _a, _u, _p, lft in hr.leave_balance(e, AcademicSession.objects.filter(is_current=True).first())
+    }
+    chosen = str(form["leave_type"].value() or "")
+    types = [{"id": t.id, "name": t.name, "left": left.get(t.id), "on": str(t.id) == chosen}
+             for t in form.fields["leave_type"].queryset]  # fmt: skip
+    return render(request, "staffapp/leave_apply.html", {"tab": "leave", "e": e, "form": form, "types": types})
+
+
+@staff_only
+def leave_days(request):
+    """R57-3: how many working days a leave from–to counts (the same count the request will get), for the live line
+    under the dates."""
+    try:
+        start = dt.date.fromisoformat(request.GET.get("from", ""))
+        end = dt.date.fromisoformat(request.GET.get("to", ""))
+    except ValueError:
+        return JsonResponse({"days": None})
+    if end < start or (end - start).days > 180:
+        return JsonResponse({"days": None})
+    return JsonResponse({"days": hr.count_leave_days(request.employee, start, end)})
 
 
 @staff_only
@@ -198,18 +255,24 @@ def leave_withdraw(request, leave_id):
 def classes(request):
     e = request.employee
     links = S.subject_links(e)
-    by_section = {}
+    class_of = S.class_sections(e)
+    by_section = {s: [] for s in class_of}  # R57-4: one card — my class first, then the classes I teach
     for link in links:
         by_section.setdefault(link.section, []).append(link.subject)
+    week = S.week(e)
+    weekday = timezone.localdate().weekday()
+    open_day = weekday if any(d == weekday for d, _l, _i in week) else (week[0][0] if week else None)
     return render(
         request,
         "staffapp/classes.html",
         {
             "tab": "classes",
             "e": e,
-            "class_of": S.class_sections(e),
+            "class_of": class_of,
             "teaching": list(by_section.items()),
-            "week": S.week(e),
+            "week": [(d, label, WEEKDAYS_SHORT[d], items) for d, label, items in week],
+            "open_day": open_day,
+            "today_wd": weekday,
         },
     )
 
@@ -252,7 +315,7 @@ def register(request, section_id):
             "section": section,
             "today": today,
             "rows": rows,
-            "statuses": Status.choices,
+            "statuses": [(v, label, REGISTER_SHORT[v]) for v, label in Status.choices],
             "already": bool(saved),
         },  # fmt: skip
     )
@@ -273,6 +336,16 @@ def about(request):
     from apps.hr import profile as P
 
     e = request.employee
+    # R57-6: my details in three groups; each line says Missing, or has Change / Add, or Waiting when asked
+    asked_now = P.pending_for(e)
+    waiting_fields = set(asked_now.changes) if asked_now else set()
+    line = {f: (f, label, P.shown(e, f), f in waiting_fields) for f, label, _k in P.EDITABLE}
+    groups = [
+        (_("Personal"), [line[f] for f in ("full_name", "father_name", "husband_name", "cnic", "date_of_birth",
+                                           "qualification")]),
+        (_("Contact"), [line[f] for f in ("phone", "alt_phone", "email", "guardian_phone", "guardian_cnic")]),
+        (_("Address"), [line[f] for f in ("address", "permanent_address")]),
+    ]  # fmt: skip
     rows = [(label, P.shown(e, f)) for f, label, _k in P.EDITABLE]
     fixed = [
         (_("Emp. Code"), e.code),
@@ -287,6 +360,8 @@ def about(request):
 
     from apps.hr import joining as J
 
+    file = J.checklist(e)
+    e._file_todo = len(file["todo"])
     waiting = dict(
         e.record_changes.filter(status="pending").values_list("kind").annotate(n=Count("id")).values_list("kind", "n")
     )
@@ -297,6 +372,7 @@ def about(request):
             "tab": "about",
             "e": e,
             "rows": rows,
+            "groups": groups,
             "fixed": fixed,
             "asked": asked,
             "asked_labels": [(P.LABELS.get(k, k), asked.before.get(k, ""), v) for k, v in asked.changes.items()]
@@ -308,7 +384,7 @@ def about(request):
             "agreement": e.agreements.filter(accepted_at__isnull=False).first(),
             "resignation": e.resignations.filter(status="pending").first(),
             "confirmed_on": e.confirmed_on,
-            "file": J.checklist(e),  # R56
+            "file": file,  # R56
             "counts": {
                 k: (n, waiting.get(k, 0))
                 for k, n in (
@@ -329,20 +405,38 @@ def about_change(request):
 
     e = request.employee
     errors = {}
+    # R57-6: one line at a time (?f=phone, or ?f=photo). One request waits at a time, so what is already waiting is
+    # kept: its other changes, its photo and its note go with the new one.
+    only = request.GET.get("f", "")
+    if only not in P.LABELS and only != "photo":
+        only = ""
+    old = P.pending_for(e)
+    asked = dict(old.changes) if old else {}
     if request.method == "POST":
-        req, errors = P.ask(e, request.POST, request.FILES.get("photo"), request.user)
+        data = request.POST
+        if old is not None:
+            data = {
+                **asked,
+                "other": old.other,
+                **{k: v for k, v in request.POST.items() if k != "csrfmiddlewaretoken"},
+            }
+        photo = request.FILES.get("photo") or (old.photo if old is not None and old.photo else None)
+        req, errors = P.ask(e, data, photo, request.user)
         if req is not None:
             messages.success(request, _("Sent to the school office. Your details change once they approve."))
             return redirect("staffapp:about")
     fields = [
-        {"name": f, "label": label, "kind": k, "value": request.POST.get(f, P.shown(e, f)), "error": errors.get(f, "")}
+        {"name": f, "label": label, "kind": k, "error": errors.get(f, ""),
+         "value": request.POST.get(f, asked.get(f, P.shown(e, f)))}
         for f, label, k in P.EDITABLE
-    ]
+        if not only or f == only
+    ]  # fmt: skip
     return render(
         request,
         "staffapp/about_change.html",
-        {"tab": "about", "e": e, "fields": fields, "errors": errors, "other": request.POST.get("other", "")},
-    )
+        {"tab": "about", "e": e, "fields": fields, "errors": errors, "only": only,
+         "photo_only": only == "photo", "other": request.POST.get("other", old.other if old else "")},
+    )  # fmt: skip
 
 
 @staff_only
@@ -375,6 +469,14 @@ TITLES = {
         gettext_lazy("Add experience"), gettext_lazy("Change experience"), gettext_lazy("My experience")
     ),
 }  # fmt: skip
+
+
+# R57-5: the fields that sit behind "+ More details", so the main ones come first.
+MORE_DETAILS = {
+    "education": ("subjects", "marks", "grade", "notes"),
+    "course": ("duration", "notes"),
+    "experience": ("reason_left", "taught", "notes"),
+}
 
 
 def _spec(kind):
@@ -452,11 +554,13 @@ def about_item(request, kind, item_id=None, request_id=None):
         title = TITLES[kind][0]
     else:
         title = TITLES[kind][1]
+    more = MORE_DETAILS.get(kind, ())
     return render(
         request,
         "staffapp/about_item.html",
         {"tab": "about", "e": e, "form": form, "kind": kind, "item": item, "waiting": waiting, "error": error,
          "doc_label": doc_label, "title": title, "list_title": TITLES[kind][2],
+         "more": more, "more_open": any(form[f].value() or form[f].errors for f in more if f in form.fields),
          "has_document": bool((shown and shown.document) or (item and item.document))},
     )  # fmt: skip
 

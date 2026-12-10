@@ -186,7 +186,14 @@ def test_online_application_form(hire, client):
     c.refresh_from_db()
     assert c.full_name == "Hina Tariq" and c.cvs.count() == 2
     office_page = hire["client"].get("/hiring/online-form/").content.decode()
-    assert f"/apply/{token}/" in office_page and "<svg" in office_page and "Hina Tariq" in office_page
+    # the token carries the second it was made, so compare the branch it opens, not the text
+    import re
+
+    from apps.hiring import online as online_form
+
+    shown = re.search(r"/apply/([\w:-]+)/", office_page).group(1)
+    assert online_form.branch_from(shown) == online_form.branch_from(token)
+    assert "<svg" in office_page and "Hina Tariq" in office_page
     answers = hire["client"].get(f"/hiring/{c.id}/").content.decode()
     assert "Ms. Amna" in answers and "I love teaching." in answers
 

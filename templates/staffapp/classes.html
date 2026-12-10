@@ -1,16 +1,33 @@
-{% extends "staffapp/base.html" %}{% load i18n %}
+{% extends "staffapp/base.html" %}{% load i18n tasems_tags %}
 {% block title %}{% trans "My classes" %}{% endblock %}
-{% block content %}
+{% block content %}{# R57-4: my classes in one card, and the week as day buttons (today open). #}
 <h1 class="sa-h1">{% trans "My classes" %}</h1>
 <section class="card sa-card">
-  <h2>{% trans "Class teacher of" %}</h2>
-  {% if class_of %}{% for s in class_of %}<p class="sa-big">{{ s.class_level }} · {{ s.name }}</p>{% endfor %}{% else %}<p class="muted">{% trans "You are not a class teacher this session." %}</p>{% endif %}
-</section>
-<section class="card sa-card">
-  <h2>{% trans "Subjects I teach" %}</h2>
-  {% if teaching %}<ul class="sa-list plain">{% for section, subjects in teaching %}<li><span><strong>{{ section.class_level }} · {{ section.name }}</strong><br><span class="muted small">{% for s in subjects %}{{ s.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span></span></li>{% endfor %}</ul>
+  <h2>{% icon "graduation-cap" %}{% trans "Classes and subjects" %}</h2>
+  {% if teaching %}<ul class="sa-list plain sa-classes">{% for section, subjects in teaching %}<li><span><strong>{{ section.class_level }} · {{ section.name }}</strong>{% if section in class_of %} <span class="badge ok sa-ct-badge">{% trans "Class teacher" %}</span>{% endif %}
+    {% if subjects %}<br><span class="muted small">{% for s in subjects %}{{ s.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>{% endif %}</span></li>{% endfor %}</ul>
   {% else %}<p class="muted">{% trans "No subjects given to you yet." %}</p>{% endif %}
+  {% if not class_of %}<p class="muted small">{% trans "You are not a class teacher this session." %}</p>{% endif %}
 </section>
 {% if week %}<h2 class="sa-h2">{% trans "My week" %}</h2>
-{% for label, items in week %}<section class="card sa-card"><h3>{{ label }}</h3><ol class="sa-list">{% for l in items %}<li><span class="sa-time">{{ l.from|time:"h:i" }}–{{ l.to|time:"h:i" }}</span><span><strong>{{ l.subject.name }}</strong><br><span class="muted small">{{ l.section.class_level }} · {{ l.section.name }}</span></span></li>{% endfor %}</ol></section>{% endfor %}{% endif %}
+<div class="sa-daybar" role="tablist" aria-label="{% trans 'My week' %}">{% for d, label, short, items in week %}
+  <button type="button" role="tab" id="day-tab-{{ d }}" aria-controls="day-{{ d }}" aria-selected="{% if d == open_day %}true{% else %}false{% endif %}"{% if d == today_wd %} class="today"{% endif %} aria-label="{{ label }}"><span>{{ short }}</span><b class="num">{{ items|length }}</b></button>{% endfor %}
+</div>
+{% for d, label, short, items in week %}<section class="card sa-card sa-daypanel" id="day-{{ d }}" role="tabpanel" aria-labelledby="day-tab-{{ d }}" data-day="{{ d }}">
+  <h3>{{ label }}{% if d == today_wd %} · <span class="sa-today-tag">{% trans "Today" %}</span>{% endif %}</h3>
+  {% if items %}<ol class="sa-list">{% for l in items %}<li><span class="sa-time">{{ l.from|time:"h:i" }}–{{ l.to|time:"h:i" }}</span><span><strong>{{ l.subject.name }}</strong><br><span class="muted small">{{ l.section.class_level }} · {{ l.section.name }}</span></span></li>{% endfor %}</ol>
+  {% else %}<p class="muted">{% trans "No lectures on this day." %}</p>{% endif %}
+</section>{% endfor %}
+<script>
+(function () {
+  var tabs = document.querySelectorAll(".sa-daybar button"), panels = document.querySelectorAll(".sa-daypanel");
+  function pick(b) {
+    tabs.forEach(function (t) { t.setAttribute("aria-selected", t === b ? "true" : "false"); });
+    panels.forEach(function (p) { p.hidden = p.id !== b.getAttribute("aria-controls"); });
+  }
+  tabs.forEach(function (b) { b.addEventListener("click", function () { pick(b); }); });
+  var on = document.querySelector('.sa-daybar button[aria-selected="true"]') || tabs[0];
+  if (on) pick(on);
+})();
+</script>{% endif %}
 {% endblock %}

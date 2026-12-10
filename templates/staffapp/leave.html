@@ -1,18 +1,20 @@
 {% extends "staffapp/base.html" %}{% load i18n tasems_tags %}
 {% block title %}{% trans "My leave" %}{% endblock %}
-{% block content %}
+{% block content %}{# R57-3: leave taken as tiles, requests as cards with a coloured stripe and the weekday. #}
 <h1 class="sa-h1">{% trans "My leave this session" %}</h1>
 <a class="button sa-wide sa-apply" href="{% url 'staffapp:leave_apply' %}">{% icon "calendar-check" %}{% trans "Apply for leave" %}</a>
-<section class="card sa-card">
-  {% if balance %}<ul class="sa-rows sa-leave-rows">{% for t, allowed, used, pending, left in balance %}<li>
-    <span><strong class="sa-ink">{{ t.name }}</strong>{% if pending %}<br><span class="small">{% blocktrans count n=pending %}{{ n }} day waiting{% plural %}{{ n }} days waiting{% endblocktrans %}</span>{% endif %}</span>
-    <span>{% blocktrans count n=used %}{{ n }} day taken{% plural %}{{ n }} days taken{% endblocktrans %}{% if left is not None %}<br><span class="muted small">{% blocktrans %}{{ left }} left{% endblocktrans %}</span>{% endif %}</span>
-  </li>{% endfor %}</ul>{% else %}<p class="muted">{% trans "No leave types set up yet." %}</p>{% endif %}
-</section>
+{% if balance %}<div class="sa-bal">{% for t, allowed, used, pending, left in balance %}<div class="sa-bal-tile">
+  <span class="sa-bal-name">{{ t.name }}</span>
+  <strong class="num">{{ used }}</strong>
+  <span class="small muted">{% blocktrans count n=used %}day taken{% plural %}days taken{% endblocktrans %}{% if left is not None %} · {% blocktrans %}{{ left }} left{% endblocktrans %}{% endif %}</span>
+  {% if pending %}<em class="small">{% blocktrans count n=pending %}{{ n }} day waiting{% plural %}{{ n }} days waiting{% endblocktrans %}</em>{% endif %}
+</div>{% endfor %}</div>{% else %}<section class="card sa-card"><p class="muted">{% trans "No leave types set up yet." %}</p></section>{% endif %}
 <h2 class="sa-h2">{% trans "My leave requests" %}</h2>
-<section class="card sa-card">
-  {% if leaves %}<ul class="sa-list plain">{% for l in leaves %}<li><span><strong>{{ l.leave_type }}</strong><br><span class="muted small">{{ l.starts_on|date:"d M" }} – {{ l.ends_on|date:"d M Y" }} · {% blocktrans count n=l.days %}{{ n }} day{% plural %}{{ n }} days{% endblocktrans %}</span>{% if l.reason %}<br><span class="small">{{ l.reason }}</span>{% endif %}</span>
-    <span class="sa-num"><span class="sa-st {{ l.status }}">{{ l.get_status_display }}</span>{% if l.status == "pending" %}<form method="post" action="{% url 'staffapp:leave_withdraw' l.id %}" onsubmit="return confirm(this.dataset.ask)" data-ask="{% trans 'Your leave request will be withdrawn.' %}">{% csrf_token %}<button class="button quiet sm sa-withdraw" type="submit">{% trans "Withdraw" %}</button></form>{% endif %}</span></li>{% endfor %}</ul>
-  {% else %}<p class="muted">{% trans "No leave taken yet." %}</p>{% endif %}
-</section>
+{% if leaves %}{% for l in leaves %}<article class="card sa-card sa-req {{ l.status }}">
+  <div class="sa-req-head"><strong>{{ l.leave_type }}</strong><span class="sa-st {{ l.status }}">{{ l.get_status_display }}</span></div>
+  <p class="sa-req-dates">{% if l.starts_on == l.ends_on %}{{ l.starts_on|date:"D j M Y" }}{% else %}{{ l.starts_on|date:"D j M" }} – {{ l.ends_on|date:"D j M Y" }}{% endif %} · {% blocktrans count n=l.days %}{{ n }} day{% plural %}{{ n }} days{% endblocktrans %}</p>
+  {% if l.reason %}<p class="small muted sa-req-reason">{{ l.reason }}</p>{% endif %}
+  {% if l.status == "pending" %}<form method="post" action="{% url 'staffapp:leave_withdraw' l.id %}" onsubmit="return confirm(this.dataset.ask)" data-ask="{% trans 'Your leave request will be withdrawn.' %}">{% csrf_token %}<button class="button quiet sm sa-withdraw" type="submit">{% trans "Withdraw" %}</button></form>{% endif %}
+</article>{% endfor %}
+{% else %}<section class="card sa-card"><p class="muted">{% trans "No leave taken yet." %}</p></section>{% endif %}
 {% endblock %}
