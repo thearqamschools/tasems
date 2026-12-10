@@ -22,7 +22,7 @@ def test_other_documents_named_by_the_staff_member(app, client, office):  # noqa
     teacher = app["teacher"]
     sign_in(client)
     page = client.get("/staff-app/about/documents/").content.decode()
-    assert "Other documents" in page and "Name of the document" in page
+    assert "Add another document" in page and "Name of the document" in page  # R57: "+ Add another document"
     client.post("/staff-app/about/documents/", {"kind": "other", "title": "", "file": jpeg()})
     assert not StaffDocument.objects.filter(employee=teacher).exists()  # a name is needed
     client.post("/staff-app/about/documents/", {"kind": "guardian_front", "file": jpeg()})
