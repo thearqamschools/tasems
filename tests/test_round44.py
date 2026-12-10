@@ -39,7 +39,8 @@ def test_notes_on_education_and_experience(app, client, login_as):  # noqa: F811
     approve_all(app["teacher"])
     assert Qualification.objects.get(employee=app["teacher"]).notes == "Gold medal"
     assert Experience.objects.get(employee=app["teacher"]).notes == "Head of English"
-    html = client.get("/staff-app/about/").content.decode()
+    # R56: entries are shown on their own pages (Education, Experience), not on About me.
+    assert '<small class="sa-note">Gold medal</small>' in client.get("/staff-app/about/education/").content.decode()
     assert (
-        '<small class="sa-note">Gold medal</small>' in html and '<small class="sa-note">Head of English</small>' in html
+        '<small class="sa-note">Head of English</small>' in client.get("/staff-app/about/experience/").content.decode()
     )
