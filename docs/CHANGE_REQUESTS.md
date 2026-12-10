@@ -1812,3 +1812,8 @@ me showed "زیرِ عمل" in Urdu on its Open button (the word for an open sta
 the Education / Certificates / Experience page titles are kept in the translation file (they were marked in a way the
 translation tool did not pick up). Also made: **TASEMS Staff App User Manual** — one PDF, Part 1 English and Part 2
 Urdu (28 pages), with the new About me flow, sending documents, My documents, Terms and conditions and resignation.
+
+## Round 57 — Staff app: review every screen, flow, button and icon (lead, 10 Dec 2026, voice note) — noted; mock-ups first
+Lead: just as the upload process was improved (Round 56), look at the app's other processes too — design, flow, buttons,
+icons, the whole user experience — and see what can be easier and more attractive. **Send screenshots / mock-ups
+first; nothing changed in the app until the lead approves.**

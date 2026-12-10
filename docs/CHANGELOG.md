@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.74.1 — 2026-12-10 — Round 48 and Urdu fixes (installer v52)
+- Staff app in Urdu: lecture times read **09:00–09:35** (not reversed) on Today and My classes.
+- Change password in Urdu: "پرانا پاس ورڈ", "نیا پاس ورڈ", "نیا پاس ورڈ دوبارہ".
+- About me in Urdu: the Open button on "Accept the terms" says "کھولیں".
+- Urdu titles of the Education / Certificates / Experience pages kept.
+
 ## 0.74.0 — 2026-12-10 — Rounds 47, 54, 55, 56 (installer v51)
 **Office**
 - **Setup → Class subjects → Merge duplicate subjects** (Round 47, head office): subjects entered twice with the same
