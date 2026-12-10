@@ -1606,14 +1606,15 @@ Do not delete subjects from the Django admin meanwhile.
   classes, papers and marks move onto it. Lead: "note kar lein abhi — nayi build banani, us mein ye bhi changing
   karni" → include in the next build (with the seed fix above so the word-code copies do not come back).
 
-## Round 48 — Staff app in Urdu: three small fixes (found 7 Dec 2026 while making the Urdu user guide) — noted only
+## Round 48 — Staff app in Urdu: three small fixes (found 7 Dec 2026 while making the Urdu user guide) — **built** (lead, 10 Dec: "haan ji, Round 48 bhi kar do"); in the next installer
 
 Seen on the Urdu screenshots of the staff app (lead: "abhi na banayein, bas note kar lein", 8 Dec):
 1. Lecture times show reversed in Urdu on **Today** and **My classes** (e.g. "09:35–09:00" for 09:00–09:35): the
    time range needs to stay left-to-right (`.sa-time`).
 2. "New password confirmation" on Change password is not translated.
 3. "Old password" shows "پرانا لفظ اجازت" (Django's own wording): should be "پرانا پاس ورڈ".
-After the fix: retake the Urdu screenshots and resend the Urdu staff app guide.
+After the fix: retake the Urdu screenshots and resend the Urdu staff app guide. **Done 10 Dec:** times read 09:00–09:35
+in Urdu; labels "پرانا پاس ورڈ", "نیا پاس ورڈ", "نیا پاس ورڈ دوبارہ"; the user manual remade with the new screenshots.
 
 Also made 7–8 Dec (not code): **TASEMS Staff App user guide** PDFs, English (12 pages) and Urdu (11 pages) — download
 link and QR code, install steps, first-time password by WhatsApp to 0339-2406479 (name + mobile number), "works during

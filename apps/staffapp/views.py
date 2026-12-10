@@ -680,6 +680,10 @@ def password(request):
     for field in form.fields.values():
         field.widget.attrs.update({"autocomplete": "new-password"})
     form.fields["old_password"].widget.attrs["autocomplete"] = "current-password"
+    # R48: our own labels (Django's Urdu says "پرانا لفظ اجازت" and has none for the confirmation).
+    form.fields["old_password"].label = _("Old password")
+    form.fields["new_password1"].label = _("New password")
+    form.fields["new_password2"].label = _("New password again")
     if request.method == "POST" and form.is_valid():
         form.save()
         update_session_auth_hash(request, form.user)  # this phone stays signed in; others must sign in again

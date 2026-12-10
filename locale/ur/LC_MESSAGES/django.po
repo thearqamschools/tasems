@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 13:21+0500\n"
+"POT-Creation-Date: 2026-12-10 13:41+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1349,7 +1349,7 @@ msgid ""
 "This code is not correct. Scan the QR code again and enter the new code."
 msgstr "یہ کوڈ درست نہیں۔ QR کوڈ دوبارہ اسکین کر کے نیا کوڈ درج کریں۔"
 
-#: apps/accounts/views.py:170 apps/staffapp/views.py:680
+#: apps/accounts/views.py:170 apps/staffapp/views.py:690
 msgid "Your password is changed."
 msgstr "آپ کا پاس ورڈ بدل گیا ہے۔"
 
@@ -6311,7 +6311,7 @@ msgstr "اپنا موبائل نمبر درج کریں، مثلاً 0300-1234567
 msgid "Mobile number"
 msgstr "موبائل نمبر"
 
-#: apps/parents/forms.py:30
+#: apps/parents/forms.py:30 apps/staffapp/views.py:685
 msgid "New password"
 msgstr "نیا پاس ورڈ"
 
@@ -6319,7 +6319,7 @@ msgstr "نیا پاس ورڈ"
 msgid "At least 10 characters, not only numbers."
 msgstr "کم از کم 10 حروف، صرف نمبر نہیں۔"
 
-#: apps/parents/forms.py:35
+#: apps/parents/forms.py:35 apps/staffapp/views.py:686
 msgid "New password again"
 msgstr "نیا پاس ورڈ دوبارہ"
 
@@ -8256,96 +8256,100 @@ msgstr "اسکول آفس کو بھیج دیا گیا۔ منظوری کے بعد
 msgid "Your change request is withdrawn."
 msgstr "آپ کی تبدیلی کی درخواست واپس لے لی گئی۔"
 
-#: apps/staffapp/views.py:366
+#: apps/staffapp/views.py:367
 msgid "Add education"
 msgstr "تعلیم شامل کریں"
 
-#: apps/staffapp/views.py:366
+#: apps/staffapp/views.py:367
 msgid "Change education"
 msgstr "تعلیم تبدیل کریں"
 
-#: apps/staffapp/views.py:366
+#: apps/staffapp/views.py:367
 msgid "My education"
 msgstr "میری تعلیم"
 
-#: apps/staffapp/views.py:368
+#: apps/staffapp/views.py:370
 msgid "Add a certificate or course"
 msgstr "سرٹیفکیٹ یا کورس شامل کریں"
 
-#: apps/staffapp/views.py:368
+#: apps/staffapp/views.py:371
 msgid "Change certificate or course"
 msgstr "سرٹیفکیٹ یا کورس تبدیل کریں"
 
-#: apps/staffapp/views.py:368
+#: apps/staffapp/views.py:372
 msgid "My certificates and courses"
 msgstr "میرے سرٹیفکیٹ اور کورسز"
 
-#: apps/staffapp/views.py:370 templates/hr/employee_form.html:14
+#: apps/staffapp/views.py:375 templates/hr/employee_form.html:14
 msgid "Add experience"
 msgstr "تجربہ شامل کریں"
 
-#: apps/staffapp/views.py:370
+#: apps/staffapp/views.py:375
 msgid "Change experience"
 msgstr "تجربہ تبدیل کریں"
 
-#: apps/staffapp/views.py:370
+#: apps/staffapp/views.py:375
 msgid "My experience"
 msgstr "میرا تجربہ"
 
-#: apps/staffapp/views.py:388
+#: apps/staffapp/views.py:394
 msgid "— level —"
 msgstr "— درجہ —"
 
-#: apps/staffapp/views.py:443
+#: apps/staffapp/views.py:449
 msgid ""
 "Sent to the school office. It changes on your record once they approve."
 msgstr ""
 "سکول آفس کو بھیج دیا گیا۔ منظوری کے بعد آپ کے ریکارڈ میں تبدیل ہو جائے گا۔"
 
-#: apps/staffapp/views.py:469
+#: apps/staffapp/views.py:475
 msgid "Sent to the school office. It is removed once they approve."
 msgstr "سکول آفس کو بھیج دیا گیا۔ منظوری کے بعد ہٹا دیا جائے گا۔"
 
-#: apps/staffapp/views.py:485
+#: apps/staffapp/views.py:491
 msgid "Your request is withdrawn."
 msgstr "آپ کی درخواست واپس لے لی گئی۔"
 
-#: apps/staffapp/views.py:516 apps/staffapp/views.py:560
+#: apps/staffapp/views.py:522 apps/staffapp/views.py:566
 msgid "Choose a photo or PDF first."
 msgstr "پہلے تصویر یا PDF منتخب کریں۔"
 
-#: apps/staffapp/views.py:522 apps/staffapp/views.py:564
+#: apps/staffapp/views.py:528 apps/staffapp/views.py:570
 msgid "Sent. The school office will check it."
 msgstr "بھیج دیا گیا۔ اسکول کا دفتر اسے چیک کرے گا۔"
 
-#: apps/staffapp/views.py:589
+#: apps/staffapp/views.py:595
 msgid "Tick the box to accept the terms."
 msgstr "شرائط قبول کرنے کے لیے خانے پر نشان لگائیں۔"
 
-#: apps/staffapp/views.py:593
+#: apps/staffapp/views.py:599
 #, python-format
 msgid "Thank you. Your acceptance is saved with Ref. No. %(r)s."
 msgstr "شکریہ۔ آپ کی منظوری حوالہ نمبر %(r)s کے ساتھ محفوظ ہو گئی۔"
 
-#: apps/staffapp/views.py:617
+#: apps/staffapp/views.py:623
 msgid "Thank you — receipt confirmed."
 msgstr "شکریہ — وصولی کی تصدیق ہو گئی۔"
 
-#: apps/staffapp/views.py:642
+#: apps/staffapp/views.py:648
 msgid "Your resignation is withdrawn."
 msgstr "آپ کا استعفیٰ واپس لے لیا گیا۔"
 
-#: apps/staffapp/views.py:650
+#: apps/staffapp/views.py:656
 msgid "Choose your last working day (today or later)."
 msgstr "اپنا آخری کام کا دن منتخب کریں (آج یا اس کے بعد)۔"
 
-#: apps/staffapp/views.py:652
+#: apps/staffapp/views.py:658
 msgid "Write the reason."
 msgstr "وجہ لکھیں۔"
 
-#: apps/staffapp/views.py:655
+#: apps/staffapp/views.py:661
 msgid "Your resignation is sent to the school office."
 msgstr "آپ کا استعفیٰ سکول آفس کو بھیج دیا گیا۔"
+
+#: apps/staffapp/views.py:684
+msgid "Old password"
+msgstr "پرانا پاس ورڈ"
 
 #: config/urls.py:11 config/urls.py:12
 msgid "TASEMS setup"

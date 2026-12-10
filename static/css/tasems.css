@@ -941,7 +941,9 @@ details.callout > summary { margin-block-end: var(--space-2); font-weight: 600; 
 .sa-list li { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; padding: 0.6rem 0; border-block-start: 1px solid var(--line); }
 .sa-list li:first-child { border-block-start: 0; padding-block-start: 0.1rem; }
 .sa-list:not(.plain) li { justify-content: flex-start; }
-.sa-time { flex: none; min-inline-size: 5.6rem; font-weight: 700; color: var(--primary, #3e4095); font-variant-numeric: tabular-nums; }
+.sa-time { flex: none; min-inline-size: 5.6rem; font-weight: 700; color: var(--primary, #3e4095); font-variant-numeric: tabular-nums;
+  direction: ltr; unicode-bidi: isolate; }  /* R48: 09:00–09:35 reads left to right in Urdu too */
+[dir="rtl"] .sa-time { text-align: right; }
 .sa-ok { color: #1f6e37; font-weight: 700; }
 .sa-bad { color: #b3261e; font-weight: 700; }
 .sa-month { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-block: 0.4rem 0.8rem; }
