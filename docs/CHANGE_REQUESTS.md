@@ -1912,3 +1912,19 @@ WhatsApp (phone or WhatsApp Web) with the message already written to that teache
 The message is in the language the office is using (English or Urdu). A teacher with no mobile, or a class with no
 class teacher, is shown so it can be set in Staff / Setup. The button shows on Today's attendance and on Absent
 students while registers are still not taken.
+
+## Round 60 — Office: Bell times page easier, Excel format, Saturday (lead, 11 Dec 2026, voice note) — noted; proposal sent, nothing built yet
+Lead:
+1. Remove **Load school bell times** from the Bell times page.
+2. In its place an **Excel format**: download it, fill it, upload it back.
+3. Make the whole Bell times part better and easy to understand.
+4. **Saturday** in Days (Every day / Monday–Thursday / Friday / **Saturday**) — even if not used now; e.g. Class 10
+   sometimes comes on Saturday.
+5. The **No.** column: setting Assembly to Every day with No. 1 sends it to the end of the list; numbers must not be
+   duplicated.
+6. No double entries: in Classes 3–5, Assembly 08:30–08:40 is written twice (Monday–Thursday and Friday) with the same
+   time.
+7. Separate parts for Every day, Monday–Thursday, Friday and Saturday — e.g. tabs at the top — or whatever is easiest.
+Today (checked): one table per set with a Days column and a hand-typed No.; the list sorts by Days first ("Every day"
+sorts first, so rows jump around); Monday–Thursday also covers Saturday; the same assembly is typed once for
+Monday–Thursday and again for Friday.
