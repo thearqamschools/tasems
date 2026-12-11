@@ -1842,3 +1842,31 @@ first; nothing changed in the app until the lead approves.**
 7. **Sign-in** — English | اردو switch, Show inside the password box, help on WhatsApp 0339-2406479 (message
    prefilled), Download app kept; success messages go away by themselves after a few seconds.
 - Also fixed: on About me the upload sheet was inside the page title, so it did not open from that page.
+
+## Round 58 — Office (TASEMS): review the whole system's design and flow, like Round 57 (lead, 11 Dec 2026, voice note) — noted; proposals sent, nothing built yet
+Lead: the staff app's design and flow were improved (Round 57); apply the same formula to the whole management
+system — review every screen's design and flow and say what can be better. **Proposals first; build only on approval.**
+Reviewed (11 Dec, as principal, 1366 px and 360 px): 34 menu pages plus the register, student profile, marks,
+staff record and diary pages. Proposals:
+1. **Menu by daily work** — the Students group holds 9 pages (admissions, attendance, import, promotion…); regroup
+   (Today · Students · Admissions · Attendance · Academics · Fees · Staff · Hiring · Settings) and give each section
+   the same tabs at the top, in place of the button rows that repeat the menu (Staff, CV bank, Reports).
+2. **Filters without the Show button** — lists change as soon as a filter is picked or a name is typed; chosen
+   filters shown as chips with ×; on a phone the filters fold under "Filters (2)" instead of filling the screen.
+   Dates shown as 11 Dec 2026 everywhere (the browser's date box now shows 12/11/2026, month first).
+3. **Dashboard** — on a phone two figures per row and the quick actions as a grid of icon tiles; "Registers taken
+   0/5" opens the classes not yet taken; each row of Classes today opens its register.
+4. **Wide tables** — Monthly sheet and Payroll run off the right side: name column fixed while scrolling, header
+   fixed, a shadow showing there is more; Students list shows the parent's mobile once (with WhatsApp), the whole row
+   opens the student.
+5. **Profile pages** — student page has 8 buttons in a row, staff page 5 plus a long page: two main buttons and
+   "More ▾"; sections as tabs (Details / Family / Classes / History; Details / Joining / Leave / Attendance / Items).
+6. **Forms** — diary: subjects as a short list (write one, the rest stay folded, Publish fixed at the bottom); file
+   boxes become "Choose file / drag here" tiles; Save fixed at the bottom of long forms (Add a CV, student); a warning
+   before leaving a form with unsaved changes.
+7. **Empty and waiting states** — each empty page gets its next step as a button (Holiday calendar → Add a holiday;
+   Notices → New notice); Absent students says "registers not taken yet" instead of "Absent (0)"; one "Waiting for
+   me" page for leave, detail changes and documents (the dashboard banners point there).
+8. **One look everywhere** — "Take register", "Write diary", "Correct" as small buttons, not underlined links; the
+   same coloured chips for statuses; the app's back bar ("‹ Staff"); shorter branch name in the top bar; success
+   messages go away by themselves; every page checked in Urdu.
