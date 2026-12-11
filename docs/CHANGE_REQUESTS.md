@@ -1925,6 +1925,9 @@ Lead:
 6. No double entries: in Classes 3–5, Assembly 08:30–08:40 is written twice (Monday–Thursday and Friday) with the same
    time.
 7. Separate parts for Every day, Monday–Thursday, Friday and Saturday — e.g. tabs at the top — or whatever is easiest.
+8. Order of the set buttons at the top: **Play Group & Nursery, Prep, Class 1–2, Classes 3–5, Girls 6–10, Boys 6–10**
+   (today they are in A–Z order of the name). Proposal: sort by the set's first class (as classes are ordered in
+   Setup), girls before boys when the classes are the same — so a new set falls in its place by itself.
 Today (checked): one table per set with a Days column and a hand-typed No.; the list sorts by Days first ("Every day"
 sorts first, so rows jump around); Monday–Thursday also covers Saturday; the same assembly is typed once for
 Monday–Thursday and again for Friday.
