@@ -1986,3 +1986,16 @@ Where Saturday shows today (added in R60, v56):
 4. Monday–Thursday bell times no longer cover Saturday by themselves.
 Proposal: remove Saturday from all four places. The days stay Monday–Friday. Any Saturday bell rows already entered
 are not shown or used (none are made by TASEMS itself). Include in the next build.
+
+## Round 63 — Bell times: show the minutes of each row (lead, 11 Dec 2026, voice note) — noted only
+
+Lead: on Bell times (e.g. Play Group & Nursery, or Class 5 → Every day / Monday–Thursday / Friday), each row has
+"from – to" times. Next to them TASEMS should **work out the minutes by itself**, e.g. Assembly 8:30–8:40 → **10 min**;
+a lecture 8:40–9:15 → **35 min**. The same goes for every lecture and break.
+Today (checked): rows show only the start and end times. The minutes are used only for the coloured day strip and are
+not written anywhere.
+Proposal:
+1. A "Minutes" column after "To" on every row of every day tab, e.g. "10 min". It changes at once while a time is
+   typed (before saving), and shows "—" when a time is missing or the end is before the start.
+2. The same on the phone layout of the page, and on the greyed Every-day rows shown in the other day tabs.
+3. Nothing is stored: the minutes always follow the times.
