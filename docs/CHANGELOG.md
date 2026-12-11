@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.75.0 — 2026-12-10 — Round 57: staff app, every screen easier
+## 0.75.0 — 2026-12-11 — Round 57: staff app, every screen easier (installer v53)
 - New **Me** tab with a red number of what is still to do in the staff member's file.
 - **Today**: greeting, In / Out / Status always shown, the class as one line with Mark attendance, a "Your file" card;
   the bonus card only when the bonus is given for the designation.
