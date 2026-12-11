@@ -41,40 +41,48 @@ def _menu(user, branch):
             "accounting.view_expense",
         )
     )
+    waiting_ok = branch is not None and (perm("hr.approve_leaverequest") or perm("hr.change_employee"))
     group(
-        _("Overview"),
+        _("Today"),
         [
             (reverse("home"), _("Dashboard"), "layout-dashboard"),
-            reports and (reverse("reports:index"), _("Reports"), "file-text"),
+            waiting_ok and (reverse("waiting"), _("Waiting for me"), "inbox"),
             branch is not None
             and perm("attendance.view_attendancerecord")
             and (reverse("insights:attention"), _("Needs attention"), "triangle-alert"),
-            branch is not None and (reverse("notices:index"), _("Notices"), "inbox"),
+            branch is not None and (reverse("notices:index"), _("Notices"), "message-circle"),
+            reports and (reverse("reports:index"), _("Reports"), "file-text"),
             _has_print_jobs(user) and (reverse("jobs:index"), _("My print jobs"), "printer"),
         ],
     )
-
-    attendance_items = []
-    if perm("attendance.view_attendancerecord"):
-        attendance_items = [
-            (reverse("attendance:today"), _("Attendance"), "calendar-check"),
-            (reverse("attendance:absentees"), _("Absent students"), "circle-alert"),
-        ]
-        if len(user.accessible_branch_ids("attendance.view_attendancerecord")) > 1:
-            attendance_items.append((reverse("attendance:branches"), _("All my branches"), "building-2"))
     group(
         _("Students"),
         [
             perm("people.view_student") and (reverse("people:student_list"), _("Students"), "users"),
-            perm("admissions.view_inquiry") and (reverse("admissions:index"), _("Admission inquiries"), "user-plus"),
-            perm("admissions.view_inquiry") and (reverse("admissions:report"), _("Admissions report"), "file-text"),
-            *attendance_items,
-            perm("people.add_student")
-            and (reverse("people:student_import"), _("Import from Excel"), "file-spreadsheet"),
             perm("people.add_enrolment") and (reverse("people:promotion"), _("Promotion"), "graduation-cap"),
             perm("people.change_student") and (reverse("people:students_move"), _("Move students"), "users"),
+            perm("people.add_student")
+            and (reverse("people:student_import"), _("Import from Excel"), "file-spreadsheet"),
         ],
     )
+    group(
+        _("Admissions"),
+        [
+            perm("admissions.view_inquiry") and (reverse("admissions:index"), _("Admission inquiries"), "user-plus"),
+            perm("admissions.view_inquiry") and (reverse("admissions:report"), _("Admissions report"), "file-text"),
+        ],
+    )
+    attendance_items = []
+    if perm("attendance.view_attendancerecord"):
+        attendance_items = [
+            (reverse("attendance:today"), _("Students' attendance"), "calendar-check"),
+            (reverse("attendance:absentees"), _("Absent students"), "circle-alert"),
+        ]
+        if len(user.accessible_branch_ids("attendance.view_attendancerecord")) > 1:
+            attendance_items.append((reverse("attendance:branches"), _("All my branches"), "building-2"))
+    if perm("hr.view_employee"):
+        attendance_items.append((reverse("hr:day"), _("Staff attendance"), "user-check"))
+    group(_("Attendance"), attendance_items)
     group(
         _("Academics"),
         [
@@ -126,7 +134,6 @@ def _menu(user, branch):
         _("Staff"),
         [
             staff and (reverse("hr:index"), _("Staff"), "briefcase"),
-            staff and (reverse("hr:day"), _("Staff attendance"), "user-check"),
             staff and (reverse("hr:month"), _("Monthly sheet"), "file-spreadsheet"),
             staff and (reverse("hr:leaves"), _("Leave"), "inbox"),
             perm("hr.change_employee") and (reverse("hr:changes"), _("Detail changes"), "user-check"),
@@ -165,7 +172,7 @@ def _menu(user, branch):
     return groups
 
 
-SMALL_WORDS = {"a", "an", "and", "as", "at", "by", "for", "from", "in", "of", "on", "or", "the", "to", "with"}
+SMALL_WORDS = {"a", "an", "and", "as", "at", "by", "for", "from", "in", "me", "of", "on", "or", "the", "to", "with"}
 
 
 def title_case(text):
@@ -182,63 +189,79 @@ def title_case(text):
 
 def _waiting(user, branch):
     """R32 (project lead, 2 Dec 2026): what is waiting for this person's decision — leave requests for those who
-    approve leave, staff detail changes (R31) for those who change staff records. ({url: count}, [(url, text)])."""
+    approve leave, staff detail changes (R31) for those who change staff records. ({url: count}, [(url, text)]).
+    R58-7: every line opens the one "Waiting for me" page (on its tab); the menu shows the total there too."""
     counts, waiting = {}, []
     if branch is None:
         return counts, waiting
     from apps.hr.models import LeaveRequest, ProfileChange
 
+    page = reverse("waiting")
+    total = 0
     if user.has_branch_perm("hr.approve_leaverequest", branch.id):
         n = LeaveRequest.objects.filter(branch=branch, status=LeaveRequest.Status.PENDING).count()
         if n:
-            url = reverse("hr:leaves")
-            counts[url] = n
+            counts[reverse("hr:leaves")] = n
+            total += n
             text = ngettext(
                 "%(n)s leave request is waiting for approval", "%(n)s leave requests are waiting for approval", n
             )
-            waiting.append((url, text % {"n": n}))
+            waiting.append((page + "?tab=leave", text % {"n": n}))
     if user.has_branch_perm("hr.change_employee", branch.id):
         from apps.hr import joining as J
         from apps.hr.models import RecordChange, Resignation, StaffDocument
 
-        url = reverse("hr:changes")
         details = ProfileChange.objects.filter(branch=branch, status=ProfileChange.Status.PENDING).count()
         records = RecordChange.objects.filter(branch=branch, status=RecordChange.Status.PENDING).count()
         docs = StaffDocument.objects.filter(branch=branch, status=StaffDocument.Status.PENDING).count()
         resignations = Resignation.objects.filter(branch=branch, status=Resignation.Status.PENDING).count()
         if details + records + docs + resignations:
-            counts[url] = details + records + docs + resignations
+            counts[reverse("hr:changes")] = details + records + docs + resignations
+            total += details + records + docs + resignations
         if resignations:
             text = ngettext("%(n)s resignation is waiting", "%(n)s resignations are waiting", resignations)
-            waiting.append((url, text % {"n": resignations}))
+            waiting.append((page + "?tab=resignation", text % {"n": resignations}))
         if details:
             text = ngettext(
                 "%(n)s staff member asked to change their details",
                 "%(n)s staff members asked to change their details",
                 details,
             )
-            waiting.append((url, text % {"n": details}))
+            waiting.append((page + "?tab=details", text % {"n": details}))
         if records:  # R52: education, certificates, experience
             text = ngettext(
                 "%(n)s education / certificate / experience request is waiting",
                 "%(n)s education / certificate / experience requests are waiting",
                 records,
             )
-            waiting.append((url, text % {"n": records}))
+            waiting.append((page + "?tab=records", text % {"n": records}))
         if docs:  # R51: CNIC images to verify
             text = ngettext("%(n)s staff document to check", "%(n)s staff documents to check", docs)
-            waiting.append((url, text % {"n": docs}))
+            waiting.append((page + "?tab=documents", text % {"n": docs}))
         due = J.probation_due(branch.id)  # R51: confirm or extend probation
         if due:
-            first = due[0]
-            target = reverse("hr:employee", args=[first.pk]) + "#joining"
+            total += len(due)
             text = ngettext(
                 "%(n)s staff member's probation review is due — confirm or extend",
                 "%(n)s staff members' probation reviews are due — confirm or extend",
                 len(due),
             )
-            waiting.append((target, text % {"n": len(due)}))
+            waiting.append((page + "?tab=probation", text % {"n": len(due)}))
+    if total:
+        counts[page] = total
     return counts, waiting
+
+
+def short_branch_name(branch):
+    """R58-8: the top bar shows "Samanabad Campus (Head Office)", not "The Arqam Schools — …" (the logo says that)."""
+    if branch is None:
+        return ""
+    name = branch.name
+    for sep in (" — ", " - ", " – "):
+        head, found, rest = name.partition(sep)
+        if found and "arqam" in head.lower() and rest.strip():
+            return rest.strip()
+    return name
 
 
 def navigation(request):
@@ -271,6 +294,22 @@ def navigation(request):
             }  # fmt: skip
         )
 
+    # R58-1: on a page of the menu, the other pages of its group show as tabs at the top (in place of rows of
+    # buttons); on a page deeper inside (a student, a staff member …) a back bar leads to its menu page.
+    section_tabs, back = [], None
+    if active and active != home:
+        for g, (label, _items) in zip(nav_groups, groups, strict=True):
+            hit = next((e for e in g["items"] if e["active"]), None)
+            if hit is None:
+                continue
+            if path == active:
+                if label not in (_("Today"), _("Settings")) and len(g["items"]) > 1:
+                    section_tabs = g["items"]
+            else:
+                back = hit
+    elif active is None and path != home:
+        back = {"url": home, "label": _("Dashboard")}
+
     switchable = list(
         accessible_branches(user)
         .select_related("head_office", "region")
@@ -284,6 +323,9 @@ def navigation(request):
         "switchable_branches": switchable,
         "nav_groups": nav_groups,
         "waiting": waiting if path == home else [],
+        "section_tabs": section_tabs,
+        "back": back,
+        "branch_short": short_branch_name(branch),
         # Flat list kept for any page that still reads it.
         "nav_items": [e for g in nav_groups for e in g["items"]],
     }

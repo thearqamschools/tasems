@@ -1843,7 +1843,7 @@ first; nothing changed in the app until the lead approves.**
    prefilled), Download app kept; success messages go away by themselves after a few seconds.
 - Also fixed: on About me the upload sheet was inside the page title, so it did not open from that page.
 
-## Round 58 — Office (TASEMS): review the whole system's design and flow, like Round 57 (lead, 11 Dec 2026, voice note) — noted; proposals sent, nothing built yet
+## Round 58 — Office (TASEMS): review the whole system's design and flow, like Round 57 (lead, 11 Dec 2026, voice note) — **built** (installer v54)
 Lead: the staff app's design and flow were improved (Round 57); apply the same formula to the whole management
 system — review every screen's design and flow and say what can be better. **Proposals first; build only on approval.**
 Reviewed (11 Dec, as principal, 1366 px and 360 px): 34 menu pages plus the register, student profile, marks,
@@ -1870,3 +1870,36 @@ staff record and diary pages. Proposals:
 8. **One look everywhere** — "Take register", "Write diary", "Correct" as small buttons, not underlined links; the
    same coloured chips for statuses; the app's back bar ("‹ Staff"); shorter branch name in the top bar; success
    messages go away by themselves; every page checked in Urdu.
+
+**Mock-ups sent (11 Dec); lead: "sab 8 kar do". Built (installer v54):**
+1. Menu: Today (Dashboard, **Waiting for me**, Needs attention, Notices, Reports) · Students · Admissions ·
+   Attendance (students' and staff attendance, Absent students) · Academics · School Fee · Finance · Events · Staff ·
+   Hiring · Settings. "School Fee" kept as the lead named it in Round 13. A page of the menu shows its group's other
+   pages as tabs under the title; the button rows that repeated them are gone (Staff, Students, CV bank); rare actions
+   (Import machine file, Import from Excel, Parent access codes, ID cards) are under **More ▾**.
+2. Filters: lists change as soon as a filter is picked (and while typing on Students and Staff) — the Show button is
+   hidden where it is not needed; applied filters show as chips with × and "Clear all"; on a phone only the search
+   box shows, the rest under "Filters (2)". (The date box itself is the browser's own and shows the computer's date
+   order.)
+3. Phone: two figures per row, quick actions as icon tiles; Students as cards (name, code, class, father) with the
+   WhatsApp sign; more figures open their page (attendance, on leave, staff late / on leave, Absent).
+4. Wide tables: header and the first visible column stay in place while scrolling, with a shadow; Monthly sheet shows
+   Name with EMP.code · designation under it on screen (EMP.code / MAC.ID / Designation columns still print); parent
+   mobile once with WhatsApp (+1 for the other number); the whole row opens the student.
+5. Profiles: student — Edit student, Print ▾ (Parent Tree, ID card, Character certificate), More ▾ (Move section,
+   Fee account, Hifz record, Parent login code, Leave school, Delete); staff — Edit, Record leave, Print ▾ (CV,
+   Agreement, Clearance form), More ▾ (Staff member is leaving, Delete). Sections are real tabs (student: Details /
+   Family / Brothers and sisters / Classes / History; staff: Details / Joining / Education & experience / Leave /
+   Attendance).
+6. Diary: each subject one line — Written ✓ / Not written with Write / Change — one open at a time; the bottom bar says
+   "2 of 8 subjects written" next to Publish. File boxes look like tiles; long forms keep Save in view; leaving a form
+   with unsaved changes asks first.
+7. **Waiting for me** page: leave (Approve / Reject with a note, right there), detail changes (Approve / Reject / Open),
+   education & experience, documents, resignations, probation reviews — tabs with counts; dashboard lines open its
+   tab. Absent students before any register: "Registers not taken yet" with Take registers. Empty Notices / Holiday
+   calendar give their next step. **Not built:** "Remind class teachers" (shown on the mock-up) — needs a way to send
+   the reminder; to be decided.
+8. One look: top bar shows "Samanabad Campus (Head Office)"; back link styled as a bar; "Take register" / "Correct"
+   as small buttons with Taken / Not taken chips; success messages go away after a few seconds (errors stay);
+   WhatsApp on staff mobiles; Urdu for every new word.
+

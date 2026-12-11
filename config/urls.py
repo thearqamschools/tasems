@@ -14,6 +14,7 @@ admin.site.login = admin_login_redirect  # one sign-in (with two-step check) for
 
 urlpatterns = [
     path("", core_views.home, name="home"),
+    path("waiting/", core_views.waiting, name="waiting"),
     path("healthz", core_views.health, name="health"),
     path("branch/switch/", core_views.switch_branch, name="switch_branch"),
     path("design-system/", core_views.design_system, name="design_system"),

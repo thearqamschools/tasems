@@ -7,21 +7,25 @@
   <div><h1>{{ student.full_name }}{% if student.status == "active" %} {% include "people/_parent_tree_button.html" with s=student small=True %}{% endif %}</h1>
 <p class="lede">{% trans "Computer code" %} <span class="num">{{ student.admission_no }}</span> · {{ student.get_status_display }}{% if student.is_hifz %} · {% trans "Hifz student" %}{% endif %}</p></div>
 </div>
-<nav class="tabs no-print" aria-label="{% trans 'Sections of this page' %}">
+<nav class="tabs no-print" data-tab-panels aria-label="{% trans 'Sections of this page' %}">
   <a href="#details">{% trans "Details" %}</a><a href="#family">{% trans "Family details" %}</a>
   {% if siblings %}<a href="#siblings">{% trans "Brothers and sisters" %}</a>{% endif %}<a href="#classes">{% trans "Classes by session" %}</a>
   {% if history %}<a href="#history">{% trans "Record history" %}</a>{% endif %}
 </nav>
-<div class="actions">{% if can_edit %}<a class="button" href="{% url 'people:student_edit' student.pk %}">{% trans "Edit student" %}</a>
-  {% if student.status == "active" %}<a class="button secondary" href="{% url 'people:student_move' student.pk %}">{% trans "Move to another section" %}</a>{% endif %}{% endif %}
-{% if student.status == "active" %}{% include "people/_parent_tree_button.html" with s=student small=False %}{% endif %}
-{% delete_button "student" student %}
-{% if perms.fees.view_voucher %}<a class="button quiet" href="{% url 'fees:student' student.pk %}">{% trans "Fee account" %}</a>{% endif %}
-{% if hifz %}<a class="button quiet" href="{% url 'hifz:student' student.pk %}">{% trans "Hifz record" %}</a>{% endif %}
-<a class="button quiet" href="{% url 'people:id_cards' %}?student={{ student.pk }}">{% trans "ID card" %}</a>
-{% if can_edit %}<a class="button quiet" href="{% url 'people:certificate_new' student.pk %}">{% trans "Character certificate" %}</a>
-{% if student.status == "active" %}<a class="button quiet" href="{% url 'people:student_leave' student.pk %}">{% trans "Leave school" %}</a>{% endif %}{% endif %}
-{% if perms.people.change_guardian %}<form method="post" action="{% url 'parents:codes' %}" style="display:inline">{% csrf_token %}<input type="hidden" name="student" value="{{ student.pk }}"><button class="button quiet" type="submit">{% trans "Parent login code" %}</button></form>{% endif %}</div>
+<div class="actions profile-actions no-print">{% if can_edit %}<a class="button" href="{% url 'people:student_edit' student.pk %}">{% icon "notebook-pen" %}{% trans "Edit student" %}</a>{% endif %}
+  <details class="more-menu start" data-dropdown><summary class="button secondary">{% icon "printer" %}{% trans "Print" %} ▾</summary><div class="more-panel">
+    {% if student.status == "active" %}{% include "people/_parent_tree_button.html" with s=student small=False %}{% endif %}
+    <a href="{% url 'people:id_cards' %}?student={{ student.pk }}">{% icon "id-card" %}{% trans "ID card" %}</a>
+    {% if can_edit %}<a href="{% url 'people:certificate_new' student.pk %}">{% icon "file-text" %}{% trans "Character certificate" %}</a>{% endif %}
+  </div></details>
+  <details class="more-menu start" data-dropdown><summary class="button quiet">{% trans "More" %} ▾</summary><div class="more-panel">
+    {% if can_edit and student.status == "active" %}<a href="{% url 'people:student_move' student.pk %}">{% icon "users" %}{% trans "Move to another section" %}</a>{% endif %}
+    {% if perms.fees.view_voucher %}<a href="{% url 'fees:student' student.pk %}">{% icon "wallet" %}{% trans "Fee account" %}</a>{% endif %}
+    {% if hifz %}<a href="{% url 'hifz:student' student.pk %}">{% icon "book-open" %}{% trans "Hifz record" %}</a>{% endif %}
+    {% if perms.people.change_guardian %}<form method="post" action="{% url 'parents:codes' %}">{% csrf_token %}<input type="hidden" name="student" value="{{ student.pk }}"><button type="submit">{% icon "lock" %}{% trans "Parent login code" %}</button></form>{% endif %}
+    {% if can_edit and student.status == "active" %}<hr><a class="danger" href="{% url 'people:student_leave' student.pk %}">{% icon "log-out" %}{% trans "Leave school" %}</a>{% endif %}
+    {% delete_button "student" student %}
+  </div></details></div>
 
 <div class="table-wrap" id="details"><table><tbody>
   <tr><th>{% trans "Gender" %}</th><td>{{ student.get_gender_display }}</td></tr>

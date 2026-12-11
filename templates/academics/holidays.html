@@ -7,7 +7,7 @@
   <div class="actions"><button class="button quiet" type="button" data-print>{% icon "printer" %}{% trans "Print" %}</button></div>
 </div>
 {% if can_add %}
-<details class="card no-print"{% if form.errors %} open{% endif %}>
+<details class="card no-print" id="add-holiday"{% if form.errors %} open{% endif %}>
   <summary>{% trans "Add a holiday" %}</summary>
   <form method="post">{% csrf_token %}
     {{ form.non_field_errors }}
@@ -26,5 +26,5 @@
     <td class="no-print">{% if h.can_remove %}<form method="post" data-confirm="{% trans 'This holiday will be removed.' %}" data-confirm-button="{% trans 'Remove' %}">{% csrf_token %}<button class="button quiet sm" name="remove" value="{{ h.id }}" type="submit">{% trans "Remove" %}</button></form>{% endif %}</td>
   </tr>{% endfor %}</tbody>
 </table></div>
-{% else %}<div class="card empty-state">{% icon "calendar-check" %}<p>{% trans "No holidays entered for this session yet." %}</p></div>{% endif %}
+{% else %}<div class="card empty-state">{% icon "calendar-check" %}<p>{% trans "No holidays entered for this session yet." %}</p>{% if can_add %}<div class="actions"><a class="button" href="#add-holiday" data-open-details>{% trans "Add holiday" %}</a></div>{% endif %}</div>{% endif %}
 {% endblock %}

@@ -593,4 +593,266 @@
       });
     });
   })();
+
+  // ========== R58 (project lead, 11 Dec 2026): the office system, easier. Every page still works without this. ==========
+  var body = document.body;
+  var T = function (k) { return body.getAttribute("data-t-" + k) || ""; };
+  var main = document.getElementById("content");
+
+  // ---------- Section tabs sit under the page title; one back link only ----------
+  (function tabsAndBack() {
+    if (!main) return;
+    var tabs = main.querySelector(":scope > .section-tabs");
+    var auto = main.querySelector(":scope > [data-auto-back]");
+    var manual = null;
+    Array.prototype.some.call(main.querySelectorAll(":scope > p"), function (p) {
+      var a = p.querySelector("a");
+      if (a && /^\s*‹/.test(a.textContent) && p.textContent.trim().indexOf("‹") === 0) { manual = p; return true; }
+      return false;
+    });
+    if (tabs) {
+      var header = main.querySelector(":scope > .page-header") || main.querySelector(":scope > h1");
+      if (header) {
+        var after = header;
+        if (header.tagName === "H1") { var n = header.nextElementSibling; while (n && n.matches("p.lede, p.muted")) { after = n; n = n.nextElementSibling; } }
+        after.insertAdjacentElement("afterend", tabs);
+      }
+      if (manual) manual.hidden = true;
+      if (auto) auto.remove();
+      return;
+    }
+    if (manual) {
+      manual.classList.add("back-row");
+      if (auto) auto.remove();
+    }
+  })();
+
+  // ---------- "Done" messages go away by themselves after a few seconds; errors stay ----------
+  Array.prototype.forEach.call(document.querySelectorAll(".messages li.success, .messages li.info"), function (li) {
+    setTimeout(function () {
+      li.classList.add("fading");
+      setTimeout(function () { li.remove(); }, 450);
+    }, 6000);
+  });
+
+  // ---------- Filters: the list changes as you pick (no Show button); chips show what is applied ----------
+  function textOf(field) {
+    var label = field.id ? document.querySelector('label[for="' + field.id + '"]') : null;
+    return label ? label.textContent.trim() : (field.getAttribute("aria-label") || "");
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("main form"), function (form) {
+    if ((form.getAttribute("method") || "get").toLowerCase() !== "get" || form.hasAttribute("data-no-auto") ||
+        form.getAttribute("role") === "search" || form.closest("dialog")) return;
+    var live = form.hasAttribute("data-live-search");
+    var choices = form.querySelectorAll("select, input[type=date], input[type=checkbox], input[type=radio]");
+    var texts = form.querySelectorAll("input[type=search], input[type=text], input[type=number], input:not([type])");
+    if (!choices.length && !live) return;
+    form.classList.add("auto-filter");
+    if (!live) {
+      Array.prototype.forEach.call(choices, function (c) {
+        c.addEventListener("change", function () { send(form); });
+      });
+    }
+    // The Show / Go button is only needed for typing without live search.
+    if (live || !texts.length) {
+      Array.prototype.forEach.call(form.querySelectorAll('button[type=submit], button:not([type]), input[type=submit]'), function (b) {
+        if (!b.name) b.classList.add("auto-hide");
+      });
+    }
+    if (!form.classList.contains("card")) return;
+
+    // Chips for what is applied, with × to remove one, and "Clear all".
+    var bar = document.createElement("div");
+    bar.className = "filter-chips no-print";
+    form.insertAdjacentElement("afterend", bar);
+    var fields = Array.prototype.filter.call(form.querySelectorAll("select, input[type=search], input[type=text]"), function (f) { return f.name; });
+    function applied() {
+      return fields.filter(function (f) {
+        if (f.tagName === "SELECT") return f.selectedIndex > 0;
+        return f.value.trim() !== "";
+      });
+    }
+    function draw() {
+      bar.innerHTML = "";
+      var on = applied();
+      on.forEach(function (f) {
+        var chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "filter-chip";
+        chip.title = T("remove");
+        var label = textOf(f);
+        var value = f.tagName === "SELECT" ? f.options[f.selectedIndex].text : f.value.trim();
+        chip.textContent = (label ? label + ": " : "") + value + " ";
+        var x = document.createElement("span");
+        x.setAttribute("aria-hidden", "true");
+        x.textContent = "×";
+        chip.appendChild(x);
+        chip.addEventListener("click", function () {
+          if (f.tagName === "SELECT") f.selectedIndex = 0; else f.value = "";
+          if (live) { f.dispatchEvent(new Event(f.tagName === "SELECT" ? "change" : "input", { bubbles: true })); draw(); }
+          else send(form);
+        });
+        bar.appendChild(chip);
+      });
+      if (on.length > 1) {
+        var clear = document.createElement("a");
+        clear.className = "clear-all";
+        clear.href = form.getAttribute("action") || window.location.pathname;
+        clear.textContent = T("clear");
+        bar.appendChild(clear);
+      }
+      bar.hidden = !on.length;
+      if (toggle) toggle.querySelector("span").textContent = T("filters") + (on.length ? " (" + on.length + ")" : "");
+    }
+    // On a phone, only the search box shows; the rest open with "Filters (2)".
+    var toggle = null;
+    var all = form.querySelectorAll(".field");
+    if (all.length >= 3) {
+      form.classList.add("can-fold", "folded");
+      var search = form.querySelector("input[type=search]");
+      if (search && search.closest(".field")) search.closest(".field").classList.add("keep");
+      toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "button quiet sm filters-toggle";
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.innerHTML = "<span></span> ▾";
+      toggle.addEventListener("click", function () {
+        var folded = form.classList.toggle("folded");
+        toggle.setAttribute("aria-expanded", folded ? "false" : "true");
+      });
+      var grid = form.querySelector(".form-grid") || form.firstElementChild;
+      grid.insertAdjacentElement("afterend", toggle);
+    }
+    draw();
+    if (live) form.addEventListener("change", draw);
+    if (live) form.addEventListener("input", function () { clearTimeout(form.chipTimer); form.chipTimer = setTimeout(draw, 350); });
+  });
+
+  // ---------- Wide tables: header and first column stay in view; a shadow shows there is more ----------
+  function markWide() {
+    Array.prototype.forEach.call(document.querySelectorAll(".table-wrap"), function (wrap) {
+      var table = wrap.querySelector("table");
+      if (!table) return;
+      var wideNow = table.scrollWidth > wrap.clientWidth + 8;
+      wrap.classList.toggle("is-wide", wideNow);
+      if (wideNow && !wrap.hasAttribute("data-no-sticky") && !wrap.classList.contains("sticky-first")) {
+        wrap.classList.add("sticky-first");
+        // The first column that shows on screen (some columns only print) stays in place.
+        var head = table.rows[0];
+        var at = head ? Array.prototype.findIndex.call(head.cells, function (c) { return c.offsetParent !== null; }) : 0;
+        Array.prototype.forEach.call(table.rows, function (row) {
+          if (row.cells.length > at && row.cells.length === head.cells.length) row.cells[Math.max(at, 0)].classList.add("sticky-col");
+        });
+      }
+      if (!wrap.wideBound) {
+        wrap.wideBound = true;
+        wrap.addEventListener("scroll", function () { wrap.classList.toggle("scrolled", Math.abs(wrap.scrollLeft) > 4); }, { passive: true });
+      }
+    });
+  }
+  markWide();
+  window.addEventListener("resize", function () { clearTimeout(markWide.t); markWide.t = setTimeout(markWide, 200); });
+  var liveTarget = document.getElementById("live-results");
+  if (liveTarget && window.MutationObserver) new MutationObserver(markWide).observe(liveTarget, { childList: true });
+
+  // ---------- Diary: one subject open at a time; the bar counts what is written ----------
+  Array.prototype.forEach.call(document.querySelectorAll("form[data-diary-fold]"), function (form) {
+    var subjects = Array.prototype.slice.call(form.querySelectorAll("fieldset.diary-subject"));
+    var progress = form.querySelector(".diary-progress");
+    function written(f) {
+      return Array.prototype.some.call(f.querySelectorAll("textarea"), function (t) { return t.value.trim() !== ""; });
+    }
+    function paint() {
+      var n = 0;
+      subjects.forEach(function (f) {
+        var w = written(f);
+        if (w) n += 1;
+        f.querySelector("[data-written]").hidden = !w;
+        f.querySelector("[data-empty]").hidden = w;
+        var b = f.querySelector("[data-open-subject]");
+        b.textContent = w ? b.dataset.change : b.dataset.write;
+        b.hidden = !f.classList.contains("folded");
+        b.classList.toggle("quiet", w);
+      });
+      if (progress) {
+        progress.textContent = progress.dataset.text.replace("{a}", n).replace("{b}", subjects.length);
+        progress.hidden = false;
+      }
+    }
+    function openOne(f) {
+      subjects.forEach(function (g) {
+        var open = g === f;
+        g.classList.toggle("folded", !open);
+        g.classList.toggle("open", open);
+      });
+      paint();
+      var t = f.querySelector("textarea");
+      if (t) t.focus();
+    }
+    subjects.forEach(function (f) {
+      f.classList.add("folded");
+      f.querySelector("[data-open-subject]").addEventListener("click", function () { openOne(f); });
+      f.addEventListener("input", paint);
+    });
+    var firstEmpty = subjects.filter(function (f) { return !written(f); })[0];
+    if (firstEmpty) { firstEmpty.classList.remove("folded"); firstEmpty.classList.add("open"); }
+    paint();
+  });
+
+  // ---------- Long forms: Save stays in view; leaving with unsaved changes asks first ----------
+  var dirty = false;
+  Array.prototype.forEach.call(document.querySelectorAll("main form"), function (form) {
+    if ((form.getAttribute("method") || "get").toLowerCase() !== "post" || form.hasAttribute("data-no-dirty")) return;
+    var fields = Array.prototype.filter.call(form.elements, function (el) {
+      return /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) && !/^(hidden|submit|button)$/.test(el.type);
+    });
+    if (fields.length >= 8) form.classList.add("long-form");
+    if (fields.length < 4) return;
+    form.addEventListener("input", function () { dirty = true; });
+    form.addEventListener("change", function () { dirty = true; });
+    form.addEventListener("submit", function () { dirty = false; });
+  });
+  window.addEventListener("beforeunload", function (event) {
+    if (!dirty) return;
+    event.preventDefault();
+    event.returnValue = T("unsaved");
+    return T("unsaved");
+  });
+
+  // ---------- Profile sections as real tabs: <nav class="tabs" data-tab-panels> with #links to parts of the page ----------
+  Array.prototype.forEach.call(document.querySelectorAll("nav[data-tab-panels]"), function (nav) {
+    var links = Array.prototype.slice.call(nav.querySelectorAll('a[href^="#"]'));
+    var ids = links.map(function (a) { return a.getAttribute("href").slice(1); });
+    var first = document.getElementById(ids[0]);
+    if (!first || !first.parentNode) return;
+    var panels = {}, current = null;
+    Array.prototype.forEach.call(first.parentNode.children, function (el) {
+      if (ids.indexOf(el.id) >= 0) current = el.id;
+      if (current && el !== nav && !el.matches("script, dialog")) (panels[current] = panels[current] || []).push(el);
+    });
+    function show(id) {
+      if (!panels[id]) id = ids[0];
+      ids.forEach(function (k) { (panels[k] || []).forEach(function (el) { el.classList.toggle("tab-hidden", k !== id); }); });
+      links.forEach(function (a) { a.setAttribute("aria-selected", a.getAttribute("href") === "#" + id ? "true" : "false"); });
+    }
+    nav.setAttribute("role", "tablist");
+    links.forEach(function (a) {
+      a.setAttribute("role", "tab");
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        var id = a.getAttribute("href").slice(1);
+        show(id);
+        try { history.replaceState(null, "", "#" + id); } catch (err) { /* old browser */ }
+      });
+    });
+    show(window.location.hash.slice(1));
+  });
+
+  // ---------- An empty page's next step can open a folded form: <a href="#id" data-open-details> ----------
+  document.addEventListener("click", function (event) {
+    var link = event.target.closest("a[data-open-details]");
+    if (!link) return;
+    var target = document.getElementById(link.getAttribute("href").slice(1));
+    if (target && target.tagName === "DETAILS") { target.open = true; }
+  });
 })();

@@ -1,0 +1,1 @@
+{% load i18n tasems_tags %}{% with link=phone|wa_link %}{% if link %}<a class="wa-link num" dir="ltr" href="{{ link }}" target="_blank" rel="noopener" title="{% trans 'WhatsApp' %}">{% icon "message-circle" %}{{ phone }}</a>{% else %}<a class="num" dir="ltr" href="tel:{{ phone }}">{{ phone }}</a>{% endif %}{% endwith %}

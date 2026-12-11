@@ -9,9 +9,9 @@
   <link rel="stylesheet" href="{% static 'css/tasems.css' %}?v={{ ASSET_V }}">
   <link rel="icon" href="{% static 'img/arqam-logo-192.png' %}">
   {% block head %}{% endblock %}
-  <script>try{if(localStorage.getItem("tasems.sidebar")==="collapsed")document.documentElement.classList.add("sidebar-collapsed")}catch(e){}</script>
+  <script>document.documentElement.classList.add("js");try{if(localStorage.getItem("tasems.sidebar")==="collapsed")document.documentElement.classList.add("sidebar-collapsed")}catch(e){}</script>
 </head>
-<body{% if request.GET.print == "1" %} data-autoprint{% endif %}>
+<body{% if request.GET.print == "1" %} data-autoprint{% endif %} data-t-filters="{% trans 'Filters' %}" data-t-clear="{% trans 'Clear all' %}" data-t-remove="{% trans 'Remove this filter' %}" data-t-unsaved="{% trans 'You have changes that are not saved. Leave this page?' %}">
 {% if DEMO_MODE %}<div class="demo-banner" role="note">{% trans "DEMO — fictional data for testing. Do not enter real student information." %}</div>{% endif %}
 {% block body %}
 <a class="skip-link" href="#content">{% trans "Skip to content" %}</a>
@@ -43,7 +43,7 @@
         {% if current_branch %}{% with name=current_branch.name %}
         {% if switchable_branches|length > 1 %}
         <details class="branch-picker" data-dropdown>
-          <summary>{% icon "building-2" %}<span class="branch-current" dir="auto">{% if LANG == "ur" and current_branch.name_ur %}{{ current_branch.name_ur }}{% else %}{{ name }}{% endif %}</span>{% icon "chevron-down" %}</summary>
+          <summary title="{{ name }}">{% icon "building-2" %}<span class="branch-current" dir="auto">{% if LANG == "ur" and current_branch.name_ur %}{{ current_branch.name_ur }}{% else %}{{ branch_short }}{% endif %}</span>{% icon "chevron-down" %}</summary>
           <div class="dropdown-panel branch-panel">
             <label class="visually-hidden" for="branch-search">{% trans "Search branches" %}</label>
             <input type="search" id="branch-search" placeholder="{% trans 'Search branches' %}" autocomplete="off" data-branch-filter>
@@ -64,7 +64,7 @@
           </div>
         </details>
         {% else %}
-        <span class="branch-static">{% icon "building-2" %}<span class="branch-current" dir="auto">{% if LANG == "ur" and current_branch.name_ur %}{{ current_branch.name_ur }}{% else %}{{ name }}{% endif %}</span></span>
+        <span class="branch-static" title="{{ name }}">{% icon "building-2" %}<span class="branch-current" dir="auto">{% if LANG == "ur" and current_branch.name_ur %}{{ current_branch.name_ur }}{% else %}{{ branch_short }}{% endif %}</span></span>
         {% endif %}
         {% endwith %}{% endif %}
       </div>
@@ -86,7 +86,9 @@
     <main id="content" tabindex="-1">
       <p class="print-header">{% if not current_branch or "Arqam" not in current_branch.name %}{% trans "The Arqam Schools" %} · {% endif %}{% if current_branch %}{% if LANG == "ur" and current_branch.name_ur %}{{ current_branch.name_ur }}{% else %}{{ current_branch.name }}{% endif %} · {% endif %}{% now "d M Y, H:i" %}</p>
       {% if waiting %}<div class="waiting-strip">{% for url, text in waiting %}<a class="callout attention waiting" href="{{ url }}">{% icon "inbox" %}<span>{{ text }}</span><span class="waiting-go">{% trans "Open" %} ›</span></a>{% endfor %}</div>{% endif %}
+      {% if back %}<a class="back-bar no-print" href="{{ back.url }}" data-auto-back>{% icon "chevron-right" %}<span>{{ back.label }}</span></a>{% endif %}
       {% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{% if m.tags == "error" %}{% icon "circle-alert" %}{% elif m.tags == "warning" %}{% icon "triangle-alert" %}{% elif m.tags == "success" %}{% icon "circle-check" %}{% else %}{% icon "info" %}{% endif %}<span>{{ m }}</span></li>{% endfor %}</ul>{% endif %}
+      {% if section_tabs %}<nav class="section-tabs no-print" aria-label="{% trans 'Pages in this part' %}">{% for t in section_tabs %}<a href="{{ t.url }}"{% if t.active %} aria-current="page"{% endif %}>{{ t.label }}{% if t.count %}<span class="tab-count">{{ t.count }}</span>{% endif %}</a>{% endfor %}</nav>{% endif %}
       {% block content %}{% endblock %}
     </main>
   </div>

@@ -18,7 +18,7 @@
 <div class="figures">
   <div class="figure {% if totals.taken < totals.sections %}attention{% endif %}"><div class="value">{{ totals.taken }}/{{ totals.sections }}</div><div class="label">{% trans "Registers taken" %}</div></div>
   <div class="figure"><div class="value">{% if totals.rate is not None %}{{ totals.rate }}%{% else %}—{% endif %}</div><div class="label">{% trans "Attendance" %}</div></div>
-  <div class="figure"><div class="value">{{ totals.absent }}</div><div class="label">{% trans "Absent" %}</div></div>
+  <a class="figure" href="{% url 'attendance:absentees' %}?date={{ date|date:'Y-m-d' }}"><div class="value">{{ totals.absent }}</div><div class="label">{% trans "Absent" %}</div></a>
   <div class="figure"><div class="value">{{ totals.leave }}</div><div class="label">{% trans "On leave" %}</div></div>
 </div>
 
@@ -43,9 +43,9 @@
     <td>{{ r.section.class_level }}</td>
     <td>{{ r.section.name }}{% if r.section.campus %} <span class="muted">· {{ r.section.campus|short_campus }}</span>{% endif %}</td>
     {% if r.register %}<td class="num">{{ r.register.attended }}</td><td class="num">{{ r.register.absent }}</td><td class="num">{{ r.register.leave }}</td>
-    <td>{% if r.can_mark %}<a href="{% url 'attendance:take' r.section.id date|date:'Y-m-d' %}">{% trans "Correct" %}</a>{% else %}<span class="badge">{% trans "Taken" %}</span>{% endif %}</td>
+    <td><span class="status-chip ok">{% trans "Taken" %}</span>{% if r.can_mark %} <a class="button sm quiet" href="{% url 'attendance:take' r.section.id date|date:'Y-m-d' %}">{% trans "Correct" %}</a>{% endif %}</td>
     {% else %}<td class="num">—</td><td class="num">—</td><td class="num">—</td>
-    <td>{% if r.can_mark %}<a href="{% url 'attendance:take' r.section.id date|date:'Y-m-d' %}">{% trans "Take register" %}</a>{% else %}<span class="badge attention">{% trans "Not taken" %}</span>{% endif %}</td>{% endif %}
+    <td>{% if r.can_mark %}<a class="button sm" href="{% url 'attendance:take' r.section.id date|date:'Y-m-d' %}">{% icon "user-check" %}{% trans "Take register" %}</a>{% else %}<span class="status-chip attention">{% trans "Not taken" %}</span>{% endif %}</td>{% endif %}
     <td>{{ r.section.class_teacher_name|default:"—" }}</td>
   </tr>{% endfor %}</tbody>
 </table></div>

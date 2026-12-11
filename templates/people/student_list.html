@@ -4,8 +4,12 @@
 <div class="page-header">
   <div><h1>{% trans "Students" %}</h1>
   <p class="lede">{% blocktrans count n=page.paginator.count %}{{ n }} student found{% plural %}{{ n }} students found{% endblocktrans %}</p></div>
-  {% if can_add %}<div class="actions"><a class="button" href="{% url 'people:student_create' %}">{% icon "user-plus" %}{% trans "Add a student" %}</a>
-  <a class="button secondary" href="{% url 'people:student_import' %}">{% trans "Import from Excel" %}</a></div>{% endif %}
+  <div class="actions">{% if can_add %}<a class="button" href="{% url 'people:student_create' %}">{% icon "user-plus" %}{% trans "Add a student" %}</a>{% endif %}
+  {% if can_add or perms.people.change_guardian or level_id or section_name %}<details class="more-menu" data-dropdown><summary class="button quiet">{% trans "More" %} ▾</summary><div class="more-panel">
+    {% if can_add %}<a href="{% url 'people:student_import' %}">{% icon "file-spreadsheet" %}{% trans "Import from Excel" %}</a>{% endif %}
+    {% if level_id or section_name %}<a href="{% url 'people:id_cards' %}?class={{ level_id }}&amp;section={{ section_name|urlencode }}">{% icon "id-card" %}{% trans "Print ID cards" %}</a>{% endif %}
+    {% if perms.people.change_guardian %}<a href="{% url 'parents:codes' %}">{% icon "lock" %}{% trans "Parent access codes" %}</a>{% endif %}
+  </div></details>{% endif %}</div>
 </div>
 
 <form method="get" class="card" data-live-search="#live-results">
@@ -32,13 +36,12 @@
   </div>
   <div class="actions" style="margin:0">
     <button class="button" type="submit">{% trans "Show students" %}</button>
-    {% if level_id or section_name %}<a class="button quiet" href="{% url 'people:id_cards' %}?class={{ level_id }}&amp;section={{ section_name|urlencode }}">{% trans "Print ID cards" %}</a>{% endif %}
-    {% if perms.people.change_guardian %}<a class="button quiet" href="{% url 'parents:codes' %}">{% trans "Parent access codes" %}</a>{% endif %}
   </div>
 </form>
 
-<div id="live-results">
+<div id="live-results" class="has-cards">
 {% if page.object_list %}
+<div class="person-cards">{% for s in page.object_list %}<a class="person-card" href="{% url 'people:student_detail' s.pk %}"><span class="avatar" aria-hidden="true">{{ s.full_name|slice:":1" }}</span><span class="who"><strong>{{ s.full_name }}</strong><small>{{ s.admission_no }}{% for e in s.current_enrolments %} · {{ e.section }}{% endfor %}{% if s.father_name %} · {% blocktrans with f=s.father_name %}child of {{ f }}{% endblocktrans %}{% endif %}</small></span>{% with p=s.parent_mobiles.0 %}{% if p and p|wa_link %}<span class="wa-link" aria-hidden="true">{% icon "message-circle" %}</span>{% endif %}{% endwith %}</a>{% endfor %}</div>
 {% include "includes_list_tools.html" %}
 <div class="table-wrap"><table>
   <thead><tr>
@@ -47,12 +50,12 @@
   </tr></thead>
   <tbody>
   {% for s in page.object_list %}
-    <tr>
+    <tr data-href="{% url 'people:student_detail' s.pk %}">
       <td class="num" style="text-align:start">{{ s.admission_no }}</td>
       <td><a href="{% url 'people:student_detail' s.pk %}">{{ s.full_name }}</a>{% if s.is_hifz %} <span class="badge">{% trans "Hifz" %}</span>{% endif %}</td>
       <td>{{ s.father_name|default:"—" }}</td>
       {% for e in s.current_enrolments %}<td>{{ e.section.class_level }}</td><td>{{ e.section.name }}</td>{% empty %}<td colspan="2"><span class="badge attention">{% trans "Not placed" %}</span></td>{% endfor %}
-      <td>{% for phone in s.parent_mobiles %}<span class="num" dir="ltr">{{ phone }}</span>{% if not forloop.last %}<br>{% endif %}{% empty %}—{% endfor %}</td>
+      <td>{% for phone in s.parent_mobiles %}{% if forloop.first %}{% include "includes_whatsapp.html" with phone=phone %}{% else %}{% if forloop.counter == 2 %} <span class="more-phones" title="{{ s.parent_mobiles|join:', ' }}">+{{ s.parent_mobiles|length|add:"-1" }}</span>{% endif %}{% endif %}{% empty %}—{% endfor %}</td>
       <td>{% if s.status == "active" %}<span class="badge">{{ s.get_status_display }}</span>{% else %}<span class="badge muted">{{ s.get_status_display }}</span>{% endif %}</td>
       <td class="no-print">{% if s.status == "active" %}{% include "people/_parent_tree_button.html" with s=s small=True %}{% endif %}</td>
     </tr>

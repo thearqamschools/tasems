@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.76.0 — 2026-12-11 — Round 58: the office system, easier (installer v54)
+- **Menu** by daily work: Today · Students · Admissions · Attendance · Academics · School Fee · Finance · Events ·
+  Staff · Hiring · Settings; each part's pages as **tabs** under the title; rare actions under **More ▾**.
+- New **Waiting for me** page (Today group, with a count): leave, detail changes, education / experience, documents,
+  resignations and probation reviews in one place; leave and detail changes decided right there.
+- **Filters** apply as you pick, with chips (× and Clear all); on a phone they fold under "Filters (n)".
+- **Phone**: dashboard figures two in a row, quick actions as tiles, students as cards.
+- **Wide tables** keep the header and name column in view; Monthly sheet shows code and designation under the name.
+- **Profiles**: two main buttons, Print ▾ and More ▾; sections as real tabs (student and staff).
+- **Diary**: one subject open at a time, "2 of 8 subjects written" next to Publish.
+- **Forms**: file boxes as tiles, Save stays in view on long forms, a warning before leaving unsaved changes.
+- Absent students says "Registers not taken yet" with Take registers; Notices and Holiday calendar show their next
+  step when empty.
+- One look: short branch name in the top bar, back bar, small buttons and status chips, WhatsApp links on parent
+  and staff mobiles, success messages fade away.
+
 ## 0.75.0 — 2026-12-11 — Round 57: staff app, every screen easier (installer v53)
 - New **Me** tab with a red number of what is still to do in the staff member's file.
 - **Today**: greeting, In / Out / Status always shown, the class as one line with Mark attendance, a "Your file" card;

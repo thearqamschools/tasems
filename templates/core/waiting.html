@@ -1,0 +1,58 @@
+{% extends "base.html" %}{% load i18n tasems_tags %}
+{% block title %}{% trans "Waiting for me" %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>{% trans "Waiting for me" %}</h1>
+  <p class="lede">{% trans "Everything that needs your yes or no, in one place." %}</p></div>
+</div>
+<nav class="section-tabs" aria-label="{% trans 'Show' %}">{% for key, label, n in tabs %}<a href="?tab={{ key }}"{% if key == tab %} aria-current="page"{% endif %}>{{ label }}{% if n %}<span class="tab-count">{{ n }}</span>{% endif %}</a>{% endfor %}</nav>
+
+{% for key, title, items in sections %}
+{% if tab == "all" %}<h2 class="waiting-h">{{ title }}</h2>{% endif %}
+{% for item in items %}
+<section class="card wait-card">
+  {% if key == "leave" %}{% with l=item %}
+  <span class="badge attention">{% trans "Leave" %}</span>
+  <div class="wait-text"><strong><a href="{% url 'hr:employee' l.employee_id %}">{{ l.employee.full_name }}</a></strong> · {{ l.leave_type }} · <strong>{{ l.starts_on|date:"D d M" }}{% if l.ends_on != l.starts_on %} – {{ l.ends_on|date:"D d M" }}{% endif %}</strong> · {% blocktrans count n=l.days %}{{ n }} day{% plural %}{{ n }} days{% endblocktrans %}
+    <small>{% if l.reason %}“{{ l.reason }}” · {% endif %}{% blocktrans with d=l.created_at|date:"d M" %}asked {{ d }}{% endblocktrans %}</small></div>
+  <form method="post" action="{% url 'hr:leaves' %}" class="wait-decide">{% csrf_token %}<input type="hidden" name="id" value="{{ l.id }}"><input type="hidden" name="next" value="{{ here }}">
+    <input name="note" maxlength="200" placeholder="{% trans 'Note (optional)' %}" aria-label="{% trans 'Note (optional)' %}">
+    <button class="button sm" name="decision" value="approve" type="submit">{% trans "Approve" %}</button>
+    <button class="button sm quiet" name="decision" value="reject" type="submit">{% trans "Reject" %}</button></form>
+  {% endwith %}
+  {% elif key == "details" %}{% with r=item.0 lines=item.1 %}
+  <span class="badge attention">{% trans "Details" %}</span>
+  <div class="wait-text"><strong><a href="{% url 'hr:employee' r.employee_id %}">{{ r.employee.full_name }}</a></strong>{% for label, was, now in lines %} · {{ label }}: <span class="muted">{{ was|default:"—" }}</span> → <strong>{{ now|default:"—" }}</strong>{% endfor %}{% if r.photo %} · {% trans "new photo" %}{% endif %}
+    <small>{% if r.other %}“{{ r.other|truncatechars:80 }}” · {% endif %}{% blocktrans with d=r.created_at|date:"d M" %}asked {{ d }}{% endblocktrans %}</small></div>
+  <form method="post" action="{% url 'hr:changes' %}" class="wait-decide">{% csrf_token %}<input type="hidden" name="type" value="profile"><input type="hidden" name="id" value="{{ r.id }}"><input type="hidden" name="next" value="{{ here }}">
+    <button class="button sm" name="decision" value="approve" type="submit">{% trans "Approve" %}</button>
+    <button class="button sm quiet" name="decision" value="reject" type="submit">{% trans "Reject" %}</button>
+    <a class="button sm quiet" href="{% url 'hr:changes' %}">{% trans "Open" %}</a></form>
+  {% endwith %}
+  {% elif key == "records" %}
+  <span class="badge attention">{{ item.get_kind_display }}</span>
+  <div class="wait-text"><strong><a href="{% url 'hr:employee' item.employee_id %}">{{ item.employee.full_name }}</a></strong> · {{ item.get_action_display }}
+    <small>{% blocktrans with d=item.created_at|date:"d M" %}asked {{ d }}{% endblocktrans %}</small></div>
+  <div class="wait-decide"><a class="button sm" href="{% url 'hr:changes' %}">{% trans "Open" %}</a></div>
+  {% elif key == "documents" %}
+  <span class="badge attention">{% trans "Document" %}</span>
+  <div class="wait-text"><strong><a href="{% url 'hr:employee' item.employee_id %}">{{ item.employee.full_name }}</a></strong> · {{ item.label }}
+    <small>{{ item.created_at|date:"d M Y" }}</small></div>
+  <div class="wait-decide"><a class="button sm" href="{% url 'hr:changes' %}">{% trans "Check" %}</a></div>
+  {% elif key == "resignation" %}
+  <span class="badge danger">{% trans "Resignation" %}</span>
+  <div class="wait-text"><strong><a href="{% url 'hr:employee' item.employee_id %}">{{ item.employee.full_name }}</a></strong> · {% trans "Last working day" %}: {{ item.last_day|date:"d M Y" }}
+    <small>{{ item.reason|truncatechars:90 }}</small></div>
+  <div class="wait-decide"><a class="button sm" href="{% url 'hr:changes' %}">{% trans "Open" %}</a></div>
+  {% elif key == "probation" %}
+  <span class="badge">{% trans "Probation" %}</span>
+  <div class="wait-text"><strong><a href="{% url 'hr:employee' item.pk %}">{{ item.full_name }}</a></strong> · {{ item.designation }}
+    <small>{% blocktrans with d=item.joined_on|date:"d M Y" %}joined {{ d }} — confirm or extend{% endblocktrans %}</small></div>
+  <div class="wait-decide"><a class="button sm" href="{% url 'hr:employee' item.pk %}#joining">{% trans "Open" %}</a></div>
+  {% endif %}
+</section>
+{% endfor %}
+{% empty %}
+<div class="card empty-state">{% icon "circle-check" %}<p><strong>{% trans "Nothing is waiting for you." %}</strong></p><p class="muted">{% trans "New leave requests and staff requests from the staff app show here." %}</p></div>
+{% endfor %}
+{% endblock %}

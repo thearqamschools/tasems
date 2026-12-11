@@ -253,3 +253,68 @@ def delete_record(request, kind, pk):
             else deletion.back_url(kind),
         },
     )
+
+
+@login_required
+def waiting(request):
+    """R58-7 (project lead, 11 Dec 2026): one page with everything that needs this person's yes or no — leave,
+    staff detail changes, education / experience requests, documents to check, resignations and probation
+    reviews. Leave and detail changes are decided right here; the rest open where they are decided."""
+    from django.core.exceptions import PermissionDenied
+
+    from apps.hr import joining as J
+    from apps.hr import profile as P
+    from apps.hr.models import LeaveRequest, ProfileChange, RecordChange, Resignation, StaffDocument
+
+    branch = current_branch(request)
+    user = request.user
+    can_leave = branch is not None and user.has_branch_perm("hr.approve_leaverequest", branch.id)
+    can_staff = branch is not None and user.has_branch_perm("hr.change_employee", branch.id)
+    if not (can_leave or can_staff):
+        raise PermissionDenied
+    sections = []  # (key, title, items)
+    if can_leave:
+        leave = list(
+            LeaveRequest.objects.filter(branch=branch, status=LeaveRequest.Status.PENDING)
+            .select_related("employee", "leave_type", "requested_by")
+            .order_by("starts_on")
+        )
+        sections.append(("leave", _("Leave"), leave))
+    if can_staff:
+        details = [
+            (r, [(P.LABELS.get(k, k), r.before.get(k, ""), v) for k, v in r.changes.items()])
+            for r in ProfileChange.objects.filter(branch=branch, status=ProfileChange.Status.PENDING)
+            .select_related("employee")
+            .order_by("created_at")
+        ]
+        records = list(
+            RecordChange.objects.filter(branch=branch, status=RecordChange.Status.PENDING)
+            .select_related("employee")
+            .order_by("created_at")
+        )
+        docs = list(
+            StaffDocument.objects.filter(branch=branch, status=StaffDocument.Status.PENDING)
+            .select_related("employee")
+            .order_by("created_at")
+        )
+        resignations = list(
+            Resignation.objects.filter(branch=branch, status=Resignation.Status.PENDING).select_related("employee")
+        )
+        sections += [
+            ("details", _("Detail changes"), details),
+            ("records", _("Education & experience"), records),
+            ("documents", _("Documents"), docs),
+            ("resignation", _("Resignations"), resignations),
+            ("probation", _("Probation reviews"), J.probation_due(branch.id)),
+        ]
+    tab = request.GET.get("tab", "all")
+    if tab not in {key for key, _t, _i in sections}:
+        tab = "all"
+    total = sum(len(items) for _k, _t, items in sections)
+    tabs = [("all", _("All"), total)] + [(k, t, len(i)) for k, t, i in sections if i or k == tab]
+    shown = [s for s in sections if tab in ("all", s[0]) and s[2]]
+    return render(
+        request,
+        "core/waiting.html",
+        {"tabs": tabs, "tab": tab, "sections": shown, "total": total, "here": request.get_full_path()},
+    )

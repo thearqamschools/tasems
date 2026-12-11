@@ -266,7 +266,7 @@ def profile_changes(request):
             messages.success(request, _("Decision saved."))
         except ValueError as exc:
             messages.error(request, str(exc))
-        return redirect("hr:changes")
+        return _back_to(request, "hr:changes")
     qs = ProfileChange.objects.filter(branch=branch).select_related("employee", "decided_by")
     pending = [
         (r, [(P.LABELS.get(k, k), r.before.get(k, ""), v) for k, v in r.changes.items()])
@@ -1181,6 +1181,16 @@ def _month_xlsx(branch, first, dates, rows):
 # --- Leave -----------------------------------------------------------------------------------
 
 
+def _back_to(request, default):
+    """R58-7: a decision made on the "Waiting for me" page returns there (only addresses on this site)."""
+    from django.utils.http import url_has_allowed_host_and_scheme
+
+    nxt = request.POST.get("next", "")
+    if nxt and url_has_allowed_host_and_scheme(nxt, {request.get_host()}, require_https=request.is_secure()):
+        return redirect(nxt)
+    return redirect(default)
+
+
 @login_required
 def leaves(request):
     branch = _branch(request)
@@ -1201,7 +1211,7 @@ def leaves(request):
             messages.success(request, _("Decision saved."))
         except ValueError as exc:
             messages.error(request, str(exc))
-        return redirect("hr:leaves")
+        return _back_to(request, "hr:leaves")
     qs = LeaveRequest.objects.filter(branch=branch).select_related(
         "employee", "leave_type", "requested_by", "decided_by"
     )

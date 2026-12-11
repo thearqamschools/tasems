@@ -4,24 +4,21 @@
 <div class="page-header">
   <div><h1>{% trans "Staff" %}</h1>
   <p class="lede">{% trans "Staff records, attendance from the face-recognition machine, and leave." %}</p></div>
-  {% if can_edit %}<div class="actions"><a class="button" href="{% url 'hr:employee_new' %}">{% icon "user-plus" %}{% trans "Add staff member" %}</a>
-  <a class="button secondary" href="{% url 'hr:staff_import' %}">{% trans "Import staff from Excel" %}</a></div>{% endif %}
+  {% if can_edit or can_import %}<div class="actions">{% if can_edit %}<a class="button" href="{% url 'hr:employee_new' %}">{% icon "user-plus" %}{% trans "Add staff member" %}</a>{% endif %}
+  <details class="more-menu" data-dropdown><summary class="button quiet">{% trans "More" %} ▾</summary><div class="more-panel">
+    {% if can_import %}<a href="{% url 'hr:punches_import' %}">{% icon "file-spreadsheet" %}{% trans "Import machine file" %}</a>{% endif %}
+    {% if can_edit %}<a href="{% url 'hr:staff_import' %}">{% icon "file-spreadsheet" %}{% trans "Import staff from Excel" %}</a>{% endif %}
+  </div></details></div>{% endif %}
 </div>
 {% if settings_missing %}<ul class="messages"><li class="warning">{% trans "Duty time is not set for this branch, so late arrivals are not worked out yet (Setup → Staff duty times)." %}</li></ul>{% endif %}
 
 <div class="figures">
-  <a class="figure" href="{% url 'hr:day' %}" style="color:inherit;text-decoration:none"><div class="value">{{ counts.in|default:0 }}</div><div class="label">{% trans "In today" %}</div></a>
-  <div class="figure {% if counts.late %}attention{% endif %}"><div class="value">{{ counts.late|default:0 }}</div><div class="label">{% trans "Late today" %}</div></div>
-  <div class="figure"><div class="value">{{ counts.leave|default:0 }}</div><div class="label">{% trans "On leave today" %}</div></div>
-  <div class="figure"><div class="value">{{ counts.none|default:0 }}</div><div class="label">{% trans "Not in yet" %}</div></div>
+  <a class="figure" href="{% url 'hr:day' %}"><div class="value">{{ counts.in|default:0 }}</div><div class="label">{% trans "In today" %}</div></a>
+  <a class="figure {% if counts.late %}attention{% endif %}" href="{% url 'hr:day' %}"><div class="value">{{ counts.late|default:0 }}</div><div class="label">{% trans "Late today" %}</div></a>
+  <a class="figure" href="{% url 'hr:day' %}"><div class="value">{{ counts.leave|default:0 }}</div><div class="label">{% trans "On leave today" %}</div></a>
+  <a class="figure" href="{% url 'hr:day' %}"><div class="value">{{ counts.none|default:0 }}</div><div class="label">{% trans "Not in yet" %}</div></a>
 </div>
 
-<div class="actions">
-  <a class="button" href="{% url 'hr:day' %}">{% trans "Today's staff attendance" %}</a>
-  {% if can_import %}<a class="button secondary" href="{% url 'hr:punches_import' %}">{% trans "Import machine file" %}</a>{% endif %}
-  <a class="button quiet" href="{% url 'hr:month' %}">{% trans "Monthly sheet" %}</a>
-  <a class="button quiet" href="{% url 'hr:leaves' %}">{% trans "Leave" %}</a>
-</div>
 
 <form method="get" class="card" data-live-search="#live-results">
   <div class="form-grid">
@@ -43,7 +40,7 @@
     <td class="num center">{% if e.machine_id %}{{ e.machine_id }}{% else %}<span class="muted" title="{% trans 'Biometric ID not set: attendance is entered by hand' %}">—</span>{% endif %}</td>
     <td><a href="{% url 'hr:employee' e.id %}">{{ e.full_name }}</a>{% if e.status != "active" %} <span class="badge muted">{{ e.get_status_display }}{% if e.left_on %} · {{ e.left_on|date:"d M Y" }}{% endif %}</span>{% endif %}</td>
     <td>{{ e.designation }}</td><td>{{ e.get_staff_type_display }}</td>
-    <td>{% if e.phone %}<a href="tel:{{ e.phone }}" class="num">{{ e.phone }}</a>{% else %}—{% endif %}</td>
+    <td>{% if e.phone %}{% include "includes_whatsapp.html" with phone=e.phone %}{% else %}—{% endif %}</td>
     <td style="white-space:nowrap">{{ e.joined_on|date:"d M Y" }}</td>
   </tr>{% endfor %}</tbody>
 </table></div>

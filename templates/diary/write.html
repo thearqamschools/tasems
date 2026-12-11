@@ -4,10 +4,12 @@
 <h1>{% trans "Diary" %}: {{ section }}</h1>
 <p class="lede">{{ date|date:"l, d F Y" }}</p>
 <p class="muted">{% trans "Write only the subjects taught today. Empty subjects are left out of the diary automatically. Urdu text is set right-to-left by itself." %}</p>
-<form method="post" novalidate>{% csrf_token %}
+<form method="post" novalidate data-diary-fold>{% csrf_token %}
   {% for r in rows %}
   <fieldset class="card diary-subject">
     <legend>{{ r.subject.name }}{% if r.subject.name_ur %} · <span class="ur" lang="ur">{{ r.subject.name_ur }}</span>{% endif %}</legend>
+    <div class="fold-bar"><span class="status-chip ok" data-written>✓ {% trans "Written" %}</span><span class="status-chip" data-empty>{% trans "Not written" %}</span>
+      <button type="button" class="button sm" data-open-subject data-write="+ {% trans 'Write' %}" data-change="{% trans 'Change' %}">+ {% trans "Write" %}</button></div>
     <div class="field"><label for="c{{ r.subject.id }}">{% trans "In class learning" %}</label>
       <textarea id="c{{ r.subject.id }}" name="c{{ r.subject.id }}" rows="2" dir="auto" {% if r.subject.is_rtl %}class="ur" lang="ur"{% endif %}>{{ r.in_class }}</textarea></div>
     <div class="form-grid diary-home">
@@ -22,6 +24,7 @@
   {% endfor %}
   {% if rows %}
   <div class="actions sticky-save">
+    <span class="diary-progress" data-text="{% trans '{a} of {b} subjects written' %}" hidden></span>
     <button class="button" type="submit" name="publish" value="1">{% trans "Publish diary" %}</button>
     <button class="button secondary" type="submit">{% trans "Save draft" %}</button>
   </div>

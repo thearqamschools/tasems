@@ -223,3 +223,14 @@ def contact_numbers(branch, separator="  "):
 def keep_dash(value):
     """ "Periodic Assessment – II": the dash is tied to the words beside it, never alone on a line (R22-2)."""
     return str(value).replace(" – ", " – ")
+
+
+@register.filter
+def wa_link(phone):
+    """R58: a WhatsApp chat link for a Pakistani mobile (03001234567 → https://wa.me/923001234567); "" if not one."""
+    digits = "".join(ch for ch in str(phone or "") if ch.isdigit())
+    if digits.startswith("03") and len(digits) == 11:
+        return "https://wa.me/92" + digits[1:]
+    if digits.startswith("923") and len(digits) == 12:
+        return "https://wa.me/" + digits
+    return ""

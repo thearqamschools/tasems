@@ -12,21 +12,29 @@
   <div class="actions" style="margin:.5rem 0 0">{% if can_settle %}<a class="button sm secondary" href="{% url 'payroll:settlement' employee.id %}">{% trans "Final settlement" %}</a>{% endif %}
   {% if can_undo_leaving %}<form method="post" action="{% url 'hr:leaving' employee.id %}" style="margin:0" data-confirm="{% trans 'Take the leaving back? The person becomes Working again.' %}">{% csrf_token %}<button class="button sm quiet" name="action" value="undo">{% trans "Take leaving back (by mistake)" %}</button></form>{% endif %}</div></div></div>{% endif %}
 {# Delete on the far right, away from Edit, so it is not pressed by mistake (project lead, 6 Nov 2026). #}
-<div class="actions">
-  {% if can_edit %}<a class="button" href="{% url 'hr:employee_edit' employee.id %}">{% trans "Edit" %}</a>{% endif %}
+<div class="actions profile-actions no-print">
+  {% if can_edit %}<a class="button" href="{% url 'hr:employee_edit' employee.id %}">{% icon "notebook-pen" %}{% trans "Edit" %}</a>{% endif %}
   {% if can_leave %}<a class="button secondary" href="{% url 'hr:leave_new' employee.id %}">{% trans "Record leave" %}</a>{% endif %}
-  {% if can_edit and employee.status == "active" %}<a class="button quiet" href="{% url 'hr:leaving' employee.id %}">{% trans "Staff member is leaving" %}</a>{% endif %}
-  {% if employee.cv %}<a class="button quiet" href="{% url 'hr:employee_cv' employee.id %}">{% icon "file-text" %}{% trans "Open CV" %}</a>{% endif %}
-  {% if can_edit %}<a class="button quiet" href="{% url 'hr:agreement_pdf' employee.id %}" target="_blank" rel="noopener">{% icon "printer" %}{% trans "Agreement" %}</a>
-  <a class="button quiet" href="{% url 'hr:clearance_pdf' employee.id %}" target="_blank" rel="noopener">{% icon "printer" %}{% trans "Clearance form" %}</a>{% endif %}
-  <span class="actions-end">{% delete_button "employee" employee %}</span>
+  {% if can_edit or employee.cv %}<details class="more-menu start" data-dropdown><summary class="button quiet">{% icon "printer" %}{% trans "Print" %} ▾</summary><div class="more-panel">
+    {% if employee.cv %}<a href="{% url 'hr:employee_cv' employee.id %}">{% icon "file-text" %}{% trans "Open CV" %}</a>{% endif %}
+    {% if can_edit %}<a href="{% url 'hr:agreement_pdf' employee.id %}" target="_blank" rel="noopener">{% icon "printer" %}{% trans "Agreement" %}</a>
+    <a href="{% url 'hr:clearance_pdf' employee.id %}" target="_blank" rel="noopener">{% icon "printer" %}{% trans "Clearance form" %}</a>{% endif %}
+  </div></details>{% endif %}
+  {% if can_edit and employee.status == "active" %}<details class="more-menu start" data-dropdown><summary class="button quiet">{% trans "More" %} ▾</summary><div class="more-panel">
+    <a class="danger" href="{% url 'hr:leaving' employee.id %}">{% icon "log-out" %}{% trans "Staff member is leaving" %}</a>
+    {% delete_button "employee" employee %}
+  </div></details>{% else %}<span class="actions-end">{% delete_button "employee" employee %}</span>{% endif %}
 </div>
-<div class="table-wrap"><table class="details"><tbody>
+<nav class="tabs no-print" data-tab-panels aria-label="{% trans 'Sections of this page' %}">
+  <a href="#details">{% trans "Details" %}</a><a href="#joining">{% trans "Joining" %}</a>
+  <a href="#education">{% trans "Education & experience" %}</a><a href="#leave">{% trans "Leave" %}</a><a href="#attendance">{% trans "Attendance" %}</a>
+</nav>
+<div class="table-wrap" id="details"><table class="details"><tbody>
   <tr><th>{% trans "Father name" %}</th><td>{{ employee.father_name|default:"—" }}</td></tr>
   {% if employee.husband_name %}<tr><th>{% trans "Spouse name" %}</th><td>{{ employee.husband_name }}</td></tr>{% endif %}
   <tr><th>{% trans "CNIC" %}</th><td><span class="num">{{ employee.cnic|cnic|default:"—" }}</span></td></tr>
   {% if employee.guardian_phone or employee.guardian_cnic %}<tr><th>{% trans "Father's / spouse's phone" %}</th><td><span class="num">{{ employee.guardian_phone|default:"—" }}</span>{% if employee.guardian_cnic %} · {% trans "CNIC" %} <span class="num">{{ employee.guardian_cnic|cnic }}</span>{% endif %}</td></tr>{% endif %}
-  <tr><th>{% trans "Mobile" %}</th><td>{% if employee.phone %}<a href="tel:{{ employee.phone }}" class="num">{{ employee.phone }}</a>{% else %}—{% endif %}</td></tr>
+  <tr><th>{% trans "Mobile" %}</th><td>{% if employee.phone %}{% include "includes_whatsapp.html" with phone=employee.phone %}{% else %}—{% endif %}</td></tr>
   <tr><th>{% trans "Present address" %}</th><td>{{ employee.address|default:"—"|linebreaksbr }}</td></tr>
   <tr><th>{% trans "Permanent address" %}</th><td>{{ employee.permanent_address|default:"—"|linebreaksbr }}</td></tr>
   <tr><th>{% trans "Joining date" %}</th><td>{{ employee.joined_on|date:"d M Y" }}{% if employee.left_on %} – {{ employee.left_on|date:"d M Y" }}{% endif %}</td></tr>
@@ -80,6 +88,7 @@
 </section>
 
 {% with q=employee.qualifications.all c=employee.certificates.all x=employee.experiences.all %}
+<div id="education">{% if not q and not c and not x %}<p class="muted">{% trans "No education, certificates or experience recorded yet." %}</p>{% endif %}
 {% if q %}<h2>{% trans "Qualifications" %}</h2><div class="table-wrap"><table>
   <thead><tr><th>{% trans "Level" %}</th><th>{% trans "Degree / title" %}</th><th>{% trans "Subjects / major" %}</th><th>{% trans "Board / university" %}</th><th class="num">{% trans "Year" %}</th><th>{% trans "Marks % / CGPA" %}</th><th>{% trans "Grade / division" %}</th><th>{% trans "Notes" %}</th><th>{% trans "Document" %}</th></tr></thead>
   <tbody>{% for r in q %}<tr><td>{{ r.get_level_display }}</td><td>{{ r.degree|default:"—" }}</td><td>{{ r.subjects|default:"—" }}</td><td>{{ r.institute|default:"—" }}</td><td class="num">{{ r.year|default:"—" }}</td><td>{{ r.marks|default:"—" }}</td><td>{{ r.grade|default:"—" }}</td><td>{{ r.notes|default:"—" }}</td><td>{% if r.document %}<a href="{% url 'hr:entry_document' employee.id 'education' r.id %}" target="_blank" rel="noopener">{% icon "paperclip" %}{% trans "Open" %}</a>{% else %}—{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
@@ -89,14 +98,15 @@
 {% if x %}<h2>{% trans "Experience" %}</h2><div class="table-wrap"><table>
   <thead><tr><th>{% trans "Organisation / school" %}</th><th>{% trans "Designation / post" %}</th><th>{% trans "From" %}</th><th>{% trans "To" %}</th><th>{% trans "Reason for leaving" %}</th><th>{% trans "Classes / subjects taught" %}</th><th>{% trans "Notes" %}</th><th>{% trans "Document" %}</th></tr></thead>
   <tbody>{% for r in x %}<tr><td>{{ r.organisation }}</td><td>{{ r.designation|default:"—" }}</td><td>{{ r.started_on|date:"M Y"|default:"—" }}</td><td>{% if r.ended_on %}{{ r.ended_on|date:"M Y" }}{% else %}{% trans "Still working" %}{% endif %}</td><td>{{ r.reason_left|default:"—" }}</td><td>{{ r.taught|default:"—" }}</td><td>{{ r.notes|default:"—" }}</td><td>{% if r.document %}<a href="{% url 'hr:entry_document' employee.id 'experience' r.id %}" target="_blank" rel="noopener">{% icon "paperclip" %}{% trans "Open" %}</a>{% else %}—{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+</div>
 {% endwith %}
 
-<h2>{% trans "Leave this session" %}</h2>
+<h2 id="leave">{% trans "Leave this session" %}</h2>
 {% include "hr/_leave_balance.html" %}
 {% if leaves %}<div class="table-wrap" style="margin-top:.75rem"><table><tbody>{% for l in leaves %}<tr><td>{{ l.leave_type }}</td><td>{{ l.starts_on|date:"d M" }} – {{ l.ends_on|date:"d M Y" }}</td><td class="num">{{ l.days }}</td><td>{{ l.get_status_display }}</td><td class="muted">{{ l.reason }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
 
-<h2>{% trans "Attendance" %} · {{ month|date:"F Y" }}</h2>
-<form method="get" class="filter-inline"><input type="month" name="month" value="{{ month|date:'Y-m' }}"><button class="button quiet" type="submit">{% trans "Show" %}</button>
+<h2 id="attendance">{% trans "Attendance" %} · {{ month|date:"F Y" }}</h2>
+<form method="get" class="filter-inline" action="#attendance"><input type="month" name="month" value="{{ month|date:'Y-m' }}"><button class="button quiet" type="submit">{% trans "Show" %}</button>
   {% if can_correct %}<a class="button secondary" href="{% url 'hr:month_edit' employee.id %}?month={{ month|date:'Y-m' }}">{% icon "calendar-check" %}{% trans "Edit attendance" %}</a>{% endif %}</form>
 {% include "hr/_days.html" %}
 {% endblock %}

@@ -20,5 +20,5 @@
     <td class="num">{{ n.read_count }}</td>
   </tr>{% endfor %}</tbody>
 </table></div>
-{% else %}<div class="card empty-state">{% icon "inbox" %}<p>{% trans "No notices yet." %}</p></div>{% endif %}
+{% else %}<div class="card empty-state">{% icon "inbox" %}<p>{% trans "No notices yet." %}</p>{% if can_post %}<div class="actions"><a class="button" href="{% url 'notices:new' %}">{% icon "file-text" %}{% trans "New notice" %}</a></div>{% endif %}</div>{% endif %}
 {% endblock %}

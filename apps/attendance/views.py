@@ -195,11 +195,17 @@ def absentees(request):
             branch=branch,
         )  # fmt: skip
     sections = Section.objects.filter(branch=branch, session__is_current=True)
+    # R58-7: before any register is taken the page says so (and how to take them), not "Absent (0) · None".
+    open_sections = services.in_school(sections.filter(is_active=True), date)
+    registers_due = open_sections.count()
+    registers_taken = SectionAttendance.objects.filter(branch=branch, date=date, section__in=open_sections).count()
     return render(
         request,
         "attendance/absentees.html",
         {
             "date": date,
+            "registers_due": registers_due,
+            "registers_taken": registers_taken,
             "levels": ClassLevel.objects.filter(sections__in=sections).distinct(),
             "section_names": sorted(set(sections.values_list("name", flat=True)), key=section_order),
             "level_id": level_id,

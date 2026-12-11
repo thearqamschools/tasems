@@ -18,6 +18,13 @@
   </div>
   <div class="actions" style="margin:0"><button class="button" type="submit">{% trans "Show" %}</button></div>
 </form>
+{% if registers_due and not registers_taken and not absent and not leave and not late %}
+<div class="card empty-state waiting-for">{% icon "hourglass" %}
+  <h2>{% trans "Registers not taken yet" %}</h2>
+  <p>{% blocktrans with a=registers_taken b=registers_due %}{{ a }} of {{ b }} classes have taken this day's register. Absent students show here once the registers are taken.{% endblocktrans %}</p>
+  <div class="actions"><a class="button" href="{% url 'attendance:today' %}?date={{ date|date:'Y-m-d' }}">{% icon "calendar-check" %}{% trans "Take registers" %}</a></div>
+</div>
+{% else %}
 {% include "includes_list_tools.html" %}
 
 {% if long_absences %}
@@ -30,4 +37,5 @@
 {% with items=absent %}<h2>{% trans "Absent" %} ({{ items|length }})</h2>{% include "attendance/_people.html" %}{% endwith %}
 {% with items=leave %}<h2>{% trans "On leave" %} ({{ items|length }})</h2>{% include "attendance/_people.html" %}{% endwith %}
 {% with items=late %}<h2>{% trans "Late" %} ({{ items|length }})</h2>{% include "attendance/_people.html" %}{% endwith %}
+{% endif %}
 {% endblock %}

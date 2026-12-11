@@ -96,9 +96,9 @@
   <h2 id="h-today">{% blocktrans with b=branch.name %}Today at {{ b }}{% endblocktrans %}</h2>
   <div class="figures">
     <a class="figure {% if attendance.registers < attendance.due %}attention{% endif %}" href="{% url 'attendance:today' %}"><div class="value">{{ attendance.registers }}/{{ attendance.due }}</div><div class="label">{% trans "Registers taken today" %}</div></a>
-    <div class="figure"><div class="value">{% if attendance.rate is not None %}{{ attendance.rate }}%{% else %}—{% endif %}</div><div class="label">{% trans "Attendance today" %}</div></div>
+    <a class="figure" href="{% url 'attendance:today' %}"><div class="value">{% if attendance.rate is not None %}{{ attendance.rate }}%{% else %}—{% endif %}</div><div class="label">{% trans "Attendance today" %}</div></a>
     <a class="figure {% if attendance.absent %}danger{% endif %}" href="{% url 'attendance:absentees' %}"><div class="value">{{ attendance.absent }}</div><div class="label">{% trans "Absent students" %}</div></a>
-    <div class="figure"><div class="value">{{ attendance.leave }}</div><div class="label">{% trans "On leave" %}</div></div>
+    <a class="figure" href="{% url 'attendance:absentees' %}"><div class="value">{{ attendance.leave }}</div><div class="label">{% trans "On leave" %}</div></a>
     {% if staff %}<a class="figure {% if staff.absent or staff.none %}attention{% endif %}" href="{% url 'hr:day' %}"><div class="value">{{ staff.in }}/{{ staff.total }}</div><div class="label">{% trans "Staff in today" %}</div></a>{% endif %}
   </div>
   <div class="panel-grid">
@@ -111,7 +111,7 @@
       {% if classes %}
       <div class="table-wrap flush"><table>
         <thead><tr><th>{% trans "Class" %}</th><th class="num">{% trans "Strength" %}</th><th class="num">{% trans "Present" %}</th><th class="num">{% trans "Absent" %}</th><th>%</th></tr></thead>
-        <tbody>{% for c in classes %}<tr>
+        <tbody>{% for c in classes %}<tr data-href="{% url 'attendance:today' %}">
           <td>{{ c.section }}</td><td class="num">{{ c.strength }}</td>
           {% if c.register %}<td class="num">{{ c.register.attended }}</td><td class="num">{{ c.register.absent }}</td><td><span class="meter"><span style="inline-size:{{ c.rate|default:0 }}%"></span></span> <span class="num">{{ c.rate|default:"—" }}%</span></td>
           {% else %}<td colspan="3"><span class="badge attention">{% trans "Not taken" %}</span></td>{% endif %}
@@ -124,8 +124,8 @@
 {% elif staff %}
 <section aria-labelledby="h-staff"><h2 id="h-staff">{% trans "Staff today" %}</h2>
   <div class="figures"><a class="figure" href="{% url 'hr:day' %}"><div class="value">{{ staff.in }}/{{ staff.total }}</div><div class="label">{% trans "Staff in today" %}</div></a>
-  <div class="figure"><div class="value">{{ staff.late }}</div><div class="label">{% trans "Late" %}</div></div>
-  <div class="figure"><div class="value">{{ staff.leave }}</div><div class="label">{% trans "On leave" %}</div></div></div>
+  <a class="figure" href="{% url 'hr:day' %}"><div class="value">{{ staff.late }}</div><div class="label">{% trans "Late" %}</div></a>
+  <a class="figure" href="{% url 'hr:day' %}"><div class="value">{{ staff.leave }}</div><div class="label">{% trans "On leave" %}</div></a></div>
 </section>
 {% endif %}
 
