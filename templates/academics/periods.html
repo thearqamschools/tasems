@@ -35,28 +35,27 @@
   </details>
 
   {% if bell and not new %}
-  <nav class="day-tabs" aria-label="{% trans 'Days' %}">{% for t in tabs %}<a href="?set={{ bell.id }}&amp;day={{ t.param }}"{% if t.on %} class="on" aria-current="page"{% endif %}>{{ t.label }} {% if t.count %}<span class="status-chip">{{ t.count }}</span>{% elif t.param == "sat" %}<small>{% trans "same as Mon–Thu" %}</small>{% endif %}</a>{% endfor %}</nav>
+  <nav class="day-tabs" aria-label="{% trans 'Days' %}">{% for t in tabs %}<a href="?set={{ bell.id }}&amp;day={{ t.param }}"{% if t.on %} class="on" aria-current="page"{% endif %}>{{ t.label }} {% if t.count %}<span class="status-chip">{{ t.count }}</span>{% endif %}</a>{% endfor %}</nav>
 
   {% if strip %}<div class="bell-strip" aria-hidden="true">{% for s in strip %}<div class="{{ s.kind }}" style="flex:{{ s.w|stringformat:'.2f' }}" title="{{ s.p }}">{{ s.text }}</div>{% endfor %}</div>
   <div class="bell-strip-times small muted" aria-hidden="true"><span>{{ strip.0.p.starts_at|time:"g:i" }}</span><span>{{ strip_end|time:"g:i" }}</span></div>{% endif %}
 
-  {% if sat_follows %}<div class="callout info">{% icon "info" %}<div>{% trans "Saturday follows Monday–Thursday. Give Saturday its own times only when it is different, e.g. Class 10 on Saturdays." %}</div></div>{% endif %}
 
-  <form method="post" class="bell-form" data-bell-form>{% csrf_token %}<input type="hidden" name="action" value="save">
+  <form method="post" class="bell-form" data-bell-form data-t-min="{% trans 'min' %}">{% csrf_token %}<input type="hidden" name="action" value="save">
     {{ formset.management_form }}
     {% for e in formset.non_form_errors %}<ul class="messages"><li class="error">{{ e }}</li></ul>{% endfor %}
     <table class="bell-rows">
-      <thead class="visually-hidden"><tr><th>{% trans "No." %}</th><th>{% trans "Name (optional)" %}</th><th>{% trans "Note" %}</th><th>{% trans "Starts" %}</th><th>{% trans "Ends" %}</th><th>{% trans "Lecture / break" %}</th><th>{% trans "Remove" %}</th></tr></thead>
+      <thead class="visually-hidden"><tr><th>{% trans "No." %}</th><th>{% trans "Name (optional)" %}</th><th>{% trans "Note" %}</th><th>{% trans "Starts" %}</th><th>{% trans "Ends" %} · {% trans "Minutes" %}</th><th>{% trans "Lecture / break" %}</th><th>{% trans "Remove" %}</th></tr></thead>
       <tbody>
       {% for r in lines %}{% if r.every %}
-        <tr class="every{% if r.period.is_break %} brk{% endif %}"><td class="num-col">{% if r.number %}{{ r.number }}{% else %}·{% endif %}</td><td>{{ r.period.label|default:_("Period") }} <small>({% trans "every day" %})</small>{% if r.period.note %}<br><small class="muted">{{ r.period.note }}</small>{% endif %}</td><td></td><td class="num">{{ r.period.starts_at|time:"H:i" }}</td><td class="num">{{ r.period.ends_at|time:"H:i" }}</td><td colspan="2"><a class="small" href="?set={{ bell.id }}&amp;day=every">{% trans "Change on Every day" %} ›</a></td></tr>
+        <tr class="every{% if r.period.is_break %} brk{% endif %}"><td class="num-col">{% if r.number %}{{ r.number }}{% else %}·{% endif %}</td><td>{{ r.period.label|default:_("Period") }} <small>({% trans "every day" %})</small>{% if r.period.note %}<br><small class="muted">{{ r.period.note }}</small>{% endif %}</td><td></td><td class="num">{{ r.period.starts_at|time:"H:i" }}</td><td class="num">{{ r.period.ends_at|time:"H:i" }} <span class="bell-mins">{% with m=r.period.starts_at|minutes_to:r.period.ends_at %}{% if m %}{% blocktrans %}{{ m }} min{% endblocktrans %}{% else %}—{% endif %}{% endwith %}</span></td><td colspan="2"><a class="small" href="?set={{ bell.id }}&amp;day=every">{% trans "Change on Every day" %} ›</a></td></tr>
       {% else %}{% with f=r.form %}
         <tr class="{% if f.instance.is_break %}brk{% endif %}" data-bell-row>
           <td class="num-col">{% for h in f.hidden_fields %}{{ h }}{% endfor %}{% if r.number %}{{ r.number }}{% else %}☕{% endif %}</td>
           <td><label class="visually-hidden" for="{{ f.label.id_for_label }}">{% trans "Name (optional)" %}</label>{{ f.label }}{{ f.label.errors }}</td>
           <td><label class="visually-hidden" for="{{ f.note.id_for_label }}">{% trans "Note" %}</label>{{ f.note }}</td>
           <td><label class="visually-hidden" for="{{ f.starts_at.id_for_label }}">{% trans "Starts" %}</label>{{ f.starts_at }}{{ f.starts_at.errors }}</td>
-          <td><label class="visually-hidden" for="{{ f.ends_at.id_for_label }}">{% trans "Ends" %}</label>{{ f.ends_at }}{{ f.ends_at.errors }}{{ f.non_field_errors }}</td>
+          <td><label class="visually-hidden" for="{{ f.ends_at.id_for_label }}">{% trans "Ends" %}</label>{{ f.ends_at }}<span class="bell-mins" data-bell-mins>{% with m=f.instance.starts_at|minutes_to:f.instance.ends_at %}{% if m %}{% blocktrans %}{{ m }} min{% endblocktrans %}{% else %}—{% endif %}{% endwith %}</span>{{ f.ends_at.errors }}{{ f.non_field_errors }}</td>
           <td><fieldset class="seg">{% for o in f.is_break %}{{ o.tag }}<label for="{{ o.id_for_label }}">{{ o.choice_label }}</label>{% endfor %}</fieldset></td>
           <td class="center"><label class="bell-del" title="{% trans 'Remove' %}">{{ f.DELETE }}<span class="visually-hidden">{% trans "Remove" %}</span>✕</label></td>
         </tr>
@@ -67,14 +66,14 @@
           <td><label class="visually-hidden" for="{{ f.label.id_for_label }}">{% trans "Name (optional)" %}</label>{{ f.label }}</td>
           <td><label class="visually-hidden" for="{{ f.note.id_for_label }}">{% trans "Note" %}</label>{{ f.note }}</td>
           <td><label class="visually-hidden" for="{{ f.starts_at.id_for_label }}">{% trans "Starts" %}</label>{{ f.starts_at }}{{ f.starts_at.errors }}</td>
-          <td><label class="visually-hidden" for="{{ f.ends_at.id_for_label }}">{% trans "Ends" %}</label>{{ f.ends_at }}{{ f.ends_at.errors }}{{ f.non_field_errors }}</td>
+          <td><label class="visually-hidden" for="{{ f.ends_at.id_for_label }}">{% trans "Ends" %}</label>{{ f.ends_at }}<span class="bell-mins" data-bell-mins>{% with m=f.instance.starts_at|minutes_to:f.instance.ends_at %}{% if m %}{% blocktrans %}{{ m }} min{% endblocktrans %}{% else %}—{% endif %}{% endwith %}</span>{{ f.ends_at.errors }}{{ f.non_field_errors }}</td>
           <td><fieldset class="seg">{% for o in f.is_break %}{{ o.tag }}<label for="{{ o.id_for_label }}">{{ o.choice_label }}</label>{% endfor %}</fieldset></td>
           <td></td>
         </tr>
       {% endfor %}
       </tbody>
     </table>
-    <template data-bell-template>{% with f=formset.empty_form %}<tr class="bell-new" data-bell-row><td class="num-col">{% for h in f.hidden_fields %}{{ h }}{% endfor %}+</td><td>{{ f.label }}</td><td>{{ f.note }}</td><td>{{ f.starts_at }}</td><td>{{ f.ends_at }}</td><td><fieldset class="seg">{% for o in f.is_break %}{{ o.tag }}<label for="{{ o.id_for_label }}">{{ o.choice_label }}</label>{% endfor %}</fieldset></td><td></td></tr>{% endwith %}</template>
+    <template data-bell-template>{% with f=formset.empty_form %}<tr class="bell-new" data-bell-row><td class="num-col">{% for h in f.hidden_fields %}{{ h }}{% endfor %}+</td><td>{{ f.label }}</td><td>{{ f.note }}</td><td>{{ f.starts_at }}</td><td>{{ f.ends_at }}<span class="bell-mins" data-bell-mins>—</span></td><td><fieldset class="seg">{% for o in f.is_break %}{{ o.tag }}<label for="{{ o.id_for_label }}">{{ o.choice_label }}</label>{% endfor %}</fieldset></td><td></td></tr>{% endwith %}</template>
     <p class="center no-print"><button class="button quiet sm" type="button" data-bell-add>+ {% blocktrans with t=next_start|time:"H:i" %}Add next period (starts {{ t }}){% endblocktrans %}</button></p>
     <div class="bell-foot">
       <span class="small muted">{% trans "Numbers follow the start time — no No. to type. New rows (green) are kept when you save." %}</span>

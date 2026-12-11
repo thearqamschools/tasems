@@ -88,10 +88,10 @@ def index(request):
             r["clashes"] = clash_keys.get(T.teacher_key(r["teacher"]), 0)
         today = dt.date.today().weekday()
         try:
-            day = int(request.GET.get("day", today if today < 6 else 0))
+            day = int(request.GET.get("day", today if today < 5 else 0))
         except ValueError:
             day = 0
-        day = day if 0 <= day <= 5 else 0
+        day = day if 0 <= day <= 4 else 0  # R62: no Saturday
         slots = T.lecture_slots(branch, day)
         chosen = request.GET.get("slot", "")
         slot = next((s for s in slots if f"{s[0]:%H%M}-{s[1]:%H%M}" == chosen), slots[0] if slots else None)
@@ -99,7 +99,7 @@ def index(request):
         from .models import WEEKDAYS
 
         context.update({
-            "loads": loads, "days": WEEKDAYS, "day": day, "slots": slots, "slot": slot,
+            "loads": loads, "days": WEEKDAYS[:5], "day": day, "slots": slots, "slot": slot,
             "slot_key": f"{slot[0]:%H%M}-{slot[1]:%H%M}" if slot else "", "free": free, "busy": busy,
         })  # fmt: skip
     return render(request, "academics/index.html", context)
@@ -113,7 +113,7 @@ def defaultdict_count(clashes):
     return out
 
 
-DAY_PARAM = {"every": "", "mon_thu": "mon_thu", "fri": "fri", "sat": "sat"}
+DAY_PARAM = {"every": "", "mon_thu": "mon_thu", "fri": "fri"}  # R62: no Saturday tab
 
 
 @login_required
@@ -232,7 +232,6 @@ def periods(request):
         queryset=Period.objects.filter(pk__in=[p.pk for p in own]).order_by("starts_at", "ends_at"),
         prefix="p",
     )
-    sat_follows = day == "sat" and not own
     if action == "save" and bell is not None and formset.is_valid():
         saved = formset.save(commit=False)
         for obj in formset.deleted_objects:
@@ -262,7 +261,7 @@ def periods(request):
     counts = {k: sum(1 for p in all_periods if p.days == k) for k in B.DAY_KEYS}
     tabs = [
         {"param": p, "label": label, "count": counts[k], "on": k == day}
-        for (k, label), p in zip(B.day_tabs(), ["every", "mon_thu", "fri", "sat"], strict=False)
+        for (k, label), p in zip(B.day_tabs(), ["every", "mon_thu", "fri"], strict=False)
     ]
     strip = []
     if view_rows:
@@ -294,7 +293,6 @@ def periods(request):
             "day": day,
             "day_param": day_param,
             "day_label": B.day_label(day),
-            "sat_follows": sat_follows,
             "checks": B.checks(bell) if bell else [],
             "strip": strip,
             "strip_end": view_rows[-1].ends_at if view_rows else None,
@@ -303,7 +301,7 @@ def periods(request):
             "used": used,
             "copy_targets": [
                 (p, label)
-                for (k, label), p in zip(B.day_tabs(), ["every", "mon_thu", "fri", "sat"], strict=False)
+                for (k, label), p in zip(B.day_tabs(), ["every", "mon_thu", "fri"], strict=False)
                 if k not in (day, "") and not counts[k]
             ]
             if own and day
@@ -397,6 +395,7 @@ def section_timetable(request, section_id):
     editing = can_edit and (request.GET.get("edit") == "1" or request.method == "POST")
     staff = list(T.teachers_of(branch)) if editing else []
     errors = []
+    can_replace = False
     posted = {}
     if request.method == "POST":
         if not can_edit:
@@ -417,11 +416,17 @@ def section_timetable(request, section_id):
                 cells[(day, p.id)] = (subject, teacher) if subject else None
                 posted[(day, p.id)] = (value, who)
         try:
-            T.save_grid(section, cells, request.user)
+            emptied = T.save_grid(section, cells, request.user, replace=request.POST.get("replace") == "1")
         except ValueError as exc:
             errors = exc.args[0]
+            can_replace = len(exc.args) > 1 and exc.args[1]
         else:
             messages.success(request, _("Timetable saved for %(s)s.") % {"s": section})
+            for other, lines in (emptied or {}).items():  # R65
+                messages.info(
+                    request,
+                    _("Emptied in %(s)s (the teacher is now here): %(l)s.") % {"s": other, "l": "; ".join(lines)},
+                )
             return redirect("academics:section_timetable", section_id=section.id)
     grid = T.grid(section)
     if posted:  # show what was typed after a refused save
@@ -466,6 +471,7 @@ def section_timetable(request, section_id):
             "editor_json": json.dumps(editor) if editing else "{}",
             "editing": editing,
             "errors": errors,
+            "can_replace": can_replace,
             "can_edit": can_edit,
             "missing_teachers": [s for s, t in subject_rows if t is None],
         },

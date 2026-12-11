@@ -1,5 +1,6 @@
-"""R60 (project lead, 11 Dec 2026): bell times made easier — day tabs (Every day · Monday–Thursday · Friday ·
-Saturday), numbers by start time, checks, copying a day, and an Excel format to download, fill and upload."""
+"""R60 (project lead, 11 Dec 2026): bell times made easier — day tabs (Every day · Monday–Thursday · Friday;
+no Saturday since R62), numbers by start time, checks, copying a day, and an Excel format to download, fill
+and upload."""
 
 import datetime as dt
 import io
@@ -11,11 +12,12 @@ from django.utils.translation import gettext as _
 from .models import BellSet, ClassLevel, Period
 
 EVERY, MON_THU, FRI, SAT = "", "mon_thu", "fri", "sat"
-DAY_KEYS = [EVERY, MON_THU, FRI, SAT]
+DAY_KEYS = [EVERY, MON_THU, FRI]  # R62 (lead, 11 Dec 2026): Saturday is off — no Saturday tab, sheet row or check
+ALL_KEYS = [*DAY_KEYS, SAT]  # Saturday rows entered before R62 are kept (unused) and still numbered
 
 
 def day_tabs():
-    return [(EVERY, _("Every day")), (MON_THU, _("Monday–Thursday")), (FRI, _("Friday")), (SAT, _("Saturday"))]
+    return [(EVERY, _("Every day")), (MON_THU, _("Monday–Thursday")), (FRI, _("Friday"))]
 
 
 def day_label(key):
@@ -32,7 +34,7 @@ def renumber(bell):
     for p in periods:  # free the numbers first (one number per set and day)
         p.number += 1000
     Period.objects.bulk_update(periods, ["number"])
-    for key in DAY_KEYS:
+    for key in ALL_KEYS:
         group = sorted((p for p in periods if p.days == key), key=lambda p: (p.starts_at, p.ends_at, p.number))
         for i, p in enumerate(group, 1):
             p.number = i
@@ -40,10 +42,7 @@ def renumber(bell):
 
 
 def day_view(periods, weekday_key):
-    """The bells rung on a day of the tab `weekday_key` (mon_thu / fri / sat): every-day rows plus that day's."""
-    own_sat = any(p.days == SAT for p in periods)
-    if weekday_key == SAT and not own_sat:
-        weekday_key = MON_THU
+    """The bells rung on a day of the tab `weekday_key` (mon_thu / fri): every-day rows plus that day's."""
     rows = [p for p in periods if p.days in (EVERY, weekday_key)]
     return sorted(rows, key=lambda p: (p.starts_at, p.ends_at))
 
@@ -58,8 +57,7 @@ def checks(bell):
     out = []
     if not periods:
         return out
-    own_sat = any(p.days == SAT for p in periods)
-    days = [(MON_THU, _("Monday–Thursday")), (FRI, _("Friday"))] + ([(SAT, _("Saturday"))] if own_sat else [])
+    days = [(MON_THU, _("Monday–Thursday")), (FRI, _("Friday"))]
     problems = False
     counts = []
     for key, label in days:
@@ -95,10 +93,8 @@ def _sig(p):
 
 
 def duplicates(periods):
-    """Rows written the same on Monday–Thursday and Friday (and Saturday when it has its own times): they belong on
-    Every day. [(merge key, text)]."""
-    own_sat = any(p.days == SAT for p in periods)
-    groups = [MON_THU, FRI] + ([SAT] if own_sat else [])
+    """Rows written the same on Monday–Thursday and Friday: they belong on Every day. [(merge key, text)]."""
+    groups = [MON_THU, FRI]
     by_group = {g: {} for g in groups}
     for p in periods:
         if p.days in by_group:
@@ -119,17 +115,16 @@ def duplicates(periods):
 
 @transaction.atomic
 def merge_to_every_day(bell, period_id):
-    """Make one row of Every day out of the same row on Monday–Thursday, Friday (and Saturday); lectures already on
-    timetables move with it."""
+    """Make one row of Every day out of the same row on Monday–Thursday and Friday; lectures already on timetables
+    move with it."""
     from .models import TimetableEntry
 
     periods = list(Period.objects.filter(bell_set=bell))
     keep = next((p for p in periods if str(p.id) == str(period_id) and p.days == MON_THU), None)
     if keep is None:
         return False
-    own_sat = any(p.days == SAT for p in periods)
-    others = [p for p in periods if p.days in ([FRI, SAT] if own_sat else [FRI]) and _sig(p) == _sig(keep)]
-    if len(others) != (2 if own_sat else 1):
+    others = [p for p in periods if p.days == FRI and _sig(p) == _sig(keep)]
+    if len(others) != 1:
         return False
     for p in others:
         TimetableEntry.objects.filter(period=p).update(period=keep)
@@ -180,9 +175,9 @@ INFO = ["Name", "From class", "To class", "Boys / girls", "Campus"]
 DAY_WORDS = {
     "everyday": EVERY, "every": EVERY, "": EVERY, "daily": EVERY,
     "mondaythursday": MON_THU, "monthu": MON_THU, "montothu": MON_THU, "mondaytothursday": MON_THU,
-    "friday": FRI, "fri": FRI, "saturday": SAT, "sat": SAT,
+    "friday": FRI, "fri": FRI,
 }  # fmt: skip
-EXCEL_DAYS = {EVERY: "Every day", MON_THU: "Monday–Thursday", FRI: "Friday", SAT: "Saturday"}
+EXCEL_DAYS = {EVERY: "Every day", MON_THU: "Monday–Thursday", FRI: "Friday"}
 GENDER_WORDS = {"": "", "both": "", "boys": "boys", "girls": "girls", "boyssections": "boys", "girlssections": "girls"}
 
 
@@ -218,8 +213,7 @@ def export(branch):
         "TASEMS — bell times. One sheet = one set of bell times (e.g. Classes 3–5).",
         "Top rows: the set's name, the classes it covers (From class / To class), Boys / girls (empty = both) and "
         "Campus (empty = every campus).",
-        "Below: one row for each period or break. Days: Every day, Monday–Thursday, Friday or Saturday.",
-        "Saturday rows are only needed when Saturday has its own times; otherwise Saturday follows Monday–Thursday.",
+        "Below: one row for each period or break. Days: Every day, Monday–Thursday or Friday (Saturday is off).",
         "Starts / Ends: like 08:30 or 13:35. Break: Yes for assembly, break, dispersal; No (or empty) for a lecture.",
         "Write Assembly once with Days = Every day when it is the same every day.",
         "Order and numbers come from the start time; no need to number the rows.",
@@ -252,7 +246,7 @@ def export(branch):
         row = 8
         if bell:
             periods = sorted(
-                Period.objects.filter(bell_set=bell),
+                Period.objects.filter(bell_set=bell, days__in=DAY_KEYS),
                 key=lambda p: (DAY_KEYS.index(p.days) if p.days in DAY_KEYS else 9, p.starts_at),
             )
             for p in periods:
@@ -265,10 +259,10 @@ def export(branch):
         for col, w in zip("ABCDEF", [18, 22, 34, 10, 10, 8], strict=False):
             ws.column_dimensions[col].width = w
         ws.freeze_panes = "A8"
-        ws["A6"] = "Days: Every day / Monday–Thursday / Friday / Saturday · Times like 08:30 · Break: Yes / No"
+        ws["A6"] = "Days: Every day / Monday–Thursday / Friday · Times like 08:30 · Break: Yes / No"
         ws["A6"].alignment = Alignment(wrap_text=False)
         ws["A6"].font = Font(italic=True, color="6B5200")
-        dv = DataValidation(type="list", formula1='"Every day,Monday–Thursday,Friday,Saturday"', allow_blank=True)
+        dv = DataValidation(type="list", formula1='"Every day,Monday–Thursday,Friday"', allow_blank=True)
         ws.add_data_validation(dv)
         dv.add("A8:A80")
         yes = DataValidation(type="list", formula1='"Yes,No"', allow_blank=True)
@@ -379,7 +373,7 @@ def parse(branch, data):
             brk = _key(vals[5]) in ("yes", "y", "true", "break", "1")
             row_at = _("%(w)s, row %(r)s") % {"w": where, "r": r}
             if days is None:
-                errors.append(_("%(w)s: Days must be Every day, Monday–Thursday, Friday or Saturday.") % {"w": row_at})
+                errors.append(_("%(w)s: Days must be Every day, Monday–Thursday or Friday.") % {"w": row_at})
                 continue
             if a is None or b is None:
                 errors.append(_("%(w)s: Starts and Ends must be times like 08:30.") % {"w": row_at})

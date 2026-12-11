@@ -302,15 +302,15 @@ class Period(BranchOwnedModel):
             models.UniqueConstraint(fields=["bell_set", "days", "number"], name="unique_period_number_per_set_day"),
         ]
 
-    def applies_on(self, weekday, own_saturday=False):
-        """Whether this bell rings on `weekday` (0 = Monday). R60: Saturday follows Monday–Thursday unless the set
-        has its own Saturday bell times (`own_saturday`)."""
+    def applies_on(self, weekday):
+        """Whether this bell rings on `weekday` (0 = Monday). R62 (lead, 11 Dec 2026): Saturday is off — no bell rings
+        on Saturday or Sunday, and Saturday rows entered earlier are not used."""
+        if weekday >= 5 or self.days == self.Days.SATURDAY:
+            return False
         if self.days == self.Days.FRIDAY:
             return weekday == 4
-        if self.days == self.Days.SATURDAY:
-            return weekday == 5
         if self.days == self.Days.MON_THU:
-            return weekday < 4 or (weekday == 5 and not own_saturday)
+            return weekday < 4
         return True
 
     def __str__(self):

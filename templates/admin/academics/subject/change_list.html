@@ -1,0 +1,2 @@
+{% extends "admin/change_list.html" %}{% load i18n %}
+{% block content %}{% if duplicate_names %}<ul class="messagelist"><li class="warning">{% blocktrans with n=duplicate_names|join:", " %}Some subjects are entered twice (same name): {{ n }}. They cannot be deleted while classes, the timetable or marks use them; merge the two copies into one instead.{% endblocktrans %} <a href="{{ merge_url }}">{% trans "Merge duplicate subjects" %}</a></li></ul>{% endif %}{{ block.super }}{% endblock %}

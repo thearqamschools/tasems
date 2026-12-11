@@ -1,10 +1,20 @@
 # Changelog
 
-## Unreleased
-
-- Timetable editor: the row under the mouse no longer turns white; placed subjects keep their colour (Round 64).
+## 0.79.0 — 2026-12-11 — Rounds 61–65: timetable fixes, no Saturday, minutes, Save and empty (installer v57)
+- **No Saturday** (R62): Saturday is off — no Saturday tab on Bell times, no Saturday column on class, teacher and
+  parent timetables (phone too), no Saturday in the Excel format (a Saturday row is refused). Monday–Thursday bell
+  times no longer ring on Saturday. Saturday rows entered before are kept but not shown or used.
+- **Minutes on bell times** (R63): each row shows its length after the end time (e.g. Assembly 8:30–8:40 → 10 min),
+  worked out while the times are typed, on every day tab and on the phone.
+- **Save and empty** (R65): when a save is refused because a teacher is already in another class at that time, a
+  button "Save and empty those boxes in the other classes" asks first, then saves here and empties only those boxes
+  there (named in a message, recorded in the audit trail). A teacher twice in this same class is never emptied.
+- **Merge duplicate subjects is easy to find** (R61): Advanced setup → Subjects says which subjects are entered twice
+  with a link to the merge; a refused delete there points to the merge; a "Merge duplicate subjects" card on Setup
+  while duplicates exist.
+- Timetable editor: the row under the mouse no longer turns white; placed subjects keep their colour (R64).
 - Timetable: day names centred and bold; the "Not saved" clash lines give the lecture number the grid shows (not
-  counting Assembly); in Urdu the "⋯" button no longer covers the time (Round 65).
+  counting Assembly); in Urdu the "⋯" button no longer covers the time (R65).
 
 ## 0.78.0 — 2026-12-11 — Round 60: bell times and timetables, easier (installer v56)
 - **Bell times**: sets in class order (Play Group & Nursery, Prep, Class 1–2, Classes 3–5, Girls 6–10, Boys 6–10)

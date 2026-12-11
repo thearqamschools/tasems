@@ -90,13 +90,8 @@ def save_periods_week(section, values):
 
 
 def days_of(section):
-    """Monday to Friday, and Saturday when the class comes on Saturdays or its bell times have their own Saturday
-    (R60)."""
-    saturday = section.class_level.attends_on_saturday
-    if not saturday:
-        bell = bell_set_for(section)
-        saturday = bell is not None and bell.periods.filter(days=Period.Days.SATURDAY).exists()
-    return [d for d in WEEKDAYS if d[0] < 5 or saturday]
+    """Monday to Friday. R62 (lead, 11 Dec 2026): Saturday is off, so the timetable never shows it."""
+    return [d for d in WEEKDAYS if d[0] < 5]
 
 
 def _teacher_map(sections):
@@ -144,8 +139,7 @@ def periods_for(section, weekday=None):
         # periods kept outside any set (older data) are the branch's general bell times
         periods = list(Period.objects.filter(branch_id=section.branch_id, bell_set__isnull=True))
     if weekday is not None:
-        own_saturday = any(p.days == Period.Days.SATURDAY for p in periods)
-        periods = [p for p in periods if p.applies_on(weekday, own_saturday)]
+        periods = [p for p in periods if p.applies_on(weekday)]
     return sorted(periods, key=lambda p: (p.starts_at, p.number))
 
 
@@ -261,26 +255,32 @@ def clashes(branch, session):
 
 
 @transaction.atomic
-def save_grid(section, cells, user):
+def save_grid(section, cells, user, replace=False):
     """`cells` = {(weekday, period_id): subject or (subject, teacher or None) or None}; the teacher is the staff
     record chosen for that lecture (R41), None = the section's teacher for the subject. Refuses (ValueError) a
     teacher in two places at overlapping clock times — with another class, or twice in this one; otherwise replaces
-    the section's timetable."""
+    the section's timetable. The ValueError carries (problems, whether every clash is with another class).
+
+    R65 (lead, 11 Dec 2026): with `replace`, a clash with another class is settled by emptying that class's box (its
+    lecture at that time is removed, recorded in the audit trail) and this timetable is saved. A teacher twice in this
+    same class is never settled that way."""
     from .models import Section
 
     teachers = _teacher_map([section])
     others = Section.objects.filter(branch_id=section.branch_id, session_id=section.session_id).exclude(pk=section.pk)
     other_teachers = _teacher_map(others)
-    busy = defaultdict(list)  # (teacher, weekday) → [(period, section)] — compared by clock time (R18-3)
+    busy = defaultdict(list)  # (teacher, weekday) → [(period, section, entry)] — compared by clock time (R18-3)
     for e in TimetableEntry.objects.filter(section__in=others).select_related(
-        "section__class_level", "period", "teacher_staff"
+        "section__class_level", "period", "teacher_staff", "subject"
     ):
         t = teacher_for(e, other_teachers)
         if t:
-            busy[(teacher_key(t), e.weekday)].append((e.period, e.section))
+            busy[(teacher_key(t), e.weekday)].append((e.period, e.section, e))
     problems = []
+    here_twice = False  # a clash inside this class: Save-and-empty cannot settle it
+    to_empty = []  # R65: other classes' lectures emptied when `replace`
     days = dict(WEEKDAYS)
-    rung = {d: {p.id: p for p in periods_for(section, d)} for d, _l in WEEKDAYS}
+    rung = {d: {p.id: p for p in periods_for(section, d)} for d, _l in WEEKDAYS if d < 5}
     # the lecture number as the grid shows it (breaks are not counted) — R64: messages said "Period 2" for lecture 1
     lecture_no = {
         d: {p.id: i for i, p in enumerate((p for p in rows.values() if not p.is_break), 1)} for d, rows in rung.items()
@@ -296,15 +296,31 @@ def save_grid(section, cells, user):
         if not t:
             continue
         mine = busy[(teacher_key(t), day)]
-        other = next((sec for p, sec in mine if _overlap(here, p)), None)
-        if other:
+        hits = [item for item in mine if _overlap(here, item[0])]
+        if hits and replace and all(e is not None for _p, _s, e in hits):
+            for item in hits:
+                to_empty.append(item[2])
+                mine.remove(item)
+            hits = []
+        if hits:
+            here_twice = here_twice or any(e is None for _p, _s, e in hits)
             problems.append(
                 _("%(t)s already teaches %(s)s on %(d)s, %(p)s.")
-                % {"t": teacher_name(t), "s": other, "d": days[day], "p": _slot_text(here, lecture_no[day])}
+                % {"t": teacher_name(t), "s": hits[0][1], "d": days[day], "p": _slot_text(here, lecture_no[day])}
             )
-        mine.append((here, section))
+        mine.append((here, section, None))
     if problems:
-        raise ValueError(problems)
+        raise ValueError(problems, not here_twice)
+    emptied = defaultdict(list)
+    for e in to_empty:
+        emptied[e.section].append(f"{days[e.weekday]} {e.period.starts_at:%H:%M}–{e.period.ends_at:%H:%M} {e.subject}")
+    TimetableEntry.objects.filter(pk__in=[e.pk for e in to_empty]).delete()
+    for other, lines in emptied.items():
+        AuditEvent.objects.create(
+            actor=user, action=AuditEvent.Action.UPDATE, model_label="academics.TimetableEntry",
+            object_id=str(other.pk), object_repr=f"{other} timetable"[:255], branch_id=other.branch_id,
+            changes={"emptied": lines, "for": str(section)},
+        )  # fmt: skip
     section.timetable.all().delete()
     TimetableEntry.objects.bulk_create(
         TimetableEntry(
@@ -322,6 +338,7 @@ def save_grid(section, cells, user):
         branch_id=section.branch_id,
         changes={"cells": len(clean), "own_teacher": sum(1 for _s, c in clean.values() if c)},
     )
+    return dict(emptied)
 
 
 def teacher_grid(branch, session, teacher):
@@ -358,7 +375,7 @@ def teacher_grid(branch, session, teacher):
             slots.setdefault(key, e.period)
             entries[(e.weekday, key)].append(e)
     periods = [slots[k] for k in sorted(slots)]
-    days = [d for d in WEEKDAYS if d[0] < 5 or any(day == 5 for day, _p in entries)]
+    days = [d for d in WEEKDAYS if d[0] < 5]  # R62: no Saturday
     rows = [{"period": slots[k], "cells": [entries.get((d, k), []) for d, _l in days]} for k in sorted(slots)]
     count = sum(len(v) for v in entries.values())
     day_lists = [
@@ -477,9 +494,8 @@ def lecture_slots(branch, weekday):
     out = {}
     for bell in BellSet.objects.filter(branch=branch):
         periods = list(Period.objects.filter(bell_set=bell))
-        own_sat = any(p.days == Period.Days.SATURDAY for p in periods)
         for p in periods:
-            if not p.is_break and p.applies_on(weekday, own_sat):
+            if not p.is_break and p.applies_on(weekday):
                 out.setdefault((p.starts_at, p.ends_at), []).append(bell.name)
     return [(a, b, names) for (a, b), names in sorted(out.items())]
 
@@ -520,7 +536,7 @@ def busy_elsewhere(section):
     teachers = _teacher_map(others)
     busy = defaultdict(list)
     for e in TimetableEntry.objects.filter(section__in=others).select_related(
-        "section__class_level", "period", "teacher_staff"
+        "section__class_level", "period", "teacher_staff", "subject"
     ):
         t = teacher_for(e, teachers)
         if t:

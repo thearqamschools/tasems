@@ -190,6 +190,15 @@ def hub(request):
         ),
     ]
     cards = [(reverse(name), title, text, icon) for _k, name, title, text, icon, ok in areas if ok]
+    if _network_wide(user, SUBJECTS_PERM) or user.is_superuser:  # R61: easy to find, not only on Class subjects
+        from apps.academics.merge import duplicates
+
+        if duplicates():
+            cards.append((
+                reverse("setup:merge_subjects"), _("Merge duplicate subjects"),
+                _("Some subjects are entered twice (same name). Merge them into one, with their timetable and marks."),
+                "triangle-alert",
+            ))  # fmt: skip
     if not cards and not user.is_staff:
         raise PermissionDenied
     return render(request, "setup/hub.html", {"cards": cards, "branch": branch})

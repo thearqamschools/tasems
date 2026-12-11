@@ -51,16 +51,19 @@
   var dialog = document.getElementById("confirm-dialog");
   document.addEventListener("submit", function (event) {
     var form = event.target;
-    if (!form.matches("form[data-confirm]") || form.dataset.confirmed === "1") return;
-    event.preventDefault();
     var submitter = event.submitter || null;
+    // a button may ask its own question (R65: "Save and empty those boxes"), else the form's
+    var asker = submitter && submitter.hasAttribute("data-confirm") ? submitter : form.matches("form[data-confirm]") ? form : null;
+    if (!asker || form.dataset.confirmed === "1") return;
+    event.preventDefault();
+    var question = asker.getAttribute("data-confirm");
     if (!dialog || typeof dialog.showModal !== "function") {
-      if (window.confirm(form.dataset.confirm)) { form.dataset.confirmed = "1"; send(form, submitter); }
+      if (window.confirm(question)) { form.dataset.confirmed = "1"; send(form, submitter); }
       return;
     }
-    dialog.querySelector("[data-dialog-text]").textContent = form.dataset.confirm;
+    dialog.querySelector("[data-dialog-text]").textContent = question;
     var ok = dialog.querySelector("[data-dialog-ok]");
-    ok.textContent = form.dataset.confirmButton || ok.dataset.defaultLabel;
+    ok.textContent = asker.getAttribute("data-confirm-button") || ok.dataset.defaultLabel;
     dialog.returnValue = "";
     dialog.onclose = function () {
       if (dialog.returnValue === "ok") { form.dataset.confirmed = "1"; send(form, submitter); }
@@ -707,6 +710,17 @@
       if (d) row.classList.toggle("marked-delete", d.checked);
     }
     form.addEventListener("change", function (e) { var row = e.target.closest("tr"); if (row) paint(row); });
+    // R63: minutes of each row, worked out from its times while they are typed
+    var unit = form.getAttribute("data-t-min") || "min";
+    function minutes(row) {
+      var out = row.querySelector("[data-bell-mins]"), t = row.querySelectorAll('input[type="time"]');
+      if (!out || t.length !== 2) return;
+      var a = mins(t[0].value), b = mins(t[1].value);
+      out.textContent = a !== null && b !== null && b > a ? (b - a) + " " + unit : "—";
+    }
+    Array.prototype.forEach.call(tbody.querySelectorAll("tr"), minutes);
+    form.addEventListener("input", function (e) { var row = e.target.closest("tr"); if (row && e.target.type === "time") minutes(row); });
+    form.addEventListener("change", function (e) { var row = e.target.closest("tr"); if (row && e.target.type === "time") minutes(row); });
     var add = form.querySelector("[data-bell-add]");
     if (!add || !tpl || !total) return;
     add.addEventListener("click", function () {
@@ -734,6 +748,7 @@
       var lecture = row.querySelector('fieldset.seg input[value="False"]');
       if (lecture) lecture.checked = true;
       tbody.appendChild(row);
+      minutes(row);
       total.value = String(n + 1);
       var name = row.querySelector('input[type="text"], input:not([type])');
       if (name) name.focus();

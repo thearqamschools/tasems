@@ -16,7 +16,10 @@
     {% endif %}
   </div>
 </div>
-{% if errors %}<div class="callout danger">{% icon "circle-alert" %}<div><strong>{% trans "Not saved: a teacher would be in two places at once." %}</strong><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div></div>{% endif %}
+{% if errors %}<div class="callout danger">{% icon "circle-alert" %}<div><strong>{% trans "Not saved: a teacher would be in two places at once." %}</strong><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+  {% if can_replace %}<p class="tt-replace">{% trans "Keep these lectures here? Then the teacher's box in the other class is emptied (only those boxes; the rest of their timetable stays)." %}</p>
+  <p class="actions"><button class="button" type="submit" form="tt-form" name="replace" value="1" data-confirm="{% trans 'Save here and empty those boxes in the other classes?' %}" data-confirm-button="{% trans 'Save and empty' %}">{% trans "Save and empty those boxes in the other classes" %}</button> <span class="small muted">{% trans "Or change the boxes below and save again." %}</span></p>
+  {% else %}<p class="small">{% trans "One teacher is given twice at the same time in this class: change one of those boxes below." %}</p>{% endif %}</div></div>{% endif %}
 {% if editing %}<div class="callout danger" data-tt-clash-box hidden>{% icon "triangle-alert" %}<div><strong>{% trans "Clash:" %}</strong> <span data-tt-clash-text></span></div></div>{% endif %}
 {% if missing_teachers and editing %}<div class="callout attention">{% icon "info" %}<div>{% trans "These subjects have no subject teacher yet; choose a teacher in their boxes, or set it under Subject teachers:" %} {% for s in missing_teachers %}{{ s.name }}{% if not forloop.last %}, {% endif %}{% endfor %}.</div></div>{% endif %}
 {% if not grid.lectures %}<div class="card empty-state">{% icon "clock" %}<p>{% trans "No bell times cover this class and campus yet." %}</p>{% if can_edit %}<div class="actions"><a class="button" href="{% url 'academics:periods' %}">{% trans "Set bell times" %}</a></div>{% endif %}</div>

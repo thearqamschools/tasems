@@ -29,6 +29,16 @@ def rupees(value):
 
 
 @register.filter
+def minutes_to(start, end):
+    """R63: minutes from `start` to `end` (times); "" when one is missing or the end is not after the start."""
+    try:
+        n = (end.hour * 60 + end.minute) - (start.hour * 60 + start.minute)
+    except AttributeError:
+        return ""
+    return n if n > 0 else ""
+
+
+@register.filter
 def bold(value):
     """Escapes text, then turns **words** into bold (used for printed instructions)."""
     import re

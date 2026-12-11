@@ -1864,3 +1864,7 @@ ul.plain { margin: 0; padding-inline-start: 1.1rem; }
 /* the "…" button sits at the box's inline end: keep the time clear of it (Urdu put the time under it) */
 .tt-palette-on .tt-grid td.tt-cell .tt-time { padding-inline-end: 1.9rem; }
 html[dir="rtl"] .tt-palette-on .tt-grid td.tt-cell .tt-time { padding-inline-end: 0; padding-left: 1.9rem; padding-right: 0; }
+/* R63: minutes of each bell row, after its end time */
+.bell-mins { display: inline-block; margin-inline-start: 0.45rem; padding: 0.05rem 0.45rem; border-radius: 999px; background: var(--brand-soft, #eceefa); color: var(--brand); font-size: 0.78rem; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bell-rows tr.brk .bell-mins { background: rgba(255, 255, 255, 0.7); color: var(--attention); }
+.bell-rows tr.every .bell-mins { background: rgba(62, 64, 149, 0.08); }

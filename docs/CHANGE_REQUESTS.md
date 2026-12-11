@@ -1954,7 +1954,7 @@ Built (v56): all of 1–8 and A–F as in the CHANGELOG 0.78.0. Notes: the teach
 lectures a week are optional settings the school fills in (no number is assumed). The `load_bell_times` command
 stays for setting up a new branch; the button on the page is gone.
 
-## Round 61 — Duplicate subjects still not merged; delete refused in Advanced setup (lead, 11 Dec 2026, voice note) — noted; proposal waiting for "kar do"
+## Round 61 — Duplicate subjects still not merged; delete refused in Advanced setup (lead, 11 Dec 2026, voice note) — **built** (lead, 11 Dec: "haan ji, sab kar do"; installer v57)
 
 Lead: Settings → Advanced setup → Academics → Subjects shows **Al-Quran twice**. Deleting either one is refused
 ("used in timetable"), so they are still not merged (R47 asked for the merge).
@@ -1974,7 +1974,7 @@ Proposal (small):
 2. When a delete there is refused because the subject is in use, the message says to use Merge instead.
 3. A "Merge duplicate subjects" link on the Setup home (under Class subjects), so it is not only on the yellow line.
 
-## Round 62 — Timetable: no Saturday (lead, 11 Dec 2026, voice note) — noted; lead: "agli changing mein ye nikaalna hai" → in the next build
+## Round 62 — Timetable: no Saturday (lead, 11 Dec 2026, voice note) — noted; lead: "agli changing mein ye nikaalna hai" → **built** (installer v57)
 
 Lead: "Saturday nikaal dena hai … Saturday rakhna hai off hi … Saturday matlab show na ho yahan pe." Saturday is off
 at the school, so Saturday must not show in the timetable work.
@@ -1987,7 +1987,7 @@ Where Saturday shows today (added in R60, v56):
 Proposal: remove Saturday from all four places. The days stay Monday–Friday. Any Saturday bell rows already entered
 are not shown or used (none are made by TASEMS itself). Include in the next build.
 
-## Round 63 — Bell times: show the minutes of each row (lead, 11 Dec 2026, voice note) — noted only
+## Round 63 — Bell times: show the minutes of each row (lead, 11 Dec 2026, voice note) — **built** (installer v57)
 
 Lead: on Bell times (e.g. Play Group & Nursery, or Class 5 → Every day / Monday–Thursday / Friday), each row has
 "from – to" times. Next to them TASEMS should **work out the minutes by itself**, e.g. Assembly 8:30–8:40 → **10 min**;
@@ -2000,7 +2000,7 @@ Proposal:
 2. The same on the phone layout of the page, and on the greyed Every-day rows shown in the other day tabs.
 3. Nothing is stored: the minutes always follow the times.
 
-## Round 64 — Timetable editor: a row turns white under the mouse (lead, 11 Dec 2026, voice note + photo) — **fixed** (in the next installer)
+## Round 64 — Timetable editor: a row turns white under the mouse (lead, 11 Dec 2026, voice note + photo) — **fixed** (installer v57)
 
 Lead: while placing subjects (pick English, move down over the boxes), the whole row under the mouse turns white; the
 photo (Three-Rose, period 2) shows the row blank with only the clash tooltip.
@@ -2010,11 +2010,11 @@ looked empty. Nothing was lost; the subjects were still there.
 Fix (11 Dec): the subject colour of a placed box always wins (`.tt-grid td.tt-cell.tt-on`). Checked in the browser:
 the box under the mouse keeps its colour and text.
 
-## Round 65 — Timetable editor: clash on save, day names (lead, 11 Dec 2026, voice note + photo of Three-Rose)
+## Round 65 — Timetable editor: clash on save, day names (lead, 11 Dec 2026, voice note + photo of Three-Rose) — **built** (installer v57)
 
 Photo: "Not saved: a teacher would be in two places at once" with 7 lines (Muqadas Qaiser in Three-Daisy, Aiana Nadeem
 in Three-Pansy / Three-Jasmine, Javaria Khalid in Three-Daisy / Three-Pansy), and the Clash line under it.
-1. **Save anyway, and empty the other class's box** — noted; proposal waiting for "kar do".
+1. **Save anyway, and empty the other class's box** — **built** (lead: "haan ji, sab kar do"; v57).
    Lead: today I have to find the other class, empty that box there, then come back and save. Instead, when I save
    and a teacher is already in another class at that time, TASEMS should first ask ("there is a clash; if you save
    here, that teacher's box in the other class will be emptied") and then save here and empty it there.
@@ -2032,3 +2032,12 @@ in Three-Pansy / Three-Jasmine, Javaria Khalid in Three-Daisy / Three-Pansy), an
    as **1** (the number counted Assembly Manual). **Fixed** (11 Dec): the message uses the lecture number the grid
    shows. Test added.
 4. Found in the Urdu check: the "⋯" button covered the start of the time in each box. **Fixed** (11 Dec).
+
+### Built 11 Dec 2026 (installer v57) — lead: "haan ji, sab kar do aur v57 bana do"
+- R61: as proposed (1–3). The merge itself was already right (R47); only where to find it changed.
+- R62: Saturday removed from Bell times, Excel, class / teacher / parent timetables and "Who is free?". The class
+  setting "comes on Saturdays" stays for attendance only.
+- R63: the minutes show as a small badge after the end time (not a separate column), so the phone layout keeps its
+  shape; "—" when a time is missing or the end is before the start.
+- R65-1: the question is the "Not saved" box itself plus a confirm dialog ("Save and empty" / "Go back"). The other
+  class shows the emptied period as a box to fill.

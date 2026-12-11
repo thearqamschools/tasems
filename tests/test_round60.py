@@ -1,4 +1,4 @@
-"""R60 (project lead, 11 Dec 2026): bell times by day tabs with Saturday, numbers by start time, checks, Excel
+"""R60 (project lead, 11 Dec 2026): bell times by day tabs (no Saturday since R62), numbers by start time, checks, Excel
 download / upload with a preview; the timetable home in 3 steps; teachers' load and who is free; the editor's
 subject palette with lectures a week; one day at a time on phones."""
 
@@ -59,17 +59,16 @@ def test_sets_in_class_order_and_day_tabs(school, login_as):
     client = login_as(school["principal"])
     page = client.get(f"{URL}?set={school['bell'].id}&day=fri").content.decode()
     assert page.index("Play Group &amp; Nursery") < page.index("Prep") < page.index("Boys 6–10")
-    for tab in ("Every day", "Monday–Thursday", "Friday", "Saturday"):
+    for tab in ("Every day", "Monday–Thursday", "Friday"):
         assert tab in page
+    assert "Saturday" not in page and "day=sat" not in page  # R62: Saturday is off
     assert "Load school bell times" not in page and "Save Friday" in page and "Three – Five" in page
     assert 'name="p-0-number"' not in page and 'name="p-0-days"' not in page  # no No. or Days to type
 
 
 def test_saving_a_day_numbers_by_start_time(school, login_as):
-    bell = school["bell"]
+    bell = BellSet.objects.create(branch=school["branch"], name="Trial")
     client = login_as(school["principal"])
-    own = list(Period.objects.filter(bell_set=bell, days="sat"))
-    assert own == []
     data = {
         "action": "save", "p-TOTAL_FORMS": "3", "p-INITIAL_FORMS": "0", "p-MIN_NUM_FORMS": "0",
         "p-MAX_NUM_FORMS": "1000",
@@ -78,23 +77,29 @@ def test_saving_a_day_numbers_by_start_time(school, login_as):
         "p-1-is_break": "True",
         "p-2-label": "", "p-2-note": "", "p-2-starts_at": "09:40", "p-2-ends_at": "10:20", "p-2-is_break": "False",
     }  # fmt: skip
-    r = client.post(f"{URL}?set={bell.id}&day=sat", data)
+    r = client.post(f"{URL}?set={bell.id}&day=fri", data)
     assert r.status_code == 302
-    sat = list(Period.objects.filter(bell_set=bell, days="sat").order_by("number"))
-    assert [(p.number, p.label, p.starts_at) for p in sat] == [
+    fri = list(Period.objects.filter(bell_set=bell, days="fri").order_by("number"))
+    assert [(p.number, p.label, p.starts_at) for p in fri] == [
         (1, "Assembly", dt.time(8, 30)), (2, "", dt.time(9, 0)), (3, "", dt.time(9, 40)),
     ]  # fmt: skip
-    # Saturday has its own times now: Monday–Thursday rows no longer ring on Saturday
-    rung = T.periods_for(school["three"], 5)
-    assert [p.starts_at for p in rung] == [dt.time(8, 30), dt.time(9, 0), dt.time(9, 40)]
-    assert len(T.periods_for(school["three"], 0)) > 3
-    assert 5 in [d for d, _l in T.days_of(school["three"])]  # the Saturday column shows
 
 
-def test_saturday_follows_monday_thursday_until_it_has_its_own(school):
-    mon = [p.id for p in T.periods_for(school["three"], 0)]
-    assert [p.id for p in T.periods_for(school["three"], 5)] == mon
-    assert 5 not in [d for d, _l in T.days_of(school["three"])]
+def test_saturday_is_off(school, login_as):
+    """R62 (lead, 11 Dec 2026): no Saturday tab, column or bell — even for a class marked as coming on Saturdays or
+    a set with Saturday rows from before."""
+    three = school["three"]
+    three.class_level.attends_on_saturday = True
+    three.class_level.save()
+    Period.objects.create(branch=school["branch"], bell_set=school["bell"], days="sat", number=1,
+                          starts_at=dt.time(8, 0), ends_at=dt.time(8, 40))  # fmt: skip
+    assert [d for d, _l in T.days_of(three)] == [0, 1, 2, 3, 4]
+    assert T.periods_for(three, 5) == [] and T.lecture_slots(school["branch"], 5) == []
+    assert all(p.days != "sat" for p in T.periods_for(three, 0))
+    client = login_as(school["principal"])
+    page = client.get(f"/academics/section/{three.id}/timetable/").content.decode()
+    assert "Saturday" not in page
+    assert client.get(f"{URL}?set={school['bell'].id}&day=sat").status_code in (200, 302)
 
 
 def test_duplicate_rows_move_to_every_day_with_their_lectures(school, login_as):
@@ -120,11 +125,12 @@ def test_duplicate_rows_move_to_every_day_with_their_lectures(school, login_as):
 def test_copy_day_only_into_an_empty_day(school):
     bell = school["bell"]
     assert B.copy_day(bell, "fri", "mon_thu") is None  # never replaces
-    n = B.copy_day(bell, "fri", "sat")
+    Period.objects.filter(bell_set=bell, days="fri").delete()
+    n = B.copy_day(bell, "mon_thu", "fri")
     assert (
         n
         == Period.objects.filter(bell_set=bell, days="fri").count()
-        == Period.objects.filter(bell_set=bell, days="sat").count()
+        == Period.objects.filter(bell_set=bell, days="mon_thu").count()
     )
 
 
@@ -153,16 +159,17 @@ def test_excel_round_trip_preview_then_save(school, login_as):
     lecture = next(p for p in first if not p.is_break)
     TimetableEntry.objects.create(branch=school["branch"], section=school["three"], weekday=0, period=lecture,
                                   subject=english)  # fmt: skip
-    # change every Monday–Thursday time by 10 minutes later, and add a new set with a Saturday
+    # change every Monday–Thursday time by 10 minutes later, and add a new set
     for row in ws.iter_rows(min_row=8):
         if row[0].value == "Monday–Thursday":
             for c in (row[3], row[4]):
                 h, m = map(int, c.value.split(":"))
                 c.value = f"{h + (m + 10) // 60:02d}:{(m + 10) % 60:02d}"
     new = wb["New set"]
-    new["B1"], new["B2"], new["B3"], new["B4"] = "Class 10 Saturday", "Ten", "Ten", "Boys"
-    new.append(["Saturday", "", "", "08:00", "08:40", "No"])
-    new.append(["Saturday", "", "", "8:40 AM", "9:20 AM", ""])
+    new["B1"], new["B2"], new["B3"], new["B4"] = "Class 10 Boys", "Ten", "Ten", "Boys"
+    new.append(["Friday", "", "", "08:00", "08:40", "No"])
+    new.append(["Friday", "", "", "8:40 AM", "9:20 AM", ""])
+    new.append(["Saturday", "", "", "09:20", "10:00", "No"])  # R62: Saturday is off — refused
     new.append(["Friday", "", "", "10:00", "09:00", "No"])  # a mistake
     out = io.BytesIO()
     wb.save(out)
@@ -171,19 +178,20 @@ def test_excel_round_trip_preview_then_save(school, login_as):
     assert r.status_code == 302 and "preview=1" in r["Location"]
     page = client.get(f"{URL}?preview=1").content.decode()
     assert "is not after Starts" in page and 'value="apply"' not in page  # mistakes block saving
-    # fix the mistake and upload again
-    new.delete_rows(new.max_row)
+    assert "Days must be Every day, Monday–Thursday or Friday" in page
+    # fix the mistakes and upload again
+    new.delete_rows(new.max_row - 1, 2)
     out = io.BytesIO()
     wb.save(out)
     client.post(URL, {"action": "upload", "file": SimpleUploadedFile("bells.xlsx", out.getvalue())})
     page = client.get(f"{URL}?preview=1").content.decode()
     assert 'value="apply"' in page and "New set with 2 rows" in page and "Monday–Thursday:" in page
-    assert not BellSet.objects.filter(name="Class 10 Saturday").exists()  # nothing saved yet
+    assert not BellSet.objects.filter(name="Class 10 Boys").exists()  # nothing saved yet
     client.post(URL, {"action": "apply"})
-    ten = BellSet.objects.get(branch=school["branch"], name="Class 10 Saturday")
+    ten = BellSet.objects.get(branch=school["branch"], name="Class 10 Boys")
     assert ten.gender_group == "boys" and ten.from_level.code == "class-10"
     assert list(Period.objects.filter(bell_set=ten).values_list("days", "starts_at")) == [
-        ("sat", dt.time(8, 0)), ("sat", dt.time(8, 40)),
+        ("fri", dt.time(8, 0)), ("fri", dt.time(8, 40)),
     ]  # fmt: skip
     lecture.refresh_from_db()
     assert lecture.starts_at.minute % 5 == 0 and TimetableEntry.objects.filter(period=lecture).exists()
