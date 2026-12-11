@@ -1931,3 +1931,21 @@ Lead:
 Today (checked): one table per set with a Days column and a hand-typed No.; the list sorts by Days first ("Every day"
 sorts first, so rows jump around); Monday–Thursday also covers Saturday; the same assembly is typed once for
 Monday–Thursday and again for Friday.
+
+### Round 60 (b) — Whole timetable flow: senior UX review (lead asked, 11 Dec 2026) — mock-ups sent, nothing built yet
+Proposals (mock-ups R60-1 … R60-6):
+- **A. Timetable home as 3 steps:** Bell times → Subject teachers → Timetables, each with progress and a continue button.
+  Each class row shows its bell set, class teacher, missing subject teachers, periods filled and status. A class that
+  no bell set covers is flagged.
+- **B. Bell times page:** sets in class order with the classes they cover; day tabs Every day / Mon–Thu / Friday /
+  Saturday. Every-day rows show greyed in each day. Numbers and order come from the start time (no No. column). There
+  is a Lecture/Break switch, "+ Add next period" and a coloured day strip. Checks cover overlap, gap and duplicate
+  (→ Every day). Excel download/upload replaces Load school bell times.
+- **C. Excel format:** one sheet per set plus "How to fill". After upload, a preview of changes and errors appears
+  before saving; timetables keep their subjects and teachers.
+- **D. Timetable editor:** a subject colour palette; click or drag boxes instead of two drop-downs per box. The teacher
+  comes from Subject teachers (right-click to change). Shows placed vs periods a week wanted. Teacher clashes show
+  before saving. Saturday column only when the set has Saturday. Copy Monday → Tue–Thu, Copy Thursday → Friday, and
+  Clear a day.
+- **E. Teachers view:** weekly load, free periods and clashes; "Who is free?" for substitutes.
+- **F. Phone:** one day at a time (day tabs, period cards) for class, teacher and parent timetables.
