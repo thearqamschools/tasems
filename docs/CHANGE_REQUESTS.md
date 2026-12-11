@@ -1974,7 +1974,7 @@ Proposal (small):
 2. When a delete there is refused because the subject is in use, the message says to use Merge instead.
 3. A "Merge duplicate subjects" link on the Setup home (under Class subjects), so it is not only on the yellow line.
 
-## Round 62 — Timetable: no Saturday (lead, 11 Dec 2026, voice note) — noted only
+## Round 62 — Timetable: no Saturday (lead, 11 Dec 2026, voice note) — noted; lead: "agli changing mein ye nikaalna hai" → in the next build
 
 Lead: "Saturday nikaal dena hai … Saturday rakhna hai off hi … Saturday matlab show na ho yahan pe." Saturday is off
 at the school, so Saturday must not show in the timetable work.
@@ -1985,4 +1985,4 @@ Where Saturday shows today (added in R60, v56):
    has Saturday rows), and the Saturday tab in the phone day view.
 4. Monday–Thursday bell times no longer cover Saturday by themselves.
 Proposal: remove Saturday from all four places. The days stay Monday–Friday. Any Saturday bell rows already entered
-are not shown or used (none are made by TASEMS itself). Build on "kar do".
+are not shown or used (none are made by TASEMS itself). Include in the next build.
