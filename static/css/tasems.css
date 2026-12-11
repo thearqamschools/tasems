@@ -1859,3 +1859,8 @@ ul.plain { margin: 0; padding-inline-start: 1.1rem; }
   .tt-week:not(:has(.tt-editing)) { display: none; }
 }
 @media print { .tt-phone { display: none !important; } .tt-week { display: block !important; } }
+/* R65 (lead): day names over the timetable centred, bold and easy to read */
+.tt-grid thead th:not(.tt-num) { text-align: center; font-weight: 700; color: var(--ink); font-size: var(--step-0); letter-spacing: 0.02em; }
+/* the "…" button sits at the box's inline end: keep the time clear of it (Urdu put the time under it) */
+.tt-palette-on .tt-grid td.tt-cell .tt-time { padding-inline-end: 1.9rem; }
+html[dir="rtl"] .tt-palette-on .tt-grid td.tt-cell .tt-time { padding-inline-end: 0; padding-left: 1.9rem; padding-right: 0; }

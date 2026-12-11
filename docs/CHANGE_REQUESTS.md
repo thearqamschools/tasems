@@ -2009,3 +2009,26 @@ subject colours of the boxes, so the boxes of that row lost their colour while t
 looked empty. Nothing was lost; the subjects were still there.
 Fix (11 Dec): the subject colour of a placed box always wins (`.tt-grid td.tt-cell.tt-on`). Checked in the browser:
 the box under the mouse keeps its colour and text.
+
+## Round 65 — Timetable editor: clash on save, day names (lead, 11 Dec 2026, voice note + photo of Three-Rose)
+
+Photo: "Not saved: a teacher would be in two places at once" with 7 lines (Muqadas Qaiser in Three-Daisy, Aiana Nadeem
+in Three-Pansy / Three-Jasmine, Javaria Khalid in Three-Daisy / Three-Pansy), and the Clash line under it.
+1. **Save anyway, and empty the other class's box** — noted; proposal waiting for "kar do".
+   Lead: today I have to find the other class, empty that box there, then come back and save. Instead, when I save
+   and a teacher is already in another class at that time, TASEMS should first ask ("there is a clash; if you save
+   here, that teacher's box in the other class will be emptied") and then save here and empty it there.
+   Proposal:
+   - On Save with clashes, a box opens listing each one: "Monday, Period 1 (9:00–9:35): Muqadas Qaiser — Al-Quran in
+     Three-Daisy will be emptied".
+   - Two buttons: **"Save and empty those boxes"** and **"Go back"** (nothing saved).
+   - Only the clashing boxes of the other classes are emptied; everything else there stays. The other classes' box
+     becomes empty (no subject), so they show on Timetable home as "periods to fill". Recorded in the audit trail.
+   - A clash inside this same class (one teacher twice at one time here) is not emptied automatically; it is still
+     shown, to be fixed on this page.
+2. **Day names (Monday … Friday) centred and bold** above the timetable — **done** (11 Dec): bigger, bold, dark,
+   centred over each day; same in Urdu.
+3. Found in the photo: the "Not saved" lines said **"Period 2 (09:00–09:35)"** for the 9:00 lecture that the grid shows
+   as **1** (the number counted Assembly Manual). **Fixed** (11 Dec): the message uses the lecture number the grid
+   shows. Test added.
+4. Found in the Urdu check: the "⋯" button covered the start of the time in each box. **Fixed** (11 Dec).

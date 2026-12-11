@@ -3,6 +3,8 @@
 ## Unreleased
 
 - Timetable editor: the row under the mouse no longer turns white; placed subjects keep their colour (Round 64).
+- Timetable: day names centred and bold; the "Not saved" clash lines give the lecture number the grid shows (not
+  counting Assembly); in Urdu the "⋯" button no longer covers the time (Round 65).
 
 ## 0.78.0 — 2026-12-11 — Round 60: bell times and timetables, easier (installer v56)
 - **Bell times**: sets in class order (Play Group & Nursery, Prep, Class 1–2, Classes 3–5, Girls 6–10, Boys 6–10)

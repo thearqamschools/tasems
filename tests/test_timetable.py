@@ -102,3 +102,16 @@ def test_bell_times_page(school, login_as):
     data["p-0-ends_at"] = "10:40"
     client.post(url, data)
     assert Period.objects.filter(branch=school["branch"], number=1, days="", bell_set=bell).exists()
+
+
+def test_clash_message_counts_lectures_not_breaks(school, login_as):
+    """R64: the 9:00 row comes after a break; the grid calls it lecture 2, so the message does too (not 'Period 3')."""
+    english = Subject.objects.get(code="english")
+    for s in (school["four"], school["five"]):
+        SectionSubject.objects.create(branch=school["branch"], section=s, subject=english, teacher=school["teacher"])
+    client = login_as(school["principal"])
+    p3 = school["p3"]
+    client.post(f"/academics/section/{school['four'].id}/timetable/", {f"c_0_{p3.id}": english.id})
+    page = client.post(f"/academics/section/{school['five'].id}/timetable/", {f"c_0_{p3.id}": english.id})
+    text = page.content.decode()
+    assert "Period 2 (09:00–09:40)" in text and "Period 3" not in text

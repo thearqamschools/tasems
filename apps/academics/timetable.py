@@ -149,6 +149,13 @@ def periods_for(section, weekday=None):
     return sorted(periods, key=lambda p: (p.starts_at, p.number))
 
 
+def _slot_text(period, lecture_no):
+    """'Period 1 (09:00–09:35)' with the lecture number the grid shows; a named row keeps its name."""
+    n = lecture_no.get(period.id)
+    name = period.label or (_("Period %(n)s") % {"n": n} if n else "")
+    return f"{name} ({period.starts_at:%H:%M}–{period.ends_at:%H:%M})".strip()
+
+
 def _overlap(a, b):
     return a.starts_at < b.ends_at and b.starts_at < a.ends_at
 
@@ -274,6 +281,10 @@ def save_grid(section, cells, user):
     problems = []
     days = dict(WEEKDAYS)
     rung = {d: {p.id: p for p in periods_for(section, d)} for d, _l in WEEKDAYS}
+    # the lecture number as the grid shows it (breaks are not counted) — R64: messages said "Period 2" for lecture 1
+    lecture_no = {
+        d: {p.id: i for i, p in enumerate((p for p in rows.values() if not p.is_break), 1)} for d, rows in rung.items()
+    }
     clean = {}
     for (day, period_id), value in cells.items():
         subject, chosen = value if isinstance(value, tuple) else (value, None)
@@ -289,7 +300,7 @@ def save_grid(section, cells, user):
         if other:
             problems.append(
                 _("%(t)s already teaches %(s)s on %(d)s, %(p)s.")
-                % {"t": teacher_name(t), "s": other, "d": days[day], "p": here}
+                % {"t": teacher_name(t), "s": other, "d": days[day], "p": _slot_text(here, lecture_no[day])}
             )
         mine.append((here, section))
     if problems:
