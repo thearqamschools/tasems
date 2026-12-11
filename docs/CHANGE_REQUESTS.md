@@ -1953,3 +1953,23 @@ Proposals (mock-ups R60-1 … R60-6):
 Built (v56): all of 1–8 and A–F as in the CHANGELOG 0.78.0. Notes: the teacher's weekly limit and each subject's
 lectures a week are optional settings the school fills in (no number is assumed). The `load_bell_times` command
 stays for setting up a new branch; the button on the page is gone.
+
+## Round 61 — Duplicate subjects still not merged; delete refused in Advanced setup (lead, 11 Dec 2026, voice note) — noted; proposal waiting for "kar do"
+
+Lead: Settings → Advanced setup → Academics → Subjects shows **Al-Quran twice**. Deleting either one is refused
+("used in timetable"), so they are still not merged (R47 asked for the merge).
+Checked (11 Dec):
+- Delete in Advanced setup is refused **on purpose**. A subject that classes, timetable lines, papers or marks use is
+  protected, so nothing is lost. Advanced setup has no merge.
+- The merge built in R47 (v51) is on a different screen: **Setup → Class subjects → "Merge duplicate subjects"**. It
+  shows only as a yellow line at the top of Class subjects when duplicates exist (Head Office admin / main admin).
+- Tested on demo data with two Al-Quran (codes `17` and `al-quran`, timetable lines on one, both on a class). Merge
+  worked: the timetable lines, classes and teachers moved to the kept copy, and the other copy was removed. The 5 R47
+  tests pass.
+- The merge stops only when both copies have a paper **with marks** in the same exam for the same class. Then it names
+  the exam and class; remove the wrong paper's marks first.
+Proposal (small):
+1. Advanced setup → Subjects: a line at the top, "Some subjects are entered twice. Merge duplicate subjects", linking
+   to the merge screen.
+2. When a delete there is refused because the subject is in use, the message says to use Merge instead.
+3. A "Merge duplicate subjects" link on the Setup home (under Class subjects), so it is not only on the yellow line.
