@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.79.1 — 2026-12-11 — Round 66: timetable boxes no longer fill by moving the mouse (installer v58)
+- Timetable editor: a subject is put in a box only by a click, or by dragging with the mouse button held down. Before,
+  after some clicks, just moving the mouse filled every box it passed (R66).
+
 ## 0.79.0 — 2026-12-11 — Rounds 61–65: timetable fixes, no Saturday, minutes, Save and empty (installer v57)
 - **No Saturday** (R62): Saturday is off — no Saturday tab on Bell times, no Saturday column on class, teacher and
   parent timetables (phone too), no Saturday in the Excel format (a Saturday row is refused). Monday–Thursday bell

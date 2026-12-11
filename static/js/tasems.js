@@ -639,10 +639,18 @@
     });
     table.addEventListener("pointerover", function (e) {
       if (!dragging) return;
+      // R66: paint only while the button is still held — a missed "button up" (e.g. the browser took over the drag)
+      // must never leave the mouse painting every box it passes over
+      if (e.pointerType === "mouse" && !(e.buttons & 1)) { dragging = false; return; }
       var cell = e.target.closest("td.tt-cell");
       if (cell) { set(cell, active); counts(); }
     });
-    document.addEventListener("pointerup", function () { dragging = false; });
+    function stop() { dragging = false; }
+    document.addEventListener("pointerup", stop);
+    document.addEventListener("pointercancel", stop);
+    document.addEventListener("dragstart", stop);
+    window.addEventListener("blur", stop);
+    table.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse" && !(e.buttons & 1)) stop(); });
     table.addEventListener("click", function (e) {
       var more = e.target.closest(".tt-more");
       if (more) { var cell = more.closest("td.tt-cell"); cell.classList.toggle("tt-show"); var t = sel(cell, ".tt-teacher"); if (t && cell.classList.contains("tt-show")) t.focus(); }

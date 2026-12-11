@@ -2041,3 +2041,14 @@ in Three-Pansy / Three-Jasmine, Javaria Khalid in Three-Daisy / Three-Pansy), an
   shape; "—" when a time is missing or the end is before the start.
 - R65-1: the question is the "Not saved" box itself plus a confirm dialog ("Save and empty" / "Go back"). The other
   class shows the emptied period as a box to fill.
+
+## Round 66 — Timetable editor fills boxes without a click (lead, 11 Dec 2026, voice note, v57) — **fixed** (installer v58)
+
+Lead: Three-Rose, 4th lecture: picked English, clicked Monday (fine), clicked Tuesday — then just moving the mouse to
+Wednesday, Thursday … put English in every box the cursor passed, without clicking.
+Cause: drag-to-fill (R60) starts on "button down" and stops on "button up". When the browser takes over the mouse
+(e.g. it starts dragging the box's text), the "button up" never reaches TASEMS, so it kept filling on every box the
+mouse passed. Reproduced in the browser: 5 of 5 Friday boxes filled by moving only.
+Fix: boxes are filled while moving **only when the mouse button is actually held down**; filling also stops when the
+browser takes over the drag, the pointer leaves the table, or the window loses focus. Checked: moving without a click
+fills nothing; click fills one box; holding the button and dragging still fills the boxes dragged across.
