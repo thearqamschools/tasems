@@ -1903,3 +1903,12 @@ staff record and diary pages. Proposals:
    as small buttons with Taken / Not taken chips; success messages go away after a few seconds (errors stay);
    WhatsApp on staff mobiles; Urdu for every new word.
 
+
+## Round 59 — Office: "Remind class teachers" by WhatsApp (lead, 11 Dec 2026) — **built** (installer v55)
+Lead: "Remind class teachers WhatsApp se bhej do" (the button shown on the Round 58 mock-up).
+Built without any paid WhatsApp service: Attendance → **Remind class teachers** lists the classes whose register is not
+taken for the day, one line per class teacher (all their classes together), with a **WhatsApp** button that opens
+WhatsApp (phone or WhatsApp Web) with the message already written to that teacher's mobile; the office presses Send.
+The message is in the language the office is using (English or Urdu). A teacher with no mobile, or a class with no
+class teacher, is shown so it can be set in Staff / Setup. The button shows on Today's attendance and on Absent
+students while registers are still not taken.

@@ -855,4 +855,10 @@
     var target = document.getElementById(link.getAttribute("href").slice(1));
     if (target && target.tagName === "DETAILS") { target.open = true; }
   });
+
+  // ---------- R59: a WhatsApp reminder button shows it was opened, so the next teacher is easy to find ----------
+  document.addEventListener("click", function (event) {
+    var b = event.target.closest("a.wa-button[data-sent-label]");
+    if (b) setTimeout(function () { b.classList.add("quiet"); b.textContent = b.dataset.sentLabel; }, 300);
+  });
 })();

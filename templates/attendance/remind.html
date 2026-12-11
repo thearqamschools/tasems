@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load i18n tasems_tags %}
+{% block title %}{% trans "Remind class teachers" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'attendance:today' %}?date={{ date|date:'Y-m-d' }}">‹ {% trans "Today's attendance" %}</a></p>
+<div class="page-header">
+  <div><h1>{% trans "Remind class teachers" %}</h1>
+  <p class="lede">{{ date|date:"l, d F Y" }} · {% blocktrans with a=taken b=due %}{{ a }} of {{ b }} registers taken{% endblocktrans %}</p></div>
+</div>
+<p class="muted">{% trans "Press WhatsApp: it opens with the message already written to the class teacher — press Send there. TASEMS itself sends nothing." %}</p>
+{% for r in rows %}
+<section class="card wait-card">
+  <div class="wait-text"><strong>{{ r.name }}</strong> · {{ r.classes }}
+    <small>{% if r.phone %}<span class="num" dir="ltr">{{ r.phone }}</span>{% else %}{% trans "No mobile in the staff record — add it under Staff." %}{% endif %}</small></div>
+  <div class="wait-decide">{% if r.link %}<a class="button sm wa-button" href="{{ r.link }}" target="_blank" rel="noopener" data-sent-label="✓ {% trans 'Opened' %}">{% icon "message-circle" %}{% trans "WhatsApp" %}</a>{% elif r.staff %}<a class="button sm quiet" href="{% url 'hr:employee_edit' r.staff.pk %}">{% trans "Add mobile" %}</a>{% endif %}</div>
+</section>
+{% empty %}
+{% if not no_teacher %}<div class="card empty-state">{% icon "circle-check" %}<p><strong>{% trans "All registers are taken." %}</strong></p></div>{% endif %}
+{% endfor %}
+{% if no_teacher %}
+<h2>{% trans "No class teacher set" %}</h2>
+<p class="muted">{% trans "Set the class teacher to remind them next time:" %} {% for s in no_teacher %}<a href="{% url 'academics:section_subjects' s.id %}">{{ s }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+{% endif %}
+{% endblock %}

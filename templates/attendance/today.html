@@ -35,7 +35,7 @@
 </div>
 {% endif %}
 
-<h2>{% trans "All sections" %}</h2>
+<div class="section-head"><h2>{% trans "All sections" %}</h2>{% if rows and totals.taken < totals.sections %}<a class="button sm quiet" href="{% url 'attendance:remind' %}?date={{ date|date:'Y-m-d' }}">{% icon "message-circle" %}{% trans "Remind class teachers" %}</a>{% endif %}</div>
 {% if rows %}
 <div class="table-wrap"><table>
   <thead><tr><th>{% trans "Class" %}</th><th>{% trans "Section" %}</th><th class="num">{% trans "Present" %}</th><th class="num">{% trans "Absent" %}</th><th class="num">{% trans "Leave" %}</th><th>{% trans "Register" %}</th><th>{% trans "Class teacher" %}</th></tr></thead>

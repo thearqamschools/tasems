@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.77.0 — 2026-12-11 — Round 59: remind class teachers on WhatsApp (installer v55)
+- **Attendance → Remind class teachers** (on Today's attendance while registers are missing, and on Absent students
+  before any register): one line per class teacher with all their classes not taken; **WhatsApp** opens WhatsApp with
+  the reminder already written (English or Urdu, as the office is using TASEMS) — press Send. TASEMS sends nothing
+  itself; no paid service.
+- Teachers with no mobile and classes with no class teacher are listed, with a link to set them.
+
 ## 0.76.0 — 2026-12-11 — Round 58: the office system, easier (installer v54)
 - **Menu** by daily work: Today · Students · Admissions · Attendance · Academics · School Fee · Finance · Events ·
   Staff · Hiring · Settings; each part's pages as **tabs** under the title; rare actions under **More ▾**.

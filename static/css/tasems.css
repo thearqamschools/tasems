@@ -1724,3 +1724,5 @@ details.more-menu > summary::marker { content: ""; }
 main details.more-menu > summary::before { content: none !important; }
 main details.more-menu > summary.button { color: inherit; }
 main details.more-menu > summary.button.secondary { color: var(--brand); }
+.section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.section-head h2 { margin-block-end: var(--space-2); }

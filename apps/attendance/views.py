@@ -265,3 +265,56 @@ def branches_summary(request):
         "attendance/branches.html",
         {"date": date, "rows": rows, "not_started": sum(1 for r in rows if r["sections"] and not r["registers"])},
     )
+
+
+@login_required
+def remind(request):
+    """R59 (project lead, 11 Dec 2026): remind class teachers on WhatsApp to take the day's register. One line per
+    teacher with all their classes not taken; the WhatsApp button opens WhatsApp with the message written — the office
+    presses Send. No WhatsApp service is used (nothing is sent by TASEMS itself)."""
+    from apps.core.templatetags.tasems_tags import wa_link
+    from apps.notices.messaging import whatsapp_link
+
+    branch = _branch(request)
+    date = _date_from(request)
+    session = _session()
+    sections = []
+    if session:
+        sections = list(
+            services.in_school(Section.objects.filter(branch=branch, session=session, is_active=True), date)
+            .select_related("class_level", "class_teacher_staff", "class_teacher__employee")
+            .order_by("class_level__sort_order", "name")
+        )
+    taken = set(SectionAttendance.objects.filter(branch=branch, date=date).values_list("section_id", flat=True))
+    teachers, no_teacher = {}, []
+    for s in sections:
+        if s.id in taken:
+            continue
+        staff = s.class_teacher_staff if s.class_teacher_staff_id else None
+        if staff is None and s.class_teacher_id:
+            staff = getattr(s.class_teacher, "employee", None)
+        if staff is None and not s.class_teacher_id:
+            no_teacher.append(s)
+            continue
+        key = ("staff", staff.pk) if staff is not None else ("user", s.class_teacher_id)
+        entry = teachers.setdefault(
+            key, {"name": staff.full_name if staff else s.class_teacher_name, "staff": staff, "sections": []}
+        )
+        entry["sections"].append(s)
+    day = date.strftime("%d-%m-%Y")
+    rows = []
+    for entry in teachers.values():
+        phone = (entry["staff"].phone if entry["staff"] else "") or ""
+        classes = ", ".join(str(s) for s in entry["sections"])
+        text = _(
+            "Assalamualaikum %(name)s. The attendance register of %(classes)s for %(date)s is not taken yet in "
+            "TASEMS. Please take it in the staff app. — %(branch)s"
+        ) % {"name": entry["name"], "classes": classes, "date": day, "branch": branch.name}
+        link = whatsapp_link(phone, text) if wa_link(phone) else ""
+        rows.append({**entry, "phone": phone, "link": link, "classes": classes})
+    rows.sort(key=lambda r: r["name"])
+    return render(
+        request,
+        "attendance/remind.html",
+        {"date": date, "rows": rows, "no_teacher": no_teacher, "due": len(sections), "taken": len(taken)},
+    )

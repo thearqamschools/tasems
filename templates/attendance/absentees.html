@@ -22,7 +22,8 @@
 <div class="card empty-state waiting-for">{% icon "hourglass" %}
   <h2>{% trans "Registers not taken yet" %}</h2>
   <p>{% blocktrans with a=registers_taken b=registers_due %}{{ a }} of {{ b }} classes have taken this day's register. Absent students show here once the registers are taken.{% endblocktrans %}</p>
-  <div class="actions"><a class="button" href="{% url 'attendance:today' %}?date={{ date|date:'Y-m-d' }}">{% icon "calendar-check" %}{% trans "Take registers" %}</a></div>
+  <div class="actions"><a class="button" href="{% url 'attendance:today' %}?date={{ date|date:'Y-m-d' }}">{% icon "calendar-check" %}{% trans "Take registers" %}</a>
+    <a class="button quiet" href="{% url 'attendance:remind' %}?date={{ date|date:'Y-m-d' }}">{% icon "message-circle" %}{% trans "Remind class teachers" %}</a></div>
 </div>
 {% else %}
 {% include "includes_list_tools.html" %}
