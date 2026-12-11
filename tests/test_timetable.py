@@ -82,17 +82,23 @@ def test_timetable_pages_and_menu(school, login_as):
 
 
 def test_bell_times_page(school, login_as):
+    from apps.academics.models import BellSet
+
     client = login_as(school["principal"])
+    # R18-3: bell times come in named sets; R60: the set first, then one day at a time
+    client.post("/academics/timetable/bell-times/?set=new", {"action": "details", "set-name": "Play Group to Two"})
+    bell = BellSet.objects.get(branch=school["branch"], name="Play Group to Two")
+    url = f"/academics/timetable/bell-times/?set={bell.id}&day=every"
     data = {
-        "set-name": "Play Group to Two",  # R18-3: bell times come in named sets
-        "form-TOTAL_FORMS": "1",
-        "form-INITIAL_FORMS": "0",
-        "form-0-number": "4",
-        "form-0-starts_at": "10:00",
-        "form-0-ends_at": "09:00",
+        "action": "save",
+        "p-TOTAL_FORMS": "1",
+        "p-INITIAL_FORMS": "0",
+        "p-0-starts_at": "10:00",
+        "p-0-ends_at": "09:00",
+        "p-0-is_break": "False",
     }
-    bad = client.post("/academics/timetable/bell-times/?set=new", data)
+    bad = client.post(url, data)
     assert "must end after it starts" in bad.content.decode()
-    data["form-0-ends_at"] = "10:40"
-    client.post("/academics/timetable/bell-times/?set=new", data)
-    assert Period.objects.filter(branch=school["branch"], number=4, bell_set__name="Play Group to Two").exists()
+    data["p-0-ends_at"] = "10:40"
+    client.post(url, data)
+    assert Period.objects.filter(branch=school["branch"], number=1, days="", bell_set=bell).exists()
