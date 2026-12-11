@@ -8,7 +8,13 @@
   <div class="actions"><button class="button quiet" type="button" data-print>{% icon "printer" %}{% trans "Print" %}</button></div>
 </div>
 {% if grid and grid.periods and grid.count %}
-<div class="table-wrap"><table class="timetable">
+<div class="tt-phone no-print" data-tt-phone>
+  <nav class="day-tabs" aria-label="{% trans 'Days' %}">{% for d in grid.day_lists %}<a href="#tt-day-{{ d.day }}" data-day-tab="{{ d.day }}"{% if d.day == today %} class="on"{% endif %}>{{ d.label|slice:":3" }}</a>{% endfor %}</nav>
+  {% for d in grid.day_lists %}<section id="tt-day-{{ d.day }}" class="tt-day" data-day-panel="{{ d.day }}"><h2 class="visually-hidden">{{ d.label }}</h2>
+    <ul class="tt-cards">{% for i in d.items %}<li><span class="t num"><b>{{ i.period.starts_at|time:"g:i" }}</b><br>{{ i.period.ends_at|time:"g:i" }}</span><span>{% for e in i.entries %}<strong>{{ e.section }}</strong> · {{ e.subject.name }}{% if not forloop.last %} <span class="badge danger">{% trans "Clash" %}</span><br>{% endif %}{% endfor %}</span></li>{% empty %}<li class="muted">{% trans "No lectures this day." %}</li>{% endfor %}</ul>
+  </section>{% endfor %}
+</div>
+<div class="table-wrap tt-week"><table class="timetable">
   <thead><tr><th>{% trans "Period" %}</th>{% for d, label in grid.days %}<th>{{ label }}</th>{% endfor %}</tr></thead>
   <tbody>{% for r in grid.rows %}<tr{% if r.period.is_break %} class="tt-break"{% endif %}>
     <th scope="row"><span class="tt-period">{{ r.period.label|default:r.period.number }}</span><span class="muted small num">{{ r.period.starts_at|time:"H:i" }}–{{ r.period.ends_at|time:"H:i" }}</span></th>

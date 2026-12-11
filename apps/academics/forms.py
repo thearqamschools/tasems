@@ -7,9 +7,21 @@ TIME = forms.TimeInput(attrs={"type": "time"}, format="%H:%M")
 
 
 class PeriodForm(forms.ModelForm):
+    """One row of a day's bell times (R60): no Days or No. to type — the tab gives the day, the start time the
+    order."""
+
+    is_break = forms.TypedChoiceField(
+        label=_("Lecture / break"),
+        choices=[("False", _("Lecture")), ("True", _("Break"))],
+        coerce=lambda v: v == "True",
+        widget=forms.RadioSelect(attrs={"class": "seg-radio"}),
+        initial="False",
+        empty_value=False,
+    )
+
     class Meta:
         model = Period
-        fields = ["days", "number", "label", "note", "starts_at", "ends_at", "is_break"]
+        fields = ["label", "note", "starts_at", "ends_at", "is_break"]
         labels = {
             "days": _("Days"),
             "note": _("Note"),
@@ -19,7 +31,12 @@ class PeriodForm(forms.ModelForm):
             "ends_at": _("Ends"),
             "is_break": _("Break"),
         }
-        widgets = {"starts_at": TIME, "ends_at": TIME, "number": forms.NumberInput(attrs={"min": 1, "max": 20})}
+        widgets = {
+            "starts_at": TIME,
+            "ends_at": TIME,
+            "label": forms.TextInput(attrs={"placeholder": _("Name, e.g. Break (optional)")}),
+            "note": forms.TextInput(attrs={"placeholder": _("Note (optional)")}),
+        }
         help_texts = {"number": "", "label": "", "note": ""}
 
     def validate_unique(self):

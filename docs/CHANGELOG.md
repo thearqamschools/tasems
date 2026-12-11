@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.78.0 — 2026-12-11 — Round 60: bell times and timetables, easier (installer v56)
+- **Bell times**: sets in class order (Play Group & Nursery, Prep, Class 1–2, Classes 3–5, Girls 6–10, Boys 6–10)
+  with the classes each covers; one day at a time in tabs — **Every day · Monday–Thursday · Friday · Saturday**.
+  Every-day rows show greyed on each day, so Assembly is written once. No **Days** or **No.** to type: numbers
+  follow the start time. Lecture / Break switch, "+ Add next period" fills the start time, a coloured strip of the
+  day, set details folded, copy a day into an empty day.
+- **Saturday**: follows Monday–Thursday until it is given its own times (e.g. Class 10); the Saturday column then
+  shows on that class's timetable.
+- **Checks** beside the bells: overlaps, gaps, lectures per day, and rows written the same on every day with
+  **Move to Every day** (lectures on timetables move with it).
+- **Excel**: download all sets (one sheet each, "New set" and "How to fill"), fill, upload; a preview shows each
+  change and each mistake by sheet and row; nothing is saved until **Save changes**. Timetables keep their subjects
+  and teachers. **Load school bell times** is removed.
+- **Timetable home** in three steps (Bell times → Subject teachers → Timetables) with progress and a Continue link;
+  each class shows its bell set, class teacher, subject teachers, lectures filled and status; tabs **Classes ·
+  Teachers · Clashes**.
+- **Teachers** tab: classes and lectures a week per teacher (optional limit, set by the school), clashes, and
+  **Who is free?** for a substitute (day + lecture time).
+- **Subject teachers**: optional **Lectures a week** per subject, with placed / wanted.
+- **Timetable editor**: a colour per subject — pick it, click or drag across boxes; Eraser; "⋯" gives one lecture
+  another teacher; a teacher clash with another class shows before saving; Copy Monday to Tuesday–Thursday, Copy
+  Thursday to Friday, Clear a day; Save at the top (nothing covers the grid).
+- **Phones**: class timetables and My timetable one day at a time, today first.
+
 ## 0.77.0 — 2026-12-11 — Round 59: remind class teachers on WhatsApp (installer v55)
 - **Attendance → Remind class teachers** (on Today's attendance while registers are missing, and on Absent students
   before any register): one line per class teacher with all their classes not taken; **WhatsApp** opens WhatsApp with

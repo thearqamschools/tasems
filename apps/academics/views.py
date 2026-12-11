@@ -1,5 +1,6 @@
 """Timetable, subject teachers and bell times (M7)."""
 
+import datetime as dt
 import json
 
 from django.contrib import messages
@@ -43,47 +44,119 @@ def _section(branch, section_id):
 
 @login_required
 def index(request):
+    """R60: the timetable home in three steps — bell times, subject teachers, timetables — with a Classes, Teachers
+    and Clashes tab."""
+
+    from .models import TimetableSetting
+
     branch = _branch(request)
     session = _session()
-    sections = (
-        Section.objects.filter(branch=branch, session=session, is_active=True)
-        .select_related("class_level", "class_teacher", "class_teacher_staff")
-        .annotate(
-            cells=Count("timetable", distinct=True),
-            subjects=Count(
-                "subject_teachers",
-                filter=Q(subject_teachers__teacher__isnull=False) | Q(subject_teachers__teacher_staff__isnull=False),
-                distinct=True,
-            ),
-        )
-        .order_by("class_level__sort_order", "name")
-        if session
-        else []
-    )
-    teachers = T.teachers_of(branch).filter(subject_sections__section__session=session).distinct() if session else []
-    return render(
-        request,
-        "academics/index.html",
-        {
-            "branch": branch,
-            "session": session,
-            "sections": sections,
-            "teachers": teachers,
-            "periods": Period.objects.filter(branch=branch).exists(),
-            "clashes": T.clashes(branch, session) if session else [],
-            "can_edit": request.user.has_branch_perm(EDIT_PERM, branch.id),
-        },
-    )
+    can_edit = request.user.has_branch_perm(EDIT_PERM, branch.id)
+    setting = TimetableSetting.objects.filter(branch=branch).first()
+    if request.method == "POST" and request.POST.get("action") == "limit":
+        if not can_edit:
+            raise PermissionDenied
+        value = request.POST.get("max_periods_week", "").strip()
+        setting = setting or TimetableSetting(branch=branch)
+        setting.max_periods_week = int(value) if value.isdigit() and 0 < int(value) < 100 else None
+        setting.save()
+        messages.success(request, _("Saved."))
+        return redirect(f"{reverse('academics:index')}?tab=teachers")
+    tab = request.GET.get("tab", "classes")
+    if tab not in ("classes", "teachers", "clashes"):
+        tab = "classes"
+    rows, steps = T.overview(branch, session) if session else ([], {})
+    clashes = T.clashes(branch, session) if session else []
+    context = {
+        "branch": branch,
+        "session": session,
+        "rows": rows,
+        "steps": steps,
+        "sets": Period.objects.filter(branch=branch, bell_set__isnull=False).values("bell_set").distinct().count(),
+        "clashes": clashes,
+        "tab": tab,
+        "can_edit": can_edit,
+        "limit": setting.max_periods_week if setting else None,
+    }
+    if tab == "teachers" and session:
+        loads = T.teacher_loads(branch, session)
+        limit = context["limit"]
+        clash_keys = defaultdict_count(clashes)
+        for r in loads:
+            r["over"] = bool(limit and r["count"] > limit)
+            r["pct"] = min(100, round(100 * r["count"] / limit)) if limit else None
+            r["clashes"] = clash_keys.get(T.teacher_key(r["teacher"]), 0)
+        today = dt.date.today().weekday()
+        try:
+            day = int(request.GET.get("day", today if today < 6 else 0))
+        except ValueError:
+            day = 0
+        day = day if 0 <= day <= 5 else 0
+        slots = T.lecture_slots(branch, day)
+        chosen = request.GET.get("slot", "")
+        slot = next((s for s in slots if f"{s[0]:%H%M}-{s[1]:%H%M}" == chosen), slots[0] if slots else None)
+        free, busy = T.who_is_free(branch, session, day, slot[0], slot[1]) if slot else ([], [])
+        from .models import WEEKDAYS
+
+        context.update({
+            "loads": loads, "days": WEEKDAYS, "day": day, "slots": slots, "slot": slot,
+            "slot_key": f"{slot[0]:%H%M}-{slot[1]:%H%M}" if slot else "", "free": free, "busy": busy,
+        })  # fmt: skip
+    return render(request, "academics/index.html", context)
+
+
+def defaultdict_count(clashes):
+    out = {}
+    for t, _day, _period, _entries in clashes:
+        key = T.teacher_key(t)
+        out[key] = out.get(key, 0) + 1
+    return out
+
+
+DAY_PARAM = {"every": "", "mon_thu": "mon_thu", "fri": "fri", "sat": "sat"}
 
 
 @login_required
 def periods(request):
-    """Bell times (R18-3): several sets, each for some classes in a campus, with its own periods and breaks."""
+    """Bell times (R18-3; R60): several sets, each for some classes in a campus. A set is shown one day at a time —
+    Every day, Monday–Thursday, Friday, Saturday — numbered by start time, with checks; Excel to download and upload."""
+
+    from django.http import HttpResponse
+
+    from . import bells as B
     from .forms import BellSetForm
     from .models import BellSet
 
     branch = _branch(request, EDIT_PERM)
-    sets = list(BellSet.objects.filter(branch=branch).select_related("from_level", "to_level", "campus"))
+    url = reverse("academics:periods")
+    if request.GET.get("excel") == "1":
+        response = HttpResponse(
+            B.export(branch), content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        )
+        response["Content-Disposition"] = 'attachment; filename="TASEMS-bell-times.xlsx"'
+        return response
+    action = request.POST.get("action", "") if request.method == "POST" else ""
+    # --- Excel upload: read, show what would change, save only on “Save changes” ---
+    if action == "upload":
+        upload = request.FILES.get("file")
+        if upload is None or upload.size > 5 * 1024 * 1024:
+            messages.error(request, _("Choose the filled Excel file (at most 5 MB)."))
+            return redirect(url)
+        request.session["bell_upload"] = B.parse(branch, upload.read())
+        return redirect(f"{url}?preview=1")
+    if action in ("apply", "cancel"):
+        plan = request.session.pop("bell_upload", None)
+        if action == "apply" and plan and not plan["errors"]:
+            saved = B.apply(branch, plan["sets"])
+            messages.success(request, _("Bell times saved from Excel: %(n)s.") % {"n": ", ".join(saved)})
+        return redirect(url)
+    if request.GET.get("preview") == "1":
+        plan = request.session.get("bell_upload")
+        if not plan:
+            return redirect(url)
+        return render(request, "academics/periods_preview.html", {"plan": plan, "branch": branch})
+
+    sets = B.ordered(BellSet.objects.filter(branch=branch).select_related("from_level", "to_level", "campus"))
     chosen = request.GET.get("set", "")
     bell = None
     if chosen.isdigit():
@@ -92,42 +165,43 @@ def periods(request):
             raise Http404
     elif chosen != "new" and sets:
         bell = sets[0]
-    PeriodFormSet = modelformset_factory(Period, form=PeriodForm, extra=3, can_delete=True)
-    if request.method == "POST" and request.POST.get("action") == "load_school":
-        from . import bell_presets
+    day_param = request.GET.get("day", "mon_thu")
+    if day_param not in DAY_PARAM:
+        day_param = "mon_thu"
+    day = DAY_PARAM[day_param]
+    here = f"{url}?set={bell.id}&day={day_param}" if bell else url
 
-        loaded, kept = bell_presets.load(branch)
-        if loaded:
-            messages.success(request, _("School bell times loaded: %(n)s.") % {"n": ", ".join(loaded)})
-        if kept:
-            messages.success(
-                request,
-                _("Times updated; the subjects and teachers on timetables are kept: %(n)s.") % {"n": ", ".join(kept)},
-            )
-        return redirect("academics:periods")
-    if request.method == "POST" and request.POST.get("action") == "delete" and bell is not None:
+    if action == "delete" and bell is not None:
         if TimetableEntry.objects.filter(period__bell_set=bell).exists():
             messages.error(request, _("Timetables use this set; change them first."))
         else:
             bell.periods.all().delete()
             bell.delete()
             messages.success(request, _("Bell-time set removed."))
-        return redirect("academics:periods")
-    form = BellSetForm(request.POST or None, instance=bell, branch=branch, prefix="set")
-    formset = PeriodFormSet(
-        request.POST or None,
-        queryset=Period.objects.filter(bell_set=bell).order_by("-days", "number") if bell else Period.objects.none(),
-    )
-    if request.method == "POST" and form.is_valid() and formset.is_valid():
+        return redirect(url)
+    if action == "merge" and bell is not None:
+        if B.merge_to_every_day(bell, request.POST.get("period", "")):
+            messages.success(request, _("Moved to Every day; it is written once now."))
+        return redirect(here)
+    if action == "copy" and bell is not None:
+        target = DAY_PARAM.get(request.POST.get("to", ""), None)
+        n = B.copy_day(bell, day, target) if target is not None else None
+        if n is None:
+            messages.error(request, _("That day already has its own bell times; nothing was copied."))
+        else:
+            messages.success(request, _("%(n)s rows copied to %(d)s.") % {"n": n, "d": B.day_label(target)})
+            day_param = next(k for k, v in DAY_PARAM.items() if v == target)
+            here = f"{url}?set={bell.id}&day={day_param}"
+        return redirect(here)
+
+    form = BellSetForm(request.POST if action == "details" else None, instance=bell, branch=branch, prefix="set")
+    if action == "details" and form.is_valid():
         bell = form.save(commit=False)
         bell.branch = branch
         bell.save()
-        for f in formset.forms:
-            f.instance.branch, f.instance.bell_set = branch, bell
-        formset.save()
         clash = [
             b.name for b in BellSet.objects.filter(branch=branch).exclude(pk=bell.pk)
-            if b.campus_id == bell.campus_id and _ranges_meet(b, bell)
+            if b.campus_id == bell.campus_id and b.gender_group == bell.gender_group and _ranges_meet(b, bell)
         ]  # fmt: skip
         if clash:
             messages.warning(
@@ -136,12 +210,117 @@ def periods(request):
                 % {"a": bell.name, "b": ", ".join(clash)},
             )
         messages.success(request, _("Bell times “%(n)s” saved.") % {"n": bell.name})
-        return redirect(f"{reverse('academics:periods')}?set={bell.id}")
+        return redirect(f"{url}?set={bell.id}&day={day_param}")
+
+    all_periods = list(Period.objects.filter(bell_set=bell)) if bell else []
+    own = sorted((p for p in all_periods if p.days == day), key=lambda p: (p.starts_at, p.ends_at))
+    shown_every = [] if day == "" else [p for p in all_periods if p.days == ""]
+    view_rows = B.day_view(all_periods, day or "mon_thu")
+    last = view_rows[-1] if view_rows else None
+    lectures = [p for p in view_rows if not p.is_break]
+    length = (
+        dt.datetime.combine(dt.date.today(), lectures[-1].ends_at)
+        - dt.datetime.combine(dt.date.today(), lectures[-1].starts_at)
+        if lectures
+        else dt.timedelta(minutes=35)
+    )
+    next_start = last.ends_at if last else dt.time(8, 30)
+    next_end = (dt.datetime.combine(dt.date.today(), next_start) + length).time()
+    PeriodFormSet = modelformset_factory(Period, form=PeriodForm, extra=0 if own else 1, can_delete=True)
+    formset = PeriodFormSet(
+        request.POST if action == "save" else None,
+        queryset=Period.objects.filter(pk__in=[p.pk for p in own]).order_by("starts_at", "ends_at"),
+        prefix="p",
+    )
+    sat_follows = day == "sat" and not own
+    if action == "save" and bell is not None and formset.is_valid():
+        saved = formset.save(commit=False)
+        for obj in formset.deleted_objects:
+            obj.delete()
+        for i, obj in enumerate(saved):
+            obj.branch, obj.bell_set, obj.days = branch, bell, day
+            if obj.pk is None:
+                obj.number = 500 + i
+            obj.save()
+        B.renumber(bell)
+        messages.success(request, _("Bell times “%(n)s” saved for %(d)s.") % {"n": bell.name, "d": B.day_label(day)})
+        return redirect(here)
+
+    # one list in time order: every-day rows (read-only here) and this day's own rows
+    lines = [{"every": True, "period": p, "starts": p.starts_at} for p in shown_every]
+    for f in formset.forms:
+        if f.instance.pk:
+            lines.append({"form": f, "starts": f.instance.starts_at, "is_break": f.instance.is_break})
+    lines.sort(key=lambda r: r["starts"])
+    n = 0
+    for r in lines:
+        brk = r["period"].is_break if "period" in r else r["is_break"]
+        if not brk:
+            n += 1
+            r["number"] = n
+    extra = [f for f in formset.forms if not f.instance.pk]
+    counts = {k: sum(1 for p in all_periods if p.days == k) for k in B.DAY_KEYS}
+    tabs = [
+        {"param": p, "label": label, "count": counts[k], "on": k == day}
+        for (k, label), p in zip(B.day_tabs(), ["every", "mon_thu", "fri", "sat"], strict=False)
+    ]
+    strip = []
+    if view_rows:
+        total = sum(_minutes(p.ends_at) - _minutes(p.starts_at) for p in view_rows) or 1
+        k = 0
+        for p in view_rows:
+            if not p.is_break:
+                k += 1
+            strip.append({
+                "p": p, "w": max(_minutes(p.ends_at) - _minutes(p.starts_at), 1) * 100 / total,
+                "text": p.label or str(k), "brk": p.is_break,
+                "kind": _strip_kind(p),
+            })  # fmt: skip
+    session = _session()
+    used = B.used_by(branch, session).get(bell.id, []) if bell else []
     return render(
         request,
         "academics/periods.html",
-        {"form": form, "formset": formset, "branch": branch, "sets": sets, "bell": bell, "new": chosen == "new"},
+        {
+            "form": form,
+            "formset": formset,
+            "branch": branch,
+            "sets": sets,
+            "bell": bell,
+            "new": chosen == "new" or not sets,
+            "lines": lines,
+            "extra": extra,
+            "tabs": tabs,
+            "day": day,
+            "day_param": day_param,
+            "day_label": B.day_label(day),
+            "sat_follows": sat_follows,
+            "checks": B.checks(bell) if bell else [],
+            "strip": strip,
+            "strip_end": view_rows[-1].ends_at if view_rows else None,
+            "next_start": next_start,
+            "next_end": next_end,
+            "used": used,
+            "copy_targets": [
+                (p, label)
+                for (k, label), p in zip(B.day_tabs(), ["every", "mon_thu", "fri", "sat"], strict=False)
+                if k not in (day, "") and not counts[k]
+            ]
+            if own and day
+            else [],  # fmt: skip
+            "details_open": chosen == "new" or not sets or bool(form.errors),
+        },
     )
+
+
+def _strip_kind(p):
+    if not p.is_break:
+        return "lecture"
+    return "break" if p.label.lower() == "break" else "assembly"
+
+
+def _minutes(t):
+    return t.hour * 60 + t.minute
 
 
 def _ranges_meet(a, b):
@@ -186,15 +365,18 @@ def section_subjects(request, section_id):
             if subject and subject not in chosen:
                 chosen[subject] = pick(request.POST.get("add_teacher", ""))
         T.save_subject_teachers(section, chosen, request.user)
+        T.save_periods_week(section, {subj: request.POST.get(f"w_{subj.id}", "") for subj in chosen})
         messages.success(request, _("Class teacher and subject teachers saved for %(s)s.") % {"s": section})
         return redirect("academics:section_subjects", section_id=section.id)
     taken = {s.id for s, _t in rows}
+    weeks = dict(section.subject_teachers.values_list("subject_id", "periods_week"))
+    placed = dict(section.timetable.values("subject_id").annotate(n=Count("id")).values_list("subject_id", "n"))
     return render(
         request,
         "academics/section_subjects.html",
         {
             "section": section,
-            "rows": rows,
+            "rows": [(s, t, weeks.get(s.id), placed.get(s.id, 0)) for s, t in rows],
             "teachers": teachers,
             "can_edit": can_edit,
             "other_subjects": Subject.objects.filter(is_active=True).exclude(pk__in=taken),
@@ -248,6 +430,26 @@ def section_timetable(request, section_id):
                 if c.get("period") is not None and (c["day"], c["period"].id) in posted:
                     c["posted"] = posted[(c["day"], c["period"].id)]
     default_teachers = {s.id: person_name(t) for s, t in subject_rows if t}
+    palette = []
+    if editing:
+        weeks = dict(section.subject_teachers.values_list("subject_id", "periods_week"))
+        placed = dict(section.timetable.values("subject_id").annotate(n=Count("id")).values_list("subject_id", "n"))
+        palette = [
+            {"subject": s, "teacher": t, "colour": i % 10, "week": weeks.get(s.id), "placed": placed.get(s.id, 0)}
+            for i, (s, t) in enumerate(subject_rows)
+        ]
+        editor = {
+            "subjects": {
+                str(p["subject"].id): {
+                    "name": p["subject"].name, "short": p["subject"].short, "colour": p["colour"],
+                    "teacher": person_name(p["teacher"]) if p["teacher"] else "",
+                    "key": T.key_text(p["teacher"]) if p["teacher"] else "", "week": p["week"],
+                }
+                for p in palette
+            },
+            "staff": {str(t.id): {"name": person_name(t), "key": T.key_text(t)} for t in staff},
+            "busy": T.busy_elsewhere(section),
+        }  # fmt: skip
     return render(
         request,
         "academics/section_timetable.html",
@@ -258,6 +460,10 @@ def section_timetable(request, section_id):
             "subjects": subjects,
             "staff": staff,
             "default_teachers_json": json.dumps(default_teachers),
+            "palette": palette,
+            "day_lists": T.day_lists(section) if not editing else [],
+            "today": dt.date.today().weekday(),
+            "editor_json": json.dumps(editor) if editing else "{}",
             "editing": editing,
             "errors": errors,
             "can_edit": can_edit,
@@ -271,7 +477,12 @@ def _teacher_page(request, branch, teacher, mine=False):
     return render(
         request,
         "academics/teacher_timetable.html",
-        {"teacher": teacher, "grid": T.teacher_grid(branch, session, teacher) if session else None, "mine": mine},
+        {
+            "teacher": teacher,
+            "grid": T.teacher_grid(branch, session, teacher) if session else None,
+            "mine": mine,
+            "today": dt.date.today().weekday(),
+        },
     )
 
 
@@ -310,10 +521,6 @@ def _network_holidays_allowed(user):
 
 @login_required
 def holidays(request):
-    import datetime as dt
-
-    from django.db.models import Q
-
     from apps.core.models import AuditEvent
     from apps.hr.models import Holiday
 

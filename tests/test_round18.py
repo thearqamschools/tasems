@@ -51,7 +51,7 @@ def test_bell_time_sets_by_classes_and_campus(exam_setup, login_as):  # noqa: F8
     assert [p.starts_at for p in T.periods_for(four)] == [dt.time(9, 0)]
     client = login_as(exam_setup["principal"])
     page = client.get("/academics/timetable/bell-times/").content.decode()
-    assert "Three to Five, girls" in page and "Add bell times" in page
+    assert "Three to Five, girls" in page and "New set" in page and "Download Excel" in page
 
 
 def test_teacher_clash_by_clock_time_across_sets(exam_setup):  # noqa: F811

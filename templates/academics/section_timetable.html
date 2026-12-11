@@ -6,40 +6,75 @@
   <div><h1>{% trans "Timetable" %} · {{ section }}</h1>
   <p class="lede">{{ section.session }}{% if bell %} · {% blocktrans with b=bell.name %}Bell times: {{ b }}{% endblocktrans %}{% endif %}{% if section.class_teacher_name %} · {% blocktrans with t=section.class_teacher_name %}Class teacher: {{ t }}{% endblocktrans %}{% endif %}</p></div>
   <div class="actions no-print">
-    {% if can_edit and not editing and grid.lectures %}<a class="button" href="?edit=1">{% icon "notebook-pen" %}{% trans "Change timetable" %}</a>{% endif %}
-    <a class="button secondary" href="{% url 'academics:section_subjects' section.id %}">{% trans "Subject teachers" %}</a>
-    {% if not editing %}<button class="button quiet" type="button" data-print>{% icon "printer" %}{% trans "Print" %}</button>{% endif %}
+    {% if editing %}
+      <a class="button quiet" href="{% url 'academics:section_timetable' section.id %}">{% trans "Cancel" %}</a>
+      <button class="button" type="submit" form="tt-form">{% trans "Save timetable" %}</button>
+    {% else %}
+      {% if can_edit and grid.lectures %}<a class="button" href="?edit=1">{% icon "notebook-pen" %}{% trans "Change timetable" %}</a>{% endif %}
+      <a class="button secondary" href="{% url 'academics:section_subjects' section.id %}">{% trans "Subject teachers" %}</a>
+      <button class="button quiet" type="button" data-print>{% icon "printer" %}{% trans "Print" %}</button>
+    {% endif %}
   </div>
 </div>
 {% if errors %}<div class="callout danger">{% icon "circle-alert" %}<div><strong>{% trans "Not saved: a teacher would be in two places at once." %}</strong><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div></div>{% endif %}
+{% if editing %}<div class="callout danger" data-tt-clash-box hidden>{% icon "triangle-alert" %}<div><strong>{% trans "Clash:" %}</strong> <span data-tt-clash-text></span></div></div>{% endif %}
 {% if missing_teachers and editing %}<div class="callout attention">{% icon "info" %}<div>{% trans "These subjects have no subject teacher yet; choose a teacher in their boxes, or set it under Subject teachers:" %} {% for s in missing_teachers %}{{ s.name }}{% if not forloop.last %}, {% endif %}{% endfor %}.</div></div>{% endif %}
 {% if not grid.lectures %}<div class="card empty-state">{% icon "clock" %}<p>{% trans "No bell times cover this class and campus yet." %}</p>{% if can_edit %}<div class="actions"><a class="button" href="{% url 'academics:periods' %}">{% trans "Set bell times" %}</a></div>{% endif %}</div>
 {% else %}
-{% if editing %}<form method="post" class="tt-form">{% csrf_token %}
-<div class="tt-toolbar no-print">
-  <p class="muted small">{% trans "Choose the subject in each box. The teacher is the class's subject teacher; choose another name only when someone else takes that lecture." %}</p>
-  <button class="button secondary sm" type="button" data-tt-copy>{% icon "list-checks" %}{% trans "Copy Monday to Tuesday–Thursday" %}</button>
-</div>{% endif %}
-<div class="table-wrap"><table class="timetable tt-grid" data-tt{% if editing %} data-tt-defaults="{{ default_teachers_json }}"{% endif %}>
+{% if editing %}<form method="post" class="tt-form" id="tt-form" data-tt-editor>{% csrf_token %}
+<script type="application/json" id="tt-editor-data">{{ editor_json|safe }}</script>
+<div class="tt-palette-wrap no-print">
+  <p class="muted small tt-palette-help">{% trans "Pick a subject, then click the boxes (or drag across them). The teacher comes from Subject teachers; “⋯” in a box gives that lecture another teacher." %}</p>
+  <div class="tt-palette" role="toolbar" aria-label="{% trans 'Subjects' %}">
+    {% for p in palette %}<button type="button" class="tt-chip c{{ p.colour }}" data-subject="{{ p.subject.id }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"><b>{{ p.subject.name }}</b><small>{% if p.teacher %}{{ p.teacher|person_name }}{% else %}{% trans "no teacher" %}{% endif %} · <span data-count="{{ p.subject.id }}">{{ p.placed }}</span>{% if p.week %}/{{ p.week }}{% endif %}</small></button>{% endfor %}
+    <button type="button" class="tt-chip eraser" data-subject="" aria-pressed="false"><b>{% trans "Eraser" %}</b><small>{% trans "empty a box" %}</small></button>
+  </div>
+</div>
+{% endif %}
+<div class="table-wrap tt-week"><table class="timetable tt-grid{% if editing %} tt-editing{% endif %}" data-tt{% if editing %} data-tt-defaults="{{ default_teachers_json }}"{% endif %}>
   <thead><tr><th scope="col" class="tt-num">{% trans "Period" %}</th>{% for d, label in grid.days %}<th scope="col">{{ label }}</th>{% endfor %}</tr></thead>
   <tbody>{% for r in grid.rows %}
   {% if r.kind == "band" %}<tr class="tt-band-row"><th scope="row" class="tt-num"></th>
     {% for c in r.cells %}<td colspan="{{ c.span }}" class="tt-band{% if c.period and c.period.label == 'Break' %} tt-break{% elif not c.period %} tt-empty{% endif %}">{% if c.period %}<strong>{{ c.period.label|default:_("Break") }}</strong> <span class="num">{{ c.period.starts_at|time:"g:i" }}–{{ c.period.ends_at|time:"g:i" }}</span>{% endif %}</td>{% endfor %}</tr>
   {% else %}<tr><th scope="row" class="tt-num"><span class="tt-n">{{ r.number }}</span></th>
     {% for c in r.cells %}{% if not c.period %}<td class="tt-none" aria-label="{% trans 'No lecture' %}">—</td>
-    {% else %}<td class="tt-cell" data-day="{{ c.day }}" data-row="{{ r.number }}">
+    {% else %}<td class="tt-cell" data-day="{{ c.day }}" data-row="{{ r.number }}" data-key="{{ c.day }}_{{ c.period.id }}">
       <span class="tt-time num">{{ c.period.starts_at|time:"g:i" }}–{{ c.period.ends_at|time:"g:i" }}{% if c.period.note %} · {{ c.period.note }}{% endif %}</span>
       {% if editing %}
+        <span class="tt-fill" aria-hidden="true"></span>
+        <button type="button" class="tt-more" aria-label="{% trans 'Another teacher for this lecture' %}" title="{% trans 'Another teacher for this lecture' %}">⋯</button>
+        <span class="tt-selects">
         <label class="visually-hidden" for="c_{{ c.day }}_{{ c.period.id }}">{% trans "Subject" %}</label>
         <select class="tt-subject" id="c_{{ c.day }}_{{ c.period.id }}" name="c_{{ c.day }}_{{ c.period.id }}"><option value="">{% trans "— subject —" %}</option>{% for s in subjects %}<option value="{{ s.id }}" {% if c.posted %}{% if c.posted.0 == s.id|stringformat:"s" %}selected{% endif %}{% elif c.entry.subject_id == s.id %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select>
         <label class="visually-hidden" for="t_{{ c.day }}_{{ c.period.id }}">{% trans "Teacher" %}</label>
         <select class="tt-teacher" id="t_{{ c.day }}_{{ c.period.id }}" name="t_{{ c.day }}_{{ c.period.id }}"><option value="">{% trans "Subject teacher" %}</option>{% for t in staff %}<option value="{{ t.id }}" {% if c.posted %}{% if c.posted.1 == t.id|stringformat:"s" %}selected{% endif %}{% elif c.entry.teacher_staff_id == t.id %}selected{% endif %}>{{ t|person_name }}</option>{% endfor %}</select>
+        </span>
       {% elif c.entry %}<strong class="tt-subj">{{ c.entry.subject.name }}</strong>
         {% if c.teacher %}<span class="tt-teach{% if c.entry.teacher_staff_id %} tt-own{% endif %}">{{ c.teacher|person_name }}</span>{% else %}<span class="tt-teach tt-missing">{% trans "No teacher" %}</span>{% endif %}
       {% else %}<span class="muted">—</span>{% endif %}
     </td>{% endif %}{% endfor %}</tr>
   {% endif %}{% endfor %}</tbody>
 </table></div>
-{% if editing %}<div class="actions tt-save no-print"><button class="button" type="submit">{% trans "Save timetable" %}</button><a class="button quiet" href="{% url 'academics:section_timetable' section.id %}">{% trans "Cancel" %}</a></div></form>{% endif %}
+{% if editing %}
+<div class="tt-tools no-print">
+  <span>
+    <button class="button secondary sm" type="button" data-tt-copy>{% trans "Copy Monday to Tuesday–Thursday" %}</button>
+    <button class="button quiet sm" type="button" data-tt-copy-fri>{% trans "Copy Thursday to Friday" %}</button>
+    <label class="visually-hidden" for="tt-clear">{% trans "Clear a day" %}</label>
+    <select id="tt-clear" data-tt-clear><option value="">{% trans "Clear a day…" %}</option>{% for d, label in grid.days %}<option value="{{ d }}">{{ label }}</option>{% endfor %}</select>
+  </span>
+  <span class="muted small" data-tt-summary></span>
+</div>
+<div class="actions tt-save-end no-print"><button class="button" type="submit">{% trans "Save timetable" %}</button><a class="button quiet" href="{% url 'academics:section_timetable' section.id %}">{% trans "Cancel" %}</a></div></form>
+{% else %}
+<div class="tt-phone no-print" data-tt-phone>
+  <nav class="day-tabs" aria-label="{% trans 'Days' %}">{% for d in day_lists %}<a href="#tt-day-{{ d.day }}" data-day-tab="{{ d.day }}"{% if d.day == today %} class="on"{% endif %}>{{ d.label|slice:":3" }}</a>{% endfor %}</nav>
+  {% for d in day_lists %}<section id="tt-day-{{ d.day }}" class="tt-day" data-day-panel="{{ d.day }}">
+    <h2 class="visually-hidden">{{ d.label }}</h2>
+    <ul class="tt-cards">{% for i in d.items %}{% if i.period.is_break %}<li class="brk"><span class="t num">{{ i.period.starts_at|time:"g:i" }}</span><span><strong>{{ i.period.label|default:_("Break") }}</strong></span></li>
+    {% else %}<li><span class="t num"><b>{{ i.period.starts_at|time:"g:i" }}</b><br>{{ i.period.ends_at|time:"g:i" }}</span><span>{% if i.entry %}<strong>{{ i.entry.subject.name }}</strong><br>{% if i.teacher %}<small class="muted">{{ i.teacher|person_name }}</small>{% else %}<small class="tt-missing">{% trans "No teacher" %}</small>{% endif %}{% else %}<span class="muted">—</span>{% endif %}</span></li>{% endif %}{% empty %}<li class="muted">{% trans "No lectures this day." %}</li>{% endfor %}</ul>
+  </section>{% endfor %}
+</div>
+{% endif %}
 {% endif %}
 {% endblock %}

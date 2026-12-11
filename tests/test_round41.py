@@ -125,13 +125,11 @@ def test_teacher_week_follows_the_lecture_teacher(school):
     assert saba["rows"][0]["period"].starts_at == dt.time(8, 40) and saba["rows"][0]["period"].days == "fri"
 
 
-def test_edit_page_and_load_button(school, login_as):
+def test_edit_page_and_bell_page(school, login_as):
     client = login_as(school["principal"])
     page = client.get(f"/academics/section/{school['rose'].id}/timetable/?edit=1").content.decode()
     assert "Copy Monday to Tuesday–Thursday" in page and "data-tt-defaults" in page and "Saba Noor" in page
     assert page.count('class="tt-subject"') == 8 * 4 + 6
-    BellSet.objects.all().delete()
-    client.post("/academics/timetable/bell-times/", {"action": "load_school"})
-    assert BellSet.objects.filter(branch=school["branch"]).count() == 6
     bells = client.get("/academics/timetable/bell-times/").content.decode()
-    assert "Load school bell times" in bells and "Monday–Thursday" in bells
+    # R60: the “Load school bell times” button is gone; Excel download / upload instead
+    assert "Load school bell times" not in bells and "Monday–Thursday" in bells and "Download Excel" in bells

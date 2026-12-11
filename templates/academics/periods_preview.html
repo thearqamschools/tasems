@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load i18n tasems_tags %}
+{% block title %}{% trans "Bell times" %} · {% trans "Check the Excel file" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'academics:periods' %}">‹ {% trans "Bell times" %}</a></p>
+<div class="page-header"><div><h1>{% trans "Check before saving" %}</h1>
+<p class="lede">{% trans "This is what the uploaded Excel file would change. Nothing is saved until you press Save changes." %}</p></div></div>
+{% if plan.errors %}<div class="callout danger">{% icon "circle-alert" %}<div><strong>{% trans "Fix these in the Excel file and upload it again:" %}</strong><ul>{% for e in plan.errors %}<li>{{ e }}</li>{% endfor %}</ul></div></div>{% endif %}
+{% if plan.sets %}<div class="table-wrap"><table>
+  <thead><tr><th>{% trans "Set" %}</th><th>{% trans "Rows" %}</th><th>{% trans "What changes" %}</th></tr></thead>
+  <tbody>{% for s in plan.sets %}<tr>
+    <td><strong>{{ s.name }}</strong><br><small class="muted">{% blocktrans with sh=s.sheet %}Sheet “{{ sh }}”{% endblocktrans %}</small></td>
+    <td class="num">{{ s.rows|length }}</td>
+    <td>{% if s.changes %}<ul class="plain">{% for c in s.changes %}<li>{{ c }}</li>{% endfor %}</ul>{% else %}<span class="status-chip">{% trans "No change" %}</span>{% endif %}
+      {% if s.dropped %}<p class="small" style="color:var(--danger)">{% blocktrans count n=s.dropped %}{{ n }} lecture on timetables loses its place (fewer lectures than before).{% plural %}{{ n }} lectures on timetables lose their place (fewer lectures than before).{% endblocktrans %}</p>{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+<p class="small muted">{% trans "Timetables keep their subjects and teachers; only the times change. Sets not in the file stay as they are." %}</p>{% endif %}
+<div class="actions">
+  {% if plan.sets and not plan.errors %}<form method="post" action="{% url 'academics:periods' %}">{% csrf_token %}<input type="hidden" name="action" value="apply"><button class="button" type="submit">{% trans "Save changes" %}</button></form>{% endif %}
+  <form method="post" action="{% url 'academics:periods' %}">{% csrf_token %}<input type="hidden" name="action" value="cancel"><button class="button quiet" type="submit">{% trans "Cancel" %}</button></form>
+</div>
+{% endblock %}

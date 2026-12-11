@@ -12,7 +12,7 @@ from django.utils.translation import gettext as _
 from apps.core.models import AuditEvent
 
 from .models import WEEKDAYS, CurriculumSubject, Period, SectionSubject, TimetableEntry
-from .teachers import teacher_key, teacher_name
+from .teachers import teacher_key, teacher_name  # noqa: F401 — teacher_key is used by the views too
 
 
 def teachers_of(branch):
@@ -72,8 +72,31 @@ def save_subject_teachers(section, teachers, user):
     return changes
 
 
+def save_periods_week(section, values):
+    """R60: lectures a week wanted for each subject, {subject: "5" or ""}; empty = not set."""
+    current = {s.subject_id: s for s in section.subject_teachers.all()}
+    for subject, text in values.items():
+        text = str(text or "").strip()
+        value = int(text) if text.isdigit() and 0 < int(text) < 50 else None
+        ss = current.get(subject.id)
+        if ss is None:
+            if value is None:
+                continue
+            ss = SectionSubject(branch_id=section.branch_id, section=section, subject=subject)
+        if ss.pk and ss.periods_week == value:
+            continue
+        ss.periods_week = value
+        ss.save()
+
+
 def days_of(section):
-    return [d for d in WEEKDAYS if d[0] < 5 or section.class_level.attends_on_saturday]
+    """Monday to Friday, and Saturday when the class comes on Saturdays or its bell times have their own Saturday
+    (R60)."""
+    saturday = section.class_level.attends_on_saturday
+    if not saturday:
+        bell = bell_set_for(section)
+        saturday = bell is not None and bell.periods.filter(days=Period.Days.SATURDAY).exists()
+    return [d for d in WEEKDAYS if d[0] < 5 or saturday]
 
 
 def _teacher_map(sections):
@@ -121,7 +144,8 @@ def periods_for(section, weekday=None):
         # periods kept outside any set (older data) are the branch's general bell times
         periods = list(Period.objects.filter(branch_id=section.branch_id, bell_set__isnull=True))
     if weekday is not None:
-        periods = [p for p in periods if p.applies_on(weekday)]
+        own_saturday = any(p.days == Period.Days.SATURDAY for p in periods)
+        periods = [p for p in periods if p.applies_on(weekday, own_saturday)]
     return sorted(periods, key=lambda p: (p.starts_at, p.number))
 
 
@@ -249,12 +273,12 @@ def save_grid(section, cells, user):
             busy[(teacher_key(t), e.weekday)].append((e.period, e.section))
     problems = []
     days = dict(WEEKDAYS)
-    allowed = {p.id: p for p in periods_for(section)}
+    rung = {d: {p.id: p for p in periods_for(section, d)} for d, _l in WEEKDAYS}
     clean = {}
     for (day, period_id), value in cells.items():
         subject, chosen = value if isinstance(value, tuple) else (value, None)
-        here = allowed.get(period_id)
-        if subject is None or here is None or here.is_break or not here.applies_on(day):
+        here = rung.get(day, {}).get(period_id)
+        if subject is None or here is None or here.is_break:
             continue
         clean[(day, period_id)] = (subject, chosen)
         t = chosen or teachers.get((section.id, subject.id))
@@ -326,4 +350,192 @@ def teacher_grid(branch, session, teacher):
     days = [d for d in WEEKDAYS if d[0] < 5 or any(day == 5 for day, _p in entries)]
     rows = [{"period": slots[k], "cells": [entries.get((d, k), []) for d, _l in days]} for k in sorted(slots)]
     count = sum(len(v) for v in entries.values())
-    return {"days": days, "rows": rows, "periods": periods, "count": count, "pairs": len(pairs)}
+    day_lists = [
+        {
+            "day": d,
+            "label": label,
+            "items": [{"period": slots[k], "entries": entries[(d, k)]} for k in sorted(slots) if entries.get((d, k))],
+        }
+        for d, label in days
+    ]  # fmt: skip  R60: for phones, one day at a time
+    return {"days": days, "rows": rows, "periods": periods, "count": count, "pairs": len(pairs), "day_lists": day_lists}
+
+
+# --- R60 (project lead, 11 Dec 2026): the timetable home in 3 steps, and the teachers' view ---------------------
+
+
+def overview(branch, session):
+    """One row per section: bell set, class teacher, subject teachers (with / of), lectures filled (of), the empty
+    days and a status — plus the three step summaries."""
+    from django.db.models import Count
+
+    from .models import Section
+
+    sections = list(
+        Section.objects.filter(branch=branch, session=session, is_active=True)
+        .select_related("class_level", "class_teacher", "class_teacher_staff", "class_teacher_staff__user")
+        .order_by("class_level__sort_order", "name")
+    )
+    filled = defaultdict(dict)
+    for row in (
+        TimetableEntry.objects.filter(section__in=sections).values("section_id", "weekday").annotate(n=Count("id"))
+    ):
+        filled[row["section_id"]][row["weekday"]] = row["n"]
+    slots_cache = {}
+    rows = []
+    for s in sections:
+        bell = bell_set_for(s)
+        days = days_of(s)
+        key = (bell.id if bell else None, tuple(d for d, _l in days), s.branch_id)
+        if key not in slots_cache:
+            slots_cache[key] = {d: sum(1 for p in periods_for(s, d) if not p.is_break) for d, _l in days}
+        slots = slots_cache[key]
+        subjects = subjects_of(s)
+        with_teacher = sum(1 for _s, t in subjects if t)
+        total = sum(slots.values())
+        done = sum(filled[s.id].values())
+        empty_days = [label for d, label in days if slots.get(d) and not filled[s.id].get(d)]
+        if bell is None and not total:
+            status, tone = _("Needs bell times"), "danger"
+        elif done == 0:
+            status, tone = _("To do"), "attention"
+        elif done >= total:
+            status, tone = _("Complete"), "ok"
+        elif len(empty_days) == 1:
+            status, tone = _("%(d)s empty") % {"d": empty_days[0]}, "attention"
+        else:
+            status, tone = _("%(n)s empty") % {"n": total - done}, "attention"
+        rows.append({
+            "section": s, "bell": bell, "subjects": len(subjects), "with_teacher": with_teacher,
+            "missing": len(subjects) - with_teacher, "total": total, "done": min(done, total),
+            "pct": round(100 * min(done, total) / total) if total else 0, "status": status, "tone": tone,
+        })  # fmt: skip
+    steps = {
+        "no_bell": [r for r in rows if r["bell"] is None and not r["total"]],
+        "teachers_done": sum(1 for r in rows if r["subjects"] and not r["missing"]),
+        "missing_subjects": sum(r["missing"] for r in rows),
+        "first_missing": next((r for r in rows if r["missing"]), None),
+        "tt_done": sum(1 for r in rows if r["total"] and r["done"] >= r["total"]),
+        "next": next((r for r in rows if r["total"] and r["done"] < r["total"]), None),
+        "count": len(rows),
+    }
+    return rows, steps
+
+
+def teacher_loads(branch, session):
+    """[{teacher, sections, count}] for every teacher with a subject or a lecture this session, most lectures
+    first."""
+    from .models import Section
+
+    sections = list(
+        Section.objects.filter(branch=branch, session=session, is_active=True).select_related("class_level")
+    )
+    by_id = {s.id: s for s in sections}
+    teachers = _teacher_map(sections)
+    people = {teacher_key(t): t for t in teachers_of(branch)}
+    load = defaultdict(lambda: {"count": 0, "sections": set()})
+    for t in teachers.values():
+        load[teacher_key(t)]["teacher"] = t
+    for e in TimetableEntry.objects.filter(section__in=sections).select_related(
+        "section__class_level", "teacher_staff"
+    ):
+        t = teacher_for(e, teachers)
+        if t:
+            item = load[teacher_key(t)]
+            item["teacher"] = item.get("teacher") or t
+            item["count"] += 1
+            item["sections"].add(e.section)
+    for (sid, _sub), t in teachers.items():
+        if sid in by_id:
+            load[teacher_key(t)]["sections"].add(by_id[sid])
+    out = []
+    for key, item in load.items():
+        t = people.get(key, item.get("teacher"))
+        if t is None:
+            continue
+        secs = sorted(item["sections"], key=lambda s: (s.class_level.sort_order, s.name))
+        out.append({"teacher": t, "count": item["count"], "sections": secs})
+    out.sort(key=lambda r: (-r["count"], teacher_name(r["teacher"])))
+    return out
+
+
+def lecture_slots(branch, weekday):
+    """The lecture times rung on `weekday` across the branch's bell sets: [(starts, ends, [set names])]."""
+    from .models import BellSet
+
+    out = {}
+    for bell in BellSet.objects.filter(branch=branch):
+        periods = list(Period.objects.filter(bell_set=bell))
+        own_sat = any(p.days == Period.Days.SATURDAY for p in periods)
+        for p in periods:
+            if not p.is_break and p.applies_on(weekday, own_sat):
+                out.setdefault((p.starts_at, p.ends_at), []).append(bell.name)
+    return [(a, b, names) for (a, b), names in sorted(out.items())]
+
+
+def who_is_free(branch, session, weekday, starts, ends):
+    """(free teachers, [(teacher, section, subject)] busy) at that time on that day."""
+    from .models import Section
+
+    sections = Section.objects.filter(branch=branch, session=session, is_active=True)
+    teachers = _teacher_map(sections)
+    busy = {}
+    for e in TimetableEntry.objects.filter(section__in=sections, weekday=weekday).select_related(
+        "section__class_level", "period", "subject", "teacher_staff"
+    ):
+        if e.period.starts_at < ends and starts < e.period.ends_at:
+            t = teacher_for(e, teachers)
+            if t:
+                busy.setdefault(teacher_key(t), (t, e.section, e.subject))
+    free = [t for t in teachers_of(branch) if teacher_key(t) not in busy]
+    return free, sorted(busy.values(), key=lambda x: teacher_name(x[0]))
+
+
+def key_text(teacher):
+    k = teacher_key(teacher)
+    return f"{k[0]}{k[1]}" if k else ""
+
+
+def busy_elsewhere(section):
+    """R60, for the editor: {"day_periodid": {teacher key: other section}} — who already teaches another class at
+    an overlapping time, so a clash shows before saving."""
+    from .models import Section
+
+    others = list(
+        Section.objects.filter(branch_id=section.branch_id, session_id=section.session_id)
+        .exclude(pk=section.pk)
+        .select_related("class_level")
+    )
+    teachers = _teacher_map(others)
+    busy = defaultdict(list)
+    for e in TimetableEntry.objects.filter(section__in=others).select_related(
+        "section__class_level", "period", "teacher_staff"
+    ):
+        t = teacher_for(e, teachers)
+        if t:
+            busy[e.weekday].append((e.period, key_text(t), str(e.section)))
+    out = {}
+    for day, _label in days_of(section):
+        for p in periods_for(section, day):
+            if p.is_break:
+                continue
+            hits = {k: s for q, k, s in busy.get(day, []) if _overlap(p, q)}
+            if hits:
+                out[f"{day}_{p.id}"] = hits
+    return out
+
+
+def day_lists(section):
+    """R60, for phones: [{"day", "label", "items": [{"period", "entry", "teacher"}]}] — one day at a time."""
+    entries = {
+        (e.weekday, e.period_id): e for e in section.timetable.select_related("subject", "period", "teacher_staff")
+    }
+    teachers = _teacher_map([section])
+    out = []
+    for day, label in days_of(section):
+        items = []
+        for p in periods_for(section, day):
+            e = entries.get((day, p.id))
+            items.append({"period": p, "entry": e, "teacher": teacher_for(e, teachers) if e else None})
+        out.append({"day": day, "label": label, "items": items})
+    return out

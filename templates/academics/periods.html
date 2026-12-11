@@ -4,29 +4,105 @@
 <p><a href="{% url 'academics:index' %}">‹ {% trans "Timetable" %}</a></p>
 <div class="page-header">
   <div><h1>{% trans "Bell times" %}</h1>
-  <p class="lede">{% trans "Classes and campuses can have their own bell times, e.g. Play Group to Two; Three to Five (girls campus); Six to Ten for the boys campus and for the girls campus. Each section uses the set that fits its class and campus most closely." %}</p></div>
+  <p class="lede">{% trans "Each class uses the set that fits its class, boys / girls and campus most closely." %}</p></div>
   <div class="actions">
-    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="load_school"><button class="button secondary" type="submit" data-confirm="{% trans 'Load the school’s winter bell times (Monday–Thursday and Friday) for Play Group & Nursery, Prep, Class 1–2, Classes 3–5, Girls 6–10 and Boys 6–10? Sets that timetables already use get the new times; their subjects and teachers stay.' %}">{% icon "download" %}{% trans "Load school bell times" %}</button></form>
-    <a class="button" href="?set=new">{% icon "clock" %}{% trans "Add bell times" %}</a></div>
+    <a class="button" href="?set=new">{% icon "clock" %}{% trans "New set" %}</a>
+    <details class="more-menu" data-dropdown><summary class="button quiet">{% icon "file-spreadsheet" %}{% trans "Excel" %} ▾</summary><div class="more-panel">
+      <a href="?excel=1">{% icon "download" %}{% trans "Download Excel" %}</a>
+      <a href="#bell-upload">{% icon "upload" %}{% trans "Upload filled Excel" %}</a>
+    </div></details>
+  </div>
 </div>
-{% if sets %}<nav class="class-tabs" aria-label="{% trans 'Bell-time sets' %}">{% for b in sets %}<a class="button sm {% if bell and b.id == bell.id %}{% else %}quiet{% endif %}" href="?set={{ b.id }}"{% if bell and b.id == bell.id %} aria-current="page"{% endif %}>{{ b.name }}</a>{% endfor %}{% if new %}<span class="button sm" aria-current="page">{% trans "New" %}</span>{% endif %}</nav>{% endif %}
 
-<form method="post" class="card">{% csrf_token %}
-  <h2>{% if bell %}{{ bell.name }}{% else %}{% trans "New bell times" %}{% endif %}</h2>
-  <div class="form-grid bell-grid">{% for field in form %}{% include "includes_field.html" %}{% endfor %}</div>
-  <p class="small muted">{% trans "Empty “From class” / “To class” = from the first / to the last class. Empty campus = every campus. “Boys / girls” keeps a set for boys or girls sections only (e.g. Girls 6–10)." %}</p>
-  {{ formset.management_form }}
-  {% for e in formset.non_form_errors %}<ul class="messages"><li class="error">{{ e }}</li></ul>{% endfor %}
-  <div class="table-wrap"><table class="periods-table">
-    <thead><tr><th>{% trans "Days" %}</th><th>{% trans "No." %}</th><th>{% trans "Name (optional)" %}</th><th>{% trans "Note" %}</th><th>{% trans "Starts" %}</th><th>{% trans "Ends" %}</th><th class="center">{% trans "Break" %}</th><th class="center">{% trans "Remove" %}</th></tr></thead>
-    <tbody>{% for f in formset %}<tr>
-      {% for h in f.hidden_fields %}{{ h }}{% endfor %}
-      <td class="pd-days">{{ f.days }}</td><td>{{ f.number }}{{ f.number.errors }}</td><td>{{ f.label }}</td><td>{{ f.note }}</td><td>{{ f.starts_at }}{{ f.starts_at.errors }}</td><td>{{ f.ends_at }}{{ f.ends_at.errors }}</td>
-      <td class="center">{{ f.is_break }}</td><td class="center">{% if f.instance.pk %}{{ f.DELETE }}{% endif %}</td>
-    </tr>{% if f.non_field_errors %}<tr><td colspan="8">{{ f.non_field_errors }}</td></tr>{% endif %}{% endfor %}</tbody>
-  </table></div>
-  <p class="muted small">{% trans "Tick “Break” for assembly, circle time, break or dispersal; they show on timetables but get no subject. “Days”: Friday can have its own shorter bell times. Three empty rows are added each time; save to get more." %}</p>
-  <div class="actions"><button class="button" type="submit">{% trans "Save bell times" %}</button></div>
-</form>
-{% if bell %}<form method="post" style="margin-top:var(--space-3)">{% csrf_token %}<input type="hidden" name="action" value="delete"><button class="button quiet danger sm" type="submit" data-confirm="{% trans 'Remove this set of bell times?' %}">{% trans "Remove this set" %}</button></form>{% endif %}
+{% if sets %}<nav class="bell-sets" aria-label="{% trans 'Bell-time sets' %}">{% for b in sets %}<a href="?set={{ b.id }}&amp;day={{ day_param }}"{% if bell and b.id == bell.id and not new %} class="on" aria-current="page"{% endif %}><strong>{{ b.name }}</strong><small>{{ b.covers_label }}</small></a>{% endfor %}{% if new %}<span class="on" aria-current="page"><strong>{% trans "New set" %}</strong><small>{% trans "fill the details" %}</small></span>{% endif %}</nav>{% endif %}
+
+<div class="bell-layout">
+<div class="card bell-main">
+  {% if bell and not new %}
+  <div class="bell-head">
+    <div><h2>{{ bell.name }}</h2>
+    <p class="small muted">{{ bell.covers_label }} · {% if bell.campus %}{{ bell.campus }}{% else %}{% trans "every campus" %}{% endif %}{% if used %} · {% blocktrans count n=used|length %}used by {{ n }} section{% plural %}used by {{ n }} sections{% endblocktrans %}: {% for s in used %}{{ s }}{% if not forloop.last %}, {% endif %}{% endfor %}{% else %} · <span class="status-chip attention">{% trans "no section uses it yet" %}</span>{% endif %}</p></div>
+  </div>
+  {% endif %}
+
+  <details class="bell-details"{% if details_open %} open{% endif %}><summary class="button quiet sm">{% if bell and not new %}{% trans "Set details" %}{% else %}{% trans "New set of bell times" %}{% endif %} ▾</summary>
+    <form method="post" class="bell-details-form">{% csrf_token %}<input type="hidden" name="action" value="details">
+      <div class="form-grid bell-grid">{% for field in form %}{% include "includes_field.html" %}{% endfor %}</div>
+      <p class="small muted">{% trans "Empty “From class” / “To class” = from the first / to the last class. Empty campus = every campus. “Boys / girls” keeps a set for boys or girls sections only (e.g. Girls 6–10)." %}</p>
+      <div class="actions"><button class="button sm" type="submit">{% if bell and not new %}{% trans "Save details" %}{% else %}{% trans "Create set" %}{% endif %}</button></div>
+    </form>
+    {% if bell and not new %}<form method="post" class="bell-remove">{% csrf_token %}<input type="hidden" name="action" value="delete"><button class="button quiet danger sm" type="submit" data-confirm="{% trans 'Remove this set of bell times?' %}">{% trans "Remove this set" %}</button></form>{% endif %}
+  </details>
+
+  {% if bell and not new %}
+  <nav class="day-tabs" aria-label="{% trans 'Days' %}">{% for t in tabs %}<a href="?set={{ bell.id }}&amp;day={{ t.param }}"{% if t.on %} class="on" aria-current="page"{% endif %}>{{ t.label }} {% if t.count %}<span class="status-chip">{{ t.count }}</span>{% elif t.param == "sat" %}<small>{% trans "same as Mon–Thu" %}</small>{% endif %}</a>{% endfor %}</nav>
+
+  {% if strip %}<div class="bell-strip" aria-hidden="true">{% for s in strip %}<div class="{{ s.kind }}" style="flex:{{ s.w|stringformat:'.2f' }}" title="{{ s.p }}">{{ s.text }}</div>{% endfor %}</div>
+  <div class="bell-strip-times small muted" aria-hidden="true"><span>{{ strip.0.p.starts_at|time:"g:i" }}</span><span>{{ strip_end|time:"g:i" }}</span></div>{% endif %}
+
+  {% if sat_follows %}<div class="callout info">{% icon "info" %}<div>{% trans "Saturday follows Monday–Thursday. Give Saturday its own times only when it is different, e.g. Class 10 on Saturdays." %}</div></div>{% endif %}
+
+  <form method="post" class="bell-form" data-bell-form>{% csrf_token %}<input type="hidden" name="action" value="save">
+    {{ formset.management_form }}
+    {% for e in formset.non_form_errors %}<ul class="messages"><li class="error">{{ e }}</li></ul>{% endfor %}
+    <table class="bell-rows">
+      <thead class="visually-hidden"><tr><th>{% trans "No." %}</th><th>{% trans "Name (optional)" %}</th><th>{% trans "Note" %}</th><th>{% trans "Starts" %}</th><th>{% trans "Ends" %}</th><th>{% trans "Lecture / break" %}</th><th>{% trans "Remove" %}</th></tr></thead>
+      <tbody>
+      {% for r in lines %}{% if r.every %}
+        <tr class="every{% if r.period.is_break %} brk{% endif %}"><td class="num-col">{% if r.number %}{{ r.number }}{% else %}·{% endif %}</td><td>{{ r.period.label|default:_("Period") }} <small>({% trans "every day" %})</small>{% if r.period.note %}<br><small class="muted">{{ r.period.note }}</small>{% endif %}</td><td></td><td class="num">{{ r.period.starts_at|time:"H:i" }}</td><td class="num">{{ r.period.ends_at|time:"H:i" }}</td><td colspan="2"><a class="small" href="?set={{ bell.id }}&amp;day=every">{% trans "Change on Every day" %} ›</a></td></tr>
+      {% else %}{% with f=r.form %}
+        <tr class="{% if f.instance.is_break %}brk{% endif %}" data-bell-row>
+          <td class="num-col">{% for h in f.hidden_fields %}{{ h }}{% endfor %}{% if r.number %}{{ r.number }}{% else %}☕{% endif %}</td>
+          <td><label class="visually-hidden" for="{{ f.label.id_for_label }}">{% trans "Name (optional)" %}</label>{{ f.label }}{{ f.label.errors }}</td>
+          <td><label class="visually-hidden" for="{{ f.note.id_for_label }}">{% trans "Note" %}</label>{{ f.note }}</td>
+          <td><label class="visually-hidden" for="{{ f.starts_at.id_for_label }}">{% trans "Starts" %}</label>{{ f.starts_at }}{{ f.starts_at.errors }}</td>
+          <td><label class="visually-hidden" for="{{ f.ends_at.id_for_label }}">{% trans "Ends" %}</label>{{ f.ends_at }}{{ f.ends_at.errors }}{{ f.non_field_errors }}</td>
+          <td><fieldset class="seg">{% for o in f.is_break %}{{ o.tag }}<label for="{{ o.id_for_label }}">{{ o.choice_label }}</label>{% endfor %}</fieldset></td>
+          <td class="center"><label class="bell-del" title="{% trans 'Remove' %}">{{ f.DELETE }}<span class="visually-hidden">{% trans "Remove" %}</span>✕</label></td>
+        </tr>
+      {% endwith %}{% endif %}{% endfor %}
+      {% for f in extra %}
+        <tr class="bell-new" data-bell-row data-bell-extra>
+          <td class="num-col">{% for h in f.hidden_fields %}{{ h }}{% endfor %}+</td>
+          <td><label class="visually-hidden" for="{{ f.label.id_for_label }}">{% trans "Name (optional)" %}</label>{{ f.label }}</td>
+          <td><label class="visually-hidden" for="{{ f.note.id_for_label }}">{% trans "Note" %}</label>{{ f.note }}</td>
+          <td><label class="visually-hidden" for="{{ f.starts_at.id_for_label }}">{% trans "Starts" %}</label>{{ f.starts_at }}{{ f.starts_at.errors }}</td>
+          <td><label class="visually-hidden" for="{{ f.ends_at.id_for_label }}">{% trans "Ends" %}</label>{{ f.ends_at }}{{ f.ends_at.errors }}{{ f.non_field_errors }}</td>
+          <td><fieldset class="seg">{% for o in f.is_break %}{{ o.tag }}<label for="{{ o.id_for_label }}">{{ o.choice_label }}</label>{% endfor %}</fieldset></td>
+          <td></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <template data-bell-template>{% with f=formset.empty_form %}<tr class="bell-new" data-bell-row><td class="num-col">{% for h in f.hidden_fields %}{{ h }}{% endfor %}+</td><td>{{ f.label }}</td><td>{{ f.note }}</td><td>{{ f.starts_at }}</td><td>{{ f.ends_at }}</td><td><fieldset class="seg">{% for o in f.is_break %}{{ o.tag }}<label for="{{ o.id_for_label }}">{{ o.choice_label }}</label>{% endfor %}</fieldset></td><td></td></tr>{% endwith %}</template>
+    <p class="center no-print"><button class="button quiet sm" type="button" data-bell-add>+ {% blocktrans with t=next_start|time:"H:i" %}Add next period (starts {{ t }}){% endblocktrans %}</button></p>
+    <div class="bell-foot">
+      <span class="small muted">{% trans "Numbers follow the start time — no No. to type. New rows (green) are kept when you save." %}</span>
+      <button class="button" type="submit">{% blocktrans with d=day_label %}Save {{ d }}{% endblocktrans %}</button>
+    </div>
+  </form>
+  {% if copy_targets %}<form method="post" class="bell-copy">{% csrf_token %}<input type="hidden" name="action" value="copy">
+    <label class="small" for="bell-copy-to">{% blocktrans with d=day_label %}Copy {{ d }} to{% endblocktrans %}</label>
+    <select id="bell-copy-to" name="to">{% for p, label in copy_targets %}<option value="{{ p }}">{{ label }}</option>{% endfor %}</select>
+    <button class="button quiet sm" type="submit">{% trans "Copy" %}</button></form>{% endif %}
+  {% elif not sets %}
+  <div class="empty-state">{% icon "clock" %}<p>{% trans "No bell times yet. Create a set above, or download the Excel format, fill it and upload it." %}</p></div>
+  {% endif %}
+</div>
+
+<aside class="bell-side">
+  {% if checks %}<div class="card"><h3>{% trans "Checks" %}</h3>
+    <ul class="bell-checks">{% for ok, text, key in checks %}<li class="{% if ok %}ok{% else %}warn{% endif %}"><span aria-hidden="true">{% if ok %}✓{% else %}!{% endif %}</span><span>{{ text }}{% if key %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="merge"><input type="hidden" name="period" value="{{ key }}"><br><button class="linkish" type="submit">{% trans "Move to Every day" %}</button></form>{% endif %}</span></li>{% endfor %}</ul>
+  </div>{% endif %}
+  <div class="card" id="bell-upload"><h3>{% trans "Excel" %}</h3>
+    <p class="small muted">{% trans "Download all sets, fill or change them, and upload the file back. You see every change before it is saved." %}</p>
+    <p><a class="button secondary sm" href="?excel=1">{% icon "download" %}{% trans "Download Excel" %}</a></p>
+    <form method="post" enctype="multipart/form-data" data-no-dirty>{% csrf_token %}<input type="hidden" name="action" value="upload">
+      <label class="small" for="bell-file">{% trans "Filled Excel file" %}</label>
+      <input id="bell-file" type="file" name="file" accept=".xlsx" required>
+      <p><button class="button quiet sm" type="submit">{% icon "upload" %}{% trans "Upload and check" %}</button></p>
+    </form>
+  </div>
+</aside>
+</div>
 {% endblock %}

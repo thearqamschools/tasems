@@ -11,7 +11,7 @@
   {% block head %}{% endblock %}
   <script>document.documentElement.classList.add("js");try{if(localStorage.getItem("tasems.sidebar")==="collapsed")document.documentElement.classList.add("sidebar-collapsed")}catch(e){}</script>
 </head>
-<body{% if request.GET.print == "1" %} data-autoprint{% endif %} data-t-filters="{% trans 'Filters' %}" data-t-clear="{% trans 'Clear all' %}" data-t-remove="{% trans 'Remove this filter' %}" data-t-unsaved="{% trans 'You have changes that are not saved. Leave this page?' %}">
+<body{% if request.GET.print == "1" %} data-autoprint{% endif %} data-t-filters="{% trans 'Filters' %}" data-t-clear="{% trans 'Clear all' %}" data-t-remove="{% trans 'Remove this filter' %}" data-t-unsaved="{% trans 'You have changes that are not saved. Leave this page?' %}" data-t-also-in="{% trans 'also in' %}" data-t-no-teacher="{% trans 'no teacher' %}" data-t-filled="{% trans 'lectures filled' %}">
 {% if DEMO_MODE %}<div class="demo-banner" role="note">{% trans "DEMO — fictional data for testing. Do not enter real student information." %}</div>{% endif %}
 {% block body %}
 <a class="skip-link" href="#content">{% trans "Skip to content" %}</a>

@@ -6,25 +6,81 @@
   <p class="lede">{% if session %}{{ branch.name }} · {% blocktrans with s=session.name %}Session {{ s }}{% endblocktrans %}{% else %}{% trans "No current academic session is set." %}{% endif %}</p></div>
   {% if can_edit %}<div class="actions"><a class="button secondary" href="{% url 'academics:periods' %}">{% icon "clock" %}{% trans "Bell times" %}</a></div>{% endif %}
 </div>
-{% if not periods %}<div class="callout attention">{% icon "triangle-alert" %}<div>{% trans "Bell times are not set for this branch yet. Set the periods and breaks first; then fill each class's timetable." %}{% if can_edit %} <a href="{% url 'academics:periods' %}">{% trans "Set bell times" %}</a>{% endif %}</div></div>{% endif %}
-{% for t, day, period, entries in clashes %}{% if forloop.first %}<div class="callout danger">{% icon "circle-alert" %}<div><strong>{% trans "Teachers in two classes at the same time" %}</strong><ul>{% endif %}
-  <li>{{ t|person_name }} — {{ day }}, {{ period }}: {% for e in entries %}{{ e.section }} ({{ e.subject }}){% if not forloop.last %}, {% endif %}{% endfor %}</li>
-{% if forloop.last %}</ul></div></div>{% endif %}{% endfor %}
 
-<h2>{% trans "Classes" %}</h2>
-{% if sections %}
-<div class="table-wrap"><table class="timetable-sections">
-  <thead><tr><th>{% trans "Class" %}</th><th>{% trans "Section" %}</th><th>{% trans "Class teacher" %}</th><th class="center">{% trans "Subjects with a teacher" %}</th><th class="center">{% trans "Periods filled" %}</th><th></th></tr></thead>
-  <tbody>{% for s in sections %}<tr>
-    <td>{{ s.class_level }}</td><td>{{ s.name }}</td><td>{{ s.class_teacher_label|default:"—" }}</td>
-    <td class="num center">{{ s.subjects }}</td><td class="num center">{{ s.cells }}</td>
-    <td class="nowrap"><a class="button quiet sm" href="{% url 'academics:section_timetable' s.id %}">{% icon "clock" %}{% trans "Timetable" %}</a> <a class="button quiet sm" href="{% url 'academics:section_subjects' s.id %}">{% icon "users" %}{% trans "Subject teachers" %}</a></td>
+{% if session %}
+<div class="tt-steps">
+  <a class="tt-step{% if sets and not steps.no_bell %} done{% endif %}" href="{% url 'academics:periods' %}">
+    <b class="n" aria-hidden="true">{% if sets and not steps.no_bell %}✓{% else %}1{% endif %}</b>
+    <div><strong>1 · {% trans "Bell times" %}</strong>
+    <small>{% if not sets %}{% trans "Not set yet" %}{% elif steps.no_bell %}{% blocktrans count n=steps.no_bell|length %}{{ n }} section has no bell times{% plural %}{{ n }} sections have no bell times{% endblocktrans %}{% else %}{% blocktrans count n=sets %}{{ n }} set · every class has one{% plural %}{{ n }} sets · every class has one{% endblocktrans %}{% endif %}</small>
+    <span class="go">{% trans "Open bell times" %} ›</span></div></a>
+  {% with f=steps.first_missing %}<a class="tt-step{% if steps.count and not steps.missing_subjects %} done{% endif %}" href="{% if f %}{% url 'academics:section_subjects' f.section.id %}{% else %}#classes{% endif %}">
+    <b class="n" aria-hidden="true">{% if steps.count and not steps.missing_subjects %}✓{% else %}2{% endif %}</b>
+    <div><strong>2 · {% trans "Subject teachers" %}</strong>
+    <small>{% blocktrans with a=steps.teachers_done b=steps.count %}{{ a }} of {{ b }} classes complete{% endblocktrans %}{% if steps.missing_subjects %} · {% blocktrans count n=steps.missing_subjects %}{{ n }} subject with no teacher{% plural %}{{ n }} subjects with no teacher{% endblocktrans %}{% endif %}</small>
+    {% if f %}<span class="go">{% blocktrans with s=f.section %}Fill {{ s }}{% endblocktrans %} ›</span>{% endif %}</div></a>{% endwith %}
+  {% with n=steps.next %}<a class="tt-step{% if steps.count and steps.tt_done == steps.count %} done{% endif %}" href="{% if n %}{% url 'academics:section_timetable' n.section.id %}{% if can_edit %}?edit=1{% endif %}{% else %}#classes{% endif %}">
+    <b class="n" aria-hidden="true">{% if steps.count and steps.tt_done == steps.count %}✓{% else %}3{% endif %}</b>
+    <div><strong>3 · {% trans "Timetables" %}</strong>
+    <small>{% blocktrans with a=steps.tt_done b=steps.count %}{{ a }} of {{ b }} classes filled{% endblocktrans %} · {% blocktrans count n=clashes|length %}{{ n }} clash{% plural %}{{ n }} clashes{% endblocktrans %}</small>
+    {% if n %}<span class="go">{% blocktrans with s=n.section %}Continue {{ s }}{% endblocktrans %} ›</span>{% endif %}</div></a>{% endwith %}
+</div>
+
+<nav class="day-tabs" aria-label="{% trans 'Timetable' %}">
+  <a href="?tab=classes"{% if tab == "classes" %} class="on" aria-current="page"{% endif %}>{% trans "Classes" %}</a>
+  <a href="?tab=teachers"{% if tab == "teachers" %} class="on" aria-current="page"{% endif %}>{% trans "Teachers" %} <small>{% trans "lectures & who is free" %}</small></a>
+  <a href="?tab=clashes"{% if tab == "clashes" %} class="on" aria-current="page"{% endif %}>{% trans "Clashes" %} <span class="status-chip {% if clashes %}danger{% else %}ok{% endif %}">{{ clashes|length }}</span></a>
+</nav>
+
+{% if tab == "classes" %}
+{% if rows %}
+<div class="table-wrap" id="classes"><table class="timetable-sections">
+  <thead><tr><th>{% trans "Class" %}</th><th>{% trans "Bell times" %}</th><th>{% trans "Class teacher" %}</th><th>{% trans "Subject teachers" %}</th><th>{% trans "Lectures filled" %}</th><th>{% trans "Status" %}</th><th></th></tr></thead>
+  <tbody>{% for r in rows %}<tr data-href="{% url 'academics:section_timetable' r.section.id %}">
+    <td><strong>{{ r.section }}</strong></td>
+    <td>{% if r.bell %}<span class="status-chip brand">{{ r.bell.name }}</span>{% elif r.total %}<span class="status-chip">{% trans "General" %}</span>{% else %}<span class="status-chip danger">{% trans "No set fits" %}</span>{% endif %}</td>
+    <td>{% if r.section.class_teacher_label %}{{ r.section.class_teacher_label }}{% else %}<span class="status-chip attention">{% trans "Not set" %}</span>{% endif %}</td>
+    <td class="nowrap">{% if not r.subjects %}<span class="status-chip">{% trans "No subjects" %}</span>{% else %}<a href="{% url 'academics:section_subjects' r.section.id %}">{{ r.with_teacher }} / {{ r.subjects }}</a>{% endif %}{% if r.missing %} <span class="status-chip attention">{% blocktrans count n=r.missing %}{{ n }} missing{% plural %}{{ n }} missing{% endblocktrans %}</span>{% endif %}</td>
+    <td class="nowrap">{% if r.total %}<span class="tt-bar" aria-hidden="true"><i style="width:{{ r.pct }}%"></i></span><span class="num">{{ r.done }} / {{ r.total }}</span>{% else %}—{% endif %}</td>
+    <td><span class="status-chip {{ r.tone }}">{{ r.status }}</span></td>
+    <td class="nowrap">{% if not r.total %}{% if can_edit %}<a class="button quiet sm" href="{% url 'academics:periods' %}">{% trans "Fix" %}</a>{% endif %}{% elif can_edit and r.done == 0 %}<a class="button sm" href="{% url 'academics:section_timetable' r.section.id %}?edit=1">{% trans "Start" %}</a>{% else %}<a class="button quiet sm" href="{% url 'academics:section_timetable' r.section.id %}">{% trans "Open" %}</a>{% endif %}</td>
   </tr>{% endfor %}</tbody>
 </table></div>
 {% else %}<div class="card empty-state">{% icon "graduation-cap" %}<p>{% trans "No sections for this session yet." %}</p></div>{% endif %}
 
-{% if teachers %}
-<h2>{% trans "Teachers" %}</h2>
-<div class="setup-cards">{% for t in teachers %}<a class="setup-card" href="{% url 'academics:teacher_timetable' t.id %}">{% icon "user" %}<span><strong>{{ t|person_label }}</strong></span></a>{% endfor %}</div>
+{% elif tab == "teachers" %}
+<div class="table-wrap"><table>
+  <thead><tr><th>{% trans "Teacher" %}</th><th>{% trans "Classes" %}</th><th>{% trans "Lectures a week" %}</th><th>{% trans "Clashes" %}</th><th></th></tr></thead>
+  <tbody>{% for r in loads %}<tr>
+    <td><strong>{{ r.teacher|person_label }}</strong></td>
+    <td>{% for s in r.sections %}{{ s }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</td>
+    <td class="nowrap">{% if limit %}<span class="tt-bar{% if r.over %} over{% endif %}" aria-hidden="true"><i style="width:{{ r.pct }}%"></i></span>{% endif %}<span class="num">{{ r.count }}{% if limit %} / {{ limit }}{% endif %}</span>{% if r.over %} <span class="status-chip danger">{% trans "over" %}</span>{% endif %}</td>
+    <td><span class="status-chip {% if r.clashes %}danger{% else %}ok{% endif %}">{{ r.clashes }}</span></td>
+    <td><a class="button quiet sm" href="{% url 'academics:teacher_timetable' r.teacher.id %}">{% icon "clock" %}{% trans "Timetable" %}</a></td>
+  </tr>{% empty %}<tr><td colspan="5" class="muted">{% trans "No teacher has a subject or a lecture yet." %}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% if can_edit %}<form method="post" class="tt-limit">{% csrf_token %}<input type="hidden" name="action" value="limit">
+  <label for="tt-max">{% trans "Most lectures a week for one teacher" %}</label>
+  <input id="tt-max" name="max_periods_week" type="number" min="1" max="99" value="{{ limit|default_if_none:'' }}" placeholder="{% trans 'no limit' %}">
+  <button class="button quiet sm" type="submit">{% trans "Save" %}</button>
+  <span class="small muted">{% trans "School policy; empty = no limit. Teachers above it are marked." %}</span>
+</form>{% endif %}
+
+<h2>{% trans "Who is free?" %} <small class="muted">— {% trans "for a substitute" %}</small></h2>
+<form method="get" class="card tt-free" data-no-auto><input type="hidden" name="tab" value="teachers">
+  <div class="form-grid">
+    <div class="field"><label for="free-day">{% trans "Day" %}</label><select id="free-day" name="day" data-autosubmit>{% for d, label in days %}<option value="{{ d }}"{% if d == day %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="free-slot">{% trans "Lecture time" %}</label><select id="free-slot" name="slot" data-autosubmit>{% for a, b, names in slots %}<option value="{{ a|time:'Hi' }}-{{ b|time:'Hi' }}"{% if slot and a == slot.0 and b == slot.1 %} selected{% endif %}>{{ a|time:"g:i" }}–{{ b|time:"g:i" }} ({{ names|join:", " }})</option>{% empty %}<option value="">{% trans "No lectures that day" %}</option>{% endfor %}</select></div>
+  </div>
+  <noscript><button class="button sm" type="submit">{% trans "Show" %}</button></noscript>
+  {% if slot %}<p><span class="status-chip ok">{% trans "Free" %}</span> {% for t in free %}{{ t|person_name }}{% if not forloop.last %} · {% endif %}{% empty %}<span class="muted">{% trans "No one" %}</span>{% endfor %}</p>
+  {% if busy %}<p><span class="status-chip">{% trans "Busy" %}</span> {% for t, s, sub in busy %}{{ t|person_name }} ({{ s }}, {{ sub }}){% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}{% endif %}
+</form>
+
+{% else %}
+{% for t, day, period, entries in clashes %}{% if forloop.first %}<div class="card"><ul class="tt-clash-list">{% endif %}
+  <li><strong>{{ t|person_name }}</strong> — {{ day }}, {{ period }}: {% for e in entries %}<a href="{% url 'academics:section_timetable' e.section_id %}?edit=1">{{ e.section }}</a> ({{ e.subject }}){% if not forloop.last %}, {% endif %}{% endfor %}</li>
+{% if forloop.last %}</ul></div>{% endif %}{% empty %}<div class="card empty-state">{% icon "circle-check" %}<p>{% trans "No teacher is in two classes at the same time." %}</p></div>{% endfor %}
+{% endif %}
 {% endif %}
 {% endblock %}

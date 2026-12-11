@@ -561,38 +561,192 @@
       }
     });
   })();
-  // ---------- R41 class timetable: each lecture's teacher, and copying Monday to Tuesday–Thursday ----------
+  // ---------- R41/R60 class timetable editor: pick a subject, click or drag across boxes; clashes before saving ----------
   (function () {
+    var form = document.querySelector("form[data-tt-editor]");
     var table = document.querySelector("table[data-tt][data-tt-defaults]");
-    if (!table) return;
-    var defaults = {};
-    try { defaults = JSON.parse(table.getAttribute("data-tt-defaults") || "{}"); } catch (e) { defaults = {}; }
-    function label(cell) {
-      var subj = cell.querySelector(".tt-subject"), teach = cell.querySelector(".tt-teacher");
-      if (!subj || !teach) return;
-      var name = defaults[subj.value];
-      teach.options[0].text = subj.value ? (name ? name + " ✓" : "— no subject teacher —") : "Subject teacher";
-      teach.classList.toggle("tt-chosen", !!teach.value);
+    if (!form || !table) return;
+    var data = {};
+    try { data = JSON.parse(document.getElementById("tt-editor-data").textContent || "{}"); } catch (e) { data = {}; }
+    var subjects = data.subjects || {}, staff = data.staff || {}, busy = data.busy || {};
+    var cells = Array.prototype.slice.call(table.querySelectorAll("td.tt-cell"));
+    var chips = Array.prototype.slice.call(form.querySelectorAll(".tt-chip"));
+    var active = chips.length ? chips[0].getAttribute("data-subject") : "";
+    form.classList.add("tt-palette-on");
+    function sel(cell, cls) { return cell.querySelector(cls); }
+    function paint(cell) {
+      var s = sel(cell, ".tt-subject"), t = sel(cell, ".tt-teacher"), fill = sel(cell, ".tt-fill");
+      if (!s || !fill) return;
+      var info = subjects[s.value];
+      cell.className = cell.className.replace(/\bc\d\b/g, "").replace(/\btt-on\b|\btt-clash\b/g, "").trim();
+      cell.removeAttribute("title");
+      if (!info) { fill.innerHTML = ""; return; }
+      cell.classList.add("tt-on", "c" + info.colour);
+      var who = t && t.value && staff[t.value] ? staff[t.value] : null;
+      var name = who ? who.name : info.teacher;
+      var key = who ? who.key : info.key;
+      var other = key && busy[cell.getAttribute("data-key")] ? busy[cell.getAttribute("data-key")][key] : "";
+      var b = document.createElement("b"); b.textContent = info.name;
+      var small = document.createElement("small");
+      small.textContent = other ? "⚠ " + (document.body.getAttribute("data-t-also-in") || "also in") + " " + other : (name || (document.body.getAttribute("data-t-no-teacher") || "no teacher"));
+      if (who) small.classList.add("own");
+      fill.innerHTML = ""; fill.appendChild(b); fill.appendChild(small);
+      if (other) { cell.classList.add("tt-clash"); cell.title = name + " — " + other; }
     }
-    table.querySelectorAll("td.tt-cell").forEach(function (cell) {
-      label(cell);
-      cell.addEventListener("change", function () { label(cell); });
-    });
-    var copy = document.querySelector("[data-tt-copy]");
-    if (copy) copy.addEventListener("click", function () {
-      table.querySelectorAll('td.tt-cell[data-day="0"]').forEach(function (monday) {
-        var row = monday.getAttribute("data-row");
-        var s = monday.querySelector(".tt-subject").value, t = monday.querySelector(".tt-teacher").value;
-        ["1", "2", "3"].forEach(function (day) {
-          var cell = table.querySelector('td.tt-cell[data-day="' + day + '"][data-row="' + row + '"]');
-          if (!cell) return;
-          cell.querySelector(".tt-subject").value = s;
-          cell.querySelector(".tt-teacher").value = t;
-          label(cell);
-        });
+    function counts() {
+      var n = {}, filled = 0;
+      cells.forEach(function (c) { var v = sel(c, ".tt-subject").value; if (v) { n[v] = (n[v] || 0) + 1; filled++; } });
+      Array.prototype.forEach.call(form.querySelectorAll("[data-count]"), function (el) {
+        var id = el.getAttribute("data-count"), k = n[id] || 0, want = subjects[id] && subjects[id].week;
+        el.textContent = String(k);
+        var chip = el.closest(".tt-chip");
+        chip.classList.toggle("over", !!want && k > want);
+        chip.classList.toggle("full", !!want && k === want);
+      });
+      var summary = form.querySelector("[data-tt-summary]");
+      if (summary) summary.textContent = filled + " / " + cells.length + " " + (document.body.getAttribute("data-t-filled") || "filled");
+      var clashes = table.querySelectorAll("td.tt-clash");
+      var box = document.querySelector("[data-tt-clash-box]"), text = document.querySelector("[data-tt-clash-text]");
+      if (box && text) {
+        box.hidden = !clashes.length;
+        text.textContent = Array.prototype.map.call(clashes, function (c) { return c.title; }).join(" · ");
+      }
+    }
+    function set(cell, subject) {
+      var s = sel(cell, ".tt-subject"), t = sel(cell, ".tt-teacher");
+      if (!s) return;
+      if (s.value !== subject) { s.value = subject; if (t) t.value = ""; }
+      paint(cell);
+    }
+    cells.forEach(paint);
+    counts();
+    chips.forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        active = chip.getAttribute("data-subject");
+        chips.forEach(function (c) { c.setAttribute("aria-pressed", c === chip ? "true" : "false"); });
       });
     });
+    var dragging = false;
+    table.addEventListener("pointerdown", function (e) {
+      var cell = e.target.closest("td.tt-cell");
+      if (!cell || e.target.closest(".tt-more") || e.target.closest(".tt-selects")) return;
+      e.preventDefault();
+      dragging = true;
+      set(cell, active); counts();
+    });
+    table.addEventListener("pointerover", function (e) {
+      if (!dragging) return;
+      var cell = e.target.closest("td.tt-cell");
+      if (cell) { set(cell, active); counts(); }
+    });
+    document.addEventListener("pointerup", function () { dragging = false; });
+    table.addEventListener("click", function (e) {
+      var more = e.target.closest(".tt-more");
+      if (more) { var cell = more.closest("td.tt-cell"); cell.classList.toggle("tt-show"); var t = sel(cell, ".tt-teacher"); if (t && cell.classList.contains("tt-show")) t.focus(); }
+    });
+    table.addEventListener("keydown", function (e) {
+      var cell = e.target.closest("td.tt-cell");
+      if (cell && e.target === cell && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); set(cell, active); counts(); }
+    });
+    cells.forEach(function (c) { c.tabIndex = 0; });
+    form.addEventListener("change", function (e) {
+      var cell = e.target.closest("td.tt-cell");
+      if (cell) { paint(cell); counts(); }
+    });
+    function copy(fromDay, toDays) {
+      cells.filter(function (c) { return c.getAttribute("data-day") === fromDay; }).forEach(function (src) {
+        var row = src.getAttribute("data-row");
+        toDays.forEach(function (day) {
+          var cell = table.querySelector('td.tt-cell[data-day="' + day + '"][data-row="' + row + '"]');
+          if (!cell) return;
+          sel(cell, ".tt-subject").value = sel(src, ".tt-subject").value;
+          sel(cell, ".tt-teacher").value = sel(src, ".tt-teacher").value;
+          paint(cell);
+        });
+      });
+      counts();
+      form.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    var c1 = form.querySelector("[data-tt-copy]"), c2 = form.querySelector("[data-tt-copy-fri]"), clear = form.querySelector("[data-tt-clear]");
+    if (c1) c1.addEventListener("click", function () { copy("0", ["1", "2", "3"]); });
+    if (c2) c2.addEventListener("click", function () { copy("3", ["4"]); });
+    if (clear) clear.addEventListener("change", function () {
+      var d = clear.value;
+      if (d === "") return;
+      cells.forEach(function (c) { if (c.getAttribute("data-day") === d) set(c, ""); });
+      clear.value = ""; counts();
+    });
   })();
+
+  // ---------- R60 phones: a class timetable one day at a time, today first ----------
+  Array.prototype.forEach.call(document.querySelectorAll("[data-tt-phone]"), function (box) {
+    var tabs = Array.prototype.slice.call(box.querySelectorAll("[data-day-tab]"));
+    var panels = Array.prototype.slice.call(box.querySelectorAll("[data-day-panel]"));
+    if (!tabs.length) return;
+    function show(day) {
+      tabs.forEach(function (t) { var on = t.getAttribute("data-day-tab") === day; t.classList.toggle("on", on); if (on) t.setAttribute("aria-current", "true"); else t.removeAttribute("aria-current"); });
+      panels.forEach(function (p) { p.hidden = p.getAttribute("data-day-panel") !== day; });
+    }
+    var start = box.querySelector("[data-day-tab].on") || tabs[0];
+    show(start.getAttribute("data-day-tab"));
+    tabs.forEach(function (t) { t.addEventListener("click", function (e) { e.preventDefault(); show(t.getAttribute("data-day-tab")); }); });
+  });
+
+  // ---------- R60 bell times: “+ Add next period” fills the start time; Lecture / Break colours the row ----------
+  (function () {
+    var form = document.querySelector("form[data-bell-form]");
+    if (!form) return;
+    var tbody = form.querySelector(".bell-rows tbody"), tpl = form.querySelector("template[data-bell-template]");
+    var total = form.querySelector('input[name$="-TOTAL_FORMS"]');
+    function mins(v) { var m = /^(\d{1,2}):(\d{2})/.exec(v || ""); return m ? (+m[1]) * 60 + (+m[2]) : null; }
+    function hhmm(n) { n = ((n % 1440) + 1440) % 1440; var h = Math.floor(n / 60), m = n % 60; return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m; }
+    function paint(row) {
+      var b = row.querySelector('fieldset.seg input[value="True"]');
+      if (b) row.classList.toggle("brk", b.checked);
+      var d = row.querySelector('.bell-del input[type="checkbox"]');
+      if (d) row.classList.toggle("marked-delete", d.checked);
+    }
+    form.addEventListener("change", function (e) { var row = e.target.closest("tr"); if (row) paint(row); });
+    var add = form.querySelector("[data-bell-add]");
+    if (!add || !tpl || !total) return;
+    add.addEventListener("click", function () {
+      var last = 0, length = 35;
+      Array.prototype.forEach.call(tbody.querySelectorAll("tr"), function (tr) {
+        var times = tr.querySelectorAll('input[type="time"]'), a, b;
+        if (times.length === 2) { a = mins(times[0].value); b = mins(times[1].value); }
+        else {
+          var cells = tr.querySelectorAll("td.num");
+          if (cells.length === 2) { a = mins(cells[0].textContent.trim()); b = mins(cells[1].textContent.trim()); }
+        }
+        if (b !== null && b !== undefined && b > last) {
+          last = b;
+          var brk = tr.querySelector('fieldset.seg input[value="True"]');
+          if (a !== null && a !== undefined && !(brk && brk.checked) && !tr.classList.contains("brk")) length = b - a;
+        }
+      });
+      var n = parseInt(total.value, 10) || 0;
+      var html = tpl.innerHTML.replace(/__prefix__/g, String(n));
+      var holder = document.createElement("tbody");
+      holder.innerHTML = html;
+      var row = holder.firstElementChild;
+      var times = row.querySelectorAll('input[type="time"]');
+      if (times.length === 2 && last) { times[0].value = hhmm(last); times[1].value = hhmm(last + length); }
+      var lecture = row.querySelector('fieldset.seg input[value="False"]');
+      if (lecture) lecture.checked = true;
+      tbody.appendChild(row);
+      total.value = String(n + 1);
+      var name = row.querySelector('input[type="text"], input:not([type])');
+      if (name) name.focus();
+    });
+  })();
+
+  // ---------- R60: a picker that changes the page as soon as it changes ----------
+  Array.prototype.forEach.call(document.querySelectorAll("select[data-autosubmit]"), function (sel) {
+    sel.addEventListener("change", function () {
+      if (sel.name === "day") { var slot = sel.form.querySelector('select[name="slot"]'); if (slot) slot.disabled = true; }
+      sel.form.submit();
+    });
+  });
 
   // ========== R58 (project lead, 11 Dec 2026): the office system, easier. Every page still works without this. ==========
   var body = document.body;

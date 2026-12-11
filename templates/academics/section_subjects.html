@@ -14,16 +14,19 @@
       {% else %}<p><strong>{{ section.class_teacher_name|default:"—" }}</strong></p>{% endif %}</div>
   </div>
   <div class="table-wrap"><table>
-    <thead><tr><th>{% trans "Subject" %}</th><th>{% trans "Teacher" %}</th></tr></thead>
-    <tbody>{% for subject, teacher in rows %}<tr><td>{{ subject.name }}</td>
-      <td>{% if can_edit %}<select name="s_{{ subject.id }}" aria-label="{{ subject.name }}"><option value="">—</option>{% for t in teachers %}<option value="{{ t.id }}" {% if teacher.full_name and teacher.id == t.id %}selected{% elif not teacher.full_name and teacher and t.user_id == teacher.id %}selected{% endif %}>{{ t.full_name }} [{{ t.code }}]</option>{% endfor %}</select>{% else %}{{ teacher|person_name|default:"—" }}{% endif %}</td></tr>
-    {% empty %}<tr><td colspan="2" class="muted">{% trans "No subjects for this class yet. Set them under Setup → Classes & subjects." %}</td></tr>{% endfor %}</tbody>
+    <thead><tr><th>{% trans "Subject" %}</th><th>{% trans "Teacher" %}</th><th>{% trans "Lectures a week" %}</th><th class="center">{% trans "On the timetable" %}</th></tr></thead>
+    <tbody>{% for subject, teacher, week, placed in rows %}<tr><td>{{ subject.name }}</td>
+      <td>{% if can_edit %}<select name="s_{{ subject.id }}" aria-label="{{ subject.name }}"><option value="">—</option>{% for t in teachers %}<option value="{{ t.id }}" {% if teacher.full_name and teacher.id == t.id %}selected{% elif not teacher.full_name and teacher and t.user_id == teacher.id %}selected{% endif %}>{{ t.full_name }} [{{ t.code }}]</option>{% endfor %}</select>{% else %}{{ teacher|person_name|default:"—" }}{% endif %}</td>
+      <td>{% if can_edit %}<input class="w-num" type="number" min="1" max="49" name="w_{{ subject.id }}" value="{{ week|default_if_none:'' }}" aria-label="{% blocktrans with s=subject.name %}Lectures a week: {{ s }}{% endblocktrans %}" placeholder="—">{% else %}{{ week|default_if_none:"—" }}{% endif %}</td>
+      <td class="center num">{% if week %}<span class="status-chip {% if placed == week %}ok{% elif placed > week %}danger{% else %}attention{% endif %}">{{ placed }} / {{ week }}</span>{% else %}{{ placed }}{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="4" class="muted">{% trans "No subjects for this class yet. Set them under Setup → Classes & subjects." %}</td></tr>{% endfor %}</tbody>
   </table></div>
   {% if can_edit %}
   <div class="form-grid">
     <div class="field"><label for="add_subject">{% trans "Another subject (optional)" %}</label><select id="add_subject" name="add_subject"><option value="">—</option>{% for s in other_subjects %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select></div>
     <div class="field"><label for="add_teacher">{% trans "Its teacher" %}</label><select id="add_teacher" name="add_teacher"><option value="">—</option>{% for t in teachers %}<option value="{{ t.id }}">{{ t.full_name }} [{{ t.code }}]</option>{% endfor %}</select></div>
   </div>
+  <p class="muted small">{% trans "“Lectures a week” is optional: when it is filled, the timetable shows how many are placed and how many are still wanted." %}</p>
   {% if not teachers %}<p class="muted small">{% trans "No teachers in the staff records yet: add them under Staff (staff type Teacher or Hifz teacher)." %}</p>{% endif %}
   <div class="actions"><button class="button" type="submit">{% trans "Save" %}</button></div>
   {% endif %}

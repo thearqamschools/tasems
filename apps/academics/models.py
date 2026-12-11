@@ -194,6 +194,9 @@ class SectionSubject(BranchOwnedModel):
     teacher_staff = models.ForeignKey(
         "hr.Employee", on_delete=models.SET_NULL, null=True, blank=True, related_name="subject_sections"
     )  # R17-8: chosen from the staff records; the login above follows it
+    periods_week = models.PositiveSmallIntegerField(
+        _("periods a week"), null=True, blank=True
+    )  # R60: how many lectures of this subject the class should get in a week (empty = not set)
 
     class Meta:
         ordering = ["section", "subject__name"]
@@ -231,6 +234,25 @@ class BellSet(BranchOwnedModel):
     class Meta:
         ordering = ["name"]
 
+    @property
+    def order_key(self):
+        """R60: sets in class order — by their first class, girls before boys — so a new set falls in its place."""
+        if self.from_level_id:
+            first = self.from_level.sort_order
+        else:
+            first = -1 if self.to_level_id else 10_000  # a set for every class is the fallback: last
+        return (first, {"girls": 1, "boys": 2}.get(self.gender_group, 0), self.name.lower())
+
+    @property
+    def covers_label(self):
+        """e.g. “Three – Five · girls sections”."""
+        low = self.from_level.name if self.from_level_id else _("first class")
+        high = self.to_level.name if self.to_level_id else _("last class")
+        text = low if self.from_level_id and self.from_level_id == self.to_level_id else f"{low} – {high}"
+        if self.gender_group:
+            text += " · " + str(self.get_gender_group_display()).lower()
+        return text
+
     def __str__(self):
         return self.name
 
@@ -261,6 +283,7 @@ class Period(BranchOwnedModel):
         EVERY_DAY = "", _("Every day")
         MON_THU = "mon_thu", _("Monday–Thursday")
         FRIDAY = "fri", _("Friday")
+        SATURDAY = "sat", _("Saturday")  # R60: empty = Saturday follows Monday–Thursday
 
     number = models.PositiveSmallIntegerField(help_text=_("Order in the day: 1, 2, 3 …"))
     label = models.CharField(max_length=30, blank=True, help_text=_("e.g. Break, Assembly. Empty for a period."))
@@ -279,11 +302,15 @@ class Period(BranchOwnedModel):
             models.UniqueConstraint(fields=["bell_set", "days", "number"], name="unique_period_number_per_set_day"),
         ]
 
-    def applies_on(self, weekday):
+    def applies_on(self, weekday, own_saturday=False):
+        """Whether this bell rings on `weekday` (0 = Monday). R60: Saturday follows Monday–Thursday unless the set
+        has its own Saturday bell times (`own_saturday`)."""
         if self.days == self.Days.FRIDAY:
             return weekday == 4
+        if self.days == self.Days.SATURDAY:
+            return weekday == 5
         if self.days == self.Days.MON_THU:
-            return weekday != 4
+            return weekday < 4 or (weekday == 5 and not own_saturday)
         return True
 
     def __str__(self):
@@ -322,3 +349,17 @@ class TimetableEntry(BranchOwnedModel):
 
     def __str__(self):
         return f"{self.section} {self.get_weekday_display()} {self.period.number}: {self.subject}"
+
+
+class TimetableSetting(BranchOwnedModel):
+    """R60: the branch's timetable settings. Empty = no limit."""
+
+    max_periods_week = models.PositiveSmallIntegerField(
+        _("most lectures a week for one teacher"), null=True, blank=True
+    )
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["branch"], name="one_timetable_setting_per_branch")]
+
+    def __str__(self):
+        return f"{self.branch} timetable settings"

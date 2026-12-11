@@ -1913,7 +1913,7 @@ The message is in the language the office is using (English or Urdu). A teacher 
 class teacher, is shown so it can be set in Staff / Setup. The button shows on Today's attendance and on Absent
 students while registers are still not taken.
 
-## Round 60 — Office: Bell times page easier, Excel format, Saturday (lead, 11 Dec 2026, voice note) — noted; proposal sent, nothing built yet
+## Round 60 — Office: Bell times page easier, Excel format, Saturday (lead, 11 Dec 2026, voice note) — built (installer v56)
 Lead:
 1. Remove **Load school bell times** from the Bell times page.
 2. In its place an **Excel format**: download it, fill it, upload it back.
@@ -1932,7 +1932,7 @@ Today (checked): one table per set with a Days column and a hand-typed No.; the 
 sorts first, so rows jump around); Monday–Thursday also covers Saturday; the same assembly is typed once for
 Monday–Thursday and again for Friday.
 
-### Round 60 (b) — Whole timetable flow: senior UX review (lead asked, 11 Dec 2026) — mock-ups sent, nothing built yet
+### Round 60 (b) — Whole timetable flow: senior UX review (lead asked, 11 Dec 2026) — lead: "sab 6 kar do"; built (installer v56)
 Proposals (mock-ups R60-1 … R60-6):
 - **A. Timetable home as 3 steps:** Bell times → Subject teachers → Timetables, each with progress and a continue button.
   Each class row shows its bell set, class teacher, missing subject teachers, periods filled and status. A class that
@@ -1949,3 +1949,7 @@ Proposals (mock-ups R60-1 … R60-6):
   Clear a day.
 - **E. Teachers view:** weekly load, free periods and clashes; "Who is free?" for substitutes.
 - **F. Phone:** one day at a time (day tabs, period cards) for class, teacher and parent timetables.
+
+Built (v56): all of 1–8 and A–F as in the CHANGELOG 0.78.0. Notes: the teacher's weekly limit and each subject's
+lectures a week are optional settings the school fills in (no number is assumed). The `load_bell_times` command
+stays for setting up a new branch; the button on the page is gone.
