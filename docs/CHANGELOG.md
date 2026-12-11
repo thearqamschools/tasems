@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Timetable editor: the row under the mouse no longer turns white; placed subjects keep their colour (Round 64).
+
 ## 0.78.0 — 2026-12-11 — Round 60: bell times and timetables, easier (installer v56)
 - **Bell times**: sets in class order (Play Group & Nursery, Prep, Class 1–2, Classes 3–5, Girls 6–10, Boys 6–10)
   with the classes each covers; one day at a time in tabs — **Every day · Monday–Thursday · Friday · Saturday**.

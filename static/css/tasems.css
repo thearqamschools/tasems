@@ -1830,8 +1830,10 @@ ul.plain { margin: 0; padding-inline-start: 1.1rem; }
 .tt-chip.eraser { background: var(--surface); color: var(--ink); border: 1px dashed var(--line-strong, #c5c9d8); }
 .tt-chip.full small { font-weight: 700; }
 .tt-chip.over small { background: rgba(255, 255, 255, 0.92); color: var(--danger); border-radius: 4px; padding: 0 0.2rem; font-weight: 700; }
-.c0 { background: #3e4095; } .c1 { background: #1f7a46; } .c2 { background: #a04a07; } .c3 { background: #6d32d6; } .c4 { background: #0b6680; }
-.c5 { background: #a8155a; } .c6 { background: #46700d; } .c7 { background: #8a3b12; } .c8 { background: #2b5f9e; } .c9 { background: #5b5b5b; }
+.c0 { --c: #3e4095; background: var(--c); } .c1 { --c: #1f7a46; background: var(--c); } .c2 { --c: #a04a07; background: var(--c); } .c3 { --c: #6d32d6; background: var(--c); } .c4 { --c: #0b6680; background: var(--c); }
+.c5 { --c: #a8155a; background: var(--c); } .c6 { --c: #46700d; background: var(--c); } .c7 { --c: #8a3b12; background: var(--c); } .c8 { --c: #2b5f9e; background: var(--c); } .c9 { --c: #5b5b5b; background: var(--c); }
+/* R60 fix: the table row hover (tbody tr:hover td) must not wash out a placed subject's colour */
+.tt-grid td.tt-cell.tt-on { background: var(--c); }
 .tt-palette-on .tt-cell .tt-selects { display: none; }
 .tt-palette-on .tt-cell.tt-show .tt-selects { display: block; margin-top: 0.3rem; }
 .tt-grid.tt-editing td.tt-cell { cursor: pointer; user-select: none; border: 1px dashed var(--line-strong, #c5c9d8); min-height: 3.4rem; }

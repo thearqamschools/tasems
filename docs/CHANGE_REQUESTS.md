@@ -1999,3 +1999,13 @@ Proposal:
    typed (before saving), and shows "—" when a time is missing or the end is before the start.
 2. The same on the phone layout of the page, and on the greyed Every-day rows shown in the other day tabs.
 3. Nothing is stored: the minutes always follow the times.
+
+## Round 64 — Timetable editor: a row turns white under the mouse (lead, 11 Dec 2026, voice note + photo) — **fixed** (in the next installer)
+
+Lead: while placing subjects (pick English, move down over the boxes), the whole row under the mouse turns white; the
+photo (Three-Rose, period 2) shows the row blank with only the clash tooltip.
+Cause: the general table rule "row under the mouse gets a light background" (`tbody tr:hover td`) was stronger than the
+subject colours of the boxes, so the boxes of that row lost their colour while their text stayed white — the row
+looked empty. Nothing was lost; the subjects were still there.
+Fix (11 Dec): the subject colour of a placed box always wins (`.tt-grid td.tt-cell.tt-on`). Checked in the browser:
+the box under the mouse keeps its colour and text.
