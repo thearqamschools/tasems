@@ -585,15 +585,23 @@
       cell.removeAttribute("title");
       if (!info) { fill.innerHTML = ""; return; }
       cell.classList.add("tt-on", "c" + info.colour);
+      var later = t && t.value === "none";  // R70-B: no teacher for now — only the subject, never a clash
       var who = t && t.value && staff[t.value] ? staff[t.value] : null;
       var name = who ? who.name : info.teacher;
-      var key = who ? who.key : info.key;
+      var key = later ? "" : (who ? who.key : info.key);
+      // R70-C: the sections ticked under "Combined with" sit together with this class — not a clash with them
+      var together = Array.prototype.map.call(cell.querySelectorAll(".tt-combine input:checked"), function (i) { return i.getAttribute("data-name"); });
       var other = key && busy[cell.getAttribute("data-key")] ? busy[cell.getAttribute("data-key")][key] : "";
+      if (other && together.indexOf(other) !== -1) other = "";
       var b = document.createElement("b"); b.textContent = info.name;
       var small = document.createElement("small");
-      small.textContent = other ? "⚠ " + (document.body.getAttribute("data-t-also-in") || "also in") + " " + other : (name || (document.body.getAttribute("data-t-no-teacher") || "no teacher"));
+      small.textContent = other ? "⚠ " + (document.body.getAttribute("data-t-also-in") || "also in") + " " + other
+        : later ? (document.body.getAttribute("data-t-teacher-later") || "teacher later")
+        : (name || (document.body.getAttribute("data-t-no-teacher") || "no teacher"));
       if (who) small.classList.add("own");
+      if (later) small.classList.add("later");
       fill.innerHTML = ""; fill.appendChild(b); fill.appendChild(small);
+      if (together.length) { var comb = document.createElement("small"); comb.className = "comb"; comb.textContent = "+ " + together.join(" + "); fill.appendChild(comb); }
       if (other) { cell.classList.add("tt-clash"); cell.title = name + " — " + other; }
     }
     function counts() {
@@ -623,6 +631,21 @@
     }
     cells.forEach(paint);
     counts();
+    // R70-C: a combined lecture changes in the other sections too — ask before saving such a change
+    function state(c) {
+      return [sel(c, ".tt-subject").value, sel(c, ".tt-teacher") ? sel(c, ".tt-teacher").value : "",
+        Array.prototype.map.call(c.querySelectorAll(".tt-combine input:checked"), function (i) { return i.value; }).join(",")].join("|");
+    }
+    var before = {};
+    cells.forEach(function (c) { if (c.hasAttribute("data-combined")) before[c.getAttribute("data-key")] = state(c); });
+    form.addEventListener("submit", function (e) {
+      var names = [];
+      cells.forEach(function (c) {
+        var k = c.getAttribute("data-key");
+        if (k in before && before[k] !== state(c)) names.push(c.getAttribute("data-combined"));
+      });
+      if (names.length && !window.confirm((document.body.getAttribute("data-t-combined-ask") || "These lectures are combined; the change is saved in the other sections too:") + " " + names.join("; "))) e.preventDefault();
+    });
     chips.forEach(function (chip) {
       chip.addEventListener("click", function () {
         active = chip.getAttribute("data-subject");

@@ -6,6 +6,7 @@ variables or a local `.env` file. Nothing secret is ever committed to Git.
 See `.env.example` for the full list.
 """
 
+import os
 from pathlib import Path
 
 import environ
@@ -184,6 +185,17 @@ X_FRAME_OPTIONS = "DENY"
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
+    "formatters": {"plain": {"format": "%(asctime)s %(levelname)s %(name)s: %(message)s"}},
     "handlers": {"console": {"class": "logging.StreamHandler"}},
     "root": {"handlers": ["console"], "level": "INFO"},
 }
+# R72 (lead, 12 Dec 2026): on a school computer, errors also go to TASEMS-data\logs\errors.log (one file a day, 30
+# kept) so they can be sent to the developer. Only the page address and the error lines — no form contents.
+LOG_DIR = os.environ.get("TASEMS_LOG_DIR", "")
+if LOG_DIR:
+    Path(LOG_DIR).mkdir(parents=True, exist_ok=True)
+    LOGGING["handlers"]["errors"] = {
+        "class": "logging.handlers.TimedRotatingFileHandler", "filename": str(Path(LOG_DIR) / "errors.log"),
+        "when": "midnight", "backupCount": 30, "encoding": "utf-8", "level": "ERROR", "formatter": "plain",
+    }  # fmt: skip
+    LOGGING["root"]["handlers"].append("errors")

@@ -5,19 +5,21 @@
     {% for c in r.cells %}<td colspan="{{ c.span }}" class="tt-band{% if c.period and c.period.kind == 'break' %} tt-break{% elif not c.period %} tt-empty{% endif %}">{% if c.period %}<span class="tt-icon" aria-hidden="true">{{ c.period.kind_icon }}</span> <strong>{{ c.period.kind_name }}</strong> <span class="num">{{ c.period.starts_at|time:"g:i" }}–{{ c.period.ends_at|time:"g:i" }}</span> <span class="tt-mins">({% blocktrans with m=c.period.starts_at|minutes_to:c.period.ends_at %}{{ m }} min{% endblocktrans %})</span>{% endif %}</td>{% endfor %}</tr>
   {% else %}<tr><th scope="row" class="tt-num"><span class="tt-n">{{ r.number }}</span></th>
     {% for c in r.cells %}{% if not c.period %}<td class="tt-none" aria-label="{% trans 'No lecture' %}">—</td>
-    {% else %}<td class="tt-cell" data-day="{{ c.day }}" data-row="{{ r.number }}" data-key="{{ c.day }}_{{ c.period.id }}">
+    {% else %}<td class="tt-cell" data-day="{{ c.day }}" data-row="{{ r.number }}" data-key="{{ c.day }}_{{ c.period.id }}"{% if c.partners %} data-combined="{% for x in c.partners %}{{ x }}{% if not forloop.last %}, {% endif %}{% endfor %}"{% endif %}>
       <span class="tt-time num">{{ c.period.starts_at|time:"g:i" }}–{{ c.period.ends_at|time:"g:i" }} <span class="tt-mins">({% blocktrans with m=c.period.starts_at|minutes_to:c.period.ends_at %}{{ m }} min{% endblocktrans %})</span>{% if c.period.note %} · {{ c.period.note }}{% endif %}</span>
       {% if editing %}
         <span class="tt-fill" aria-hidden="true"></span>
-        <button type="button" class="tt-more" aria-label="{% trans 'Another teacher for this lecture' %}" title="{% trans 'Another teacher for this lecture' %}">⋯</button>
+        <button type="button" class="tt-more" aria-label="{% trans 'Another teacher, no teacher for now, or combine' %}" title="{% trans 'Another teacher, no teacher for now, or combine' %}">⋯</button>
         <span class="tt-selects">
         <label class="visually-hidden" for="c_{{ c.day }}_{{ c.period.id }}">{% trans "Subject" %}</label>
         <select class="tt-subject" id="c_{{ c.day }}_{{ c.period.id }}" name="c_{{ c.day }}_{{ c.period.id }}"><option value="">{% trans "— subject —" %}</option>{% for s in subjects %}<option value="{{ s.id }}" {% if c.posted %}{% if c.posted.0 == s.id|stringformat:"s" %}selected{% endif %}{% elif c.entry.subject_id == s.id %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select>
         <label class="visually-hidden" for="t_{{ c.day }}_{{ c.period.id }}">{% trans "Teacher" %}</label>
-        <select class="tt-teacher" id="t_{{ c.day }}_{{ c.period.id }}" name="t_{{ c.day }}_{{ c.period.id }}"><option value="">{% trans "Subject teacher" %}</option>{% for t in staff %}<option value="{{ t.id }}" {% if c.posted %}{% if c.posted.1 == t.id|stringformat:"s" %}selected{% endif %}{% elif c.entry.teacher_staff_id == t.id %}selected{% endif %}>{{ t|person_name }}</option>{% endfor %}</select>
+        <select class="tt-teacher" id="t_{{ c.day }}_{{ c.period.id }}" name="t_{{ c.day }}_{{ c.period.id }}"><option value="">{% trans "Subject teacher" %}</option><option value="none"{% if c.who == "none" %} selected{% endif %}>{% trans "— No teacher for now —" %}</option>{% for t in staff %}<option value="{{ t.id }}"{% if c.who == t.id|stringformat:"s" %} selected{% endif %}>{{ t|person_name }}</option>{% endfor %}</select>
+        {% if c.combine %}<span class="tt-combine"><span class="tt-combine-label">{% trans "Combined with:" %}</span>{% for x, on in c.combine %}<label><input type="checkbox" name="g_{{ c.day }}_{{ c.period.id }}" value="{{ x.id }}" data-name="{{ x }}"{% if on %} checked{% endif %}> {{ x.name }}</label>{% endfor %}</span>{% endif %}
         </span>
       {% elif c.entry %}<strong class="tt-subj">{{ c.entry.subject.name }}</strong>
-        {% if c.teacher %}<span class="tt-teach{% if c.entry.teacher_staff_id %} tt-own{% endif %}">{{ c.teacher|person_name }}</span>{% else %}<span class="tt-teach tt-missing">{% trans "No teacher" %}</span>{% endif %}
+        {% if c.teacher %}<span class="tt-teach{% if c.entry.teacher_staff_id %} tt-own{% endif %}">{{ c.teacher|person_name }}</span>{% endif %}
+        {% if c.partners %}<span class="tt-comb">{% trans "Combined:" %} {% for x in c.partners %}{{ x }}{% if not forloop.last %} + {% endif %}{% endfor %}</span>{% endif %}
       {% else %}<span class="muted">—</span>{% endif %}
     </td>{% endif %}{% endfor %}</tr>
   {% endif %}{% endfor %}</tbody>

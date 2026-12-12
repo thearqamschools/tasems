@@ -1891,3 +1891,11 @@ html[dir="rtl"] .tt-mins { direction: rtl; unicode-bidi: isolate; display: inlin
 @media (max-width: 1100px) { .tt-split.two { grid-template-columns: minmax(0, 1fr); } .tt-split.two .tt-fri { max-width: 28rem; } }
 @media (max-width: 700px) { .tt-split.two { display: block; } }
 @media print { .tt-split.two { grid-template-columns: minmax(0, 4fr) minmax(0, 1.3fr); gap: 0.8rem; } .tt-split.two .tt-fri { max-width: none; } }
+/* R70-B/C: "no teacher for now" and combined lectures */
+.tt-fill small.later { font-style: italic; opacity: 0.8; }
+.tt-fill small.comb { font-weight: 600; }
+.tt-combine { display: flex; flex-wrap: wrap; gap: 0.15rem 0.6rem; align-items: center; margin-top: 0.3rem; padding: 0.3rem 0.4rem; background: rgba(255, 255, 255, 0.92); color: var(--ink); border-radius: 6px; font-size: 0.8rem; }
+.tt-combine-label { font-weight: 600; inline-size: 100%; }
+.tt-combine label { display: inline-flex; gap: 0.25rem; align-items: center; margin: 0; font-weight: 400; }
+.tt-combine input { inline-size: auto; margin: 0; }
+.tt-grid .tt-comb, .tt-cards .tt-comb { display: block; font-size: 0.76rem; color: var(--brand); font-weight: 600; }

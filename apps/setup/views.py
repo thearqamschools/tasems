@@ -407,6 +407,15 @@ def sections(request):
         )
     if request.GET.get("format") in ("pdf", "xlsx") or request.GET.get("print"):
         return _class_teachers_sheet(request, branch, session, [r for r in rows if r.is_active])
+    # R70-A: the class teacher is a staff record (R17-8), with or without a TASEMS login
+    rows = list(rows)
+    missing = [r for r in rows if r.is_active and not (r.class_teacher_staff_id or r.class_teacher_id)]
+    no_login = [r for r in rows if r.is_active and r.class_teacher_staff_id and not r.class_teacher_id]
+    show = request.GET.get("show", "")
+    if show == "missing":
+        rows = missing
+    elif show == "nologin":
+        rows = no_login
     can = {
         "add": request.user.has_branch_perm("academics.add_section", branch.id),
         "change": request.user.has_branch_perm("academics.change_section", branch.id),
@@ -423,7 +432,9 @@ def sections(request):
             "session": session,
             "rows": rows,
             "campuses": Campus.objects.filter(branch=branch),
-            "no_teacher": sum(1 for r in rows if r.is_active and not r.class_teacher_id),
+            "no_teacher": len(missing),
+            "no_login": len(no_login),
+            "show": show,
             "can": can,
         },
     )

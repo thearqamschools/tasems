@@ -4,6 +4,7 @@ A cell of a timetable holds only the subject; its teacher is the section's teach
 cannot be in two classes in the same period: saving a timetable that would do that is refused, and a clash
 caused later (by changing a subject's teacher) is shown on the timetable pages."""
 
+import uuid
 from collections import defaultdict
 
 from django.db import transaction
@@ -108,11 +109,43 @@ def _teacher_map(sections):
     }
 
 
+NO_TEACHER = "none"  # R70-B: the teacher list's "— No teacher for now —"
+
+
 def teacher_for(entry, teachers):
-    """The lecture's teacher (R41): the one chosen for this lecture, otherwise the section's subject teacher."""
+    """The lecture's teacher (R41): the one chosen for this lecture, otherwise the section's subject teacher. R70-B:
+    none while the lecture is set to "No teacher for now"."""
+    if getattr(entry, "no_teacher", False):
+        return None
     if entry.teacher_staff_id:
         return entry.teacher_staff
     return teachers.get((entry.section_id, entry.subject_id))
+
+
+def combine_candidates(section):
+    """R70-C: the sections a lecture of `section` can be combined with — the other open sections of the same class
+    this session in this branch."""
+    from .models import Section
+
+    return list(
+        Section.objects.filter(
+            branch_id=section.branch_id, session_id=section.session_id, class_level_id=section.class_level_id,
+            is_active=True,
+        ).exclude(pk=section.pk).select_related("class_level")
+    )  # fmt: skip
+
+
+def partners(entries):
+    """R70-C: {group id: [sections, in class order]} for the combined lectures among `entries`."""
+    groups = {e.group for e in entries if e.group}
+    out = defaultdict(list)
+    if groups:
+        for e in TimetableEntry.objects.filter(group__in=groups).select_related("section__class_level"):
+            if e.section not in out[e.group]:
+                out[e.group].append(e.section)
+        for secs in out.values():
+            secs.sort(key=lambda s: (s.class_level.sort_order, s.name))
+    return out
 
 
 def bell_set_for(section):
@@ -179,6 +212,7 @@ def grid(section, only=None):
     entries = {
         (e.weekday, e.period_id): e for e in section.timetable.select_related("subject", "period", "teacher_staff")
     }
+    together = partners(entries.values())
     teachers = _teacher_map([section])
     rows = []
 
@@ -215,6 +249,7 @@ def grid(section, only=None):
                 "day": d, "period": p, "entry": e, "span": 1,
                 "teacher": teacher_for(e, teachers) if e else None,
                 "default_teacher": teachers.get((section.id, e.subject_id)) if e else None,
+                "partners": [x for x in together.get(e.group, []) if x.id != section.id] if e and e.group else [],
             })  # fmt: skip
         rows.append({"kind": "lecture", "number": n, "cells": cells})
         band_rows(lambda plan, n=n: plan[2].get(n, []))
@@ -237,6 +272,14 @@ def clashes(branch, session):
         t = teacher_for(e, teachers)
         if t:
             by_teacher_day[(teacher_key(t), e.weekday)].append((t, e))
+    for key, items in by_teacher_day.items():  # R70-C: a combined lecture is one lecture, not a clash
+        seen, kept = set(), []
+        for t, e in items:
+            if e.group and e.group in seen:
+                continue
+            seen.add(e.group)
+            kept.append((t, e))
+        by_teacher_day[key] = kept
     days = dict(WEEKDAYS)
     out = []
     for (_key, day), items in by_teacher_day.items():
@@ -257,10 +300,13 @@ def clashes(branch, session):
 
 @transaction.atomic
 def save_grid(section, cells, user, replace=False):
-    """`cells` = {(weekday, period_id): subject or (subject, teacher or None) or None}; the teacher is the staff
-    record chosen for that lecture (R41), None = the section's teacher for the subject. Refuses (ValueError) a
-    teacher in two places at overlapping clock times — with another class, or twice in this one; otherwise replaces
-    the section's timetable. The ValueError carries (problems, whether every clash is with another class).
+    """`cells` = {(weekday, period_id): subject or (subject, teacher or None[, set of section ids]) or None}; the
+    teacher is the staff record chosen for that lecture (R41), None = the section's teacher for the subject,
+    NO_TEACHER = "No teacher for now" (R70-B). The section ids are the sections this lecture is combined with
+    (R70-C): the same subject and teacher are saved in their box at that time too, and it is not a clash.
+    Refuses (ValueError) a teacher in two places at overlapping clock times — with another class, or twice in this
+    one; otherwise replaces the section's timetable. The ValueError carries (problems, whether every clash is with
+    another class).
 
     R65 (lead, 11 Dec 2026): with `replace`, a clash with another class is settled by emptying that class's box (its
     lecture at that time is removed, recorded in the audit trail) and this timetable is saved. A teacher twice in this
@@ -277,6 +323,8 @@ def save_grid(section, cells, user, replace=False):
         t = teacher_for(e, other_teachers)
         if t:
             busy[(teacher_key(t), e.weekday)].append((e.period, e.section, e))
+    old = {(e.weekday, e.period_id): e for e in section.timetable.all()}
+    allowed = {s.id: s for s in combine_candidates(section)}
     problems = []
     here_twice = False  # a clash inside this class: Save-and-empty cannot settle it
     to_empty = []  # R65: other classes' lectures emptied when `replace`
@@ -287,17 +335,46 @@ def save_grid(section, cells, user, replace=False):
         d: {p.id: i for i, p in enumerate((p for p in rows.values() if not p.is_break), 1)} for d, rows in rung.items()
     }
     clean = {}
+    targets = {}  # R70-C: (day, period_id) → [(other section, its period at the same time)]
     for (day, period_id), value in cells.items():
-        subject, chosen = value if isinstance(value, tuple) else (value, None)
+        value = value if isinstance(value, tuple) else (value, None)
+        subject, chosen = value[0], value[1]
+        combine = [allowed[i] for i in (value[2] if len(value) > 2 else ()) if i in allowed]
         here = rung.get(day, {}).get(period_id)
         if subject is None or here is None or here.is_break:
             continue
         clean[(day, period_id)] = (subject, chosen)
+        pairs = []
+        for other in combine:
+            same = next(
+                (q for q in periods_for(other, day)
+                 if not q.is_break and (q.starts_at, q.ends_at) == (here.starts_at, here.ends_at)),
+                None,
+            )  # fmt: skip
+            if same is None:
+                problems.append(
+                    _("%(s)s has no lecture at %(a)s–%(b)s on %(d)s, so it cannot be combined.")
+                    % {"s": other, "a": f"{here.starts_at:%H:%M}", "b": f"{here.ends_at:%H:%M}", "d": days[day]}
+                )
+            else:
+                pairs.append((other, same))
+        targets[(day, period_id)] = pairs
+        was = old.get((day, period_id))
+        together = {o.id for o, _q in pairs}
+        if chosen == NO_TEACHER:
+            continue
         t = chosen or teachers.get((section.id, subject.id))
         if not t:
             continue
         mine = busy[(teacher_key(t), day)]
-        hits = [item for item in mine if _overlap(here, item[0])]
+        hits = [
+            item
+            for item in mine
+            if _overlap(here, item[0])
+            and not (
+                item[2] is not None and (item[1].id in together or (was and was.group and item[2].group == was.group))
+            )
+        ]  # fmt: skip  R70-C: the sections it is combined with (now or before) are rewritten, not clashes
         if hits and replace and all(e is not None for _p, _s, e in hits):
             for item in hits:
                 to_empty.append(item[2])
@@ -322,11 +399,13 @@ def save_grid(section, cells, user, replace=False):
             object_id=str(other.pk), object_repr=f"{other} timetable"[:255], branch_id=other.branch_id,
             changes={"emptied": lines, "for": str(section)},
         )  # fmt: skip
+    combined = _save_combined(section, user, old, clean, targets)
     section.timetable.all().delete()
     TimetableEntry.objects.bulk_create(
         TimetableEntry(
             branch_id=section.branch_id, section=section, weekday=day, period_id=pid, subject=subject,
-            teacher_staff=chosen,
+            teacher_staff=None if chosen == NO_TEACHER else chosen, no_teacher=chosen == NO_TEACHER,
+            group=combined.get((day, pid)),
         )
         for (day, pid), (subject, chosen) in clean.items()
     )  # fmt: skip
@@ -337,9 +416,55 @@ def save_grid(section, cells, user, replace=False):
         object_id=str(section.pk),
         object_repr=f"{section} timetable"[:255],
         branch_id=section.branch_id,
-        changes={"cells": len(clean), "own_teacher": sum(1 for _s, c in clean.values() if c)},
-    )
+        changes={"cells": len(clean), "own_teacher": sum(1 for _s, c in clean.values() if c and c != NO_TEACHER),
+                 "no_teacher": sum(1 for _s, c in clean.values() if c == NO_TEACHER), "combined": len(combined)},
+    )  # fmt: skip
     return dict(emptied)
+
+
+def _save_combined(section, user, old, clean, targets):
+    """R70-C: write each combined lecture into the other sections' boxes at the same time, and take it out of the
+    sections no longer combined (their box is emptied). Returns {(day, period_id): group id} for this section."""
+    days = dict(WEEKDAYS)
+    groups, touched = {}, defaultdict(list)
+    for key, was in old.items():  # lectures combined before: the other sections' copies go, then are written again
+        if was.group:
+            for e in (
+                TimetableEntry.objects.filter(group=was.group)
+                .exclude(section=section)
+                .select_related("section", "period", "subject")
+            ):
+                still = key in clean and any(o.id == e.section_id for o, _q in targets.get(key, []))
+                if not still:
+                    touched[e.section].append(
+                        _("%(d)s %(t)s %(s)s emptied (no longer combined)")
+                        % {"d": days[e.weekday], "t": f"{e.period.starts_at:%H:%M}", "s": e.subject}
+                    )
+                e.delete()
+    for key, pairs in targets.items():
+        if not pairs or key not in clean:
+            continue
+        was = old.get(key)
+        gid = was.group if was and was.group else uuid.uuid4()
+        groups[key] = gid
+        subject, chosen = clean[key]
+        for other, q in pairs:
+            TimetableEntry.objects.filter(section=other, weekday=key[0], period=q).delete()
+            TimetableEntry.objects.create(
+                branch_id=other.branch_id, section=other, weekday=key[0], period=q, subject=subject,
+                teacher_staff=None if chosen == NO_TEACHER else chosen, no_teacher=chosen == NO_TEACHER, group=gid,
+            )  # fmt: skip
+            touched[other].append(
+                _("%(d)s %(t)s %(s)s (combined with %(w)s)")
+                % {"d": days[key[0]], "t": f"{q.starts_at:%H:%M}", "s": subject, "w": section}
+            )
+    for other, lines in touched.items():
+        AuditEvent.objects.create(
+            actor=user, action=AuditEvent.Action.UPDATE, model_label="academics.TimetableEntry",
+            object_id=str(other.pk), object_repr=f"{other} timetable"[:255], branch_id=other.branch_id,
+            changes={"combined": lines, "from": str(section)},
+        )  # fmt: skip
+    return groups
 
 
 def teacher_grid(branch, session, teacher):
@@ -375,6 +500,12 @@ def teacher_grid(branch, session, teacher):
             key = (e.period.starts_at, e.period.ends_at)  # the teacher's own times, across bell-time sets (R18-3)
             slots.setdefault(key, e.period)
             entries[(e.weekday, key)].append(e)
+    for key, items in entries.items():  # R70-C: a combined lecture shows once, with all its sections
+        merged = {}
+        for e in sorted(items, key=lambda e: (e.section.class_level.sort_order, e.section.name)):
+            first = merged.setdefault(e.group or e.id, e)
+            first.where = f"{first.where} + {e.section}" if first is not e else str(e.section)
+        entries[key] = list(merged.values())
     periods = [slots[k] for k in sorted(slots)]
     days = [d for d in WEEKDAYS if d[0] < 5]  # R62: no Saturday
     rows = [{"period": slots[k], "cells": [entries.get((d, k), []) for d, _l in days]} for k in sorted(slots)]
@@ -462,7 +593,7 @@ def teacher_loads(branch, session):
     by_id = {s.id: s for s in sections}
     teachers = _teacher_map(sections)
     people = {teacher_key(t): t for t in teachers_of(branch)}
-    load = defaultdict(lambda: {"count": 0, "sections": set()})
+    load = defaultdict(lambda: {"count": 0, "sections": set(), "groups": set()})
     for t in teachers.values():
         load[teacher_key(t)]["teacher"] = t
     for e in TimetableEntry.objects.filter(section__in=sections).select_related(
@@ -472,7 +603,10 @@ def teacher_loads(branch, session):
         if t:
             item = load[teacher_key(t)]
             item["teacher"] = item.get("teacher") or t
-            item["count"] += 1
+            if not e.group or e.group not in item["groups"]:  # R70-C: a combined lecture counts once
+                item["count"] += 1
+            if e.group:
+                item["groups"].add(e.group)
             item["sections"].add(e.section)
     for (sid, _sub), t in teachers.items():
         if sid in by_id:
@@ -535,19 +669,21 @@ def busy_elsewhere(section):
         .select_related("class_level")
     )
     teachers = _teacher_map(others)
+    mine = {(e.weekday, e.period_id): e.group for e in section.timetable.all() if e.group}
     busy = defaultdict(list)
     for e in TimetableEntry.objects.filter(section__in=others).select_related(
         "section__class_level", "period", "teacher_staff", "subject"
     ):
         t = teacher_for(e, teachers)
         if t:
-            busy[e.weekday].append((e.period, key_text(t), str(e.section)))
+            busy[e.weekday].append((e.period, key_text(t), str(e.section), e.group))
     out = {}
     for day, _label in days_of(section):
         for p in periods_for(section, day):
             if p.is_break:
                 continue
-            hits = {k: s for q, k, s in busy.get(day, []) if _overlap(p, q)}
+            group = mine.get((day, p.id))
+            hits = {k: s for q, k, s, g in busy.get(day, []) if _overlap(p, q) and not (group and g == group)}
             if hits:
                 out[f"{day}_{p.id}"] = hits
     return out
@@ -559,11 +695,15 @@ def day_lists(section):
         (e.weekday, e.period_id): e for e in section.timetable.select_related("subject", "period", "teacher_staff")
     }
     teachers = _teacher_map([section])
+    together = partners(entries.values())
     out = []
     for day, label in days_of(section):
         items = []
         for p in periods_for(section, day):
             e = entries.get((day, p.id))
-            items.append({"period": p, "entry": e, "teacher": teacher_for(e, teachers) if e else None})
+            items.append({
+                "period": p, "entry": e, "teacher": teacher_for(e, teachers) if e else None,
+                "partners": [x for x in together.get(e.group, []) if x.id != section.id] if e and e.group else [],
+            })  # fmt: skip
         out.append({"day": day, "label": label, "items": items})
     return out

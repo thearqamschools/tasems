@@ -423,8 +423,11 @@ def section_timetable(request, section_id):
                 teacher = staff_by_id.get(int(who)) if who.isdigit() else None
                 if who and who.isdigit() and teacher is None:
                     raise PermissionDenied  # only this branch's teachers
-                cells[(day, p.id)] = (subject, teacher) if subject else None
-                posted[(day, p.id)] = (value, who)
+                if who == T.NO_TEACHER:  # R70-B
+                    teacher = T.NO_TEACHER
+                together = {int(x) for x in request.POST.getlist(f"g_{day}_{p.id}") if x.isdigit()}  # R70-C
+                cells[(day, p.id)] = (subject, teacher, together) if subject else None
+                posted[(day, p.id)] = (value, who, {str(x) for x in together})
         try:
             emptied = T.save_grid(section, cells, request.user, replace=request.POST.get("replace") == "1")
         except ValueError as exc:
@@ -439,11 +442,24 @@ def section_timetable(request, section_id):
                 )
             return redirect("academics:section_timetable", section_id=section.id)
     grid = T.grid(section)
-    if posted:  # show what was typed after a refused save
+    if editing:  # each box's teacher choice and the sections it can be combined with (R70-B/C)
+        candidates = T.combine_candidates(section)
         for row in grid["rows"]:
             for c in row["cells"]:
-                if c.get("period") is not None and (c["day"], c["period"].id) in posted:
-                    c["posted"] = posted[(c["day"], c["period"].id)]
+                if c.get("period") is None or row["kind"] != "lecture":
+                    continue
+                e, typed = c.get("entry"), posted.get((c["day"], c["period"].id))
+                if typed:
+                    c["posted"] = typed
+                    c["who"], ticked = typed[1], typed[2]
+                else:
+                    c["who"] = (
+                        T.NO_TEACHER
+                        if e and e.no_teacher
+                        else (str(e.teacher_staff_id) if e and e.teacher_staff_id else "")
+                    )
+                    ticked = {str(x.id) for x in c.get("partners", [])}
+                c["combine"] = [(x, str(x.id) in ticked) for x in candidates]
     default_teachers = {s.id: person_name(t) for s, t in subject_rows if t}
     palette = []
     if editing:

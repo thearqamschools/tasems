@@ -378,6 +378,10 @@ class TimetableEntry(BranchOwnedModel):
         related_name="timetable_entries",
         verbose_name=_("teacher"),
     )  # fmt: skip  R41: this lecture's teacher when not the section's teacher for the subject
+    # R70-B (lead, 12 Dec 2026): "— No teacher for now —": only the subject shows until a teacher is decided
+    no_teacher = models.BooleanField(default=False)
+    # R70-C: a combined lecture — the same id on each section's entry that sits together (one teacher, one time)
+    group = models.UUIDField(null=True, blank=True, db_index=True)
 
     class Meta:
         ordering = ["weekday", "period__number"]

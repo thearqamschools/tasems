@@ -147,6 +147,7 @@ def django_setup(values):
         LOCAL_NETWORK="True",
         PUBLIC_URL=values.get("PUBLIC_URL", ""),  # online through a Cloudflare Tunnel (R24, docs/CLOUDFLARE_TUNNEL.md)
         MEDIA_ROOT=str(DATA / "media"),
+        TASEMS_LOG_DIR=str(LOGS),  # R72: errors are also written to logs\\errors.log
         DJANGO_SETTINGS_MODULE="config.settings",
     )
     if GTK_BIN.exists():  # PDFs (WeasyPrint) use the GTK libraries shipped with TASEMS

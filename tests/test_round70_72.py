@@ -1,0 +1,127 @@
+"""Rounds 70–72 (project lead, 12 Dec 2026): the class-teacher warning counts staff records (with or without a
+login); "— No teacher for now —" on a lecture; combined lectures across sections of one class; error page."""
+
+import pytest
+
+from apps.academics import timetable as T
+from apps.academics.models import ClassLevel, Section, SectionSubject, Subject, TimetableEntry
+
+from .test_round60 import _staff, school  # noqa: F401 (fixture)
+
+pytestmark = pytest.mark.django_db
+
+
+def _second_three(school):  # noqa: F811
+    return Section.objects.create(
+        branch=school["branch"], session=school["three"].session, class_level=ClassLevel.objects.get(code="class-3"),
+        name="Daisy",
+    )  # fmt: skip
+
+
+def _teach(section, subject, teacher):
+    SectionSubject.objects.update_or_create(
+        branch_id=section.branch_id, section=section, subject=subject, defaults={"teacher_staff": teacher}
+    )
+
+
+def _first_lecture(section, day=0):
+    return next(p for p in T.periods_for(section, day) if not p.is_break)
+
+
+# ---- R70-A ----
+def test_class_teacher_without_login_is_not_counted_missing(school, login_as):  # noqa: F811
+    three, four = school["three"], school["four"]
+    three.class_teacher_staff = school["aisha"]  # a staff record with no TASEMS login
+    three.save()
+    client = login_as(school["principal"])
+    page = client.get("/setup/sections/").content.decode()
+    assert "1 section has no class teacher" in page  # only Four-Lily, where nobody is chosen
+    assert "1 class teacher has no TASEMS login yet" in page and "no login" in page
+    only = client.get("/setup/sections/?show=missing").content.decode()
+    assert str(four.name) in only and "Aisha Khan" not in only
+    assert "Aisha Khan" in client.get("/setup/sections/?show=nologin").content.decode()
+
+
+# ---- R70-B ----
+def test_no_teacher_for_now(school, login_as):  # noqa: F811
+    english = Subject.objects.get(code="english")
+    three, four = school["three"], school["four"]
+    for s in (three, four):
+        _teach(s, english, school["aisha"])
+    p3, p4 = _first_lecture(three), _first_lecture(four)
+    T.save_grid(four, {(0, p4.id): english}, None)
+    # Aisha already teaches Four at that time; with "No teacher for now" it is not a clash
+    T.save_grid(three, {(0, p3.id): (english, T.NO_TEACHER)}, None)
+    e = TimetableEntry.objects.get(section=three)
+    assert e.no_teacher and e.teacher_staff_id is None and T.teacher_for(e, T._teacher_map([three])) is None
+    client = login_as(school["principal"])
+    page = client.get(f"/academics/section/{three.id}/timetable/").content.decode()
+    assert "English" in page and "No teacher<" not in page and "Aisha Khan" not in page.split("tt-split", 1)[1]
+    editor = client.get(f"/academics/section/{three.id}/timetable/?edit=1").content.decode()
+    assert '<option value="none" selected>' in editor and "No teacher for now" in editor
+    loads = {r["teacher"].id: r["count"] for r in T.teacher_loads(school["branch"], three.session)}
+    assert loads[school["aisha"].id] == 1  # only Four's lecture
+
+
+# ---- R70-C ----
+def test_combined_lecture(school, login_as):  # noqa: F811
+    english = Subject.objects.get(code="english")
+    rose, daisy = school["three"], _second_three(school)
+    for s in (rose, daisy):
+        _teach(s, english, school["aisha"])
+    pr, pd = _first_lecture(rose), _first_lecture(daisy)
+    T.save_grid(daisy, {(0, pd.id): english}, None)
+    with pytest.raises(ValueError):  # not combined: Aisha would be in two places
+        T.save_grid(rose, {(0, pr.id): english}, None)
+    T.save_grid(rose, {(0, pr.id): (english, None, {daisy.id})}, None)
+    a, b = TimetableEntry.objects.get(section=rose), TimetableEntry.objects.get(section=daisy)
+    assert a.group and a.group == b.group and b.subject == english
+    assert T.clashes(school["branch"], rose.session) == []
+    loads = {r["teacher"].id: r["count"] for r in T.teacher_loads(school["branch"], rose.session)}
+    assert loads[school["aisha"].id] == 1  # one lecture, two sections
+    grid = T.teacher_grid(school["branch"], rose.session, school["aisha"])
+    assert grid["count"] == 1 and "Three-Daisy + Three-Rose" in grid["rows"][0]["cells"][0][0].where
+    client = login_as(school["principal"])
+    page = client.get(f"/academics/section/{rose.id}/timetable/").content.decode()
+    assert "Combined:" in page and "Three-Daisy" in page
+    editor = client.get(f"/academics/section/{rose.id}/timetable/?edit=1").content.decode()
+    assert f'name="g_0_{pr.id}" value="{daisy.id}" data-name="Three-Daisy" checked' in editor
+    # saving Daisy again keeps the lecture combined (the tick shows from Daisy's side too)
+    T.save_grid(daisy, {(0, pd.id): (english, None, {rose.id})}, None)
+    assert TimetableEntry.objects.filter(group=a.group).count() == 2
+    # untick: Rose keeps the lecture, Daisy's box is emptied
+    T.save_grid(rose, {(0, pr.id): (english, None, set())}, None)
+    assert not TimetableEntry.objects.filter(section=daisy).exists()
+    assert TimetableEntry.objects.get(section=rose).group is None
+
+
+def test_combined_only_with_the_same_time_and_class(school):  # noqa: F811
+    import datetime as dt
+
+    from apps.academics.models import BellSet, Period
+
+    english = Subject.objects.get(code="english")
+    rose, four = school["three"], school["four"]
+    pr = _first_lecture(rose)
+    T.save_grid(rose, {(0, pr.id): (english, None, {four.id})}, None)  # another class: ignored
+    assert TimetableEntry.objects.filter(section=four).count() == 0
+    daisy = _second_three(school)
+    daisy.gender_group = "girls"
+    daisy.save()
+    level = ClassLevel.objects.get(code="class-3")
+    own = BellSet.objects.create(branch=school["branch"], name="Girls 3", from_level=level, to_level=level,
+                                 gender_group="girls")  # fmt: skip
+    Period.objects.create(branch=school["branch"], bell_set=own, days="", number=1, starts_at=dt.time(7, 5),
+                          ends_at=dt.time(7, 40))  # fmt: skip
+    assert T.bell_set_for(daisy) == own
+    with pytest.raises(ValueError) as e:
+        T.save_grid(rose, {(0, pr.id): (english, None, {daisy.id})}, None)
+    assert "cannot be combined" in str(e.value.args[0])
+
+
+# ---- R72 ----
+def test_server_error_page_is_plain_and_logged(client, settings):
+    from django.template.loader import render_to_string
+
+    html = render_to_string("500.html")
+    assert "Something went wrong" in html and "The Arqam Schools" in html and "errors.log" in html
