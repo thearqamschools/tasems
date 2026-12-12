@@ -2241,3 +2241,16 @@ Proposal (mockup sent with this note: one class, A4 landscape, one page):
    once at the top, breaks as strips, Friday times inside Friday's boxes; shorter page. Change timetable (the
    editor) keeps its working layout; the phone keeps the day cards.
 7. Excel keeps the same layout as the printed page (one sheet per class or teacher, set to A4 landscape).
+
+Lead's changes to the mockup (12 Dec 2026, second mockup sent):
+- Title THE ARQAM SCHOOLS larger; "Samanabad Campus · Faisalabad" right under it with less space, spread to the
+  title's full width; the two lines centred on the logo's height.
+- "Class Teacher" with a capital T.
+- **Days across the top (Monday … Friday), lectures down the side** (as TASEMS showed it before): lecture number
+  with its Monday–Thursday time in the left column; Assembly, Break and Dispersal as cream strips across the page
+  (Friday's time beside them); Friday's own time in small red at the top of each Friday box; Friday's boxes after
+  its last lecture faintly hatched.
+- **Minutes in brackets after every time**, one point smaller: under each lecture time "(35 min)", on Friday's times,
+  and on Assembly, Break and Dispersal (Monday–Thursday and Friday).
+- Footer: only "Printed on 12 Dec 2026" (no motto, no website).
+Rest of the proposal (points 2–7) waiting for the lead.
