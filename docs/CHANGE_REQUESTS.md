@@ -2136,3 +2136,29 @@ Proposal:
    teacher's timetable it is one lecture, counted once in the teacher's load.
 5. Only sections of the same branch; their bell times must have that lecture at the same start and end time (if not,
    TASEMS says which section differs).
+
+## Round 71 — Timetable print / PDF / Excel: class-wise, teacher-wise, whole school (lead, 12 Dec 2026, voice note) — noted; proposal waiting for "kar do"
+
+Lead: each class's timetable on **one A4 landscape page**; also **teacher-wise**; options to take out (download,
+print or PDF) the whole school section by section, all sections of one class, or teacher-wise; and one **grand
+timetable** of the whole school.
+Proposal:
+1. **One section** (class timetable page → Print / PDF): always one A4 landscape page — school name and logo, class
+   and section, class teacher, session; Monday–Thursday with Friday beside it (as R69); text made smaller by itself
+   if the day is long, so it never spills to a second page.
+2. **One teacher** (teacher's timetable → Print / PDF): the same one-page A4 landscape layout — days across,
+   lectures down, each box the class-section and subject; their lectures a week at the bottom.
+3. **Timetable → "Print / download" panel** with choices:
+   - What: **Whole school (every section)** · **One class (all its sections)** · **Some sections** (tick) ·
+     **All teachers** · **One teacher**.
+   - How: **Print** · **PDF** · **Excel**.
+   - PDF / Print: one A4 landscape page per section or per teacher, in class order (teachers by name).
+   - Excel: one sheet per section or per teacher, laid out like the page.
+4. **Grand timetable (whole school)**: one big table — every section down the side (in class order), lectures 1, 2,
+   3 … across, each box the subject's short name and the teacher's short name; one table for Monday–Thursday and
+   one for Friday (or one per day, if days differ). A second grand table by teacher: every teacher down the side,
+   lectures across, each box the class-section. Print / PDF on A4 landscape (spread over as few pages as needed; A3
+   if chosen) and Excel (one sheet, fits for printing).
+5. Empty boxes stay empty; "— No teacher for now —" lectures (R70-B) show only the subject; combined lectures
+   (R70-C) show "Nine-Rose + Nine-Daisy".
+6. Who can use it: whoever can see the timetables today (principal, coordinator, office); teachers only their own.
