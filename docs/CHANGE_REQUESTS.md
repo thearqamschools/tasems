@@ -2191,3 +2191,53 @@ Built in v60 (lead's "kar do", 12 Dec 2026): Rounds 70 and 71 as proposed. Notes
   [username] in None". Fixed in v61 with a `who` filter ("—" when empty), used on every such name in the templates;
   test: a withdrawn request on /staff/changes/.
 
+
+## Round 73 — Timetable redesign: printed page, Print / download, on-screen timetable (lead, 12 Dec 2026, voice note) — noted; proposal waiting for "kar do"
+
+Lead: the Timetable page and the new "download different timetables" part are not good, neither the design nor the
+experience. A whole class must come on **one A4 landscape page**, nothing going to a second page. Look at it as a
+senior graphic designer: like the date sheet in quality, but **not** the date-sheet style — simple, minimalistic,
+logo, every alignment exact. Re-check the Print / download part and the timetables inside, and make them
+interactive and easy.
+
+What is wrong now (v61):
+- Printed page: days across and periods down, so Monday–Thursday repeat the same column four times; the time is
+  written in every box; Friday is a narrow second table; the page is half empty; "The Arqam Schools" twice in the
+  heading; emoji icons on the bands; "Per iod" breaks in two.
+- Print / download: a fold-open box above the steps with seven radio buttons, two drop-downs and loose tick boxes;
+  nothing shows what will come out (how many pages), and a choice (e.g. a class) works only if its radio is picked.
+- Class timetable on screen: the same days-across layout, long page, time repeated in each box.
+
+Proposal (mockup sent with this note: one class, A4 landscape, one page):
+1. **The printed class timetable** — days down (Monday … Friday), lectures across (1 … 8), as a real school
+   timetable is read:
+   - Heading: logo and THE ARQAM SCHOOLS with the campus line on the left; "Class Four-Rose" large on the right with
+     "Class timetable · Session 2026-27". One thin line under it.
+   - One info line: class teacher · Monday–Thursday times · Friday times · lectures a day / a week.
+   - Lecture number and time once, at the top of each column. Each box: subject (bold) and teacher (small); no
+     teacher for now → only the subject; combined → "with Four-Daisy" under it.
+   - Assembly and Break as thin soft strips running down the page (time written once, Friday's break time beside
+     it). Friday's own times in small red above each Friday lecture; Friday's empty boxes faintly hatched.
+   - Rows grow to fill the page; text gets smaller by itself only when there are many lectures — always one page.
+   - Footer: "Knowledge with values. Education with purpose." · www.thearqam.com · printed date. No emoji.
+   - Colours: school blue for the day column and numbers, warm cream for breaks, red only for small accents.
+2. **The printed teacher timetable** — the same page and grid; each box the class-section and subject; free
+   lectures left white; the info line gives lectures a week and free lectures.
+3. **Grand timetable** — the same clean look: one row per section (or per teacher), lectures across, short subject
+   and teacher in each box; Monday–Thursday on one page set and Friday after it; as few A4 landscape pages as
+   needed, with the heading on each page.
+4. **Print / download as its own tab** on Timetable ("Classes · Teachers · Clashes · **Print & download**")
+   instead of the fold-open box:
+   - Three large cards to choose from: **Class timetables** · **Teacher timetables** · **Grand timetable**.
+   - Under the chosen card, one simple choice row: Class → *All classes* / *One class ▾* / *Pick sections* (chips
+     you tap on and off, with "Select all"); Teacher → *All teachers* / *Pick teachers* (chips with a search box);
+     Grand → *By section* / *By teacher*.
+   - A live line: "**5 pages** · A4 landscape" that changes as you pick; a small preview picture of the first
+     page.
+   - One row of buttons: **Print** · **Download PDF** · **Download Excel**. Nothing is opened until one is pressed.
+5. **Quick selection from the lists**: on the Classes and Teachers tabs, a tick box on each row; ticking shows a
+   bar at the bottom "3 selected — Print · PDF · Excel". The Print / PDF buttons on each class and teacher page stay.
+6. **Class timetable on screen** uses the same days-down layout as the paper (what you see is what prints): times
+   once at the top, breaks as strips, Friday times inside Friday's boxes; shorter page. Change timetable (the
+   editor) keeps its working layout; the phone keeps the day cards.
+7. Excel keeps the same layout as the printed page (one sheet per class or teacher, set to A4 landscape).
