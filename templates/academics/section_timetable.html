@@ -38,11 +38,11 @@
   <thead><tr><th scope="col" class="tt-num">{% trans "Period" %}</th>{% for d, label in grid.days %}<th scope="col">{{ label }}</th>{% endfor %}</tr></thead>
   <tbody>{% for r in grid.rows %}
   {% if r.kind == "band" %}<tr class="tt-band-row"><th scope="row" class="tt-num"></th>
-    {% for c in r.cells %}<td colspan="{{ c.span }}" class="tt-band{% if c.period and c.period.label == 'Break' %} tt-break{% elif not c.period %} tt-empty{% endif %}">{% if c.period %}<strong>{{ c.period.label|default:_("Break") }}</strong> <span class="num">{{ c.period.starts_at|time:"g:i" }}–{{ c.period.ends_at|time:"g:i" }}</span>{% endif %}</td>{% endfor %}</tr>
+    {% for c in r.cells %}<td colspan="{{ c.span }}" class="tt-band{% if c.period and c.period.label == 'Break' %} tt-break{% elif not c.period %} tt-empty{% endif %}">{% if c.period %}<strong>{{ c.period.label|default:_("Break") }}</strong> <span class="num">{{ c.period.starts_at|time:"g:i" }}–{{ c.period.ends_at|time:"g:i" }}</span> <span class="tt-mins">({% blocktrans with m=c.period.starts_at|minutes_to:c.period.ends_at %}{{ m }} min{% endblocktrans %})</span>{% endif %}</td>{% endfor %}</tr>
   {% else %}<tr><th scope="row" class="tt-num"><span class="tt-n">{{ r.number }}</span></th>
     {% for c in r.cells %}{% if not c.period %}<td class="tt-none" aria-label="{% trans 'No lecture' %}">—</td>
     {% else %}<td class="tt-cell" data-day="{{ c.day }}" data-row="{{ r.number }}" data-key="{{ c.day }}_{{ c.period.id }}">
-      <span class="tt-time num">{{ c.period.starts_at|time:"g:i" }}–{{ c.period.ends_at|time:"g:i" }}{% if c.period.note %} · {{ c.period.note }}{% endif %}</span>
+      <span class="tt-time num">{{ c.period.starts_at|time:"g:i" }}–{{ c.period.ends_at|time:"g:i" }} <span class="tt-mins">({% blocktrans with m=c.period.starts_at|minutes_to:c.period.ends_at %}{{ m }} min{% endblocktrans %})</span>{% if c.period.note %} · {{ c.period.note }}{% endif %}</span>
       {% if editing %}
         <span class="tt-fill" aria-hidden="true"></span>
         <button type="button" class="tt-more" aria-label="{% trans 'Another teacher for this lecture' %}" title="{% trans 'Another teacher for this lecture' %}">⋯</button>
@@ -75,7 +75,7 @@
   {% for d in day_lists %}<section id="tt-day-{{ d.day }}" class="tt-day" data-day-panel="{{ d.day }}">
     <h2 class="visually-hidden">{{ d.label }}</h2>
     <ul class="tt-cards">{% for i in d.items %}{% if i.period.is_break %}<li class="brk"><span class="t num">{{ i.period.starts_at|time:"g:i" }}</span><span><strong>{{ i.period.label|default:_("Break") }}</strong></span></li>
-    {% else %}<li><span class="t num"><b>{{ i.period.starts_at|time:"g:i" }}</b><br>{{ i.period.ends_at|time:"g:i" }}</span><span>{% if i.entry %}<strong>{{ i.entry.subject.name }}</strong><br>{% if i.teacher %}<small class="muted">{{ i.teacher|person_name }}</small>{% else %}<small class="tt-missing">{% trans "No teacher" %}</small>{% endif %}{% else %}<span class="muted">—</span>{% endif %}</span></li>{% endif %}{% empty %}<li class="muted">{% trans "No lectures this day." %}</li>{% endfor %}</ul>
+    {% else %}<li><span class="t num"><b>{{ i.period.starts_at|time:"g:i" }}</b><br>{{ i.period.ends_at|time:"g:i" }}<br><small class="tt-mins">{% blocktrans with m=i.period.starts_at|minutes_to:i.period.ends_at %}{{ m }} min{% endblocktrans %}</small></span><span>{% if i.entry %}<strong>{{ i.entry.subject.name }}</strong><br>{% if i.teacher %}<small class="muted">{{ i.teacher|person_name }}</small>{% else %}<small class="tt-missing">{% trans "No teacher" %}</small>{% endif %}{% else %}<span class="muted">—</span>{% endif %}</span></li>{% endif %}{% empty %}<li class="muted">{% trans "No lectures this day." %}</li>{% endfor %}</ul>
   </section>{% endfor %}
 </div>
 {% endif %}

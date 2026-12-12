@@ -1,8 +1,11 @@
 # Changelog
 
-## 0.79.1 — 2026-12-11 — Round 66: timetable boxes no longer fill by moving the mouse (installer v58)
+## 0.79.1 — 2026-12-12 — Rounds 66–67: no filling by moving the mouse; minutes beside the times (installer v58)
 - Timetable editor: a subject is put in a box only by a click, or by dragging with the mouse button held down. Before,
   after some clicks, just moving the mouse filled every box it passed (R66).
+- Bell times: the minutes sit right after the end time on the same line (R67).
+- Timetable (view, Change timetable, phone): minutes after every time, e.g. Assembly 8:30–8:40 (10 min) (R67).
+- Timetable: "Period" heading bold like the day names; all one size, a point smaller (R67).
 
 ## 0.79.0 — 2026-12-11 — Rounds 61–65: timetable fixes, no Saturday, minutes, Save and empty (installer v57)
 - **No Saturday** (R62): Saturday is off — no Saturday tab on Bell times, no Saturday column on class, teacher and

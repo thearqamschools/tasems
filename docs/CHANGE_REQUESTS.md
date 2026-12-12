@@ -2052,3 +2052,44 @@ mouse passed. Reproduced in the browser: 5 of 5 Friday boxes filled by moving on
 Fix: boxes are filled while moving **only when the mouse button is actually held down**; filling also stops when the
 browser takes over the drag, the pointer leaves the table, or the window loses focus. Checked: moving without a click
 fills nothing; click fills one box; holding the button and dragging still fills the boxes dragged across.
+
+## Round 67 — Minutes beside the time; minutes on the timetable; "Period" heading like the days (lead, 11–12 Dec 2026, voice notes + photo of Three-Rose) — **built** (installer v58)
+
+1. Bell times: the minutes came **under** the end time and pushed the row up. Lead: put them between the two times or
+   right after them. **Done:** the minutes sit on the same line, right after the end time (computer); on the phone they
+   stay under it.
+2. Timetable (view and Change timetable): minutes in brackets after every time, e.g. **Assembly 8:30–8:40 (10 min)**,
+   lectures **9:00–9:35 (35 min)**, breaks too; phone cards show them under the end time. **Done** (Urdu: "(35 منٹ)").
+3. "PERIOD" heading bold like Monday … Friday, all one size and **one point smaller**, on the view and on Change
+   timetable. **Done.**
+
+## Round 68 — Bell times: the Name box becomes a choice of row types (lead, 12 Dec 2026, voice note) — noted; proposal waiting for "kar do"
+
+Lead: instead of typing a name, a drop-down with: **Assembly, Assembly Manual, Circle Time** (for small children, in
+place of Assembly Manual), **Period** (a lecture), **Break, Dispersal** (children pack up, line up and are taken down
+class by class at home time). Only **Period** rows are counted 1, 2, 3 …; every other type shows its own icon (like
+the cup for Break today). Then the **Lecture / Break** switch is no longer needed: Period = lecture, all others =
+breaks. Dispersal ends the day; nothing comes after it.
+Proposal:
+1. Each row: **Type** drop-down (Assembly · Assembly Manual · Circle Time · Period · Break · Dispersal), Starts, Ends,
+   minutes, Note (optional), ✕. No Name box and no Lecture / Break switch.
+2. Icons: Assembly 🏫 (flag), Assembly Manual 📖, Circle Time ⭕, Break ☕, Dispersal 🎒; Period shows its number.
+3. "+ Add next period" adds a Period; after Dispersal nothing more can be added for that day (a check warns if a row
+   starts after Dispersal).
+4. Rows already saved: their name decides the type ("Assembly" → Assembly, "Break" → Break, "Dispersal" → Dispersal,
+   "Assembly Manual" → Assembly Manual, "Circle Time" → Circle Time; an unnamed lecture → Period; any other named
+   break → Break, its old name kept in the Note). Timetables keep their subjects and teachers.
+5. Excel: the "Name" and "Break" columns become one **Type** column with the same six choices.
+6. Timetables show the type's name and icon on each band (Assembly, Circle Time, Break, Dispersal).
+
+## Round 69 — Timetable view: Friday shown on its own (lead, 12 Dec 2026, voice note) — noted; proposal waiting for "kar do"
+
+Lead: on a class's timetable (the view, not Change timetable) show Friday a little apart, because its lecture times
+and Dispersal differ. Friday's empty boxes after the last lecture should not show (no "—"), and Friday's Dispersal
+should come right under its last lecture. "If not, this is also fine — with the minutes written it shows well."
+Proposal:
+1. Monday–Thursday stay as one table, as today.
+2. **Friday** in its own column block, separated by a gap, with its own times and its own bands: Assembly, lectures,
+   Break and **Dispersal right under its last lecture**; no empty "—" rows after it.
+3. On the phone (one day at a time) Friday already shows only its own rows — no change there.
+4. Print keeps both on one page.
