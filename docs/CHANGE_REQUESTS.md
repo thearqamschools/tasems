@@ -2157,8 +2157,8 @@ Proposal:
 4. **Grand timetable (whole school)**: one big table — every section down the side (in class order), lectures 1, 2,
    3 … across, each box the subject's short name and the teacher's short name; one table for Monday–Thursday and
    one for Friday (or one per day, if days differ). A second grand table by teacher: every teacher down the side,
-   lectures across, each box the class-section. Print / PDF on A4 landscape (spread over as few pages as needed; A3
-   if chosen) and Excel (one sheet, fits for printing).
+   lectures across, each box the class-section. Print / PDF on A4 landscape (spread over as few pages as needed) and
+   Excel (one sheet, fits for printing). Lead (12 Dec 2026): **A4 only** — no A3 choice.
 5. Empty boxes stay empty; "— No teacher for now —" lectures (R70-B) show only the subject; combined lectures
    (R70-C) show "Nine-Rose + Nine-Daisy".
 6. Who can use it: whoever can see the timetables today (principal, coordinator, office); teachers only their own.
