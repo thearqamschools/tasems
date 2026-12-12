@@ -56,7 +56,7 @@ def test_no_teacher_for_now(school, login_as):  # noqa: F811
     assert e.no_teacher and e.teacher_staff_id is None and T.teacher_for(e, T._teacher_map([three])) is None
     client = login_as(school["principal"])
     page = client.get(f"/academics/section/{three.id}/timetable/").content.decode()
-    assert "English" in page and "No teacher<" not in page and "Aisha Khan" not in page.split("tt-split", 1)[1]
+    assert "English" in page and "No teacher<" not in page and "Aisha Khan" not in page.split("tt-sheet", 1)[1]
     editor = client.get(f"/academics/section/{three.id}/timetable/?edit=1").content.decode()
     assert '<option value="none" selected>' in editor and "No teacher for now" in editor
     loads = {r["teacher"].id: r["count"] for r in T.teacher_loads(school["branch"], three.session)}
@@ -140,7 +140,8 @@ def test_print_pdf_and_excel_timetables(school, login_as):  # noqa: F811
     client = login_as(school["principal"])
     url = "/academics/timetable/print/"
     page = client.get(url + "?what=school&how=print").content.decode()
-    assert "A4 landscape" in page and "Three-Rose" in page and "Four-Lily" in page and "English" in page
+    assert "A4 landscape" in page and "Class Three-Rose" in page and "Four-Lily" in page and "English" in page
+    assert "THE ARQAM SCHOOLS" in page and "Printed on" in page and "(35 min)" in page
     one = client.get(f"{url}?what=section&section={rose.id}&how=print").content.decode()
     assert "Three-Rose" in one and "Four-Lily" not in one
     level = rose.class_level_id
@@ -151,14 +152,23 @@ def test_print_pdf_and_excel_timetables(school, login_as):  # noqa: F811
     assert client.get(url + "?what=grand_teachers&how=print").status_code == 200
     pdf = client.get(f"{url}?what=section&section={rose.id}&how=pdf")
     assert pdf["Content-Type"] == "application/pdf" and pdf.content[:4] == b"%PDF"
+    from weasyprint import HTML
+
+    html = client.get(f"{url}?what=section&section={rose.id}&how=print").content.decode()
+    assert len(HTML(string=html).render().pages) == 1  # R73: one class, one A4 page
     xlsx = client.get(url + "?what=school&how=xlsx")
     assert "attachment" in xlsx["Content-Disposition"]
     book = load_workbook(io.BytesIO(xlsx.content))
     assert len(book.sheetnames) == 2 and book.active.page_setup.orientation == "landscape"
     assert client.get(url + "?what=nothing&how=print").status_code == 404
     assert client.get(url + "?what=school&how=a3").status_code == 404
-    index = client.get("/academics/timetable/").content.decode()
-    assert 'id="tt-print"' in index and "Grand timetable" in index
+    index = client.get("/academics/timetable/?tab=print").content.decode()
+    assert "data-pd data-no-auto" in index and "Grand timetable" in index and "Pick sections" in index
+    picked = client.get(f"{url}?what=picked&teacher={school['aisha'].id}&how=print").content.decode()
+    assert "Aisha Khan" in picked and "Teacher timetable" in picked
+    assert "Aisha Khan" not in client.get(f"{url}?what=picked&how=print").content.decode()  # nobody ticked
+    classes = client.get("/academics/timetable/?tab=classes").content.decode()
+    assert 'form="pick-classes"' in classes and "data-pick-bar" in classes
 
 
 def test_detail_changes_opens_with_a_withdrawn_request(school, login_as):  # noqa: F811

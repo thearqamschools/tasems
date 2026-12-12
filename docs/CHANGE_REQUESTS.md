@@ -2192,7 +2192,7 @@ Built in v60 (lead's "kar do", 12 Dec 2026): Rounds 70 and 71 as proposed. Notes
   test: a withdrawn request on /staff/changes/.
 
 
-## Round 73 — Timetable redesign: printed page, Print / download, on-screen timetable (lead, 12 Dec 2026, voice note) — noted; proposal waiting for "kar do"
+## Round 73 — Timetable redesign: printed page, Print / download, on-screen timetable (lead, 12 Dec 2026, voice note) — **built (v62)**
 
 Lead: the Timetable page and the new "download different timetables" part are not good, neither the design nor the
 experience. A whole class must come on **one A4 landscape page**, nothing going to a second page. Look at it as a
@@ -2262,3 +2262,12 @@ Lead's changes to the second mockup (12 Dec 2026, third mockup sent):
 - **Friday's Dispersal right under Friday's last lecture** (e.g. under Al-Quran), with its own time; Monday–
   Thursday's Dispersal strip after lecture 8 covers only Monday–Thursday. Assembly stays one strip when its time is
   the same on every day (otherwise split the same way).
+
+Built in v62 (lead: "is design ke upar ab bana dein", 12 Dec 2026): points 1–7 with the three rounds of mockup
+changes. Notes:
+- The printed page is always in English (like the date sheet): Urdu letters are too tall to keep a class on one page.
+- The small preview picture of the first page (point 4) was left out; the line gives the number of pages.
+- The old Print / download box opened a new tab on every click (the filter forms' auto-submit); the new tab and the
+  tick bars are kept out of it.
+- The teacher's own timetable page on screen keeps its layout; its Print / PDF use the new page.
+

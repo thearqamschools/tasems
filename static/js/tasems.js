@@ -1077,3 +1077,67 @@
     if (b) setTimeout(function () { b.classList.add("quiet"); b.textContent = b.dataset.sentLabel; }, 300);
   });
 })();
+
+// ---------- R73: Timetable → Print & download — show the choices of the picked kind; count the pages ----------
+(function () {
+  var form = document.querySelector("[data-pd]");
+  if (!form) return;
+  var out = form.querySelector("[data-pd-count]");
+  var buttons = form.querySelectorAll(".pd-go button");
+  function kind() { return (form.querySelector('input[name="kind"]:checked') || {}).value || "class"; }
+  function update() {
+    var k = kind();
+    form.querySelectorAll(".pd-which").forEach(function (f) {
+      var on = f.getAttribute("data-for") === k;
+      f.hidden = !on;
+      f.disabled = !on;
+    });
+    var group = form.querySelector('.pd-which[data-for="' + k + '"]');
+    var what = group.querySelector('input[name="what"]:checked');
+    if (!what) { what = group.querySelector('input[name="what"]'); what.checked = true; }
+    group.querySelectorAll(".pd-more").forEach(function (m) { m.hidden = !what || m.getAttribute("data-when") !== what.value; });
+    var n = null;
+    if (k === "grand") n = -1;
+    else if (what.value === "class") { var o = group.querySelector("select option:checked"); n = o ? +o.getAttribute("data-count") : 0; }
+    else if (what.value === "sections" || what.value === "picked") n = group.querySelectorAll('.pd-chips input:checked').length;
+    else n = +(what.getAttribute("data-count") || 0);
+    var text = n === -1 ? out.getAttribute("data-grand") : n === 0 ? out.getAttribute("data-none")
+      : n === 1 ? out.getAttribute("data-one") : out.getAttribute("data-many").replace("%(n)s", n);
+    out.textContent = text;
+    out.classList.toggle("none", n === 0);
+    buttons.forEach(function (b) { b.disabled = n === 0; });
+  }
+  form.addEventListener("change", update);
+  form.querySelectorAll("[data-pd-all], [data-pd-none]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var all = b.hasAttribute("data-pd-all");
+      b.closest(".pd-more").querySelectorAll(".pd-chip:not([hidden]) input").forEach(function (c) { c.checked = all; });
+      update();
+    });
+  });
+  var search = form.querySelector("[data-pd-search]");
+  if (search) search.addEventListener("input", function () {
+    var q = search.value.trim().toLowerCase();
+    search.closest(".pd-more").querySelectorAll(".pd-chip").forEach(function (c) { c.hidden = q && c.textContent.toLowerCase().indexOf(q) < 0; });
+  });
+  update();
+})();
+
+// ---------- R73: tick classes or teachers in the lists → a bar "3 selected — Print · PDF · Excel" ----------
+(function () {
+  document.querySelectorAll("form[data-pick-bar]").forEach(function (bar) {
+    var boxes = document.querySelectorAll('input[form="' + bar.id + '"]');
+    var all = document.querySelector('[data-pick-all="' + bar.id + '"]');
+    function update() {
+      var n = 0;
+      boxes.forEach(function (b) { if (b.checked) n++; });
+      bar.querySelector("[data-pick-n]").textContent = String(n);
+      bar.hidden = n === 0;
+      if (all) { all.checked = n > 0 && n === boxes.length; all.indeterminate = n > 0 && n < boxes.length; }
+    }
+    boxes.forEach(function (b) { b.addEventListener("change", update); });
+    if (all) all.addEventListener("change", function () { boxes.forEach(function (b) { b.checked = all.checked; }); update(); });
+    bar.querySelector("[data-pick-clear]").addEventListener("click", function () { boxes.forEach(function (b) { b.checked = false; }); update(); });
+    update();
+  });
+})();

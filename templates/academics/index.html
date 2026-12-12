@@ -4,26 +4,9 @@
 <div class="page-header">
   <div><h1>{% trans "Timetable" %}</h1>
   <p class="lede">{% if session %}{{ branch.name }} · {% blocktrans with s=session.name %}Session {{ s }}{% endblocktrans %}{% else %}{% trans "No current academic session is set." %}{% endif %}</p></div>
-  <div class="actions">{% if session %}<a class="button quiet" href="#tt-print" data-open-details="tt-print">{% icon "printer" %}{% trans "Print / download" %}</a>{% endif %}{% if can_edit %}<a class="button secondary" href="{% url 'academics:periods' %}">{% icon "clock" %}{% trans "Bell times" %}</a>{% endif %}</div>
+  <div class="actions">{% if session %}<a class="button quiet" href="?tab=print">{% icon "printer" %}{% trans "Print & download" %}</a>{% endif %}{% if can_edit %}<a class="button secondary" href="{% url 'academics:periods' %}">{% icon "clock" %}{% trans "Bell times" %}</a>{% endif %}</div>
 </div>
-{% if session %}<details class="card tt-print no-print" id="tt-print"><summary><strong>{% trans "Print / download timetables" %}</strong> <span class="small muted">{% trans "A4 landscape — one section or one teacher on each page" %}</span></summary>
-<form method="get" action="{% url 'academics:timetable_print' %}" target="_blank" class="tt-print-form">
-  <fieldset><legend>{% trans "What" %}</legend>
-    <label><input type="radio" name="what" value="school" checked> {% trans "Whole school — every section" %}</label>
-    <label><input type="radio" name="what" value="class"> {% trans "One class — all its sections" %}</label>
-    <select name="level" aria-label="{% trans 'Class' %}">{% for l in print_levels %}<option value="{{ l.id }}">{{ l }}</option>{% endfor %}</select>
-    <label><input type="radio" name="what" value="sections"> {% trans "Some sections" %}</label>
-    <div class="tt-print-ticks">{% for s in print_sections %}<label><input type="checkbox" name="section" value="{{ s.id }}"> {{ s }}</label>{% endfor %}</div>
-    <label><input type="radio" name="what" value="teachers"> {% trans "All teachers — one page each" %}</label>
-    <label><input type="radio" name="what" value="teacher"> {% trans "One teacher" %}</label>
-    <select name="teacher" aria-label="{% trans 'Teacher' %}">{% for t in print_teachers %}<option value="{{ t.id }}">{{ t|person_name }}</option>{% endfor %}</select>
-    <label><input type="radio" name="what" value="grand"> {% trans "Grand timetable — whole school by section" %}</label>
-    <label><input type="radio" name="what" value="grand_teachers"> {% trans "Grand timetable — by teacher" %}</label>
-  </fieldset>
-  <div class="actions"><button class="button" name="how" value="print" type="submit">{% icon "printer" %}{% trans "Print" %}</button>
-    <button class="button secondary" name="how" value="pdf" type="submit">{% icon "file-text" %}{% trans "PDF" %}</button>
-    <button class="button quiet" name="how" value="xlsx" type="submit">{% icon "file-spreadsheet" %}{% trans "Excel" %}</button></div>
-</form></details>{% endif %}
+
 
 {% if session %}
 <div class="tt-steps">
@@ -48,13 +31,59 @@
   <a href="?tab=classes"{% if tab == "classes" %} class="on" aria-current="page"{% endif %}>{% trans "Classes" %}</a>
   <a href="?tab=teachers"{% if tab == "teachers" %} class="on" aria-current="page"{% endif %}>{% trans "Teachers" %} <small>{% trans "lectures & who is free" %}</small></a>
   <a href="?tab=clashes"{% if tab == "clashes" %} class="on" aria-current="page"{% endif %}>{% trans "Clashes" %} <span class="status-chip {% if clashes %}danger{% else %}ok{% endif %}">{{ clashes|length }}</span></a>
+  <a href="?tab=print"{% if tab == "print" %} class="on" aria-current="page"{% endif %}>{% icon "printer" %}{% trans "Print & download" %}</a>
 </nav>
 
-{% if tab == "classes" %}
+{% if tab == "print" %}
+{# R73 (lead, 12 Dec 2026): Print & download — choose what, then which, then how; the line says how many pages. #}
+<form method="get" action="{% url 'academics:timetable_print' %}" target="_blank" class="pd card" data-pd data-no-auto>
+  <div class="pd-step"><span class="pd-n">1</span><h2>{% trans "What do you want to print?" %}</h2></div>
+  <div class="pd-kinds" role="radiogroup">
+    <label class="pd-kind"><input type="radio" name="kind" value="class" checked>{% icon "graduation-cap" %}<strong>{% trans "Class timetables" %}</strong><small>{% trans "One class on each A4 page" %}</small></label>
+    <label class="pd-kind"><input type="radio" name="kind" value="teacher">{% icon "users" %}<strong>{% trans "Teacher timetables" %}</strong><small>{% trans "One teacher on each A4 page" %}</small></label>
+    <label class="pd-kind"><input type="radio" name="kind" value="grand">{% icon "layout-dashboard" %}<strong>{% trans "Grand timetable" %}</strong><small>{% trans "The whole school in one table" %}</small></label>
+  </div>
+  <div class="pd-step"><span class="pd-n">2</span><h2>{% trans "Which?" %}</h2></div>
+  <fieldset class="pd-which" data-for="class">
+    <div class="pd-seg">
+      <label><input type="radio" name="what" value="school" checked data-count="{{ print_sections|length }}"><span>{% trans "All classes" %}</span></label>
+      <label><input type="radio" name="what" value="class"><span>{% trans "One class" %}</span></label>
+      <label><input type="radio" name="what" value="sections"><span>{% trans "Pick sections" %}</span></label>
+    </div>
+    <div class="pd-more" data-when="class"><select name="level" aria-label="{% trans 'Class' %}">{% for l in print_levels %}<option value="{{ l.id }}" data-count="{{ l.print_count }}">{{ l }} ({% blocktrans count n=l.print_count %}{{ n }} section{% plural %}{{ n }} sections{% endblocktrans %})</option>{% endfor %}</select></div>
+    <div class="pd-more" data-when="sections"><div class="pd-chips">{% for s in print_sections %}<label class="pd-chip"><input type="checkbox" name="section" value="{{ s.id }}"><span>{{ s }}</span></label>{% endfor %}</div>
+      <div class="pd-links"><button type="button" class="link-button" data-pd-all>{% trans "Select all" %}</button><button type="button" class="link-button" data-pd-none>{% trans "Clear" %}</button></div></div>
+  </fieldset>
+  <fieldset class="pd-which" data-for="teacher" disabled hidden>
+    <div class="pd-seg">
+      <label><input type="radio" name="what" value="teachers" data-count="{{ print_teaching|default:0 }}"><span>{% trans "All teachers" %}</span></label>
+      <label><input type="radio" name="what" value="picked"><span>{% trans "Pick teachers" %}</span></label>
+    </div>
+    <div class="pd-more" data-when="picked"><input type="search" class="pd-search" placeholder="{% trans 'Find a teacher…' %}" aria-label="{% trans 'Find a teacher' %}" data-pd-search>
+      <div class="pd-chips">{% for t in print_teachers %}<label class="pd-chip"><input type="checkbox" name="teacher" value="{{ t.id }}"><span>{{ t|person_name }}</span></label>{% empty %}<span class="muted small">{% trans "No teacher has a lecture yet." %}</span>{% endfor %}</div>
+      <div class="pd-links"><button type="button" class="link-button" data-pd-all>{% trans "Select all" %}</button><button type="button" class="link-button" data-pd-none>{% trans "Clear" %}</button></div></div>
+  </fieldset>
+  <fieldset class="pd-which" data-for="grand" disabled hidden>
+    <div class="pd-seg">
+      <label><input type="radio" name="what" value="grand"><span>{% trans "By section" %}</span></label>
+      <label><input type="radio" name="what" value="grand_teachers"><span>{% trans "By teacher" %}</span></label>
+    </div>
+  </fieldset>
+  <div class="pd-step"><span class="pd-n">3</span><h2>{% trans "Print or download" %}</h2></div>
+  <p class="pd-count" aria-live="polite" data-pd-count data-one="{% trans '1 page · A4 landscape' %}" data-many="{% trans '%(n)s pages · A4 landscape' %}" data-none="{% trans 'Nothing chosen yet' %}" data-grand="{% trans 'The whole school · A4 landscape, as few pages as needed' %}"></p>
+  <div class="pd-go">
+    <button class="button" name="how" value="print" type="submit">{% icon "printer" %}{% trans "Print" %}</button>
+    <button class="button secondary" name="how" value="pdf" type="submit">{% icon "file-text" %}{% trans "Download PDF" %}</button>
+    <button class="button quiet" name="how" value="xlsx" type="submit">{% icon "file-spreadsheet" %}{% trans "Download Excel" %}</button>
+  </div>
+</form>
+
+{% elif tab == "classes" %}
 {% if rows %}
 <div class="table-wrap" id="classes"><table class="timetable-sections">
-  <thead><tr><th>{% trans "Class" %}</th><th>{% trans "Bell times" %}</th><th>{% trans "Class teacher" %}</th><th>{% trans "Subject teachers" %}</th><th>{% trans "Lectures filled" %}</th><th>{% trans "Status" %}</th><th></th></tr></thead>
+  <thead><tr><th class="pick"><input type="checkbox" data-pick-all="pick-classes" aria-label="{% trans 'Select all' %}"></th><th>{% trans "Class" %}</th><th>{% trans "Bell times" %}</th><th>{% trans "Class teacher" %}</th><th>{% trans "Subject teachers" %}</th><th>{% trans "Lectures filled" %}</th><th>{% trans "Status" %}</th><th></th></tr></thead>
   <tbody>{% for r in rows %}<tr data-href="{% url 'academics:section_timetable' r.section.id %}">
+    <td class="pick"><input type="checkbox" name="section" value="{{ r.section.id }}" form="pick-classes" aria-label="{{ r.section }}"></td>
     <td><strong>{{ r.section }}</strong></td>
     <td>{% if r.bell %}<span class="status-chip brand">{{ r.bell.name }}</span>{% elif r.total %}<span class="status-chip">{% trans "General" %}</span>{% else %}<span class="status-chip danger">{% trans "No set fits" %}</span>{% endif %}</td>
     <td>{% if r.section.class_teacher_label %}{{ r.section.class_teacher_label }}{% else %}<span class="status-chip attention">{% trans "Not set" %}</span>{% endif %}</td>
@@ -64,19 +93,34 @@
     <td class="nowrap">{% if not r.total %}{% if can_edit %}<a class="button quiet sm" href="{% url 'academics:periods' %}">{% trans "Fix" %}</a>{% endif %}{% elif can_edit and r.done == 0 %}<a class="button sm" href="{% url 'academics:section_timetable' r.section.id %}?edit=1">{% trans "Start" %}</a>{% else %}<a class="button quiet sm" href="{% url 'academics:section_timetable' r.section.id %}">{% trans "Open" %}</a>{% endif %}</td>
   </tr>{% endfor %}</tbody>
 </table></div>
+<form id="pick-classes" method="get" action="{% url 'academics:timetable_print' %}" target="_blank" class="pick-bar" data-pick-bar data-no-auto hidden>
+  <input type="hidden" name="what" value="sections"><span><b data-pick-n>0</b> {% trans "selected" %}</span>
+  <button class="button sm" name="how" value="print" type="submit">{% icon "printer" %}{% trans "Print" %}</button>
+  <button class="button secondary sm" name="how" value="pdf" type="submit">{% icon "file-text" %}{% trans "PDF" %}</button>
+  <button class="button quiet sm" name="how" value="xlsx" type="submit">{% icon "file-spreadsheet" %}{% trans "Excel" %}</button>
+  <button class="link-button" type="button" data-pick-clear>{% trans "Clear" %}</button>
+</form>
 {% else %}<div class="card empty-state">{% icon "graduation-cap" %}<p>{% trans "No sections for this session yet." %}</p></div>{% endif %}
 
 {% elif tab == "teachers" %}
 <div class="table-wrap"><table>
-  <thead><tr><th>{% trans "Teacher" %}</th><th>{% trans "Classes" %}</th><th>{% trans "Lectures a week" %}</th><th>{% trans "Clashes" %}</th><th></th></tr></thead>
+  <thead><tr><th class="pick"><input type="checkbox" data-pick-all="pick-teachers" aria-label="{% trans 'Select all' %}"></th><th>{% trans "Teacher" %}</th><th>{% trans "Classes" %}</th><th>{% trans "Lectures a week" %}</th><th>{% trans "Clashes" %}</th><th></th></tr></thead>
   <tbody>{% for r in loads %}<tr>
+    <td class="pick">{% if r.count and r.teacher|is_staff_record %}<input type="checkbox" name="teacher" value="{{ r.teacher.id }}" form="pick-teachers" aria-label="{{ r.teacher|person_name }}">{% endif %}</td>
     <td><strong>{{ r.teacher|person_label }}</strong></td>
     <td>{% for s in r.sections %}{{ s }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</td>
     <td class="nowrap">{% if limit %}<span class="tt-bar{% if r.over %} over{% endif %}" aria-hidden="true"><i style="width:{{ r.pct }}%"></i></span>{% endif %}<span class="num">{{ r.count }}{% if limit %} / {{ limit }}{% endif %}</span>{% if r.over %} <span class="status-chip danger">{% trans "over" %}</span>{% endif %}</td>
     <td><span class="status-chip {% if r.clashes %}danger{% else %}ok{% endif %}">{{ r.clashes }}</span></td>
     <td><a class="button quiet sm" href="{% url 'academics:teacher_timetable' r.teacher.id %}">{% icon "clock" %}{% trans "Timetable" %}</a></td>
-  </tr>{% empty %}<tr><td colspan="5" class="muted">{% trans "No teacher has a subject or a lecture yet." %}</td></tr>{% endfor %}</tbody>
+  </tr>{% empty %}<tr><td colspan="6" class="muted">{% trans "No teacher has a subject or a lecture yet." %}</td></tr>{% endfor %}</tbody>
 </table></div>
+<form id="pick-teachers" method="get" action="{% url 'academics:timetable_print' %}" target="_blank" class="pick-bar" data-pick-bar data-no-auto hidden>
+  <input type="hidden" name="what" value="picked"><span><b data-pick-n>0</b> {% trans "selected" %}</span>
+  <button class="button sm" name="how" value="print" type="submit">{% icon "printer" %}{% trans "Print" %}</button>
+  <button class="button secondary sm" name="how" value="pdf" type="submit">{% icon "file-text" %}{% trans "PDF" %}</button>
+  <button class="button quiet sm" name="how" value="xlsx" type="submit">{% icon "file-spreadsheet" %}{% trans "Excel" %}</button>
+  <button class="link-button" type="button" data-pick-clear>{% trans "Clear" %}</button>
+</form>
 {% if can_edit %}<form method="post" class="tt-limit">{% csrf_token %}<input type="hidden" name="action" value="limit">
   <label for="tt-max">{% trans "Most lectures a week for one teacher" %}</label>
   <input id="tt-max" name="max_periods_week" type="number" min="1" max="99" value="{{ limit|default_if_none:'' }}" placeholder="{% trans 'no limit' %}">

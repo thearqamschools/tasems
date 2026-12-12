@@ -1,0 +1,7 @@
+{% load i18n %}{# R73 (lead, 12 Dec 2026): the class timetable on screen as on paper — days across, lectures down with their time and minutes once; Assembly / Break / Dispersal as strips; a day's own time in its box; faint boxes after a shorter day. #}
+<div class="tt-week tt-sheet-wrap"><table class="tt-sheet">
+  <thead><tr><th class="corner"><span class="visually-hidden">{% trans "Lecture" %}</span></th>{% for d in page.days %}<th scope="col"{% if forloop.last and forloop.counter > 4 %} class="last"{% endif %}>{{ d }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for r in page.rows %}{% if r.kind == "strip" %}<tr class="strip"><th></th>{% for c in r.cells %}<td colspan="{{ c.span }}"{% if c.blank %} class="blank"{% endif %}>{% if not c.blank %}<b>{{ c.name }}</b> {{ c.time }} <small>{{ c.mins }}</small>{% endif %}</td>{% endfor %}</tr>
+  {% else %}<tr><th scope="row" class="n"><b>{{ r.number }}</b>{% if r.time %}<small>{{ r.time }}</small><small class="m">{{ r.mins }}</small>{% endif %}</th>
+    {% for c in r.cells %}{% if c.off %}<td class="off"></td>{% elif c.band %}<td class="band"><b>{{ c.name }}</b><span>{{ c.time }} <small>{{ c.mins }}</small></span></td>{% else %}<td>{% if c.time %}<i>{{ c.time }} <small>{{ c.mins }}</small></i>{% endif %}{% if c.title %}<b>{{ c.title }}</b>{% if c.sub %}<span>{{ c.sub }}</span>{% endif %}{% if c.extra %}<em>{{ c.extra }}</em>{% endif %}{% else %}<span class="none">—</span>{% endif %}</td>{% endif %}{% endfor %}</tr>{% endif %}{% endfor %}
+  </tbody></table></div>

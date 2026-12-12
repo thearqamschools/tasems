@@ -10,6 +10,12 @@ register = template.Library()
 
 
 @register.filter
+def is_staff_record(obj):
+    """True for a staff record (Employee), False for a login-only user (R73: only staff records can be ticked)."""
+    return getattr(getattr(obj, "_meta", None), "model_name", "") == "employee"
+
+
+@register.filter
 def who(user):
     """R72: a user's full name, else username; "—" when nobody is set (e.g. a request the staff member withdrew has
     no decider). Before, `x.get_full_name|default:x.username` crashed the page when x was empty."""

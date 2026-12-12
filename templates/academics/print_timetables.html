@@ -1,61 +1,104 @@
 {% load i18n tasems_tags %}<!doctype html>
-<html lang="{{ LANGUAGE_CODE|default:'en' }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+{% comment %}R73 (lead, 12 Dec 2026): one class or teacher on one A4 landscape page — logo with THE ARQAM SCHOOLS and the
+campus line on its centre line; the class large on the right; one info line; days across, lectures down with the time
+and minutes once; Assembly / Break / Dispersal as cream strips (split where a day's time differs); a day's own time in
+small red inside its box; faint boxes after a shorter day; only "Printed on" at the foot.{% endcomment %}
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ doc_title }}</title>
 <style>
-  @page { size: A4 landscape; margin: 8mm 9mm; }
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: "Segoe UI", "Noto Sans", Arial, sans-serif; color: #1f2333; }
-  .toolbar { padding: 10px 16px; background: #3e4095; color: #fff; display: flex; gap: 12px; align-items: center; }
-  .toolbar button { font: inherit; padding: 6px 14px; border-radius: 6px; border: 0; cursor: pointer; font-weight: 600; }
-  .page { page-break-after: always; break-after: page; }
+  @font-face { font-family: "Poppins"; src: url("{{ font_base }}Poppins-Regular.ttf"); font-weight: 400; }
+  @font-face { font-family: "Poppins"; src: url("{{ font_base }}Poppins-Medium.ttf"); font-weight: 500; }
+  @font-face { font-family: "Poppins"; src: url("{{ font_base }}Poppins-SemiBold.ttf"); font-weight: 600; }
+  @font-face { font-family: "Poppins"; src: url("{{ font_base }}Poppins-Bold.ttf"); font-weight: 700; }
+  @font-face { font-family: "Inserat"; src: url("{{ font_base }}HelveticaInseratLTStd-Roman.ttf"); }
+  @font-face { font-family: "Nastaliq"; src: url("{{ font_base }}NotoNastaliqUrdu-Regular.ttf"); }
+  @page { size: A4 landscape; margin: 0; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html, body { margin: 0; background: #fff; }
+  body { font-family: "Poppins", "Nastaliq", sans-serif; color: #1b1d45; }
+  .toolbar { padding: 10px 16px; background: #3e4095; color: #fff; display: flex; gap: 12px; align-items: center; font-size: 14px; }
+  .toolbar button { font: inherit; padding: 6px 16px; border-radius: 6px; border: 0; cursor: pointer; font-weight: 600; color: #3e4095; }
+  .page { width: 297mm; height: 210mm; padding: 9mm 11mm 7mm; position: relative; overflow: hidden; page-break-after: always; break-after: page; }
   .page:last-child { page-break-after: auto; break-after: auto; }
-  .head { display: flex; align-items: center; gap: 3mm; border-bottom: 0.6mm solid #3e4095; padding-bottom: 1.5mm; margin-bottom: 2.5mm; }
-  .head img { width: 11mm; height: 11mm; }
-  .head .school { font-size: 8.5pt; color: #3e4095; font-weight: 700; }
-  .head h1 { font-size: 13pt; margin: 0.3mm 0 0; }
-  .head .sub { font-size: 8pt; color: #555b70; }
-  table { border-collapse: collapse; width: 100%; table-layout: fixed; }
-  th, td { border: 0.25mm solid #b8bccc; padding: 0.8mm 1.1mm; vertical-align: top; overflow-wrap: anywhere; }
-  thead th { background: #3e4095; color: #fff; font-weight: 700; text-align: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  th.n { width: 13mm; text-align: center; vertical-align: middle; }
-  td.band { text-align: center; background: #f1f2f7; padding: 0.4mm 1mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  td.band.brk { background: #fbe3bd; }
-  td.none { background: #f6f6f9; }
-  .t { display: block; color: #555b70; font-size: 0.82em; }
-  .s { display: block; font-weight: 700; }
-  .w { display: block; }
-  .c { display: block; color: #3e4095; font-size: 0.85em; font-weight: 600; }
-  .split { width: 100%; border: 0; }
-  .split > tbody > tr > td { border: 0; padding: 0; vertical-align: top; }
-  .split > tbody > tr > td.gap { width: 5mm; }
-  .grand h2 { font-size: 10pt; margin: 2mm 0 1mm; }
-  .grand th.name, .grand td.name { width: 26mm; text-align: start; font-weight: 700; }
-  .grand td { padding: 0.5mm 0.8mm; line-height: 1.15; }
-  .grand td span { display: block; }
-  .grand td span + span { color: #555b70; }
-  .grand table { margin-bottom: 3mm; }
-  .empty { color: #777; font-style: italic; }
+  .page.grand { height: auto; min-height: 210mm; overflow: visible; }
+
+  table.head { width: 100%; border-collapse: collapse; border-bottom: .8pt solid #3e4095; }
+  table.head td { padding: 0 0 3.6mm; vertical-align: middle; }
+  td.logo { width: 22mm; }
+  td.logo img { width: 19mm; height: 19mm; display: block; }
+  .brand { display: inline-block; padding-top: 3.1mm; }
+  .school { font-family: "Inserat", "Poppins", sans-serif; font-size: 30pt; color: #3e4095; line-height: .86; letter-spacing: .012em; white-space: nowrap; }
+  .campus { font-weight: 600; color: #4b4e78; margin-top: 1.2mm; white-space: nowrap; }
+  td.title { text-align: right; }
+  .big { font-size: 23pt; font-weight: 700; line-height: 1; }
+  .label { font-size: 8pt; color: #5b5e86; margin-top: 1.4mm; letter-spacing: .07em; text-transform: uppercase; }
+  .label b { color: #d62839; font-weight: 600; }
+  .meta { font-size: 8.4pt; color: #3b3d63; margin: 3mm 0 2.4mm; white-space: nowrap; overflow: hidden; }
+  .meta span { margin-right: 9mm; }
+  .meta b { font-weight: 600; color: #1b1d45; }
+
+  table.tt { border-collapse: separate; border-spacing: 1.1mm; table-layout: fixed; margin: 0 -1.1mm; width: calc(100% + 2.2mm); }
+  table.tt thead th { text-align: center; height: 9.5mm; background: #3e4095; color: #fff; font-size: 10pt; font-weight: 600; border-radius: 1.6mm; }
+  table.tt thead th.corner { background: none; width: 25mm; }
+  table.tt thead th.last { background: #2b3990; }
+  th.n { background: #eef0f9; border-radius: 1.6mm; text-align: center; vertical-align: middle; font-weight: 500; }
+  th.n b { display: block; color: #3e4095; font-weight: 700; line-height: 1; }
+  th.n small { display: block; font-size: 7pt; color: #5b5e86; margin-top: .8mm; }
+  th.n small.m { font-size: 6pt; margin-top: .1mm; color: #8a8cab; }
+  table.tt td { border: .6pt solid #dcdef0; border-radius: 1.6mm; text-align: center; vertical-align: middle; padding: .6mm 1mm; line-height: 1.12; }
+  table.tt td b { display: block; font-weight: 600; }
+  table.tt td span { display: block; color: #5b5e86; margin-top: .5mm; }
+  table.tt td em { display: block; font-style: normal; color: #3e4095; font-weight: 500; margin-top: .3mm; }
+  table.tt td i { display: block; font-style: normal; color: #d62839; font-weight: 500; margin-bottom: .3mm; }
+  table.tt td i small { font-size: .84em; color: #e0707a; }
+  table.tt td.off { border-style: dashed; border-color: #e3e4f0; background: repeating-linear-gradient(135deg, #fff 0 1.6mm, #f5f5fa 1.6mm 3.2mm); }
+  tr.strip td { background: #fdf3e3; border-color: #fdf3e3; color: #a3661d; font-size: 8pt; padding: 0; }
+  tr.strip td b { display: inline; font-size: 7.6pt; letter-spacing: .3em; text-transform: uppercase; color: #a3661d; margin-right: 2mm; }
+  tr.strip td.one b { letter-spacing: .14em; margin-right: 1.2mm; }
+  tr.strip td small, table.tt td.band small { font-size: 7pt; color: #c08a45; }
+  tr.strip td.blank { background: none; border: 0; }
+  table.tt td.band { background: #fdf3e3; border-color: #fdf3e3; color: #a3661d; }
+  table.tt td.band b { font-size: 7.6pt; letter-spacing: .3em; text-transform: uppercase; color: #a3661d; }
+  table.tt td.band span { color: #a3661d; font-size: 8pt; margin-top: 1mm; }
+
+  .grand h2 { font-size: 10pt; margin: 3mm 0 1mm; color: #3e4095; }
+  table.gt { border-collapse: separate; border-spacing: .8mm; table-layout: fixed; width: calc(100% + 1.6mm); margin: 0 -.8mm 2mm; font-size: 6.8pt; }
+  table.gt thead th { background: #3e4095; color: #fff; font-weight: 600; border-radius: 1.2mm; padding: 1.2mm .5mm; text-align: center; }
+  table.gt th.name { width: 30mm; }
+  table.gt td { border: .5pt solid #dcdef0; border-radius: 1.2mm; padding: .7mm .6mm; text-align: center; vertical-align: middle; line-height: 1.15; }
+  table.gt td.name { background: #eef0f9; border-color: #eef0f9; font-weight: 600; text-align: start; padding-inline-start: 1.6mm; }
+  table.gt td span { display: block; }
+  table.gt td span:first-child { font-weight: 600; }
+  table.gt td span + span { color: #5b5e86; }
+  table.gt tr { break-inside: avoid; page-break-inside: avoid; }
+
+  .foot { position: absolute; left: 11mm; right: 11mm; bottom: 6mm; text-align: right; font-size: 7pt; color: #7a7c9c; }
+  .grand .foot { position: static; margin-top: 3mm; }
+  .empty { color: #7a7c9c; font-size: 10pt; padding: 6mm 0; }
+  @media screen { body { background: #e9eaf2; } .page { margin: 12px auto; background: #fff; box-shadow: 0 2px 10px rgba(27, 29, 69, .14); } }
   @media print { .toolbar { display: none; } }
 </style></head>
 <body>
 {% if mode == "print" %}<div class="toolbar"><button type="button" onclick="window.print()">{% trans "Print" %}</button><span>{% trans "Choose A4 and Landscape in the print window if it does not show by itself." %}</span></div>{% endif %}
-{% for page in pages %}<section class="page{% if page.kind == 'grand' %} grand{% endif %}" style="font-size: {{ page.font }}pt">
-  <div class="head"><img src="{{ logo }}" alt=""><div><div class="school">{% if "Arqam" in branch.name %}{{ branch.name }}{% else %}The Arqam Schools · {{ branch.name }}{% endif %}</div><h1>{{ page.title }}</h1><div class="sub">{{ page.subtitle }}</div></div></div>
-  {% if page.kind == "section" %}
-  <table class="split"><tbody><tr>{% for g in page.grids %}{% if not forloop.first %}<td class="gap"></td>{% endif %}<td{% if g.days|length == 1 and page.grids|length > 1 %} style="width: 24%"{% endif %}>
-    <table><thead><tr><th class="n">{% trans "Period" %}</th>{% for d, label in g.days %}<th>{{ label }}</th>{% endfor %}</tr></thead><tbody>
-    {% for r in g.rows %}{% if r.kind == "band" %}<tr><th class="n"></th>{% for c in r.cells %}<td colspan="{{ c.span }}" class="band{% if c.period and c.period.kind == 'break' %} brk{% endif %}">{% if c.period %}{{ c.period.kind_icon }} <b>{{ c.period.kind_name }}</b> {{ c.period.starts_at|time:"g:i" }}–{{ c.period.ends_at|time:"g:i" }}{% endif %}</td>{% endfor %}</tr>
-    {% else %}<tr><th class="n">{{ r.number }}</th>{% for c in r.cells %}{% if not c.period %}<td class="none"></td>{% else %}<td><span class="t">{{ c.period.starts_at|time:"g:i" }}–{{ c.period.ends_at|time:"g:i" }}</span>{% if c.entry %}<span class="s">{{ c.entry.subject.name }}</span>{% if c.teacher %}<span class="w">{{ c.teacher|person_name }}</span>{% endif %}{% if c.partners %}<span class="c">+ {% for x in c.partners %}{{ x }}{% if not forloop.last %} + {% endif %}{% endfor %}</span>{% endif %}{% endif %}</td>{% endif %}{% endfor %}</tr>{% endif %}{% endfor %}
-    </tbody></table></td>{% endfor %}</tr></tbody></table>
-  {% elif page.kind == "teacher" %}
-  {% if page.grid.rows %}<table><thead><tr><th style="width: 25mm">{% trans "Time" %}</th>{% for d, label in page.grid.days %}<th>{{ label }}</th>{% endfor %}</tr></thead><tbody>
-    {% for r in page.grid.rows %}<tr><th class="n" style="width: 25mm">{{ r.period.starts_at|time:"g:i" }}–{{ r.period.ends_at|time:"g:i" }}</th>{% for entries in r.cells %}<td>{% for e in entries %}<span class="s">{{ e.where }}</span><span class="w">{{ e.subject.name }}</span>{% endfor %}</td>{% endfor %}</tr>{% endfor %}
-  </tbody></table>{% else %}<p class="empty">{% trans "No lectures yet." %}</p>{% endif %}
-  {% else %}
-  {% for t in page.tables %}<h2>{{ t.label }}</h2><table><thead><tr><th class="name">{{ page.first }}</th>{% for h in t.head %}<th>{{ h }}</th>{% endfor %}</tr></thead><tbody>
+{% for page in pages %}<section class="page{% if page.kind == 'grand' %} grand{% endif %}">
+  <table class="head"><tr><td class="logo"><img src="{{ logo }}" alt=""></td>
+    <td><div class="brand"><div class="school">THE ARQAM SCHOOLS</div>{% if brand.campus %}<div class="campus" style="font-size: {{ brand.campus_size }}pt; letter-spacing: {{ brand.campus_spacing }}em; margin-right: -{{ brand.campus_spacing }}em">{{ brand.campus }}</div>{% endif %}</div></td>
+    <td class="title"><div class="big">{{ page.big }}</div><div class="label">{{ page.label }} · {% trans "Session" %} <b>{{ page.session }}</b></div></td></tr></table>
+  {% if page.kind == "grand" %}
+  {% for t in page.tables %}<h2>{{ t.label }}</h2><table class="gt"><thead><tr><th class="name">{{ page.first }}</th>{% for h in t.head %}<th>{{ h }}</th>{% endfor %}</tr></thead><tbody>
     {% for r in t.rows %}<tr><td class="name">{{ r.name }}</td>{% for c in r.cells %}<td>{% for line in c.lines %}{% if line %}<span>{{ line }}</span>{% endif %}{% endfor %}</td>{% endfor %}</tr>{% endfor %}
   </tbody></table>{% empty %}<p class="empty">{% trans "No lectures yet." %}</p>{% endfor %}
+  {% else %}
+  <div class="meta">{% for k, v in page.meta %}<span>{% if k %}{{ k }} <b>{{ v }}</b>{% else %}{{ v }}{% endif %}</span>{% endfor %}</div>
+  {% if page.rows %}{% with z=page.sizes %}
+  <table class="tt"><thead><tr><th class="corner"></th>{% for d in page.days %}<th{% if forloop.last and forloop.counter > 4 %} class="last"{% endif %}>{{ d }}</th>{% endfor %}</tr></thead><tbody>
+  {% for r in page.rows %}{% if r.kind == "strip" %}<tr class="strip" style="height: {{ z.strip }}"><th></th>{% for c in r.cells %}<td colspan="{{ c.span }}" class="{% if c.blank %}blank{% elif c.span == 1 and r.cells|length > 1 %}one{% endif %}">{% if not c.blank %}<b>{{ c.name }}</b> {{ c.time }} <small>{{ c.mins }}</small>{% endif %}</td>{% endfor %}</tr>
+  {% else %}<tr style="height: {{ z.row }}"><th class="n"><b style="font-size: {{ z.num }}">{{ r.number }}</b>{% if r.time %}<small>{{ r.time }}</small><small class="m">{{ r.mins }}</small>{% endif %}</th>
+    {% for c in r.cells %}{% if c.off %}<td class="off"></td>{% elif c.band %}<td class="band"><b>{{ c.name }}</b><span>{{ c.time }} <small>{{ c.mins }}</small></span></td>{% else %}<td>{% if c.time %}<i style="font-size: {{ z.time }}">{{ c.time }} <small>{{ c.mins }}</small></i>{% endif %}{% if c.title %}<b style="font-size: {{ z.subject }}">{{ c.title }}</b><span style="font-size: {{ z.who }}">{{ c.sub|default:"&nbsp;" }}</span>{% if c.extra %}<em style="font-size: {{ z.who }}">{{ c.extra }}</em>{% endif %}{% endif %}</td>{% endif %}{% endfor %}</tr>{% endif %}{% endfor %}
+  </tbody></table>{% endwith %}
+  {% else %}<p class="empty">{% trans "No lectures yet." %}</p>{% endif %}
   {% endif %}
+  <div class="foot">{% blocktrans with d=printed %}Printed on {{ d }}{% endblocktrans %}</div>
 </section>{% empty %}<p class="empty" style="padding: 16px">{% trans "Nothing to print: no timetable for this choice yet." %}</p>{% endfor %}
-{% if mode == "print" and pages %}<script>window.addEventListener("load", function () { setTimeout(function () { window.print(); }, 300); });</script>{% endif %}
+{% if mode == "print" and pages %}<script>window.addEventListener("load", function () { setTimeout(function () { window.print(); }, 400); });</script>{% endif %}
 </body></html>

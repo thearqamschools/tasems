@@ -17,6 +17,7 @@ from apps.core.branch import current_branch
 from apps.core.templatetags.tasems_tags import person_name
 from apps.organisation.models import AcademicSession
 
+from . import printing as P
 from . import timetable as T
 from .forms import PeriodForm
 from .models import Period, Section, Subject, TimetableEntry
@@ -63,7 +64,7 @@ def index(request):
         messages.success(request, _("Saved."))
         return redirect(f"{reverse('academics:index')}?tab=teachers")
     tab = request.GET.get("tab", "classes")
-    if tab not in ("classes", "teachers", "clashes"):
+    if tab not in ("classes", "teachers", "clashes", "print"):
         tab = "classes"
     rows, steps = T.overview(branch, session) if session else ([], {})
     clashes = T.clashes(branch, session) if session else []
@@ -88,8 +89,18 @@ def index(request):
         for s in open_sections:
             if not levels or levels[-1].id != s.class_level_id:
                 levels.append(s.class_level)
+        counts = {}
+        for s in open_sections:
+            counts[s.class_level_id] = counts.get(s.class_level_id, 0) + 1
+        for level in levels:
+            level.print_count = counts.get(level.id, 0)
         context["print_sections"], context["print_levels"] = open_sections, levels
-        context["print_teachers"] = sorted(T.teachers_of(branch), key=person_name)
+        if tab == "print":  # R73: only teachers with lectures can be picked
+            teaching = [r["teacher"] for r in T.teacher_loads(branch, session) if r["count"]]
+            context["print_teachers"] = sorted(
+                (t for t in teaching if t._meta.model_name == "employee"), key=person_name
+            )
+            context["print_teaching"] = len(teaching)
     if tab == "teachers" and session:
         loads = T.teacher_loads(branch, session)
         limit = context["limit"]
@@ -326,13 +337,6 @@ def periods(request):
     )
 
 
-def _week_and_friday(section):
-    """R69 (lead, 12 Dec 2026): on the timetable (not the editor) Friday stands apart, with its own times and bands
-    and Dispersal right under its last lecture, instead of empty rows under Monday–Thursday."""
-    week, friday = T.grid(section, only=range(4)), T.grid(section, only=[4])
-    return [g for g in (week, friday) if g["days"] and g["rows"]]
-
-
 def _strip_kind(p):
     if not p.is_break:
         return "lecture"
@@ -499,7 +503,8 @@ def section_timetable(request, section_id):
         {
             "section": section,
             "grid": grid,
-            "grids": [grid] if editing else _week_and_friday(section),
+            "grids": [grid] if editing else [],
+            "sheet": None if editing else P.section_page(section),  # R73: on screen as on paper
             "bell": T.bell_set_for(section),
             "subjects": subjects,
             "staff": staff,
@@ -552,13 +557,19 @@ def my_timetable(request):
 def timetable_print(request):
     """R71 (lead, 12 Dec 2026): timetables to print, as PDF or as Excel. `what`: section, class (all its sections),
     sections (ticked), school (every section), teacher, teachers (all), mine (the signed-in teacher), grand (whole
-    school by section) or grand_teachers; `how`: print, pdf or xlsx. One section or teacher per A4 landscape page."""
+    school by section) or grand_teachers; `how`: print, pdf or xlsx. One section or teacher per A4 landscape page.
+    R73: the printed page is always in English, like the date sheet (Urdu letters are too tall for one page)."""
+    from django.utils import translation
+
+    with translation.override("en"):
+        return _timetable_print(request)
+
+
+def _timetable_print(request):
     from django.conf import settings
     from django.http import HttpResponse
     from django.template.loader import render_to_string
     from django.templatetags.static import static
-
-    from . import printing as P
 
     branch = _branch(request)
     session = _session()
@@ -576,7 +587,7 @@ def timetable_print(request):
         elif what == "class" and chosen:
             name = f"Timetables {chosen[0].class_level}"
         pages = [P.section_page(s) for s in chosen]
-    elif what in ("teacher", "teachers", "mine"):
+    elif what in ("teacher", "teachers", "picked", "mine"):
         if what == "mine":
             people = [getattr(request.user, "employee", None) or request.user]
         elif what == "teacher":
@@ -584,6 +595,9 @@ def timetable_print(request):
             people = list(T.teachers_of(branch).filter(pk=int(who))) if who.isdigit() else []
         else:
             people = sorted((r["teacher"] for r in T.teacher_loads(branch, session) if r["count"]), key=person_name)
+            if what == "picked":  # R73: only the ticked teachers (staff records)
+                picked = {int(x) for x in request.GET.getlist("teacher") if x.isdigit()}
+                people = [t for t in people if t._meta.model_name == "employee" and t.id in picked]
         if len(people) == 1:
             name = f"Timetable {person_name(people[0])}"
         pages = [P.teacher_page(branch, session, t) for t in people]
@@ -600,8 +614,16 @@ def timetable_print(request):
         )
         response["Content-Disposition"] = f'attachment; filename="{safe}.xlsx"'
         return response
-    logo = "static/img/arqam-logo-192.png" if how == "pdf" else static("img/arqam-logo-192.png")
-    context = {"pages": pages, "branch": branch, "mode": how, "doc_title": name, "logo": logo}
+    from django.utils import timezone
+
+    from apps.core import paths
+
+    logo = "static/img/arqam-logo-512.png" if how == "pdf" else static("img/arqam-logo-512.png")
+    context = {
+        "pages": pages, "branch": branch, "mode": how, "doc_title": name, "logo": logo, "brand": P.brand(branch),
+        "font_base": paths.font_base() if how == "pdf" else static("fonts/"),
+        "printed": timezone.localdate().strftime("%-d %b %Y"),
+    }  # fmt: skip
     html = render_to_string("academics/print_timetables.html", context, request=request)
     if how == "print":
         return HttpResponse(html)

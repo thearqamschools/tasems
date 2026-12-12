@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.82.0 — 2026-12-12 — Round 73: timetable redesign — printed page, Print & download, on-screen timetable (installer v62)
+- **Printed class timetable** (as the lead's approved mockup): one class on one A4 landscape page, never a second
+  page. Logo with THE ARQAM SCHOOLS and the campus line on its centre line; "Class Four-Rose" large on the right with
+  "Class timetable · Session"; one info line (Class Teacher, Monday–Thursday and Friday times, lectures a day / a
+  week). Days across, lectures down with each lecture's time and minutes once. Assembly, Break and Dispersal as cream
+  strips, split where a day's time differs (Friday's Break in Friday's column); Friday's Dispersal right under its
+  last lecture; Friday's own times in small red in its boxes; faint boxes after the last lecture. Minutes in
+  brackets after every time. Only "Printed on …" at the foot. Rows grow to fill the page; type shrinks only for a
+  long day. Printed in English (like the date sheet).
+- **Teacher timetable and grand timetable** in the same look; teacher pages list the class-section and subject.
+- **Print & download** is its own tab on Timetable: choose Class timetables / Teacher timetables / Grand timetable,
+  then All / One class / Pick sections (chips) or All / Pick teachers (chips with a search box) or By section / By
+  teacher; a line says how many A4 pages will come out; Print, Download PDF, Download Excel. Before, every click in
+  the old panel opened a new tab by itself; that is fixed.
+- **Tick in the lists**: on the Classes and Teachers tabs a tick box on each row; a bar "2 selected — Print · PDF ·
+  Excel" appears at the bottom.
+- **Class timetable on screen** uses the same layout as the paper (Change timetable and the phone view stay as they
+  were). Excel follows the printed layout.
+
 ## 0.81.1 — 2026-12-12 — Round 72: Staff → Detail changes opens again (installer v61)
 - **Cause found** from the school's errors.log: a detail change that the staff member **withdrew** has nobody in
   "decided by", and the Recent list on Staff → Detail changes crashed on it ("Failed lookup for key [username] in

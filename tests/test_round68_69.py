@@ -111,11 +111,9 @@ def test_excel_has_one_type_column_and_reads_old_files(school, login_as):  # noq
 def test_friday_stands_apart_on_the_timetable(school, login_as):  # noqa: F811
     client = login_as(school["principal"])
     page = client.get(f"/academics/section/{school['three'].id}/timetable/").content.decode()
-    assert page.count("<table") == 2 and 'class="tt-split two"' in page
-    week, friday = page.split("tt-fri", 1)
-    assert "Thursday" in week and ">Friday</th>" not in week
-    friday = friday.split("</table>", 1)[0]
-    assert ">Friday</th>" in friday and "tt-none" not in friday  # no empty rows under Friday
-    assert friday.rstrip().endswith("</tbody>") and "Dispersal" in friday.split("tt-n")[-1]  # right after the last
+    # R73 replaced R69's two tables: one sheet, days across; Friday's shorter day ends with its own Dispersal box
+    sheet = page.split('class="tt-sheet"', 1)[1].split("</table>", 1)[0]
+    assert page.count('class="tt-sheet"') == 1 and ">Friday</th>" in sheet and ">Thursday</th>" in sheet
+    assert 'class="band"><b>Dispersal</b>' in sheet and 'class="off"' in sheet
     editor = client.get(f"/academics/section/{school['three'].id}/timetable/?edit=1").content.decode()
     assert editor.count("<table") == 1 and ">Friday</th>" in editor

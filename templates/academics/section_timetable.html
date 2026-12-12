@@ -4,7 +4,7 @@
 <p class="no-print"><a href="{% url 'academics:index' %}">‹ {% trans "Timetable" %}</a></p>
 <div class="page-header">
   <div><h1>{% trans "Timetable" %} · {{ section }}</h1>
-  <p class="lede">{{ section.session }}{% if bell %} · {% blocktrans with b=bell.name %}Bell times: {{ b }}{% endblocktrans %}{% endif %}{% if section.class_teacher_name %} · {% blocktrans with t=section.class_teacher_name %}Class teacher: {{ t }}{% endblocktrans %}{% endif %}</p></div>
+  <p class="lede">{{ section.session }}{% if bell %} · {% blocktrans with b=bell.name %}Bell times: {{ b }}{% endblocktrans %}{% endif %}{% if section.class_teacher_name %} · {% blocktrans with t=section.class_teacher_name %}Class teacher: {{ t }}{% endblocktrans %}{% endif %}{% if sheet %}{% for k, v in sheet.meta %}{% if not k %} · {{ v }}{% endif %}{% endfor %}{% endif %}</p></div>
   <div class="actions no-print">
     {% if editing %}
       <a class="button quiet" href="{% url 'academics:section_timetable' section.id %}">{% trans "Cancel" %}</a>
@@ -35,7 +35,8 @@
   </div>
 </div>
 {% endif %}
-<div class="tt-split{% if grids|length > 1 %} two{% endif %}">{% for g in grids %}{% include "academics/_tt_table.html" %}{% endfor %}</div>
+{% if editing %}<div class="tt-split{% if grids|length > 1 %} two{% endif %}">{% for g in grids %}{% include "academics/_tt_table.html" %}{% endfor %}</div>
+{% else %}{% include "academics/_tt_sheet.html" with page=sheet %}{% endif %}
 {% if editing %}
 <div class="tt-tools no-print">
   <span>

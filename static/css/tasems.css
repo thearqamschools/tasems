@@ -1899,15 +1899,88 @@ html[dir="rtl"] .tt-mins { direction: rtl; unicode-bidi: isolate; display: inlin
 .tt-combine label { display: inline-flex; gap: 0.25rem; align-items: center; margin: 0; font-weight: 400; }
 .tt-combine input { inline-size: auto; margin: 0; }
 .tt-grid .tt-comb, .tt-cards .tt-comb { display: block; font-size: 0.76rem; color: var(--brand); font-weight: 600; }
-/* R71: Print / download timetables */
-.tt-print { margin-block: 0.8rem 1rem; }
-.tt-print summary { cursor: pointer; }
-.tt-print-form fieldset { border: 0; padding: 0; margin: 0.8rem 0 0.4rem; display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: 0.45rem 1rem; align-items: center; }
-.tt-print-form legend { font-weight: 700; margin-bottom: 0.4rem; }
-.tt-print-form fieldset > label { grid-column: 1; display: flex; gap: 0.4rem; align-items: center; margin: 0; }
-.tt-print-form fieldset > select, .tt-print-form .tt-print-ticks { grid-column: 2; max-width: 22rem; }
-.tt-print-form fieldset > label:has(+ label), .tt-print-form fieldset > label:last-of-type { grid-column: 1 / -1; }
-.tt-print-ticks { display: flex; flex-wrap: wrap; gap: 0.2rem 0.8rem; max-height: 9rem; overflow: auto; font-size: 0.9rem; max-width: none !important; }
-.tt-print-ticks label { display: inline-flex; gap: 0.3rem; align-items: center; margin: 0; }
-.tt-print-form input[type="radio"], .tt-print-form input[type="checkbox"] { inline-size: auto; }
-@media (max-width: 700px) { .tt-print-form fieldset { grid-template-columns: minmax(0, 1fr); } .tt-print-form fieldset > * { grid-column: 1 !important; } }
+/* R73: Print & download tab — what, which, how; a line with the number of pages */
+.pd { display: grid; gap: var(--space-3); padding: var(--space-5); max-inline-size: 60rem; }
+.pd-step { display: flex; align-items: center; gap: var(--space-2); margin-block-start: var(--space-2); }
+.pd-step:first-child { margin-block-start: 0; }
+.pd-step h2 { font-size: 1rem; margin: 0; }
+.pd-n { inline-size: 1.6rem; block-size: 1.6rem; border-radius: var(--radius-full); background: var(--brand-soft); color: var(--brand); display: inline-grid; place-items: center; font-weight: 700; font-size: 0.85rem; flex: none; }
+.pd-kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+.pd-kind { position: relative; display: grid; gap: 0.15rem; padding: var(--space-4); border: 1.5px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); cursor: pointer; margin: 0; transition: border-color .15s, box-shadow .15s, background .15s; }
+.pd-kind:hover { border-color: var(--line-strong); }
+.pd-kind input { position: absolute; opacity: 0; pointer-events: none; }
+.pd-kind .icon { inline-size: 1.6rem; block-size: 1.6rem; color: var(--brand); margin-block-end: var(--space-2); }
+.pd-kind strong { font-size: 1rem; }
+.pd-kind small { color: var(--ink-soft); font-size: 0.85rem; }
+.pd-kind:has(input:checked) { border-color: var(--brand); background: var(--brand-soft); box-shadow: 0 0 0 3px var(--brand-ring); }
+.pd-kind:has(input:focus-visible) { outline: 2px solid var(--brand); outline-offset: 2px; }
+.pd-which { border: 0; padding: 0; margin: 0; display: grid; gap: var(--space-3); min-inline-size: 0; }
+.pd-which[hidden] { display: none; }
+.pd-seg { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.25rem; background: var(--surface-sunk); border: 1px solid var(--line); border-radius: var(--radius-full); justify-self: start; max-inline-size: 100%; }
+.pd-seg label { margin: 0; cursor: pointer; }
+.pd-seg input { position: absolute; opacity: 0; pointer-events: none; }
+.pd-seg span { display: block; padding: 0.45rem 1rem; border-radius: var(--radius-full); font-weight: 600; font-size: 0.92rem; color: var(--ink-soft); }
+.pd-seg input:checked + span { background: var(--brand); color: var(--brand-ink); box-shadow: var(--shadow-sm); }
+.pd-seg input:focus-visible + span { outline: 2px solid var(--brand); outline-offset: 2px; }
+.pd-more { display: grid; gap: var(--space-2); justify-items: start; }
+.pd-more[hidden] { display: none; }
+.pd-more select { max-inline-size: 22rem; }
+.pd-search { max-inline-size: 22rem; }
+.pd-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); max-block-size: 13rem; overflow: auto; padding: 2px; }
+.pd-chip { margin: 0; cursor: pointer; }
+.pd-chip input { position: absolute; opacity: 0; pointer-events: none; }
+.pd-chip span { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.35rem 0.8rem; border: 1px solid var(--line-strong); border-radius: var(--radius-full); font-size: 0.9rem; background: var(--surface); }
+.pd-chip input:checked + span { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+.pd-chip input:checked + span::before { content: "✓"; font-weight: 700; }
+.pd-chip input:focus-visible + span { outline: 2px solid var(--brand); outline-offset: 2px; }
+.pd-chip[hidden] { display: none; }
+.pd-links { display: flex; gap: var(--space-4); font-size: 0.9rem; }
+.pd-count { margin: 0; font-weight: 600; color: var(--ink); }
+.pd-count.none { color: var(--ink-soft); font-weight: 400; }
+.pd-go { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.pd-go .button[disabled] { opacity: .45; pointer-events: none; }
+th.pick, td.pick { inline-size: 2.4rem; text-align: center; padding-inline: 0.4rem; }
+th.pick input, td.pick input { inline-size: 1.05rem; block-size: 1.05rem; margin: 0; cursor: pointer; }
+.pick-bar { position: sticky; inset-block-end: var(--space-3); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-block-start: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--brand-strong); color: var(--brand-ink); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); }
+.pick-bar[hidden] { display: none; }
+.pick-bar > span { margin-inline-end: auto; }
+.pick-bar .button.quiet, .pick-bar .button.secondary { background: var(--surface); }
+.pick-bar .link-button { color: var(--brand-ink); }
+@media (max-width: 700px) {
+  .pd { padding: var(--space-4); }
+  .pd-kinds { grid-template-columns: minmax(0, 1fr); }
+  .pd-kind { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); align-items: center; padding: var(--space-3); }
+  .pd-kind .icon { grid-row: span 2; margin: 0; }
+  .pd-go .button { flex: 1 1 auto; justify-content: center; }
+}
+/* R73: the class timetable on screen as on paper — days across, lectures down, strips for Assembly / Break / Dispersal */
+.tt-sheet-wrap { overflow-x: auto; }
+.tt-sheet { inline-size: 100%; min-inline-size: 52rem; border-collapse: separate; border-spacing: 0.35rem; table-layout: fixed; margin: -0.35rem; inline-size: calc(100% + 0.7rem); background: none; }
+.tt-sheet th, .tt-sheet td { border: 0; padding: 0; }
+.tt-sheet thead th { background: var(--brand); color: var(--brand-ink); text-align: center; font-weight: 600; padding: 0.6rem 0.4rem; border-radius: var(--radius-sm); text-transform: none; letter-spacing: 0; font-size: 0.95rem; }
+.tt-sheet thead th.last { background: var(--brand-strong); }
+.tt-sheet thead th.corner { background: none; inline-size: 6.5rem; }
+.tt-sheet th.n { background: var(--brand-soft); border-radius: var(--radius-sm); text-align: center; vertical-align: middle; padding: 0.45rem 0.3rem; font-weight: 500; }
+.tt-sheet th.n b { display: block; font-size: 1.25rem; color: var(--brand); line-height: 1.1; }
+.tt-sheet th.n small { display: block; font-size: 0.74rem; color: var(--ink-soft); }
+.tt-sheet th.n small.m { font-size: 0.68rem; opacity: 0.8; }
+.tt-sheet tbody td { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); text-align: center; vertical-align: middle; padding: 0.5rem 0.4rem; line-height: 1.25; }
+.tt-sheet td b { display: block; font-weight: 600; }
+.tt-sheet td span { display: block; font-size: 0.82rem; color: var(--ink-soft); }
+.tt-sheet td span.none { color: var(--line-strong); }
+.tt-sheet td em { display: block; font-style: normal; font-size: 0.78rem; color: var(--brand); font-weight: 600; }
+.tt-sheet td i { display: block; font-style: normal; font-size: 0.72rem; color: var(--accent-ink); font-weight: 500; }
+.tt-sheet td i small { opacity: 0.8; }
+.tt-sheet td.off { border-style: dashed; background: repeating-linear-gradient(135deg, var(--surface) 0 6px, var(--surface-sunk) 6px 12px); }
+.tt-sheet tr.strip td { background: var(--attention-soft); border-color: var(--attention-soft); color: var(--attention); font-size: 0.85rem; padding: 0.3rem; }
+.tt-sheet tr.strip td b, .tt-sheet td.band b { display: inline; letter-spacing: 0.18em; text-transform: uppercase; font-size: 0.78rem; margin-inline-end: 0.4rem; color: var(--attention); }
+.tt-sheet tr.strip td small, .tt-sheet td.band small { opacity: 0.8; }
+.tt-sheet tr.strip td.blank { background: none; border: 0; }
+.tt-sheet td.band { background: var(--attention-soft); border-color: var(--attention-soft); color: var(--attention); }
+.tt-sheet td.band b { display: block; margin: 0; }
+.tt-sheet td.band span { color: var(--attention); }
+@media print { .tt-sheet { min-inline-size: 0; } }
+.tt-sheet tr.strip th, .tt-sheet thead th.corner { background: none !important; border: 0; }
+.tt-sheet thead th { text-transform: none !important; letter-spacing: 0.01em !important; }
+.tt-sheet td i small, .tt-sheet th.n small.m { font-size: 0.9em; }
+.tt-sheet tr.strip td small, .tt-sheet td.band small { font-size: 0.9em; }
