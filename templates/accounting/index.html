@@ -37,7 +37,7 @@
     <td>{{ e.description }}{% if e.reference %} <span class="muted small num">{{ e.reference }}</span>{% endif %}{% if e.attachment %} <a href="{% url 'accounting:attachment' e.id %}" title="{% trans 'Bill photo' %}">{% icon "file-text" %}</a>{% endif %}
       {% if e.is_cancelled %}<br><span class="badge muted">{% trans "Cancelled" %}</span> <span class="small">{{ e.cancel_reason }}</span>{% endif %}</td>
     <td>{{ e.paid_to|default:"—" }}</td><td>{{ e.paid_from_label }}</td>
-    <td>{{ e.recorded_by.get_full_name|default:e.recorded_by.username }}</td>
+    <td>{{ e.recorded_by|who }}</td>
     <td class="num money">{% if e.is_cancelled %}<s>{{ e.amount|rupees }}</s>{% else %}{{ e.amount|rupees }}{% endif %}</td>
     <td>{% if can_cancel and not e.is_cancelled %}<details><summary>{% trans "Cancel" %}</summary>
       <form method="post" action="{% url 'accounting:cancel' e.id %}" data-confirm="{% trans 'This expense will be marked as cancelled. The record is kept with your reason.' %}" data-confirm-button="{% trans 'Cancel expense' %}">{% csrf_token %}

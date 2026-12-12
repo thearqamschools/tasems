@@ -37,7 +37,7 @@
   <thead><tr><th>{% trans "Date received" %}</th><th>{% trans "For the month of" %}</th><th>{% trans "Deposit slip / transaction ID" %}</th><th>{% trans "Recorded by" %}</th><th class="num">{% trans "Amount (Rs)" %}</th></tr></thead>
   <tbody>{% for p in payments %}<tr><td>{{ p.paid_on|date:"d M Y" }}</td><td>{{ p.month|date:"M Y" }}</td>
     <td>{{ p.reference|default:"—" }}{% if p.attachment %} <a href="{% url 'fees:royalty_attachment' p.id %}">{% icon "file-text" %}{% trans "Attachment" %}</a>{% endif %}{% if p.note %}<br><span class="muted small">{{ p.note }}</span>{% endif %}</td>
-    <td>{{ p.received_by.get_full_name|default:p.received_by.username }}</td><td class="num">{{ p.amount|rupees }}</td></tr>{% endfor %}</tbody>
+    <td>{{ p.received_by|who }}</td><td class="num">{{ p.amount|rupees }}</td></tr>{% endfor %}</tbody>
 </table></div>
 {% else %}<div class="card"><p class="muted">{% trans "No royalty payments recorded yet." %}</p></div>{% endif %}
 {% endblock %}

@@ -1,10 +1,10 @@
 {% extends "base.html" %}{% load i18n tasems_tags %}
-{% block title %}{{ target.get_full_name|default:target.username }}{% endblock %}
+{% block title %}{{ target|who }}{% endblock %}
 {% block content %}
 <p class="muted small"><a href="{% url 'setup:users' %}">‹ {% trans "Users and roles" %}</a></p>
 <div class="page-header">
   <div>
-    <h1>{{ target.get_full_name|default:target.username }}{% if not target.is_active %} <span class="badge muted">{% trans "Switched off" %}</span>{% endif %}</h1>
+    <h1>{{ target|who }}{% if not target.is_active %} <span class="badge muted">{% trans "Switched off" %}</span>{% endif %}</h1>
     <p class="lede"><span class="num">{{ target.username }}</span>{% if target.phone %} · <span class="num">{{ target.phone }}</span>{% endif %}{% if target.last_login %} · {% blocktrans with d=target.last_login|date:"j M Y" %}last signed in {{ d }}{% endblocktrans %}{% else %} · {% trans "has not signed in yet" %}{% endif %}</p>
   </div>
   {% if can_manage %}

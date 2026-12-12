@@ -31,7 +31,7 @@
     <td class="num"><a href="{% url 'inventory:receipt' s.id %}">{{ s.number }}</a></td><td>{{ s.date|date:"d M" }}</td>
     <td>{{ s.customer|default:"—" }}{% if s.student %} <span class="muted small num">{{ s.student.admission_no }}</span>{% endif %}{% if s.is_cancelled %} <span class="badge muted">{% trans "Cancelled" %}</span>{% endif %}</td>
     <td>{{ s.get_paid_by_display }}{% if s.bank %} ({{ s.bank.name }}){% endif %}</td>
-    <td>{{ s.sold_by.get_full_name|default:s.sold_by.username }}</td>
+    <td>{{ s.sold_by|who }}</td>
     <td class="num money">{% if s.is_cancelled %}<s>{{ s.total|rupees }}</s>{% else %}{{ s.total|rupees }}{% endif %}</td>
   </tr>{% endfor %}</tbody>
 </table></div>{% include "inventory/_pages.html" %}

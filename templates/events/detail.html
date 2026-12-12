@@ -42,7 +42,7 @@
   <tbody>{% for x in expenses %}<tr{% if x.is_cancelled %} class="muted"{% endif %}>
     <td>{{ x.date|date:"d M Y" }}</td><td>{{ x.get_head_display }}</td><td>{{ x.description|default:"—" }}</td><td>{{ x.paid_to|default:"—" }}</td>
     <td class="num money">{% if x.is_cancelled %}<s>{{ x.amount|rupees }}</s>{% else %}{{ x.amount|rupees }}{% endif %}</td>
-    <td>{{ x.recorded_by.get_full_name|default:x.recorded_by.username }}</td>
+    <td>{{ x.recorded_by|who }}</td>
     <td>{% if x.is_cancelled %}<span class="badge muted" title="{{ x.cancel_reason }}">{% trans "Cancelled" %}</span>{% elif can.cancel_expense %}<details><summary class="small">{% trans "Cancel" %}</summary><form method="post" action="{% url 'events:expense_cancel' event.id x.id %}">{% csrf_token %}<input name="reason" required placeholder="{% trans 'Reason' %}" aria-label="{% trans 'Reason for cancelling' %}"> <button class="button quiet sm" type="submit">{% trans "Cancel expense" %}</button></form></details>{% endif %}</td>
   </tr>{% endfor %}</tbody>
 </table></div>{% else %}<p class="muted">{% trans "No expenses yet." %}</p>{% endif %}
@@ -56,7 +56,7 @@
     <td>{{ s.student.full_name }} <span class="muted num">{{ s.student.admission_no }}</span></td>
     <td>{{ s.class_level }} {{ s.section_name }}</td><td class="num">{{ s.tickets }}</td>
     <td class="num money">{{ s.amount|rupees }}</td><td>{{ s.get_paid_by_display }}{% if s.bank %} · {{ s.bank.name }}{% endif %}</td>
-    <td>{{ s.received_by.get_full_name|default:s.received_by.username }}</td>
+    <td>{{ s.received_by|who }}</td>
   </tr>{% endfor %}</tbody>
 </table></div>{% else %}<p class="muted">{% trans "No tickets sold yet." %}</p>{% endif %}
 {% endblock %}

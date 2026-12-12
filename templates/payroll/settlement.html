@@ -12,7 +12,7 @@
   <tr><th>{% trans "Advance still due" %}</th><td class="num money">{{ s.advance_due|rupees }}</td></tr>
   <tr><th>{% trans "Advance taken from the security" %}</th><td class="num money">{{ s.from_security|rupees }}</td></tr>
   {% if s.release %}
-  <tr><th>{% trans "Security decision" %}</th><td>{{ s.release.get_decision_display }} · {{ s.release.decided_on|date:"d M Y" }} · {{ s.release.decided_by.get_full_name|default:s.release.decided_by.username }}{% if s.release.reason %} · {{ s.release.reason }}{% endif %}</td></tr>
+  <tr><th>{% trans "Security decision" %}</th><td>{{ s.release.get_decision_display }} · {{ s.release.decided_on|date:"d M Y" }} · {{ s.release.decided_by|who }}{% if s.release.reason %} · {{ s.release.reason }}{% endif %}</td></tr>
   <tr><th>{% trans "Security returned" %}</th><td class="num money">{{ s.returned|rupees }}</td></tr>
   <tr><th>{% trans "Security kept by the school" %}</th><td class="num money">{{ s.kept|rupees }}</td></tr>
   {% endif %}

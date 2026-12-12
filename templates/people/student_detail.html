@@ -72,7 +72,7 @@
 {% if moves %}<h3>{% trans "Section history" %}</h3>
 <div class="table-wrap"><table>
   <thead><tr><th>{% trans "From date" %}</th><th>{% trans "From" %}</th><th>{% trans "To" %}</th><th>{% trans "Reason" %}</th><th>{% trans "By" %}</th></tr></thead>
-  <tbody>{% for m in moves %}<tr><td>{{ m.moved_on|date:"d M Y" }}</td><td>{{ m.from_label|default:"—" }}</td><td><strong>{{ m.to_label }}</strong></td><td>{{ m.reason|default:"—" }}</td><td>{{ m.moved_by.get_full_name|default:m.moved_by.username }}</td></tr>{% endfor %}</tbody>
+  <tbody>{% for m in moves %}<tr><td>{{ m.moved_on|date:"d M Y" }}</td><td>{{ m.from_label|default:"—" }}</td><td><strong>{{ m.to_label }}</strong></td><td>{{ m.reason|default:"—" }}</td><td>{{ m.moved_by|who }}</td></tr>{% endfor %}</tbody>
 </table></div>{% endif %}
 
 {% if progress %}
@@ -89,7 +89,7 @@
 <div class="table-wrap"><table>
   <thead><tr><th>{% trans "Certificate" %}</th><th class="num">{% trans "No." %}</th><th>{% trans "Date" %}</th><th>{% trans "Issued by" %}</th><th></th></tr></thead>
   <tbody>{% for c in certificates %}<tr><td>{{ c.get_kind_display }}</td><td class="num" dir="ltr">{{ c.reference|default:c.number }}</td><td>{{ c.issued_on|date:"d M Y" }}</td>
-    <td>{{ c.issued_by.get_full_name|default:c.issued_by.username }}</td><td><a class="button quiet sm" href="{% url 'people:certificate_pdf' student.pk c.pk %}">{% trans "Print" %}</a></td></tr>{% endfor %}</tbody>
+    <td>{{ c.issued_by|who }}</td><td><a class="button quiet sm" href="{% url 'people:certificate_pdf' student.pk c.pk %}">{% trans "Print" %}</a></td></tr>{% endfor %}</tbody>
 </table></div>
 {% endif %}
 

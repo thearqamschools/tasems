@@ -19,7 +19,7 @@
 <div class="table-wrap"><table class="users-list">
   <thead><tr><th>{% trans "Name" %}</th><th>{% trans "Username" %}</th><th>{% trans "Mobile" %}</th><th>{% trans "Roles" %}</th><th></th></tr></thead>
   <tbody>{% for u in page %}<tr>
-    <td class="name"><a href="{% url 'setup:user' u.id %}">{{ u.get_full_name|default:u.username }}</a>{% if not u.is_active %} <span class="badge muted">{% trans "Switched off" %}</span>{% endif %}</td>
+    <td class="name"><a href="{% url 'setup:user' u.id %}">{{ u|who }}</a>{% if not u.is_active %} <span class="badge muted">{% trans "Switched off" %}</span>{% endif %}</td>
     <td class="nowrap"><span class="num">{{ u.username }}</span></td><td class="nowrap"><span class="num">{{ u.mobile|default:"—" }}</span></td>
     <td>{% for a in u.current_roles %}<span class="badge">{{ a.role.display_name }} · {{ a.branch|default:a.region|default:a.head_office|default:_("Whole network") }}</span> {% empty %}{% if u.is_superuser %}<span class="badge">{% trans "Main admin · All of TASEMS" %}</span>{% elif u.app_only %}<span class="badge muted">{% trans "Staff app only" %}{% if u.employee.branch %} · {{ u.employee.branch }}{% endif %}</span>{% else %}<span class="muted">—</span>{% endif %}{% endfor %}</td>
     <td class="row-actions">{% if u.can_reset and u.is_active %}<form method="post" action="{% url 'setup:reset_password' u.id %}" data-confirm="{% trans 'A new temporary password will replace the current one. The person will need the new password to sign in.' %}" data-confirm-button="{% trans 'Reset password' %}">{% csrf_token %}<button class="button quiet sm" type="submit">{% trans "Reset password" %}</button></form>{% endif %}<a class="button quiet sm" href="{% url 'setup:user' u.id %}">{% trans "Open" %}</a></td>

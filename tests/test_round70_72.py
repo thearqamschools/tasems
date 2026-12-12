@@ -159,3 +159,14 @@ def test_print_pdf_and_excel_timetables(school, login_as):  # noqa: F811
     assert client.get(url + "?what=school&how=a3").status_code == 404
     index = client.get("/academics/timetable/").content.decode()
     assert 'id="tt-print"' in index and "Grand timetable" in index
+
+
+def test_detail_changes_opens_with_a_withdrawn_request(school, login_as):  # noqa: F811
+    """The lead's errors.log: a request the staff member withdrew has nobody in "decided by", and the Recent list
+    crashed on it (Failed lookup for key [username] in None)."""
+    from apps.hr.models import ProfileChange
+
+    ProfileChange.objects.create(branch=school["branch"], employee=school["aisha"], changes={"father_name": "X"},
+                                 requested_by=school["principal"], status=ProfileChange.Status.WITHDRAWN)  # fmt: skip
+    response = login_as(school["principal"]).get("/staff/changes/")
+    assert response.status_code == 200 and "Withdrawn" in response.content.decode()

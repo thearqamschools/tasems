@@ -15,8 +15,8 @@
   {% if sale.guest_tickets %}<tr><th>{% trans "Extra tickets" %}</th><td>{{ sale.guest_tickets }} × Rs {{ sale.guest_price|rupees }}</td></tr>{% endif %}
   <tr><th>{% trans "Total" %}</th><td class="money"><strong>Rs {{ sale.amount|rupees }}</strong></td></tr>
   <tr><th>{% trans "Paid by" %}</th><td>{{ sale.get_paid_by_display }}{% if sale.reference %} · {{ sale.reference }}{% endif %}</td></tr>
-  <tr><th>{% trans "Received by" %}</th><td>{{ sale.received_by.get_full_name|default:sale.received_by.username }}</td></tr>
-  {% if sale.is_refunded %}<tr><th>{% trans "Refunded" %}</th><td>{{ sale.refunded_at|date:"d M Y, h:i A" }} · {{ sale.refunded_by.get_full_name|default:sale.refunded_by.username }} · {{ sale.refund_reason }}</td></tr>{% endif %}
+  <tr><th>{% trans "Received by" %}</th><td>{{ sale.received_by|who }}</td></tr>
+  {% if sale.is_refunded %}<tr><th>{% trans "Refunded" %}</th><td>{{ sale.refunded_at|date:"d M Y, h:i A" }} · {{ sale.refunded_by|who }} · {{ sale.refund_reason }}</td></tr>{% endif %}
 </tbody></table></div>
 {% if not sale.is_refunded and perms.events.refund_ticketsale %}
 <form method="post" action="{% url 'events:refund' event.id sale.id %}" class="card" data-confirm="{% trans 'Refund this receipt? The money is given back to the parent.' %}">{% csrf_token %}

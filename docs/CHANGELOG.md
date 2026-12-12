@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.81.1 — 2026-12-12 — Round 72: Staff → Detail changes opens again (installer v61)
+- **Cause found** from the school's errors.log: a detail change that the staff member **withdrew** has nobody in
+  "decided by", and the Recent list on Staff → Detail changes crashed on it ("Failed lookup for key [username] in
+  None"). It now shows "—" there.
+- The same kind of name ("by whom") on 25 other pages (leaves, concessions, payroll, events, receipts, users,
+  admissions, students …) now uses one safe display, so an empty name can no longer break a page.
+
 ## 0.81.0 — 2026-12-12 — Rounds 70–72: class-teacher warning, no teacher for now, combined lectures, timetable print / PDF / Excel, error log (installer v60)
 - **Class-teacher warning** (R70-A): Setup → Sections counts only sections where nobody is chosen as class teacher,
   with a "Show them" link. Class teachers who have no TASEMS login yet get their own note, a filter, and a small

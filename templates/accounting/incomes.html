@@ -19,7 +19,7 @@
     <td>{{ i.date|date:"d M" }}</td><td>{{ i.head.name }}</td>
     <td>{{ i.description }}{% if i.reference %} <span class="muted small num">{{ i.reference }}</span>{% endif %}{% if i.is_cancelled %}<br><span class="badge muted">{% trans "Cancelled" %}</span> <span class="small">{{ i.cancel_reason }}</span>{% endif %}</td>
     <td>{{ i.received_from|default:"—" }}</td><td>{{ i.received_in_label }}</td>
-    <td>{{ i.recorded_by.get_full_name|default:i.recorded_by.username }}</td>
+    <td>{{ i.recorded_by|who }}</td>
     <td class="num money">{% if i.is_cancelled %}<s>{{ i.amount|rupees }}</s>{% else %}{{ i.amount|rupees }}{% endif %}</td>
     <td>{% if can_cancel and not i.is_cancelled %}<details><summary>{% trans "Cancel" %}</summary>
       <form method="post" action="{% url 'accounting:income_cancel' i.id %}" data-confirm="{% trans 'This income will be marked as cancelled. The record is kept with your reason.' %}" data-confirm-button="{% trans 'Cancel income' %}">{% csrf_token %}

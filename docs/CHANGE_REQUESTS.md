@@ -2163,7 +2163,7 @@ Proposal:
    (R70-C) show "Nine-Rose + Nine-Daisy".
 6. Who can use it: whoever can see the timetables today (principal, coordinator, office); teachers only their own.
 
-## Round 72 — "Server Error (500)" on Staff → Detail changes (lead, 12 Dec 2026, screen video) — points 2–3 **built (v60)**; point 1 waiting for the error line
+## Round 72 — "Server Error (500)" on Staff → Detail changes (lead, 12 Dec 2026, screen video) — **built** (points 2–3 in v60, the fix in v61)
 
 Lead's video (installed TASEMS, Samanabad): Waiting for me lists 2 detail changes (date of birth, last
 qualification) and 17 probation reviews; Approve there works ("Decision saved"), but opening **Staff → Detail
@@ -2186,4 +2186,8 @@ Built in v60 (lead's "kar do", 12 Dec 2026): Rounds 70 and 71 as proposed. Notes
 - R72: errors.log (TASEMS-data\logs, 30 days) and the plain error page are in. The cause on the Detail changes page is
   still not found on the demo: waiting for the lead's photo of the black TASEMS window (or the errors.log file) after
   installing v60.
+- R72 cause (lead's errors.log, 12 Dec 2026, v60): the Recent list shows requests the staff member withdrew; those
+  have no "decided by", and `decided_by.get_full_name|default:decided_by.username` raised "Failed lookup for key
+  [username] in None". Fixed in v61 with a `who` filter ("—" when empty), used on every such name in the templates;
+  test: a withdrawn request on /staff/changes/.
 

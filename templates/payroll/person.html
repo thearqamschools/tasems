@@ -23,7 +23,7 @@
   <tr><th>{% trans "Advance cut" %}</th><td class="money">{% if row.advance %}−{{ row.advance|rupees }}{% else %}—{% endif %}</td></tr>
   <tr><th>{% trans "Security cut" %}</th><td class="money">{% if row.security %}−{{ row.security|rupees }}{% else %}—{% endif %}</td></tr>
   <tr><th>{% trans "Net pay (Rs)" %}</th><td class="money"><strong>{{ row.net|rupees }}</strong></td></tr>
-  <tr><th>{% trans "Paid" %}</th><td>{% if row.payment %}<span class="badge">{% trans "Paid" %}</span> {{ row.payment.paid_on|date:"d M Y" }} · {{ row.payment.get_method_display }}{% if row.payment.reference %} · {{ row.payment.reference }}{% endif %} · {% trans "recorded by" %} {{ row.payment.recorded_by.get_full_name|default:row.payment.recorded_by.username }}{% elif run %}<span class="badge attention">{% trans "Not paid" %}</span>{% else %}{% trans "The month is not finalised yet." %}{% endif %}</td></tr>
+  <tr><th>{% trans "Paid" %}</th><td>{% if row.payment %}<span class="badge">{% trans "Paid" %}</span> {{ row.payment.paid_on|date:"d M Y" }} · {{ row.payment.get_method_display }}{% if row.payment.reference %} · {{ row.payment.reference }}{% endif %} · {% trans "recorded by" %} {{ row.payment.recorded_by|who }}{% elif run %}<span class="badge attention">{% trans "Not paid" %}</span>{% else %}{% trans "The month is not finalised yet." %}{% endif %}</td></tr>
 </tbody></table></div>
 {% if run and not row.payment and can_pay %}
 <form method="post" class="card" data-confirm="{% blocktrans with a=row.net|rupees n=employee.full_name %}Rs {{ a }} paid to {{ n }}? It cannot be changed afterwards.{% endblocktrans %}" data-confirm-button="{% trans 'Pay salary' %}">{% csrf_token %}<input type="hidden" name="action" value="pay">
@@ -82,7 +82,7 @@
 {% if changes %}<div class="table-wrap"><table>
   <thead><tr><th>{% trans "From month" %}</th><th class="num">{% trans "Before (Rs)" %}</th><th class="num">{% trans "New salary (Rs)" %}</th><th class="num">{% trans "Change (Rs)" %}</th><th>{% trans "Reason" %}</th><th>{% trans "Approved by" %}</th><th>{% trans "Recorded by" %}</th></tr></thead>
   <tbody>{% for c in changes %}<tr><td>{{ c.from_month|date:"F Y" }}</td><td class="num money">{{ c.old_salary|rupees }}</td><td class="num money">{{ c.new_salary|rupees }}</td>
-  <td class="num money">{% if c.increase >= 0 %}+{% endif %}{{ c.increase|rupees }}</td><td>{{ c.reason|default:"—" }}</td><td>{{ c.approved_by|default:"—" }}</td><td>{{ c.recorded_by.get_full_name|default:c.recorded_by.username }}</td></tr>{% endfor %}</tbody>
+  <td class="num money">{% if c.increase >= 0 %}+{% endif %}{{ c.increase|rupees }}</td><td>{{ c.reason|default:"—" }}</td><td>{{ c.approved_by|default:"—" }}</td><td>{{ c.recorded_by|who }}</td></tr>{% endfor %}</tbody>
 </table></div>{% else %}<p class="muted">{% trans "No increments recorded." %}</p>{% endif %}
 {% if can_increment %}
 <details class="card"><summary>{% trans "Add an increment" %}</summary>

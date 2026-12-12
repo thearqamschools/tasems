@@ -29,7 +29,7 @@
   <tbody>{% for t in tests %}<tr{% if t.is_cancelled %} class="muted"{% endif %}>
     <td>{{ t.tested_on|date:"d M Y" }}</td><td class="num">{{ t.para }}</td>
     <td>{% if t.is_cancelled %}<span class="badge muted">{% trans "Cancelled" %}</span>{% elif t.result == "passed" %}<span class="badge ok">{{ t.get_result_display }}</span>{% else %}<span class="badge attention">{{ t.get_result_display }}</span>{% endif %}{% if t.before_joining %} <span class="small muted">{% trans "before joining" %}</span>{% endif %}</td>
-    <td class="num">{{ t.mistakes }}</td><td>{{ t.remarks|default:"—" }}</td><td>{{ t.tested_by.get_full_name|default:t.tested_by.username }}</td>
+    <td class="num">{{ t.mistakes }}</td><td>{{ t.remarks|default:"—" }}</td><td>{{ t.tested_by|who }}</td>
     <td>{% if perms.hifz.change_paratest and not t.is_cancelled %}<form method="post" action="{% url 'hifz:cancel_test' student.id t.id %}" data-confirm="{% trans 'Cancel this para test? It stays in the history.' %}" data-confirm-button="{% trans 'Cancel test' %}">{% csrf_token %}<button class="button quiet sm" type="submit">{% trans "Cancel" %}</button></form>{% endif %}</td>
   </tr>{% endfor %}</tbody>
 </table></div>{% endif %}

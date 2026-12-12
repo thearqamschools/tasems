@@ -23,7 +23,7 @@
   <tr><th>{% trans "Source" %}</th><td>{{ inquiry.get_source_display }}{% if inquiry.referred_by %} · {{ inquiry.referred_by }}{% endif %}</td></tr>
   <tr><th>{% trans "Campus visit" %}</th><td>{{ inquiry.visit_at|date:"D d M Y, H:i"|default:"—" }}</td></tr>
   <tr><th>{% trans "Next follow-up" %}</th><td>{{ inquiry.next_follow_up|date:"D d M Y"|default:"—" }}</td></tr>
-  <tr><th>{% trans "Follow-up by" %}</th><td>{{ inquiry.assigned_to.get_full_name|default:inquiry.assigned_to.username|default:"—" }}</td></tr>
+  <tr><th>{% trans "Follow-up by" %}</th><td>{{ inquiry.assigned_to|who }}</td></tr>
   <tr><th>{% trans "Received" %}</th><td>{{ inquiry.created_at|date:"d M Y" }}</td></tr>
 </tbody></table></div>
 
@@ -38,6 +38,6 @@
 
 <h2>{% trans "History" %}</h2>
 <div class="table-wrap"><table><tbody>{% for f in timeline %}<tr>
-  <td style="white-space:nowrap">{{ f.at|date:"d M Y, H:i" }}</td><td>{{ f.get_kind_display }}</td><td>{{ f.note|linebreaksbr }}</td><td class="muted">{{ f.by.get_full_name|default:f.by.username }}</td>
+  <td style="white-space:nowrap">{{ f.at|date:"d M Y, H:i" }}</td><td>{{ f.get_kind_display }}</td><td>{{ f.note|linebreaksbr }}</td><td class="muted">{{ f.by|who }}</td>
 </tr>{% endfor %}</tbody></table></div>
 {% endblock %}

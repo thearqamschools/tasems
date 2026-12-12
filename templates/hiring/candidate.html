@@ -42,7 +42,7 @@
 <h2>{% trans "CVs received" %}</h2>
 {% for cv in cvs %}<div class="card">
   <h3>{% if cv.number %}{% trans "CV No." %} {{ cv.number }} · {% endif %}{{ cv.received_on|date:"d M Y" }} · {{ cv.get_channel_display }} · {{ cv.post }}</h3>
-  <p class="small muted">{% blocktrans with by=cv.entered_by.get_full_name|default:cv.entered_by.username %}Entered by {{ by }}{% endblocktrans %}{% if cv.note %} · {{ cv.note }}{% endif %}</p>
+  <p class="small muted">{% blocktrans with by=cv.entered_by|who %}Entered by {{ by }}{% endblocktrans %}{% if cv.note %} · {{ cv.note }}{% endif %}</p>
   <div class="cv-thumbs">{% for f in cv.files.all %}{% if f.is_image %}<a href="{% url 'hiring:file' f.id %}" target="_blank" rel="noopener"><img src="{% url 'hiring:file' f.id %}" alt="{% trans 'CV page' %} {{ forloop.counter }}" loading="lazy"></a>{% else %}<a class="button quiet" href="{% url 'hiring:file' f.id %}" target="_blank" rel="noopener">{% icon "file-text" %}{{ f.original_name|default:"CV" }}</a>{% endif %}{% empty %}{% if not cv.online %}<span class="muted small">{% trans "No file attached." %}</span>{% endif %}{% endfor %}</div>
   {% if cv.online %}{% include "hiring/_online_answers.html" with o=cv.online %}{% endif %}
 </div>{% endfor %}

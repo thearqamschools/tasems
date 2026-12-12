@@ -23,7 +23,7 @@
     <td class="num"><bdi>{% if m.quantity > 0 %}+{% endif %}{{ m.quantity }}</bdi></td>
     <td class="num money">{% if m.unit_cost is not None %}{{ m.unit_cost|rupees }}{% else %}—{% endif %}</td>
     <td>{% if m.sale_id %}<a href="{% url 'inventory:receipt' m.sale_id %}">{{ m.note }}</a>{% else %}{{ m.note|default:"—" }}{% endif %}</td>
-    <td>{{ m.created_by.get_full_name|default:m.created_by.username }}</td>
+    <td>{{ m.created_by|who }}</td>
   </tr>{% endfor %}</tbody>
 </table></div>{% include "inventory/_pages.html" %}
 {% else %}<div class="card empty-state">{% icon "package" %}<p>{% trans "No stock recorded for this item yet." %}</p></div>{% endif %}

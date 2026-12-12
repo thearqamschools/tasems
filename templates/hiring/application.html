@@ -41,11 +41,11 @@
 <h2>{% trans "Calls" %}</h2>
 {% if calls %}<div class="table-wrap"><table><thead><tr><th>{% trans "When" %}</th><th>{% trans "Result" %}</th><th>{% trans "Vacancy" %}</th><th>{% trans "By" %}</th><th>{% trans "Note" %}</th></tr></thead>
 <tbody>{% for k in calls %}<tr><td style="white-space:nowrap">{{ k.created_at|date:"D d M Y, h:i A" }}</td><td>{% if k.result == "picked" %}<span class="badge ok">{{ k.get_result_display }}</span>{% elif k.result in "no_answer off busy" %}<span class="badge attention">{{ k.get_result_display }}</span>{% else %}<span class="badge danger">{{ k.get_result_display }}</span>{% endif %}</td>
-<td>{{ k.application.vacancy|default:"—" }}</td><td>{{ k.by.get_full_name|default:k.by.username }}</td><td>{{ k.note }}</td></tr>{% endfor %}</tbody></table></div>
+<td>{{ k.application.vacancy|default:"—" }}</td><td>{{ k.by|who }}</td><td>{{ k.note }}</td></tr>{% endfor %}</tbody></table></div>
 {% else %}<p class="muted">{% trans "No calls yet." %}</p>{% endif %}
 
 <h2>{% trans "Steps" %}</h2>
-<ol class="small">{% for s in steps %}<li>{{ s.get_stage_display }} · {{ s.created_at|date:"d M Y, h:i A" }} · {{ s.by.get_full_name|default:s.by.username }}{% if s.note %} · {{ s.note }}{% endif %}</li>{% endfor %}</ol>
+<ol class="small">{% for s in steps %}<li>{{ s.get_stage_display }} · {{ s.created_at|date:"d M Y, h:i A" }} · {{ s.by|who }}{% if s.note %} · {{ s.note }}{% endif %}</li>{% endfor %}</ol>
 <script>
 // Shows only the details the chosen step needs (all are shown when scripts are off).
 (function () {

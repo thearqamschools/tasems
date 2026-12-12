@@ -53,7 +53,7 @@
   <tbody>{% for p in payments %}<tr>
     <td><a href="{% url 'fees:receipt' p.id %}">{{ p.receipt_no }}</a>{% if p.is_reversed %} <span class="badge muted">{% trans "Reversed" %}</span>{% endif %}</td>
     <td>{{ p.paid_on|date:"d M Y" }}</td><td>{{ p.get_method_display }}</td><td>{{ p.reference|default:"—" }}</td>
-    <td class="num">{{ p.amount|rupees }}</td><td>{{ p.received_by.get_full_name|default:p.received_by.username }}</td>
+    <td class="num">{{ p.amount|rupees }}</td><td>{{ p.received_by|who }}</td>
   </tr>{% endfor %}</tbody>
 </table></div>
 {% else %}<p class="muted">{% trans "No payments yet." %}</p>{% endif %}

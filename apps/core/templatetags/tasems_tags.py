@@ -10,6 +10,15 @@ register = template.Library()
 
 
 @register.filter
+def who(user):
+    """R72: a user's full name, else username; "—" when nobody is set (e.g. a request the staff member withdrew has
+    no decider). Before, `x.get_full_name|default:x.username` crashed the page when x was empty."""
+    if not user:
+        return "—"
+    return user.get_full_name() or user.username
+
+
+@register.filter
 def cnic(value):
     return format_cnic(value)
 

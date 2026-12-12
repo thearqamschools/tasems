@@ -38,5 +38,5 @@
 <details class="card"><summary>{% trans "Placeholders you can use in a message" %}</summary>
   <ul>{% for p, label in placeholders %}<li><code dir="ltr">{{ p }}</code> — {{ label }}</li>{% endfor %}</ul></details>
 {% if batches %}<h2>{% trans "Lists downloaded" %}</h2>
-<div class="table-wrap"><table><tbody>{% for b in batches %}<tr><td>{{ b.created_at|date:"d M Y, H:i" }}</td><td>{{ b.template.name|default:"—" }}</td><td class="num">{{ b.count }}</td><td>{{ b.created_by.get_full_name|default:b.created_by.username }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+<div class="table-wrap"><table><tbody>{% for b in batches %}<tr><td>{{ b.created_at|date:"d M Y, H:i" }}</td><td>{{ b.template.name|default:"—" }}</td><td class="num">{{ b.count }}</td><td>{{ b.created_by|who }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
 {% endblock %}

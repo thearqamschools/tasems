@@ -1,4 +1,5 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}
+{% load tasems_tags %}{% load i18n %}
 {% block title %}{% trans "Leave" %}{% endblock %}
 {% block content %}
 <p><a href="{% url 'hr:index' %}">‹ {% trans "Staff" %}</a></p>
@@ -10,7 +11,7 @@
   <tbody>{% for l in pending %}<tr>
     <td><a href="{% url 'hr:employee' l.employee_id %}">{{ l.employee.full_name }}</a></td><td>{{ l.leave_type }}</td>
     <td>{{ l.starts_on|date:"d M" }} – {{ l.ends_on|date:"d M Y" }}</td><td class="num">{{ l.days }}</td><td>{{ l.reason }}</td>
-    <td>{{ l.requested_by.get_full_name|default:l.requested_by.username }}</td>
+    <td>{{ l.requested_by|who }}</td>
     <td>{% if can_decide %}<form method="post" class="actions" style="margin:0">{% csrf_token %}<input type="hidden" name="id" value="{{ l.id }}">
       <input name="note" maxlength="200" placeholder="{% trans 'Note (optional)' %}" aria-label="{% trans 'Note (optional)' %}" style="max-inline-size:11rem">
       <button class="button" name="decision" value="approve" type="submit">{% trans "Approve" %}</button>
@@ -25,7 +26,7 @@
   <tbody>{% for l in recent %}<tr>
     <td><a href="{% url 'hr:employee' l.employee_id %}">{{ l.employee.full_name }}</a></td><td>{{ l.leave_type }}</td>
     <td>{{ l.starts_on|date:"d M" }} – {{ l.ends_on|date:"d M Y" }}</td><td class="num">{{ l.days }}</td><td>{{ l.get_status_display }}</td>
-    <td>{{ l.decided_by.get_full_name|default:l.decided_by.username|default:"—" }}</td>
+    <td>{{ l.decided_by|who }}</td>
     <td>{% if can_decide and l.status == "approved" %}<form method="post" data-confirm="{% trans 'This approved leave will be cancelled.' %}" data-confirm-button="{% trans 'Cancel leave' %}">{% csrf_token %}<input type="hidden" name="id" value="{{ l.id }}"><button class="button danger sm" name="decision" value="cancel" type="submit">{% trans "Cancel leave" %}</button></form>{% endif %}</td>
   </tr>{% endfor %}</tbody>
 </table></div>
