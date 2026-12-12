@@ -2162,3 +2162,18 @@ Proposal:
 5. Empty boxes stay empty; "— No teacher for now —" lectures (R70-B) show only the subject; combined lectures
    (R70-C) show "Nine-Rose + Nine-Daisy".
 6. Who can use it: whoever can see the timetables today (principal, coordinator, office); teachers only their own.
+
+## Round 72 — "Server Error (500)" on Staff → Detail changes (lead, 12 Dec 2026, screen video) — investigating
+
+Lead's video (installed TASEMS, Samanabad): Waiting for me lists 2 detail changes (date of birth, last
+qualification) and 17 probation reviews; Approve there works ("Decision saved"), but opening **Staff → Detail
+changes** (/staff/changes/), also through "Open", shows "Server Error (500)".
+Checked on the demo: the page opens with pending detail changes, education / certificate / experience requests,
+documents (every kind), a resignation, decided requests, and as a superuser — no error. So it depends on something in
+that school's data; the exact error line is needed (it is printed in the black TASEMS window).
+Proposal (with the fix, once the cause is known):
+1. Fix the cause and add a test for it.
+2. Errors are also written to a file, %LOCALAPPDATA%\TASEMS-data\logs\errors.log (kept 30 days, no passwords or
+   personal data beyond the page address), so a future error can be sent without a screenshot of the black window.
+3. A plain error page in TASEMS's look ("Something went wrong — the office has been told; go back") with the time,
+   instead of the bare "Server Error (500)".
