@@ -2097,7 +2097,7 @@ Proposal:
 4. Print keeps both on one page.
 Built: as proposed. On narrower screens (under 1100 px) Friday moves below Monday–Thursday.
 
-## Round 70 — Class-teacher warning, "no teacher for now", combined classes (lead, 12 Dec 2026, voice note) — noted; proposal waiting for "kar do"
+## Round 70 — Class-teacher warning, "no teacher for now", combined classes (lead, 12 Dec 2026, voice note) — **built (v60)**
 
 ### 70-A. "54 sections have no class teacher" — but every section has one
 Lead: all class teachers are entered, yet Setup → Sections says 54 sections have none; show where.
@@ -2137,7 +2137,7 @@ Proposal:
 5. Only sections of the same branch; their bell times must have that lecture at the same start and end time (if not,
    TASEMS says which section differs).
 
-## Round 71 — Timetable print / PDF / Excel: class-wise, teacher-wise, whole school (lead, 12 Dec 2026, voice note) — noted; proposal waiting for "kar do"
+## Round 71 — Timetable print / PDF / Excel: class-wise, teacher-wise, whole school (lead, 12 Dec 2026, voice note) — **built (v60)**
 
 Lead: each class's timetable on **one A4 landscape page**; also **teacher-wise**; options to take out (download,
 print or PDF) the whole school section by section, all sections of one class, or teacher-wise; and one **grand
@@ -2163,7 +2163,7 @@ Proposal:
    (R70-C) show "Nine-Rose + Nine-Daisy".
 6. Who can use it: whoever can see the timetables today (principal, coordinator, office); teachers only their own.
 
-## Round 72 — "Server Error (500)" on Staff → Detail changes (lead, 12 Dec 2026, screen video) — investigating
+## Round 72 — "Server Error (500)" on Staff → Detail changes (lead, 12 Dec 2026, screen video) — points 2–3 **built (v60)**; point 1 waiting for the error line
 
 Lead's video (installed TASEMS, Samanabad): Waiting for me lists 2 detail changes (date of birth, last
 qualification) and 17 probation reviews; Approve there works ("Decision saved"), but opening **Staff → Detail
@@ -2177,3 +2177,13 @@ Proposal (with the fix, once the cause is known):
    personal data beyond the page address), so a future error can be sent without a screenshot of the black window.
 3. A plain error page in TASEMS's look ("Something went wrong — the office has been told; go back") with the time,
    instead of the bare "Server Error (500)".
+
+Built in v60 (lead's "kar do", 12 Dec 2026): Rounds 70 and 71 as proposed. Notes:
+- R70-C: combining is offered only between sections of the **same class** (same branch and session); a section whose
+  bell times have no lecture at that start and end time is named in the refusal.
+- R71: Print / PDF / Excel from Timetable → "Print / download", and Print / PDF on each class and teacher timetable.
+  The grand tables are added to the same panel. Teachers see their own timetable as before ("My timetable").
+- R72: errors.log (TASEMS-data\logs, 30 days) and the plain error page are in. The cause on the Detail changes page is
+  still not found on the demo: waiting for the lead's photo of the black TASEMS window (or the errors.log file) after
+  installing v60.
+

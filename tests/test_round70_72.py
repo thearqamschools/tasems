@@ -125,3 +125,37 @@ def test_server_error_page_is_plain_and_logged(client, settings):
 
     html = render_to_string("500.html")
     assert "Something went wrong" in html and "The Arqam Schools" in html and "errors.log" in html
+
+
+# ---- R71 ----
+def test_print_pdf_and_excel_timetables(school, login_as):  # noqa: F811
+    import io
+
+    from openpyxl import load_workbook
+
+    english = Subject.objects.get(code="english")
+    rose = school["three"]
+    _teach(rose, english, school["aisha"])
+    T.save_grid(rose, {(0, _first_lecture(rose).id): english}, None)
+    client = login_as(school["principal"])
+    url = "/academics/timetable/print/"
+    page = client.get(url + "?what=school&how=print").content.decode()
+    assert "A4 landscape" in page and "Three-Rose" in page and "Four-Lily" in page and "English" in page
+    one = client.get(f"{url}?what=section&section={rose.id}&how=print").content.decode()
+    assert "Three-Rose" in one and "Four-Lily" not in one
+    level = rose.class_level_id
+    assert "Four-Lily" not in client.get(f"{url}?what=class&level={level}&how=print").content.decode()
+    for what in ("teachers", f"teacher&teacher={school['aisha'].id}"):
+        assert "Aisha Khan" in client.get(f"{url}?what={what}&how=print").content.decode()
+    assert client.get(url + "?what=grand&how=print").status_code == 200
+    assert client.get(url + "?what=grand_teachers&how=print").status_code == 200
+    pdf = client.get(f"{url}?what=section&section={rose.id}&how=pdf")
+    assert pdf["Content-Type"] == "application/pdf" and pdf.content[:4] == b"%PDF"
+    xlsx = client.get(url + "?what=school&how=xlsx")
+    assert "attachment" in xlsx["Content-Disposition"]
+    book = load_workbook(io.BytesIO(xlsx.content))
+    assert len(book.sheetnames) == 2 and book.active.page_setup.orientation == "landscape"
+    assert client.get(url + "?what=nothing&how=print").status_code == 404
+    assert client.get(url + "?what=school&how=a3").status_code == 404
+    index = client.get("/academics/timetable/").content.decode()
+    assert 'id="tt-print"' in index and "Grand timetable" in index

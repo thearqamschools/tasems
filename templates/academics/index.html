@@ -4,8 +4,26 @@
 <div class="page-header">
   <div><h1>{% trans "Timetable" %}</h1>
   <p class="lede">{% if session %}{{ branch.name }} · {% blocktrans with s=session.name %}Session {{ s }}{% endblocktrans %}{% else %}{% trans "No current academic session is set." %}{% endif %}</p></div>
-  {% if can_edit %}<div class="actions"><a class="button secondary" href="{% url 'academics:periods' %}">{% icon "clock" %}{% trans "Bell times" %}</a></div>{% endif %}
+  <div class="actions">{% if session %}<a class="button quiet" href="#tt-print" data-open-details="tt-print">{% icon "printer" %}{% trans "Print / download" %}</a>{% endif %}{% if can_edit %}<a class="button secondary" href="{% url 'academics:periods' %}">{% icon "clock" %}{% trans "Bell times" %}</a>{% endif %}</div>
 </div>
+{% if session %}<details class="card tt-print no-print" id="tt-print"><summary><strong>{% trans "Print / download timetables" %}</strong> <span class="small muted">{% trans "A4 landscape — one section or one teacher on each page" %}</span></summary>
+<form method="get" action="{% url 'academics:timetable_print' %}" target="_blank" class="tt-print-form">
+  <fieldset><legend>{% trans "What" %}</legend>
+    <label><input type="radio" name="what" value="school" checked> {% trans "Whole school — every section" %}</label>
+    <label><input type="radio" name="what" value="class"> {% trans "One class — all its sections" %}</label>
+    <select name="level" aria-label="{% trans 'Class' %}">{% for l in print_levels %}<option value="{{ l.id }}">{{ l }}</option>{% endfor %}</select>
+    <label><input type="radio" name="what" value="sections"> {% trans "Some sections" %}</label>
+    <div class="tt-print-ticks">{% for s in print_sections %}<label><input type="checkbox" name="section" value="{{ s.id }}"> {{ s }}</label>{% endfor %}</div>
+    <label><input type="radio" name="what" value="teachers"> {% trans "All teachers — one page each" %}</label>
+    <label><input type="radio" name="what" value="teacher"> {% trans "One teacher" %}</label>
+    <select name="teacher" aria-label="{% trans 'Teacher' %}">{% for t in print_teachers %}<option value="{{ t.id }}">{{ t|person_name }}</option>{% endfor %}</select>
+    <label><input type="radio" name="what" value="grand"> {% trans "Grand timetable — whole school by section" %}</label>
+    <label><input type="radio" name="what" value="grand_teachers"> {% trans "Grand timetable — by teacher" %}</label>
+  </fieldset>
+  <div class="actions"><button class="button" name="how" value="print" type="submit">{% icon "printer" %}{% trans "Print" %}</button>
+    <button class="button secondary" name="how" value="pdf" type="submit">{% icon "file-text" %}{% trans "PDF" %}</button>
+    <button class="button quiet" name="how" value="xlsx" type="submit">{% icon "file-spreadsheet" %}{% trans "Excel" %}</button></div>
+</form></details>{% endif %}
 
 {% if session %}
 <div class="tt-steps">

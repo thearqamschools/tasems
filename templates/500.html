@@ -13,7 +13,7 @@
 <body><main class="box">
   <div class="brand"><img src="{% static 'img/arqam-logo-192.png' %}" alt="" width="36" height="36"> The Arqam Schools · TASEMS</div>
   <h1>{% trans "Something went wrong on this page" %}</h1>
-  <p>{% trans "If you were saving something, check whether it was saved before trying again. The error has been written to TASEMS's error log (TASEMS-data\\logs\\errors.log on the school computer)." %}</p>
+  <p>{% trans "If you were saving something, check whether it was saved before trying again. The error has been written to TASEMS's error log (errors.log in the TASEMS-data/logs folder on the school computer)." %}</p>
   <p class="when">{% trans "Time" %}: <span id="when"></span></p>
   <a class="button" href="/" onclick="if (history.length > 1) { history.back(); return false; }">{% trans "Go back" %}</a>
 </main>

@@ -5,7 +5,8 @@
 <div class="page-header">
   <div><h1>{% if mine %}{% trans "My timetable" %}{% else %}{{ teacher|person_name }}{% endif %}</h1>
   {% if grid %}<p class="lede">{% blocktrans count n=grid.count %}{{ n }} period a week{% plural %}{{ n }} periods a week{% endblocktrans %}</p>{% endif %}</div>
-  <div class="actions"><button class="button quiet" type="button" data-print>{% icon "printer" %}{% trans "Print" %}</button></div>
+  <div class="actions">{% with q=mine|yesno:"what=mine,what=teacher" %}<a class="button quiet" href="{% url 'academics:timetable_print' %}?{{ q }}{% if not mine %}&amp;teacher={{ teacher.id }}{% endif %}&amp;how=print" target="_blank" rel="noopener">{% icon "printer" %}{% trans "Print" %}</a>
+    <a class="button quiet" href="{% url 'academics:timetable_print' %}?{{ q }}{% if not mine %}&amp;teacher={{ teacher.id }}{% endif %}&amp;how=pdf" target="_blank" rel="noopener">{% icon "file-text" %}{% trans "PDF" %}</a>{% endwith %}</div>
 </div>
 {% if grid and grid.periods and grid.count %}
 <div class="tt-phone no-print" data-tt-phone>

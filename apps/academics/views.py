@@ -78,6 +78,18 @@ def index(request):
         "can_edit": can_edit,
         "limit": setting.max_periods_week if setting else None,
     }
+    if session:  # R71: the Print / download panel
+        open_sections = list(
+            Section.objects.filter(branch=branch, session=session, is_active=True)
+            .select_related("class_level")
+            .order_by("class_level__sort_order", "name")
+        )
+        levels = []
+        for s in open_sections:
+            if not levels or levels[-1].id != s.class_level_id:
+                levels.append(s.class_level)
+        context["print_sections"], context["print_levels"] = open_sections, levels
+        context["print_teachers"] = sorted(T.teachers_of(branch), key=person_name)
     if tab == "teachers" and session:
         loads = T.teacher_loads(branch, session)
         limit = context["limit"]
@@ -534,6 +546,72 @@ def my_timetable(request):
     branch = _branch(request)
     staff = getattr(request.user, "employee", None)
     return _teacher_page(request, branch, staff if staff is not None else request.user, mine=True)
+
+
+@login_required
+def timetable_print(request):
+    """R71 (lead, 12 Dec 2026): timetables to print, as PDF or as Excel. `what`: section, class (all its sections),
+    sections (ticked), school (every section), teacher, teachers (all), mine (the signed-in teacher), grand (whole
+    school by section) or grand_teachers; `how`: print, pdf or xlsx. One section or teacher per A4 landscape page."""
+    from django.conf import settings
+    from django.http import HttpResponse
+    from django.template.loader import render_to_string
+    from django.templatetags.static import static
+
+    from . import printing as P
+
+    branch = _branch(request)
+    session = _session()
+    what, how = request.GET.get("what", "school"), request.GET.get("how", "print")
+    if how not in ("print", "pdf", "xlsx") or session is None:
+        raise Http404
+    ids = [int(x) for x in request.GET.getlist("section") if x.isdigit()]
+    level = request.GET.get("level", "")
+    pages, name = [], "Timetables"
+    if what in ("section", "sections", "class", "school"):
+        chosen = P.sections_of(branch, session, what="sections" if what == "section" else what,
+                               level=int(level) if level.isdigit() else None, ids=ids)  # fmt: skip
+        if what == "section" and chosen:
+            name = f"Timetable {chosen[0]}"
+        elif what == "class" and chosen:
+            name = f"Timetables {chosen[0].class_level}"
+        pages = [P.section_page(s) for s in chosen]
+    elif what in ("teacher", "teachers", "mine"):
+        if what == "mine":
+            people = [getattr(request.user, "employee", None) or request.user]
+        elif what == "teacher":
+            who = request.GET.get("teacher", "")
+            people = list(T.teachers_of(branch).filter(pk=int(who))) if who.isdigit() else []
+        else:
+            people = sorted((r["teacher"] for r in T.teacher_loads(branch, session) if r["count"]), key=person_name)
+        if len(people) == 1:
+            name = f"Timetable {person_name(people[0])}"
+        pages = [P.teacher_page(branch, session, t) for t in people]
+    elif what == "grand":
+        pages, name = [P.grand_by_section(branch, session)], "Grand timetable"
+    elif what == "grand_teachers":
+        pages, name = [P.grand_by_teacher(branch, session)], "Grand timetable teachers"
+    else:
+        raise Http404
+    safe = "".join(ch if ch.isalnum() or ch in " -" else "-" for ch in name).strip().replace(" ", "-")
+    if how == "xlsx":
+        response = HttpResponse(
+            P.workbook(branch, pages), content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        )
+        response["Content-Disposition"] = f'attachment; filename="{safe}.xlsx"'
+        return response
+    logo = "static/img/arqam-logo-192.png" if how == "pdf" else static("img/arqam-logo-192.png")
+    context = {"pages": pages, "branch": branch, "mode": how, "doc_title": name, "logo": logo}
+    html = render_to_string("academics/print_timetables.html", context, request=request)
+    if how == "print":
+        return HttpResponse(html)
+    from weasyprint import HTML
+
+    response = HttpResponse(
+        HTML(string=html, base_url=str(settings.BASE_DIR)).write_pdf(), content_type="application/pdf"
+    )
+    response["Content-Disposition"] = f'inline; filename="{safe}.pdf"'
+    return response
 
 
 # --- Holiday calendar (M7) -------------------------------------------------------------------

@@ -12,7 +12,8 @@
     {% else %}
       {% if can_edit and grid.lectures %}<a class="button" href="?edit=1">{% icon "notebook-pen" %}{% trans "Change timetable" %}</a>{% endif %}
       <a class="button secondary" href="{% url 'academics:section_subjects' section.id %}">{% trans "Subject teachers" %}</a>
-      <button class="button quiet" type="button" data-print>{% icon "printer" %}{% trans "Print" %}</button>
+      <a class="button quiet" href="{% url 'academics:timetable_print' %}?what=section&amp;section={{ section.id }}&amp;how=print" target="_blank" rel="noopener">{% icon "printer" %}{% trans "Print" %}</a>
+      <a class="button quiet" href="{% url 'academics:timetable_print' %}?what=section&amp;section={{ section.id }}&amp;how=pdf" target="_blank" rel="noopener">{% icon "file-text" %}{% trans "PDF" %}</a>
     {% endif %}
   </div>
 </div>

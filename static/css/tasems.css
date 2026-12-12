@@ -1899,3 +1899,15 @@ html[dir="rtl"] .tt-mins { direction: rtl; unicode-bidi: isolate; display: inlin
 .tt-combine label { display: inline-flex; gap: 0.25rem; align-items: center; margin: 0; font-weight: 400; }
 .tt-combine input { inline-size: auto; margin: 0; }
 .tt-grid .tt-comb, .tt-cards .tt-comb { display: block; font-size: 0.76rem; color: var(--brand); font-weight: 600; }
+/* R71: Print / download timetables */
+.tt-print { margin-block: 0.8rem 1rem; }
+.tt-print summary { cursor: pointer; }
+.tt-print-form fieldset { border: 0; padding: 0; margin: 0.8rem 0 0.4rem; display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: 0.45rem 1rem; align-items: center; }
+.tt-print-form legend { font-weight: 700; margin-bottom: 0.4rem; }
+.tt-print-form fieldset > label { grid-column: 1; display: flex; gap: 0.4rem; align-items: center; margin: 0; }
+.tt-print-form fieldset > select, .tt-print-form .tt-print-ticks { grid-column: 2; max-width: 22rem; }
+.tt-print-form fieldset > label:has(+ label), .tt-print-form fieldset > label:last-of-type { grid-column: 1 / -1; }
+.tt-print-ticks { display: flex; flex-wrap: wrap; gap: 0.2rem 0.8rem; max-height: 9rem; overflow: auto; font-size: 0.9rem; max-width: none !important; }
+.tt-print-ticks label { display: inline-flex; gap: 0.3rem; align-items: center; margin: 0; }
+.tt-print-form input[type="radio"], .tt-print-form input[type="checkbox"] { inline-size: auto; }
+@media (max-width: 700px) { .tt-print-form fieldset { grid-template-columns: minmax(0, 1fr); } .tt-print-form fieldset > * { grid-column: 1 !important; } }

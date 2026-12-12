@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.81.0 — 2026-12-12 — Rounds 70–72: class-teacher warning, no teacher for now, combined lectures, timetable print / PDF / Excel, error log (installer v60)
+- **Class-teacher warning** (R70-A): Setup → Sections counts only sections where nobody is chosen as class teacher,
+  with a "Show them" link. Class teachers who have no TASEMS login yet get their own note, a filter, and a small
+  "no login" mark in the table.
+- **— No teacher for now —** (R70-B): a choice in each box of Change timetable. The lecture shows only the subject
+  (grey "teacher later" in the editor); no clash, not counted in any load. Lectures with no subject teacher also show
+  only the subject on the timetable, print and phone; the red mark stays only in Change timetable.
+- **Combined lectures** (R70-C): "Combined with:" in a box's ⋯ menu ticks other sections of the same class. The same
+  subject and teacher go in every ticked section at that time; changing or emptying it changes all of them (asked
+  first). Not a clash, counted once in the teacher's load; shown as "Combined: Three-Daisy + Three-Rose".
+- **Timetable print / PDF / Excel** (R71): Timetable → "Print / download" — whole school, one class, some sections,
+  all teachers, one teacher, grand timetable by section, grand timetable by teacher. One section or teacher on each
+  A4 landscape page (text gets smaller by itself so it never spills); Excel has one sheet per page, set to A4
+  landscape. Class and teacher timetables have Print and PDF buttons.
+- **Errors** (R72): server errors are written to TASEMS-data\logs\errors.log (kept 30 days), and a plain TASEMS
+  error page replaces the bare "Server Error (500)". The cause on Staff → Detail changes still needs the error line.
+
 ## 0.80.0 — 2026-12-12 — Rounds 68–69: bell row types; Friday on its own (installer v59)
 - **Bell times — Type instead of Name** (R68): each row is chosen from Assembly, Assembly Manual, Circle Time,
   Period, Break or Dispersal. Only Periods are numbered 1, 2, 3 …; the others show an icon (🏫 📖 ⭕ ☕ 🎒). The
