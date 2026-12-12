@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.80.0 — 2026-12-12 — Rounds 68–69: bell row types; Friday on its own (installer v59)
+- **Bell times — Type instead of Name** (R68): each row is chosen from Assembly, Assembly Manual, Circle Time,
+  Period, Break or Dispersal. Only Periods are numbered 1, 2, 3 …; the others show an icon (🏫 📖 ⭕ ☕ 🎒). The
+  Lecture / Break switch is gone. "+ Add" puts a new period before Dispersal; a check warns if a row comes after it.
+  Rows saved before keep their type by name; any other name moves into the Note. Excel: one "Type" column in place of
+  "Name" and "Break" (old files still read). Timetables show the type's icon and name on each band.
+- **Timetable — Friday on its own** (R69): on a class's timetable (not Change timetable) Friday has its own table
+  beside Monday–Thursday, with its own times and bands and Dispersal right under its last lecture; no empty rows.
+  Phone unchanged; print keeps both on one page.
+
 ## 0.79.1 — 2026-12-12 — Rounds 66–67: no filling by moving the mouse; minutes beside the times (installer v58)
 - Timetable editor: a subject is put in a box only by a click, or by dragging with the mouse button held down. Before,
   after some clicks, just moving the mouse filled every box it passed (R66).

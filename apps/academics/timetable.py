@@ -146,7 +146,7 @@ def periods_for(section, weekday=None):
 def _slot_text(period, lecture_no):
     """'Period 1 (09:00–09:35)' with the lecture number the grid shows; a named row keeps its name."""
     n = lecture_no.get(period.id)
-    name = period.label or (_("Period %(n)s") % {"n": n} if n else "")
+    name = str(period.kind_name) if period.is_break else (_("Period %(n)s") % {"n": n} if n else "")
     return f"{name} ({period.starts_at:%H:%M}–{period.ends_at:%H:%M})".strip()
 
 
@@ -168,12 +168,13 @@ def _day_plan(periods):
     return before, lectures, after_n, last
 
 
-def grid(section):
+def grid(section, only=None):
     """The section's week laid out like the school's paper timetable (R41): lecture 1, 2, 3 … down the side and the
     days across, each day with its own bell times (Friday is shorter). Breaks sit between the lectures they follow.
     Rows: {"kind": "lecture" | "band", "number", "cells": [{"day", "period", "entry", "teacher", "default_teacher",
-    "span"}]}; band cells of the same period on neighbouring days are joined (span)."""
-    days = days_of(section)
+    "span"}]}; band cells of the same period on neighbouring days are joined (span). `only`: just these weekdays
+    (R69: the view shows Monday–Thursday and Friday as two tables)."""
+    days = [d for d in days_of(section) if only is None or d[0] in only]
     plans = {d: _day_plan(periods_for(section, d)) for d, _label in days}
     entries = {
         (e.weekday, e.period_id): e for e in section.timetable.select_related("subject", "period", "teacher_staff")

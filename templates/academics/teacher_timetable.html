@@ -17,8 +17,8 @@
 <div class="table-wrap tt-week"><table class="timetable">
   <thead><tr><th>{% trans "Period" %}</th>{% for d, label in grid.days %}<th>{{ label }}</th>{% endfor %}</tr></thead>
   <tbody>{% for r in grid.rows %}<tr{% if r.period.is_break %} class="tt-break"{% endif %}>
-    <th scope="row"><span class="tt-period">{{ r.period.label|default:r.period.number }}</span><span class="muted small num">{{ r.period.starts_at|time:"H:i" }}–{{ r.period.ends_at|time:"H:i" }}</span></th>
-    {% if r.period.is_break %}<td colspan="{{ grid.days|length }}" class="muted">{{ r.period.label|default:_("Break") }}</td>
+    <th scope="row"><span class="tt-period">{% if r.period.is_break %}<span aria-hidden="true">{{ r.period.kind_icon }}</span> {{ r.period.kind_name }}{% else %}{{ r.period.number }}{% endif %}</span><span class="muted small num">{{ r.period.starts_at|time:"H:i" }}–{{ r.period.ends_at|time:"H:i" }}</span></th>
+    {% if r.period.is_break %}<td colspan="{{ grid.days|length }}" class="muted">{{ r.period.kind_icon }} {{ r.period.kind_name }}</td>
     {% else %}{% for entries in r.cells %}<td>{% for e in entries %}<strong>{{ e.section }}</strong><br><span class="muted small">{{ e.subject.name }}</span>{% if not forloop.last %}<br><span class="badge danger">{% trans "Clash" %}</span><br>{% endif %}{% empty %}<span class="muted">—</span>{% endfor %}</td>{% endfor %}{% endif %}
   </tr>{% endfor %}</tbody>
 </table></div>

@@ -65,6 +65,12 @@ def checks(bell):
         if not rows:
             continue
         counts.append(_("%(n)s lectures on %(d)s") % {"n": sum(1 for p in rows if not p.is_break), "d": label})
+        ends = [p for p in rows if p.kind == "dispersal"]
+        if ends:
+            late = [p for p in rows if p.starts_at >= ends[0].ends_at]
+            if late:
+                problems = True
+                out.append((False, _("%(d)s: “%(b)s” comes after Dispersal.") % {"d": label, "b": late[0]}, None))
         for a, b in zip(rows, rows[1:], strict=False):
             if b.starts_at < a.ends_at:
                 problems = True
@@ -170,7 +176,10 @@ def used_by(branch, session):
 
 # --- Excel -----------------------------------------------------------------------------------------------------
 
-HEAD = ["Days", "Name", "Note", "Starts", "Ends", "Break"]
+HEAD = ["Days", "Type", "Note", "Starts", "Ends"]
+TYPE_WORDS = {word.replace(" ", "").lower(): kind for kind, _t, word, _i in Period.KINDS if word}
+TYPE_WORDS.update({"": "period", "period": "period", "lecture": "period", "periods": "period"})
+EXCEL_TYPES = [word or "Period" for _k, _t, word, _i in Period.KINDS]
 INFO = ["Name", "From class", "To class", "Boys / girls", "Campus"]
 DAY_WORDS = {
     "everyday": EVERY, "every": EVERY, "": EVERY, "daily": EVERY,
@@ -214,7 +223,9 @@ def export(branch):
         "Top rows: the set's name, the classes it covers (From class / To class), Boys / girls (empty = both) and "
         "Campus (empty = every campus).",
         "Below: one row for each period or break. Days: Every day, Monday–Thursday or Friday (Saturday is off).",
-        "Starts / Ends: like 08:30 or 13:35. Break: Yes for assembly, break, dispersal; No (or empty) for a lecture.",
+        "Type: Assembly, Assembly Manual, Circle Time, Period, Break or Dispersal (empty = Period). Only periods are "
+        "numbered. Nothing comes after Dispersal.",
+        "Starts / Ends: like 08:30 or 13:35.",
         "Write Assembly once with Days = Every day when it is the same every day.",
         "Order and numbers come from the start time; no need to number the rows.",
         "To add a set, fill the sheet “New set” (or copy a sheet). A sheet with an empty Name is skipped.",
@@ -251,23 +262,22 @@ def export(branch):
             )
             for p in periods:
                 for c, v in enumerate(
-                    [EXCEL_DAYS.get(p.days, ""), p.label, p.note, _fmt(p.starts_at), _fmt(p.ends_at),
-                     "Yes" if p.is_break else "No"], 1,
+                    [EXCEL_DAYS.get(p.days, ""), p.label or "Period", p.note, _fmt(p.starts_at), _fmt(p.ends_at)], 1,
                 ):  # fmt: skip
                     ws.cell(row=row, column=c, value=v)
                 row += 1
-        for col, w in zip("ABCDEF", [18, 22, 34, 10, 10, 8], strict=False):
+        for col, w in zip("ABCDE", [18, 18, 34, 10, 10], strict=False):
             ws.column_dimensions[col].width = w
         ws.freeze_panes = "A8"
-        ws["A6"] = "Days: Every day / Monday–Thursday / Friday · Times like 08:30 · Break: Yes / No"
+        ws["A6"] = "Days: Every day / Monday–Thursday / Friday · Type: pick from the list · Times like 08:30"
         ws["A6"].alignment = Alignment(wrap_text=False)
         ws["A6"].font = Font(italic=True, color="6B5200")
         dv = DataValidation(type="list", formula1='"Every day,Monday–Thursday,Friday"', allow_blank=True)
         ws.add_data_validation(dv)
         dv.add("A8:A80")
-        yes = DataValidation(type="list", formula1='"Yes,No"', allow_blank=True)
-        ws.add_data_validation(yes)
-        yes.add("F8:F80")
+        kinds = DataValidation(type="list", formula1='"' + ",".join(EXCEL_TYPES) + '"', allow_blank=True)
+        ws.add_data_validation(kinds)
+        kinds.add("B8:B80")
         if levels and len(",".join(levels)) < 250:
             lv = DataValidation(type="list", formula1='"' + ",".join(levels) + '"', allow_blank=True)
             ws.add_data_validation(lv)
@@ -359,10 +369,11 @@ def parse(branch, data):
         if campus_text not in (None, "") and campus is None:
             errors.append(_("%(w)s: campus “%(c)s” is not a campus of this branch.") % {"w": where, "c": campus_text})
         plan["campus"] = campus.id if campus else None
-        start = 8
+        start, old_style = 8, False
         for r in range(1, min(ws.max_row, 30) + 1):
             if _key(ws.cell(row=r, column=1).value) == "days" and _key(ws.cell(row=r, column=4).value) == "starts":
                 start = r + 1
+                old_style = _key(ws.cell(row=r, column=2).value) == "name"
                 break
         for r in range(start, ws.max_row + 1):
             vals = [ws.cell(row=r, column=c).value for c in range(1, 7)]
@@ -370,7 +381,6 @@ def parse(branch, data):
                 continue
             days = DAY_WORDS.get(_key(vals[0]))
             a, b = _time(vals[3]), _time(vals[4])
-            brk = _key(vals[5]) in ("yes", "y", "true", "break", "1")
             row_at = _("%(w)s, row %(r)s") % {"w": where, "r": r}
             if days is None:
                 errors.append(_("%(w)s: Days must be Every day, Monday–Thursday or Friday.") % {"w": row_at})
@@ -383,9 +393,18 @@ def parse(branch, data):
                     _("%(w)s: Ends %(b)s is not after Starts %(a)s.") % {"w": row_at, "a": _fmt(a), "b": _fmt(b)}
                 )
                 continue
-            label = str(vals[1] or "").strip()[:30]
-            note = str(vals[2] or "").strip()[:60]
-            plan["rows"].append([days, label, note, _fmt(a), _fmt(b), brk])
+            text = str(vals[1] or "").strip()
+            note = str(vals[2] or "").strip()
+            if old_style:  # a file from before Round 68: Name + Break (Yes/No) columns
+                kind = Period.kind_of(text, _key(vals[5]) in ("yes", "y", "true", "break", "1"))
+                if text and TYPE_WORDS.get(_key(text)) != kind:
+                    note = f"{text} · {note}" if note else text
+            else:
+                kind = TYPE_WORDS.get(_key(text))
+                if kind is None:
+                    errors.append(_("%(w)s: Type must be one of: %(t)s.") % {"w": row_at, "t": ", ".join(EXCEL_TYPES)})
+                    continue
+            plan["rows"].append([days, Period.KIND_LABEL[kind], note[:60], _fmt(a), _fmt(b), kind != "period"])
         bell = existing.get(name.lower())
         plan["id"] = bell.id if bell else None
         plan["changes"], plan["dropped"] = _describe(bell, plan)

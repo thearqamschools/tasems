@@ -1,0 +1,24 @@
+{% load i18n tasems_tags %}<div class="table-wrap tt-week{% if not editing and g.days|length == 1 %} tt-fri{% endif %}"><table class="timetable tt-grid{% if editing %} tt-editing{% endif %}" data-tt{% if editing %} data-tt-defaults="{{ default_teachers_json }}"{% endif %}>
+  <thead><tr><th scope="col" class="tt-num">{% trans "Period" %}</th>{% for d, label in g.days %}<th scope="col">{{ label }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for r in g.rows %}
+  {% if r.kind == "band" %}<tr class="tt-band-row"><th scope="row" class="tt-num"></th>
+    {% for c in r.cells %}<td colspan="{{ c.span }}" class="tt-band{% if c.period and c.period.kind == 'break' %} tt-break{% elif not c.period %} tt-empty{% endif %}">{% if c.period %}<span class="tt-icon" aria-hidden="true">{{ c.period.kind_icon }}</span> <strong>{{ c.period.kind_name }}</strong> <span class="num">{{ c.period.starts_at|time:"g:i" }}–{{ c.period.ends_at|time:"g:i" }}</span> <span class="tt-mins">({% blocktrans with m=c.period.starts_at|minutes_to:c.period.ends_at %}{{ m }} min{% endblocktrans %})</span>{% endif %}</td>{% endfor %}</tr>
+  {% else %}<tr><th scope="row" class="tt-num"><span class="tt-n">{{ r.number }}</span></th>
+    {% for c in r.cells %}{% if not c.period %}<td class="tt-none" aria-label="{% trans 'No lecture' %}">—</td>
+    {% else %}<td class="tt-cell" data-day="{{ c.day }}" data-row="{{ r.number }}" data-key="{{ c.day }}_{{ c.period.id }}">
+      <span class="tt-time num">{{ c.period.starts_at|time:"g:i" }}–{{ c.period.ends_at|time:"g:i" }} <span class="tt-mins">({% blocktrans with m=c.period.starts_at|minutes_to:c.period.ends_at %}{{ m }} min{% endblocktrans %})</span>{% if c.period.note %} · {{ c.period.note }}{% endif %}</span>
+      {% if editing %}
+        <span class="tt-fill" aria-hidden="true"></span>
+        <button type="button" class="tt-more" aria-label="{% trans 'Another teacher for this lecture' %}" title="{% trans 'Another teacher for this lecture' %}">⋯</button>
+        <span class="tt-selects">
+        <label class="visually-hidden" for="c_{{ c.day }}_{{ c.period.id }}">{% trans "Subject" %}</label>
+        <select class="tt-subject" id="c_{{ c.day }}_{{ c.period.id }}" name="c_{{ c.day }}_{{ c.period.id }}"><option value="">{% trans "— subject —" %}</option>{% for s in subjects %}<option value="{{ s.id }}" {% if c.posted %}{% if c.posted.0 == s.id|stringformat:"s" %}selected{% endif %}{% elif c.entry.subject_id == s.id %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select>
+        <label class="visually-hidden" for="t_{{ c.day }}_{{ c.period.id }}">{% trans "Teacher" %}</label>
+        <select class="tt-teacher" id="t_{{ c.day }}_{{ c.period.id }}" name="t_{{ c.day }}_{{ c.period.id }}"><option value="">{% trans "Subject teacher" %}</option>{% for t in staff %}<option value="{{ t.id }}" {% if c.posted %}{% if c.posted.1 == t.id|stringformat:"s" %}selected{% endif %}{% elif c.entry.teacher_staff_id == t.id %}selected{% endif %}>{{ t|person_name }}</option>{% endfor %}</select>
+        </span>
+      {% elif c.entry %}<strong class="tt-subj">{{ c.entry.subject.name }}</strong>
+        {% if c.teacher %}<span class="tt-teach{% if c.entry.teacher_staff_id %} tt-own{% endif %}">{{ c.teacher|person_name }}</span>{% else %}<span class="tt-teach tt-missing">{% trans "No teacher" %}</span>{% endif %}
+      {% else %}<span class="muted">—</span>{% endif %}
+    </td>{% endif %}{% endfor %}</tr>
+  {% endif %}{% endfor %}</tbody>
+</table></div>

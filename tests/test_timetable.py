@@ -95,7 +95,7 @@ def test_bell_times_page(school, login_as):
         "p-INITIAL_FORMS": "0",
         "p-0-starts_at": "10:00",
         "p-0-ends_at": "09:00",
-        "p-0-is_break": "False",
+        "p-0-kind": "period",
     }
     bad = client.post(url, data)
     assert "must end after it starts" in bad.content.decode()

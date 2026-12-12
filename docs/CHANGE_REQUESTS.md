@@ -2063,7 +2063,7 @@ fills nothing; click fills one box; holding the button and dragging still fills 
 3. "PERIOD" heading bold like Monday … Friday, all one size and **one point smaller**, on the view and on Change
    timetable. **Done.**
 
-## Round 68 — Bell times: the Name box becomes a choice of row types (lead, 12 Dec 2026, voice note) — noted; proposal waiting for "kar do"
+## Round 68 — Bell times: the Name box becomes a choice of row types (lead, 12 Dec 2026, voice note) — **built (v59, "kar do" 12 Dec 2026)**
 
 Lead: instead of typing a name, a drop-down with: **Assembly, Assembly Manual, Circle Time** (for small children, in
 place of Assembly Manual), **Period** (a lecture), **Break, Dispersal** (children pack up, line up and are taken down
@@ -2081,8 +2081,10 @@ Proposal:
    break → Break, its old name kept in the Note). Timetables keep their subjects and teachers.
 5. Excel: the "Name" and "Break" columns become one **Type** column with the same six choices.
 6. Timetables show the type's name and icon on each band (Assembly, Circle Time, Break, Dispersal).
+Built: as proposed. When a day ends with Dispersal, the button reads "+ Add a period before Dispersal" and puts the
+new period just before it (Dispersal moves later by one period). Old Excel files with Name / Break columns still read.
 
-## Round 69 — Timetable view: Friday shown on its own (lead, 12 Dec 2026, voice note) — noted; proposal waiting for "kar do"
+## Round 69 — Timetable view: Friday shown on its own (lead, 12 Dec 2026, voice note) — **built (v59, "kar do" 12 Dec 2026)**
 
 Lead: on a class's timetable (the view, not Change timetable) show Friday a little apart, because its lecture times
 and Dispersal differ. Friday's empty boxes after the last lecture should not show (no "—"), and Friday's Dispersal
@@ -2093,3 +2095,4 @@ Proposal:
    Break and **Dispersal right under its last lecture**; no empty "—" rows after it.
 3. On the phone (one day at a time) Friday already shows only its own rows — no change there.
 4. Print keeps both on one page.
+Built: as proposed. On narrower screens (under 1100 px) Friday moves below Monday–Thursday.

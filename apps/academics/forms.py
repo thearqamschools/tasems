@@ -8,36 +8,33 @@ TIME = forms.TimeInput(attrs={"type": "time"}, format="%H:%M")
 
 class PeriodForm(forms.ModelForm):
     """One row of a day's bell times (R60): no Days or No. to type — the tab gives the day, the start time the
-    order."""
+    order. R68: the row's type is chosen from a list (Assembly, Assembly Manual, Circle Time, Period, Break,
+    Dispersal); only a Period is a lecture, so there is no name to type and no Lecture / Break switch."""
 
-    is_break = forms.TypedChoiceField(
-        label=_("Lecture / break"),
-        choices=[("False", _("Lecture")), ("True", _("Break"))],
-        coerce=lambda v: v == "True",
-        widget=forms.RadioSelect(attrs={"class": "seg-radio"}),
-        initial="False",
-        empty_value=False,
-    )
+    kind = forms.ChoiceField(
+        label=_("Type"), choices=[(k, t) for k, t, _s, _i in Period.KINDS], initial="period",
+        widget=forms.Select(attrs={"class": "bell-kind"}),
+    )  # fmt: skip
 
     class Meta:
         model = Period
-        fields = ["label", "note", "starts_at", "ends_at", "is_break"]
-        labels = {
-            "days": _("Days"),
-            "note": _("Note"),
-            "number": _("No."),
-            "label": _("Name (optional)"),
-            "starts_at": _("Starts"),
-            "ends_at": _("Ends"),
-            "is_break": _("Break"),
-        }
+        fields = ["kind", "note", "starts_at", "ends_at"]
+        labels = {"note": _("Note"), "starts_at": _("Starts"), "ends_at": _("Ends")}
         widgets = {
             "starts_at": TIME,
             "ends_at": TIME,
-            "label": forms.TextInput(attrs={"placeholder": _("Name, e.g. Break (optional)")}),
             "note": forms.TextInput(attrs={"placeholder": _("Note (optional)")}),
         }
-        help_texts = {"number": "", "label": "", "note": ""}
+        help_texts = {"note": ""}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk:
+            self.initial["kind"] = self.instance.kind
+
+    def save(self, commit=True):
+        self.instance.set_kind(self.cleaned_data.get("kind") or "period")
+        return super().save(commit)
 
     def validate_unique(self):
         pass  # the branch is set when saving; the database still refuses two periods with one number

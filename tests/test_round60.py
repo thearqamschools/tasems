@@ -72,10 +72,9 @@ def test_saving_a_day_numbers_by_start_time(school, login_as):
     data = {
         "action": "save", "p-TOTAL_FORMS": "3", "p-INITIAL_FORMS": "0", "p-MIN_NUM_FORMS": "0",
         "p-MAX_NUM_FORMS": "1000",
-        "p-0-label": "", "p-0-note": "", "p-0-starts_at": "09:00", "p-0-ends_at": "09:40", "p-0-is_break": "False",
-        "p-1-label": "Assembly", "p-1-note": "", "p-1-starts_at": "08:30", "p-1-ends_at": "09:00",
-        "p-1-is_break": "True",
-        "p-2-label": "", "p-2-note": "", "p-2-starts_at": "09:40", "p-2-ends_at": "10:20", "p-2-is_break": "False",
+        "p-0-kind": "period", "p-0-note": "", "p-0-starts_at": "09:00", "p-0-ends_at": "09:40",
+        "p-1-kind": "assembly", "p-1-note": "", "p-1-starts_at": "08:30", "p-1-ends_at": "09:00",
+        "p-2-kind": "period", "p-2-note": "", "p-2-starts_at": "09:40", "p-2-ends_at": "10:20",
     }  # fmt: skip
     r = client.post(f"{URL}?set={bell.id}&day=fri", data)
     assert r.status_code == 302
@@ -167,10 +166,10 @@ def test_excel_round_trip_preview_then_save(school, login_as):
                 c.value = f"{h + (m + 10) // 60:02d}:{(m + 10) % 60:02d}"
     new = wb["New set"]
     new["B1"], new["B2"], new["B3"], new["B4"] = "Class 10 Boys", "Ten", "Ten", "Boys"
-    new.append(["Friday", "", "", "08:00", "08:40", "No"])
-    new.append(["Friday", "", "", "8:40 AM", "9:20 AM", ""])
-    new.append(["Saturday", "", "", "09:20", "10:00", "No"])  # R62: Saturday is off — refused
-    new.append(["Friday", "", "", "10:00", "09:00", "No"])  # a mistake
+    new.append(["Friday", "Period", "", "08:00", "08:40"])
+    new.append(["Friday", "", "", "8:40 AM", "9:20 AM"])
+    new.append(["Saturday", "", "", "09:20", "10:00"])  # R62: Saturday is off — refused
+    new.append(["Friday", "Period", "", "10:00", "09:00"])  # a mistake
     out = io.BytesIO()
     wb.save(out)
     upload = SimpleUploadedFile("bells.xlsx", out.getvalue())

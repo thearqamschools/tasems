@@ -711,13 +711,20 @@
     var total = form.querySelector('input[name$="-TOTAL_FORMS"]');
     function mins(v) { var m = /^(\d{1,2}):(\d{2})/.exec(v || ""); return m ? (+m[1]) * 60 + (+m[2]) : null; }
     function hhmm(n) { n = ((n % 1440) + 1440) % 1440; var h = Math.floor(n / 60), m = n % 60; return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m; }
-    function paint(row) {
-      var b = row.querySelector('fieldset.seg input[value="True"]');
-      if (b) row.classList.toggle("brk", b.checked);
+    // R68: the row's type decides lecture or break; a break type shows its icon in the number column
+    var icons = {};
+    try { icons = JSON.parse(form.getAttribute("data-kind-icons") || "{}"); } catch (e) { icons = {}; }
+    function paint(row, typed) {
+      var k = row.querySelector("select.bell-kind");
+      if (k) {
+        row.classList.toggle("brk", k.value !== "period");
+        var mark = row.querySelector(".bell-mark");
+        if (mark && typed) mark.textContent = k.value === "period" ? "+" : (icons[k.value] || "");
+      }
       var d = row.querySelector('.bell-del input[type="checkbox"]');
       if (d) row.classList.toggle("marked-delete", d.checked);
     }
-    form.addEventListener("change", function (e) { var row = e.target.closest("tr"); if (row) paint(row); });
+    form.addEventListener("change", function (e) { var row = e.target.closest("tr"); if (row) paint(row, e.target.matches("select.bell-kind")); });
     // R63: minutes of each row, worked out from its times while they are typed
     var unit = form.getAttribute("data-t-min") || "min";
     function minutes(row) {
@@ -732,7 +739,7 @@
     var add = form.querySelector("[data-bell-add]");
     if (!add || !tpl || !total) return;
     add.addEventListener("click", function () {
-      var last = 0, length = 35;
+      var last = 0, length = 35, disp = null;
       Array.prototype.forEach.call(tbody.querySelectorAll("tr"), function (tr) {
         var times = tr.querySelectorAll('input[type="time"]'), a, b;
         if (times.length === 2) { a = mins(times[0].value); b = mins(times[1].value); }
@@ -740,10 +747,12 @@
           var cells = tr.querySelectorAll("td.num");
           if (cells.length === 2) { a = mins(cells[0].textContent.trim()); b = mins(cells[1].textContent.trim()); }
         }
+        var kind = tr.querySelector("select.bell-kind");
+        if (kind && kind.value === "dispersal" && times.length === 2 && a !== null) disp = { tr: tr, a: a, b: b, times: times };
+        else if (!kind && tr.classList.contains("brk") && tr.getAttribute("data-kind") === "dispersal" && a !== null) disp = { a: a, b: b };
         if (b !== null && b !== undefined && b > last) {
           last = b;
-          var brk = tr.querySelector('fieldset.seg input[value="True"]');
-          if (a !== null && a !== undefined && !(brk && brk.checked) && !tr.classList.contains("brk")) length = b - a;
+          if (a !== null && a !== undefined && !(kind && kind.value !== "period") && !tr.classList.contains("brk")) length = b - a;
         }
       });
       var n = parseInt(total.value, 10) || 0;
@@ -752,10 +761,16 @@
       holder.innerHTML = html;
       var row = holder.firstElementChild;
       var times = row.querySelectorAll('input[type="time"]');
-      if (times.length === 2 && last) { times[0].value = hhmm(last); times[1].value = hhmm(last + length); }
-      var lecture = row.querySelector('fieldset.seg input[value="False"]');
-      if (lecture) lecture.checked = true;
-      tbody.appendChild(row);
+      // R68: nothing comes after Dispersal — a new period goes just before it and Dispersal moves later
+      var at = disp ? disp.a : last;
+      if (times.length === 2 && at) { times[0].value = hhmm(at); times[1].value = hhmm(at + length); }
+      var kindSel = row.querySelector("select.bell-kind");
+      if (kindSel) kindSel.value = "period";
+      if (disp && disp.tr) {
+        disp.times[0].value = hhmm(disp.a + length); disp.times[1].value = hhmm(disp.b + length);
+        minutes(disp.tr);
+        tbody.insertBefore(row, disp.tr);
+      } else tbody.appendChild(row);
       minutes(row);
       total.value = String(n + 1);
       var name = row.querySelector('input[type="text"], input:not([type])');

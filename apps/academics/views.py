@@ -224,7 +224,8 @@ def periods(request):
         if lectures
         else dt.timedelta(minutes=35)
     )
-    next_start = last.ends_at if last else dt.time(8, 30)
+    before_dispersal = bool(last and last.kind == "dispersal")  # R68: nothing comes after Dispersal
+    next_start = (last.starts_at if before_dispersal else last.ends_at) if last else dt.time(8, 30)
     next_end = (dt.datetime.combine(dt.date.today(), next_start) + length).time()
     PeriodFormSet = modelformset_factory(Period, form=PeriodForm, extra=0 if own else 1, can_delete=True)
     formset = PeriodFormSet(
@@ -272,7 +273,7 @@ def periods(request):
                 k += 1
             strip.append({
                 "p": p, "w": max(_minutes(p.ends_at) - _minutes(p.starts_at), 1) * 100 / total,
-                "text": p.label or str(k), "brk": p.is_break,
+                "text": p.kind_icon if p.is_break else str(k), "brk": p.is_break,
                 "kind": _strip_kind(p),
             })  # fmt: skip
     session = _session()
@@ -294,10 +295,12 @@ def periods(request):
             "day_param": day_param,
             "day_label": B.day_label(day),
             "checks": B.checks(bell) if bell else [],
+            "kind_icons": json.dumps({k: icon for k, _t, _s, icon in Period.KINDS if icon}),
             "strip": strip,
             "strip_end": view_rows[-1].ends_at if view_rows else None,
             "next_start": next_start,
             "next_end": next_end,
+            "before_dispersal": before_dispersal,
             "used": used,
             "copy_targets": [
                 (p, label)
@@ -311,10 +314,17 @@ def periods(request):
     )
 
 
+def _week_and_friday(section):
+    """R69 (lead, 12 Dec 2026): on the timetable (not the editor) Friday stands apart, with its own times and bands
+    and Dispersal right under its last lecture, instead of empty rows under Monday–Thursday."""
+    week, friday = T.grid(section, only=range(4)), T.grid(section, only=[4])
+    return [g for g in (week, friday) if g["days"] and g["rows"]]
+
+
 def _strip_kind(p):
     if not p.is_break:
         return "lecture"
-    return "break" if p.label.lower() == "break" else "assembly"
+    return "break" if p.kind == "break" else "assembly"
 
 
 def _minutes(t):
@@ -461,6 +471,7 @@ def section_timetable(request, section_id):
         {
             "section": section,
             "grid": grid,
+            "grids": [grid] if editing else _week_and_friday(section),
             "bell": T.bell_set_for(section),
             "subjects": subjects,
             "staff": staff,

@@ -1767,11 +1767,6 @@ main details.more-menu > summary.button.secondary { color: var(--brand); }
 .bell-rows td:nth-child(3) { width: 18%; }
 .bell-rows .num-col { width: 2.2rem; text-align: center; font-weight: 700; color: var(--brand); }
 .bell-rows tr.marked-delete td { opacity: 0.45; text-decoration: line-through; }
-fieldset.seg { border: 1px solid var(--line-strong, #c5c9d8); border-radius: 8px; display: inline-flex; padding: 0; margin: 0; overflow: hidden; }
-fieldset.seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-fieldset.seg label { padding: 0.3rem 0.6rem; font-size: var(--step--2); cursor: pointer; margin: 0; }
-fieldset.seg input:checked + label { background: var(--brand); color: #fff; font-weight: 700; }
-fieldset.seg input:focus-visible + label { outline: 2px solid var(--brand); outline-offset: -2px; }
 .bell-del { cursor: pointer; color: var(--ink-soft); font-size: 1.05rem; }
 .bell-del { position: relative; }
 .bell-del input { position: absolute; opacity: 0; width: 1px !important; height: 1px; }
@@ -1796,7 +1791,7 @@ ul.plain { margin: 0; padding-inline-start: 1.1rem; }
   .bell-rows td, .bell-rows td:first-child, .bell-rows td:last-child { border: 0; border-radius: 0; padding: 0; background: none !important; width: auto !important; }
   .bell-rows td:first-child { grid-row: span 4; align-self: start; }
   .bell-rows td:nth-child(2), .bell-rows td:nth-child(3) { grid-column: span 2; }
-  .bell-rows tr.every td:nth-child(3) { display: none; }
+  .bell-rows tr.every td:nth-child(3):empty { display: none; }
   .bell-rows input:not([type="checkbox"]):not([type="radio"]) { width: 100%; min-width: 0 !important; }
   .bell-rows input[type="time"] { padding-inline: 0.35rem; font-size: 0.88rem; }
   .bell-main { padding: 0.8rem; }
@@ -1878,9 +1873,21 @@ html[dir="rtl"] .tt-palette-on .tt-grid td.tt-cell .tt-time { padding-inline-end
 .bell-rows input[type="time"] { width: 8.3rem; padding-inline: 0.45rem; }
 .bell-rows input[type="text"], .bell-rows input:not([type]) { min-width: 4.5rem; }
 .bell-rows td { padding-inline: 0.35rem; }
-.bell-rows td:nth-child(2) { width: 22%; }
-.bell-rows td:nth-child(3) { width: 12%; }
+.bell-rows td:nth-child(2) { width: 11.5rem; }
+.bell-rows td:nth-child(3) { width: auto; }
 .bell-rows .bell-mins { margin-inline-start: 0.3rem; padding-inline: 0.35rem; }
 }
 .bell-rows .bell-mins { vertical-align: middle; }
 html[dir="rtl"] .tt-mins { direction: rtl; unicode-bidi: isolate; display: inline-block; }
+
+/* R68: each bell row has a Type (Assembly, Circle Time, Period, Break, Dispersal …); only Periods are numbered */
+.bell-rows select.bell-kind { width: 100%; min-width: 9rem; font-weight: 600; }
+.bell-rows .bell-icon, .bell-rows .bell-mark { font-size: 1.05rem; line-height: 1; }
+.tt-icon { font-size: 0.95em; line-height: 1; }
+/* R69 (lead): Friday stands apart from Monday–Thursday on the timetable, with its own times and bands */
+.tt-split.two { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 1.25fr); gap: 1.5rem; align-items: start; }
+.tt-split.two .tt-fri .tt-grid, .tt-fri .tt-grid { width: 100%; min-inline-size: 0; }
+.tt-fri .tt-grid th.tt-num { inline-size: 3.2rem; }
+@media (max-width: 1100px) { .tt-split.two { grid-template-columns: minmax(0, 1fr); } .tt-split.two .tt-fri { max-width: 28rem; } }
+@media (max-width: 700px) { .tt-split.two { display: block; } }
+@media print { .tt-split.two { grid-template-columns: minmax(0, 4fr) minmax(0, 1.3fr); gap: 0.8rem; } .tt-split.two .tt-fri { max-width: none; } }

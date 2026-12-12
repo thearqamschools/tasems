@@ -302,6 +302,44 @@ class Period(BranchOwnedModel):
             models.UniqueConstraint(fields=["bell_set", "days", "number"], name="unique_period_number_per_set_day"),
         ]
 
+    # R68 (lead, 12 Dec 2026): each row is one of these types, chosen from a list. Only a Period is a lecture
+    # (numbered 1, 2, 3 …); the others are breaks with their own icon. Stored as the row's name + "break" flag, so
+    # timetables, Excel and the school's preset bell times keep working.
+    KINDS = [
+        ("assembly", _("Assembly"), "Assembly", "🏫"),
+        ("assembly_manual", _("Assembly Manual"), "Assembly Manual", "📖"),
+        ("circle_time", _("Circle Time"), "Circle Time", "⭕"),
+        ("period", _("Period"), "", ""),
+        ("break", _("Break"), "Break", "☕"),
+        ("dispersal", _("Dispersal"), "Dispersal", "🎒"),
+    ]
+    KIND_LABEL = {k: stored for k, _t, stored, _i in KINDS}
+    KIND_ICON = {k: icon for k, _t, _s, icon in KINDS}
+    _LABEL_KIND = {stored.lower(): k for k, _t, stored, _i in KINDS if stored}
+
+    @classmethod
+    def kind_of(cls, label, is_break):
+        if not is_break:
+            return "period"
+        return cls._LABEL_KIND.get(" ".join((label or "").lower().split()), "break")
+
+    @property
+    def kind(self):
+        return self.kind_of(self.label, self.is_break)
+
+    @property
+    def kind_icon(self):
+        return self.KIND_ICON.get(self.kind, "")
+
+    @property
+    def kind_name(self):
+        """The type in the reader's language (the stored label stays English)."""
+        return {k: t for k, t, _s, _i in self.KINDS}[self.kind]
+
+    def set_kind(self, kind):
+        self.label = self.KIND_LABEL.get(kind, "")
+        self.is_break = kind != "period"
+
     def applies_on(self, weekday):
         """Whether this bell rings on `weekday` (0 = Monday). R62 (lead, 11 Dec 2026): Saturday is off — no bell rings
         on Saturday or Sunday, and Saturday rows entered earlier are not used."""
@@ -314,7 +352,7 @@ class Period(BranchOwnedModel):
         return True
 
     def __str__(self):
-        name = self.label or _("Period %(n)s") % {"n": self.number}
+        name = self.kind_name if self.is_break else _("Period %(n)s") % {"n": self.number}
         return f"{name} ({self.starts_at:%H:%M}–{self.ends_at:%H:%M})"
 
     def clean(self):
