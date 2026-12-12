@@ -2096,3 +2096,43 @@ Proposal:
 3. On the phone (one day at a time) Friday already shows only its own rows — no change there.
 4. Print keeps both on one page.
 Built: as proposed. On narrower screens (under 1100 px) Friday moves below Monday–Thursday.
+
+## Round 70 — Class-teacher warning, "no teacher for now", combined classes (lead, 12 Dec 2026, voice note) — noted; proposal waiting for "kar do"
+
+### 70-A. "54 sections have no class teacher" — but every section has one
+Lead: all class teachers are entered, yet Setup → Sections says 54 sections have none; show where.
+Found: since R17-8 the class teacher is picked from the staff records (with or without a login). The warning still
+counts only class teachers **who have a TASEMS login**, so a section whose class teacher has no login yet is counted
+as "no class teacher". The table itself is right (it shows the name; "None" only where nobody is chosen).
+Proposal:
+1. Count only sections where **nobody** is chosen; the warning gets a link "Show them" that lists just those sections.
+2. A second, separate note: "N class teachers have no TASEMS login yet, so they cannot take the register or write the
+   diary themselves" — with a link that lists those sections and teachers (logins are made on Users).
+3. In the table, a small "no login" mark next to such a teacher's name.
+
+### 70-B. Change timetable: a lecture with no teacher for now
+Lead: in a box's teacher list (Subject teacher, then all teachers) add "—", so a lecture can show only the subject
+with an empty space for the teacher until it is finalised — e.g. a teacher left and a new one is being hired; the
+timetable itself stays as it is.
+Proposal:
+1. Teacher list in a box: **Subject teacher (name)** · **— No teacher for now —** · then every teacher.
+2. A lecture set to "— No teacher for now —" shows only the subject; the teacher line stays empty on the timetable,
+   print, phone and parent view (no red "No teacher"). In Change timetable it shows a small grey "teacher later".
+3. Such lectures never cause a clash, and are not counted in any teacher's load.
+4. When a subject has no subject teacher (Subject teachers left empty, e.g. after a teacher leaves), the timetable
+   view and print also show only the subject, with an empty teacher line (the red mark stays only in Change
+   timetable, as a reminder).
+
+### 70-C. Combined classes
+Lead: in senior classes some subjects are taught combined (two or more sections together, one teacher); there should
+be an option for it.
+Proposal:
+1. In Change timetable, the box's "⋯" menu gets **Combine with other sections…**: tick the sections (same time on
+   their bell times) that sit together for this lecture.
+2. Saving puts the same subject and teacher in that box in every ticked section; changing or emptying it in one
+   changes all of them (TASEMS asks first).
+3. The same teacher in combined sections at the same time is **not a clash** — no warning, save is not stopped.
+4. The box shows "Combined: Nine-Rose + Nine-Daisy" on the timetables (class, teacher, print, phone); in the
+   teacher's timetable it is one lecture, counted once in the teacher's load.
+5. Only sections of the same branch; their bell times must have that lecture at the same start and end time (if not,
+   TASEMS says which section differs).
