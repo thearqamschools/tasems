@@ -2254,3 +2254,11 @@ Lead's changes to the mockup (12 Dec 2026, second mockup sent):
   and on Assembly, Break and Dispersal (Monday–Thursday and Friday).
 - Footer: only "Printed on 12 Dec 2026" (no motto, no website).
 Rest of the proposal (points 2–7) waiting for the lead.
+
+Lead's changes to the second mockup (12 Dec 2026, third mockup sent):
+- THE ARQAM SCHOOLS and the campus line moved down a little, so the two lines sit on the logo's centre line.
+- **Friday's Break shown separately** in Friday's column with its own time (Monday–Thursday's strip covers only
+  Monday–Thursday), because the times differ.
+- **Friday's Dispersal right under Friday's last lecture** (e.g. under Al-Quran), with its own time; Monday–
+  Thursday's Dispersal strip after lecture 8 covers only Monday–Thursday. Assembly stays one strip when its time is
+  the same on every day (otherwise split the same way).
