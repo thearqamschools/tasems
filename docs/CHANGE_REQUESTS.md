@@ -2271,3 +2271,6 @@ changes. Notes:
   tick bars are kept out of it.
 - The teacher's own timetable page on screen keeps its layout; its Print / PDF use the new page.
 
+Fix in v63 (lead, 14 Dec 2026: Print and PDF of a class showed "Something went wrong"): the "Printed on" date used
+a Linux-only date format that Windows rejects. Fixed; a test guards against it.
+

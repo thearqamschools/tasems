@@ -622,7 +622,7 @@ def _timetable_print(request):
     context = {
         "pages": pages, "branch": branch, "mode": how, "doc_title": name, "logo": logo, "brand": P.brand(branch),
         "font_base": paths.font_base() if how == "pdf" else static("fonts/"),
-        "printed": timezone.localdate().strftime("%-d %b %Y"),
+        "printed": (lambda d: f"{d.day} {d:%b %Y}")(timezone.localdate()),  # no %-d: Windows strftime rejects it
     }  # fmt: skip
     html = render_to_string("academics/print_timetables.html", context, request=request)
     if how == "print":

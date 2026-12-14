@@ -180,3 +180,21 @@ def test_detail_changes_opens_with_a_withdrawn_request(school, login_as):  # noq
                                  requested_by=school["principal"], status=ProfileChange.Status.WITHDRAWN)  # fmt: skip
     response = login_as(school["principal"]).get("/staff/changes/")
     assert response.status_code == 200 and "Withdrawn" in response.content.decode()
+
+
+def test_no_platform_only_strftime_codes():
+    """R73 fix (lead, 14 Dec 2026): "%-d" works on Linux but Windows' strftime rejects it, so the timetable print
+    failed on the school computer. No date format in the code may use the glibc-only "%-" or Windows-only "%#"."""
+    import re
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    bad = [
+        f"{f.relative_to(root)}:{i}"
+        for top in ("apps", "config", "tasems")
+        if (root / top).exists()
+        for f in (root / top).rglob("*.py")
+        for i, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1)
+        if re.search(r"strftime\([^)]*%[-#][a-zA-Z]", line)
+    ]
+    assert not bad, bad

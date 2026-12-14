@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.82.1 — 2026-12-14 — Round 73 fix: timetable print and PDF open on Windows (installer v63)
+- **Cause:** the "Printed on …" date was written with a format ("%-d") that works on Linux but that Windows does not
+  accept, so Print and Download PDF of a timetable showed "Something went wrong" on the school computer. The date
+  is now written in a way that works on both. A test now checks that no date format of this kind is used anywhere.
+
 ## 0.82.0 — 2026-12-12 — Round 73: timetable redesign — printed page, Print & download, on-screen timetable (installer v62)
 - **Printed class timetable** (as the lead's approved mockup): one class on one A4 landscape page, never a second
   page. Logo with THE ARQAM SCHOOLS and the campus line on its centre line; "Class Four-Rose" large on the right with
