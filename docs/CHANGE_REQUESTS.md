@@ -2470,4 +2470,9 @@ Build only after "kar do". (Round 78 is the removed-subjects fix in another thre
   Opened from "New test" on a class, that class (and its first subject) is already chosen. Total marks: quick buttons
   (proposal 10, 20, 25, other) plus typing; date: Today / Yesterday / Other. A summary line before "Next: enter
   marks". Mockup: tasems/round79-design/new-test-picker.png.
+- R79-7. **Share the day's attendance** (lead): after the class teacher saves the day's student attendance in the
+  staff app, show "Share picture (WhatsApp)" and "PDF" there too, as on the class test result. A good-looking A4
+  portrait image in the same style as the test result sheet: logo, ATTENDANCE tab, class · date · teacher, counts
+  (present, absent, leave, late), the list in computer-code order with status (absent / leave clearly marked), and
+  totals at the bottom. Mockup to be shown before building.
 - Question for the lead: My week = this Monday–Saturday, or the next 7 school days from today (proposal)?
