@@ -19035,3 +19035,6 @@ msgstr "نمبروں والے %(m)s پرچے (رکھے گئے)"
 
 msgid "Take off"
 msgstr "ہٹائیں"
+
+msgid "Unticked, but still in timetable / date sheet:"
+msgstr "ٹِک ہٹایا گیا، مگر ابھی ٹائم ٹیبل / ڈیٹ شیٹ میں ہے:"

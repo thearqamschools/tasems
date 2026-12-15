@@ -76,14 +76,14 @@ def test_leftovers_from_before_the_fix_can_be_taken_off(listed, login_as, make_u
     CurriculumSubject.objects.filter(class_level=level, subject=rs).delete()  # as the old version left it
     client = login_as(make_user("network_admin", Scope.NETWORK))
     page = client.get(f"/setup/classes-subjects/?class={level.id}").content.decode()
-    assert "Not in this class&#x27;s list, but still used" in page or "Not in this class's list, but still used" in page
+    assert "Unticked, but still in timetable / date sheet:" in page
     assert "Reading and Speaking" in page
     client.post(f"/setup/classes-subjects/?class={level.id}", {"action": "take_off", "subject_id": rs.id})
     assert not SectionSubject.objects.filter(subject=rs).exists()
     assert not TimetableEntry.objects.filter(subject=rs).exists()
     assert not Paper.objects.filter(subject=rs).exists()
     page = client.get(f"/setup/classes-subjects/?class={level.id}").content.decode()
-    assert "but still used" not in page
+    assert "Unticked, but still in" not in page
 
 
 def test_take_off_refuses_a_listed_subject_and_last_session(listed, login_as, make_user):
