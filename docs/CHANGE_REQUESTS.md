@@ -2437,3 +2437,20 @@ and codes): project files `tasems/round77-design/` (flow, a1–a4 staff app, s1�
   change marks. Notes are seen by the Principal, Vice Principal, Coordinator, Admin, Director and the class teacher.
 - **Built (v65):** as above; see CHANGELOG 0.84.0. Not done: parent portal display (no portal yet); notes are not on
   the printed progress report.
+
+## Round 79 — Staff app "My week": free periods, minutes, substitutes in advance (lead, 15 Dec 2026) — noted, not built
+
+Lead's screenshot: staff app → Classes → My week (day buttons Mon–Fri with lecture counts, then the day's lectures).
+Build only after "kar do". (Round 78 is the removed-subjects fix in another thread.)
+- R79-1. **Free periods in My week**: in the same list and design, between the lectures in time order, show each free
+  period (e.g. "10:10–10:45 · Free"), as on the Today screen (R74). Breaks stay out unless the lead asks.
+- R79-2. **Minutes under the time**: under each time show the length in brackets, e.g. "09:00–09:35" then "(35 min)",
+  for lectures and for free periods.
+- R79-3. **Substitutes shown in advance**: when the Principal / VP / Coordinator gives a teacher a substitute lecture
+  for a later date (e.g. a teacher's leave is 2 days away), that day in My week shows it at once ("Substitute ·
+  Five Rose · English · in place of …"), marked like on Today. Today the notice already goes to the substitute when
+  it is assigned (R74 "Substitute lecture on <day>"); the app picks it up on its 15-minute check. The lecture the
+  away teacher loses could also show as "Covered by …" on her own week (proposal).
+- Needs: My week to work on real dates (this week's dates, or the next 7 school days from today, so a Friday shows
+  next week's Monday), not only weekdays. Proposal: the next 7 school days from today, date on each day button.
+- Question for the lead: My week = this Monday–Saturday, or the next 7 school days from today (proposal)?
