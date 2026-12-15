@@ -28,6 +28,7 @@ import android.webkit.WebViewClient;
 public class MainActivity extends Activity {
     static final String HOST = "tasems.thearqamschools.com";
     static final String START = "https://" + HOST + "/staff-app/";
+    static String agent = "TASEMSStaff/1.1";
     static final int PICK_FILE = 7;
     static final int ASK_NOTIFY = 8;
     static final String NOTIFY = "android.permission.POST_NOTIFICATIONS";
@@ -49,6 +50,7 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setMediaPlaybackRequiresUserGesture(true);
         s.setUserAgentString(s.getUserAgentString() + " TASEMSStaff/1.1");
+        agent = s.getUserAgentString(); // the share bridge sends the same, so Cloudflare treats it like the app
         CookieManager.getInstance().setAcceptCookie(true);
         web.setWebViewClient(new WebViewClient() {
             @Override

@@ -2113,7 +2113,7 @@ input.sa-ct-mark.over { border-color: #b3261e; background: #fdeced; }
 .sa-ct-kpis span { flex: 1; text-align: center; background: #fff; border: 1px solid var(--line); border-radius: 0.6rem; padding: 0.4rem 0.1rem; font-size: 0.7rem; color: var(--ink-soft); }
 .sa-ct-kpis b { display: block; font-size: 1.05rem; color: var(--ink); }
 .sa-ct-share { display: flex; gap: 0.5rem; margin-block: 0.4rem; }
-.sa-ct-share .button { flex: 1; justify-content: center; min-block-size: 2.9rem; }
+.sa-ct-share .button { flex: 1; justify-content: center; min-block-size: 2.9rem; min-inline-size: 0; white-space: normal; text-align: center; }
 .sa-ct-share .sa-ct-wa { flex: 2; background: #1f8a4c; border-color: #1f8a4c; color: #fff; }
 .sa-ct-table { inline-size: 100%; border-collapse: collapse; font-size: 0.85rem; }
 .sa-ct-table th { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-soft); text-align: start; padding: 0.3rem; }

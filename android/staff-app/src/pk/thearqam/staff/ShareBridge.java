@@ -98,7 +98,7 @@ public class ShareBridge {
             if (cookie != null) {
                 c.setRequestProperty("Cookie", cookie);
             }
-            c.setRequestProperty("User-Agent", "TASEMSStaff/1.1");
+            c.setRequestProperty("User-Agent", MainActivity.agent);
             if (c.getResponseCode() != 200) {
                 return null;
             }

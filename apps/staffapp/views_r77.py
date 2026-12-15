@@ -101,13 +101,27 @@ def test_marks(request, test_id):
 def test_result(request, test_id):
     test = _test(request, test_id)
     token = CT.share_token(test)
+    share_text = _("%(c)s %(s)s class test result (%(d)s)") % {
+        "c": test.section, "s": test.subject.name, "d": test.date.strftime("%d-%m-%Y")}  # fmt: skip
     return render(request, "staffapp/test_result.html", {
         "tab": "classes", "e": request.employee, "test": test, "r": CT.result(test),
         "jpg": reverse("exams:class_test_sheet", args=[test.id, "jpg"]) + f"?t={token}&download=1",
         "pdf": reverse("exams:class_test_sheet", args=[test.id, "pdf"]) + f"?t={token}&download=1",
-        "share_text": _("%(c)s %(s)s class test result (%(d)s)") % {
-            "c": test.section, "s": test.subject.name, "d": test.date.strftime("%d-%m-%Y")},
+        "share_text": share_text, "wa": _whatsapp_link(request, test, token, share_text),
     })  # fmt: skip
+
+
+def _whatsapp_link(request, test, token, text):
+    """Lead, 15 Dec 2026: Share did nothing on the older app (1.0), which has no share bridge. There the button opens
+    WhatsApp with the text and a link to the result picture (the link works for 3 days without signing in)."""
+    from urllib.parse import quote
+
+    from django.conf import settings
+
+    path = reverse("exams:class_test_sheet", args=[test.id, "jpg"]) + f"?t={token}"
+    base = getattr(settings, "PUBLIC_URL", "")
+    link = base + path if base else request.build_absolute_uri(path)
+    return "https://wa.me/?text=" + quote(f"{text}\n{link}")
 
 
 # --- Student notes ------------------------------------------------------------------------------------------------

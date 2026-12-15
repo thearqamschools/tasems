@@ -108,6 +108,8 @@ def test_class_test_in_the_staff_app(app, client):  # noqa: F811
     assert test.finished_at and ClassTestMark.objects.get(student=kids[0]).obtained == Decimal("17")
     page = client.get(f"/staff-app/tests/{test.id}/result/").content.decode()
     assert "85%" in page and "Share picture (WhatsApp)" in page and "data-app-share" in page
+    # older app without the share bridge: WhatsApp opens with a link to the picture (lead, 15 Dec 2026)
+    assert 'data-wa="https://wa.me/?text=' in page and "sheet.jpg%3Ft%3D" in page
     data = CT.result(test)
     assert data["appeared"] == 1 and data["absent"] == 1 and data["average"] == 85 and data["passed_pct"] == 100
     # the shared link works without signing in, only for this test and only with a good signature

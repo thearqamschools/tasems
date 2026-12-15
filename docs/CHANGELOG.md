@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.84.3 — 2026-12-15 — Class test result: Share and PDF buttons fixed (installer v68)
+- Staff app → class test result: on the older staff app (1.0, no share bridge) "Share picture (WhatsApp)" now opens
+  WhatsApp with the result text and a link to the A4 result picture (works for 3 days without signing in), instead
+  of quietly downloading the file in Chrome. The two buttons no longer run off the right edge of the screen.
+- Staff app 1.1 (Android): the share bridge now fetches the picture with the app's own browser identity, so
+  Cloudflare does not turn it away. Needs the new APK.
+
 ## 0.84.2 — 2026-12-15 — Round 78: a subject taken off a class goes from everywhere (installer v67)
 - **Setup → Class subjects**: unticking a subject and saving now also takes it off that class's **subject teachers**
   (Academics → Timetable → Subject teachers, with its "lectures a week"), its **timetable lectures** and its **date
