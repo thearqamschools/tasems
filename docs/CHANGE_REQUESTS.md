@@ -2464,4 +2464,10 @@ Build only after "kar do". (Round 78 is the removed-subjects fix in another thre
   Normal/Serious bar, "Tell the Principal now" as a switch. Marks: narrower rows (code · name · marks · "A" for
   absent) so more students fit; recent tests as one line each with a date box and status (Done / N left), the whole
   row tappable. Mockup: tasems/round79-design/note-and-test-screens.png.
+- R79-6. **New class test: class and subject picker** (lead's screenshot: one long dropdown "Five · Daisy · Art",
+  "Five · Daisy · English" …). Instead: 1. Class as tap cards (class teacher's class marked, student count),
+  2. Subject as chips for that class (only the subjects she teaches there; a manager sees all), 3. Chapter / topic.
+  Opened from "New test" on a class, that class (and its first subject) is already chosen. Total marks: quick buttons
+  (proposal 10, 20, 25, other) plus typing; date: Today / Yesterday / Other. A summary line before "Next: enter
+  marks". Mockup: tasems/round79-design/new-test-picker.png.
 - Question for the lead: My week = this Monday–Saturday, or the next 7 school days from today (proposal)?
