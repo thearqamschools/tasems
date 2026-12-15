@@ -398,6 +398,8 @@ BRANCH_EVERYTHING = (
 
 EXTRA_PERMISSIONS = {
     "network_admin": DELETE_RECORDS
+    + CLASS_TESTS_VIEW
+    + NOTES_VIEW
     + HIRING_VIEW
     + HIRING_POSTS
     + ["hiring.view_interviewsheet"]
@@ -416,6 +418,8 @@ EXTRA_PERMISSIONS = {
     + HR_SETUP
     + ADM_VIEW,
     "head_office_admin": DELETE_RECORDS
+    + CLASS_TESTS_VIEW
+    + NOTES_VIEW
     + HIRING_VIEW
     + HIRING_POSTS
     + ["hiring.view_interviewsheet"]

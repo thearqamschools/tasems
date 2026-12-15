@@ -31,6 +31,10 @@
     <form method="post" action="{% url 'staffapp:notice_seen' n.id %}">{% csrf_token %}<button class="button sm" type="submit">{% trans "OK, seen" %}</button></form></div>
 </div>{% endfor %}
 
+<div class="sa-ct-links">{# R77: class tests and student notes, also on Today #}
+  <a class="card sa-card sa-ct-link" href="{% url 'staffapp:tests' %}">{% icon "file-text" %}<span><strong>{% trans "Class tests" %}</strong><small>{% trans "Marks, result, share on WhatsApp" %}</small></span></a>
+  <a class="card sa-card sa-ct-link" href="{% url 'staffapp:notes' %}">{% icon "notebook-pen" %}<span><strong>{% trans "Student notes" %}</strong><small>{% trans "Complaint or good work" %}</small></span></a>
+</div>
 <section class="card sa-card">{# R74: the whole day — lectures, substitute lectures, breaks and free time #}
   <h2>{% icon "book-open" %}{% trans "My lectures today" %}{% if day.starts %} <span class="sa-h2-aside num">{{ day.starts|time:"h:i" }}–{{ day.ends|time:"h:i" }}</span>{% endif %}</h2>
   {% if day.lectures or day.subs %}

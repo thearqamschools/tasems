@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.84.1 — 2026-12-15 — Class tests and student notes easier to find (installer v66)
+- Staff app **Today** screen now has **Class tests** and **Student notes** buttons at the top (before, they were
+  only on the My classes tab).
+- **Network admin** and **Head office admin** can now see Academics → Class tests and Students → Student notes
+  (view only), as the Regional Director already could. Before, these logins saw no menu item for them.
+
 ## 0.84.0 — 2026-12-15 — Rounds 76–77: class tests, student notes, Who is free, save with a clash, computer codes (installer v65)
 - **Class tests (R77-1)**, separate from the four exams. Staff app → My classes → **Class tests**: choose class and
   subject (only your own; a Director / Principal / Vice Principal / Coordinator can choose any class), chapter / topic,
