@@ -1,0 +1,105 @@
+{% extends "base.html" %}{% load i18n tasems_tags %}
+{% block title %}{% trans "Substitutes" %}{% endblock %}
+{% block content %}{# R74 (lead, 15 Dec 2026): teachers away today, their lectures, and the free teachers to choose from. #}
+<p class="no-print"><a href="{% url 'academics:index' %}">‹ {% trans "Timetable" %}</a></p>
+<div class="page-header">
+  <div><h1>{% trans "Substitutes" %} — {{ date|date:"l, j F Y" }}</h1>
+  <p class="lede">{% trans "Teachers away and their lectures. Pick a free teacher for each lecture; they see it in the staff app." %}</p></div>
+  <div class="actions sub-days">
+    <a class="button quiet sm" href="?date={{ prev|date:'Y-m-d' }}" aria-label="{% trans 'Day before' %}">‹</a>
+    <form method="get" class="sub-date" data-no-auto><input type="date" name="date" value="{{ date|date:'Y-m-d' }}" aria-label="{% trans 'Date' %}" data-autosubmit></form>
+    {% if not is_today %}<a class="button quiet sm" href="?">{% trans "Today" %}</a>{% endif %}
+    <a class="button quiet sm" href="?date={{ next|date:'Y-m-d' }}" aria-label="{% trans 'Next day' %}">›</a>
+  </div>
+</div>
+
+<div class="sub-counts">
+  <div><strong>{{ data.away_count }}</strong><span>{% trans "teachers away" %}</span></div>
+  <div><strong>{{ data.total }}</strong><span>{% trans "lectures to cover" %}</span></div>
+  <div class="ok"><strong>{{ data.covered }}</strong><span>{% trans "covered" %}</span></div>
+  <div class="{% if data.open %}danger{% else %}ok{% endif %}"><strong>{{ data.open }}</strong><span>{% trans "still without a teacher" %}</span></div>
+</div>
+
+<div class="sub-layout">
+<aside class="card sub-away">
+  <h2>{% trans "Away" %}</h2>
+  {% for p in data.people %}<a class="sub-person{% if person and p.employee.id == person.employee.id %} on{% endif %}" href="?date={{ date|date:'Y-m-d' }}&amp;t={{ p.employee.id }}">
+    <span class="sub-av" aria-hidden="true">{{ p.employee.full_name|slice:":1" }}</span>
+    <span><strong>{{ p.employee.full_name }}</strong>
+      <span class="status-chip {% if p.kind == 'leave' %}danger{% elif p.kind == 'absent' %}attention{% else %}brand{% endif %}">{{ p.label }}</span>
+      <small class="muted">{% if p.total %}{% blocktrans with a=p.covered b=p.total %}{{ a }} of {{ b }} lectures covered{% endblocktrans %}{% else %}{% trans "No lectures this day" %}{% endif %}</small>
+      {% if p.total %}<span class="sub-bar"><i style="inline-size:{{ p.pct }}%"></i></span>{% endif %}</span>
+  </a>{% empty %}<p class="muted">{% trans "Nobody is away this day." %}</p>{% endfor %}
+  <details class="sub-mark"{% if not data.people %} open{% endif %}><summary class="button quiet sm">+ {% trans "Mark a teacher away" %}</summary>
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="away"><input type="hidden" name="date" value="{{ date|date:'Y-m-d' }}">
+      <div class="field"><label for="away-t">{% trans "Teacher" %}</label><select id="away-t" name="employee" required><option value="">—</option>{% for t in teachers %}<option value="{{ t.id }}">{{ t.full_name }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="away-r">{% trans "Reason" %}</label><select id="away-r" name="reason">{% for v, l in reasons %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="away-n">{% trans "Note (optional)" %}</label><input id="away-n" name="note" maxlength="120"></div>
+      <div class="sub-times"><div class="field"><label for="away-f">{% trans "From" %}</label><input id="away-f" type="time" name="from_time"></div>
+        <div class="field"><label for="away-to">{% trans "To" %}</label><input id="away-to" type="time" name="to_time"></div></div>
+      <p class="small muted">{% trans "Leave the times empty for the whole day." %}</p>
+      <button class="button sm" type="submit">{% trans "Mark away" %}</button>
+    </form></details>
+  <p class="small muted">{% trans "Approved leave, and staff with no In by the first bell + the set minutes, show here by themselves." %}</p>
+</aside>
+
+<section class="card sub-main">
+{% if person %}
+  <div class="sub-head"><h2>{% blocktrans with n=person.employee.full_name %}{{ n }}'s lectures{% endblocktrans %}</h2>
+    <div>{% if person.lectures %}<form method="post" class="inline">{% csrf_token %}<input type="hidden" name="action" value="assign_all"><input type="hidden" name="date" value="{{ date|date:'Y-m-d' }}"><input type="hidden" name="t" value="{{ person.employee.id }}"><input type="hidden" name="employee" value="{{ person.employee.id }}"><button class="button sm" type="submit">★ {% trans "Assign all suggestions" %}</button></form>{% endif %}
+    {% if person.kind == "marked" %}<form method="post" class="inline">{% csrf_token %}<input type="hidden" name="action" value="unaway"><input type="hidden" name="date" value="{{ date|date:'Y-m-d' }}"><input type="hidden" name="employee" value="{{ person.employee.id }}"><button class="button quiet sm" type="submit">{% trans "Not away after all" %}</button></form>{% endif %}</div></div>
+  {% if person.note %}<p class="small muted">{{ person.note }}</p>{% endif %}
+  <div class="table-wrap"><table class="sub-table">
+    <thead><tr><th>{% trans "Time" %}</th><th>{% trans "Class · subject" %}</th><th>{% trans "Substitute" %}</th></tr></thead>
+    <tbody>
+    {% for i in person.lectures %}<tr>
+      <td class="num sub-time">{{ i.starts|time:"H:i" }}–{{ i.ends|time:"H:i" }}</td>
+      <td><strong>{{ i.where }}</strong><br><span class="muted">{{ i.subject.name }}</span></td>
+      <td>
+      {% if i.sub and i.sub.covered %}
+        <div class="sub-done">
+          {% if i.sub.substitute %}<span><strong>{{ i.sub.substitute.full_name }}</strong>
+            {% if i.sub.seen_at %}<span class="status-chip ok">✓ {% blocktrans with t=i.sub.seen_at|time:"H:i" %}Seen {{ t }}{% endblocktrans %}</span>{% else %}<span class="status-chip attention">{% trans "Not seen yet" %}</span>{% endif %}</span>
+          {% else %}<span><span class="status-chip">{% trans "Note" %}</span> {{ i.sub.note }}</span>{% endif %}
+          <form method="post" class="inline">{% csrf_token %}<input type="hidden" name="action" value="remove"><input type="hidden" name="date" value="{{ date|date:'Y-m-d' }}"><input type="hidden" name="t" value="{{ person.employee.id }}"><input type="hidden" name="entry" value="{{ i.entry.id }}"><button class="button quiet sm" type="submit">{% trans "Change" %}</button></form>
+        </div>
+      {% else %}
+        {% if i.candidates %}<div class="sub-cands">{% for c in i.candidates|slice:":3" %}
+          <form method="post" class="sub-cand{% if c.best %} best{% endif %}">{% csrf_token %}<input type="hidden" name="action" value="assign"><input type="hidden" name="date" value="{{ date|date:'Y-m-d' }}"><input type="hidden" name="t" value="{{ person.employee.id }}"><input type="hidden" name="entry" value="{{ i.entry.id }}"><input type="hidden" name="substitute" value="{{ c.teacher.id }}">
+            <span>{% if c.best %}<span class="sub-star" title="{% trans 'Best match' %}">★</span> {% endif %}<strong>{{ c.teacher.full_name }}</strong><br><small class="muted">{{ c.text }}</small></span>
+            <button class="button sm{% if not c.best %} quiet{% endif %}" type="submit">{% trans "Assign" %}</button></form>
+        {% endfor %}</div>
+        {% else %}<p class="sub-none">{% trans "No teacher is free at this time." %}</p>{% endif %}
+        <details class="sub-more"><summary>{% if i.candidates|length > 3 %}{% blocktrans count n=i.candidates|length|add:"-3" %}{{ n }} more free teacher, or someone else{% plural %}{{ n }} more free teachers, or someone else{% endblocktrans %}{% else %}{% trans "Someone else, or a note" %}{% endif %}</summary>
+          <form method="post" class="sub-other">{% csrf_token %}<input type="hidden" name="action" value="assign"><input type="hidden" name="date" value="{{ date|date:'Y-m-d' }}"><input type="hidden" name="t" value="{{ person.employee.id }}"><input type="hidden" name="entry" value="{{ i.entry.id }}">
+            <label class="visually-hidden" for="o-{{ i.entry.id }}">{% trans "Teacher" %}</label>
+            <select id="o-{{ i.entry.id }}" name="substitute" required><option value="">{% trans "Choose a teacher" %}</option>
+              {% for c in i.candidates|slice:"3:" %}<option value="{{ c.teacher.id }}">{{ c.teacher.full_name }} — {% trans "free" %}</option>{% endfor %}
+              {% for b in i.others %}{% if b.doing %}<option value="{{ b.teacher.id }}">{{ b.teacher.full_name }} — {% blocktrans with w=b.doing %}busy: {{ w }}{% endblocktrans %}</option>{% endif %}{% endfor %}</select>
+            <button class="button quiet sm" type="submit">{% trans "Assign" %}</button></form>
+          <form method="post" class="sub-other">{% csrf_token %}<input type="hidden" name="action" value="note"><input type="hidden" name="date" value="{{ date|date:'Y-m-d' }}"><input type="hidden" name="t" value="{{ person.employee.id }}"><input type="hidden" name="entry" value="{{ i.entry.id }}">
+            <label class="visually-hidden" for="n-{{ i.entry.id }}">{% trans "Note" %}</label>
+            <input id="n-{{ i.entry.id }}" name="note" maxlength="120" placeholder="{% trans 'e.g. Combined with Six-Tulip, self-study' %}" required>
+            <button class="button quiet sm" type="submit">{% trans "Save note" %}</button></form>
+          <p class="small muted">{% trans "A busy teacher would be in two classes at once." %}</p>
+        </details>
+      {% endif %}
+      </td></tr>
+    {% empty %}<tr><td colspan="3" class="muted">{% trans "No lectures on the timetable for this teacher this day." %}</td></tr>{% endfor %}
+    {% for p in person.free_rows %}<tr class="sub-freerow"><td class="num sub-time">{{ p.starts_at|time:"H:i" }}–{{ p.ends_at|time:"H:i" }}</td><td colspan="2" class="muted">{% trans "Free period — nothing to cover" %}</td></tr>{% endfor %}
+    </tbody></table></div>
+  <p class="small muted">{% trans "Free = present, not away, and no lecture or substitute lecture at that time. ★ = best match: no substitute yet today, teaches this class or subject, then the fewest lectures and substitutes." %}</p>
+{% else %}<div class="empty-state">{% icon "circle-check" %}<p>{% trans "Nobody is away this day. Mark a teacher away to arrange substitutes." %}</p></div>{% endif %}
+</section>
+</div>
+
+{% if not data.total %}<p class="no-print"><a href="?month={{ date|date:'Y-m' }}">{% trans "This month by teacher" %} ›</a></p>{% endif %}
+{% if data.total %}<section class="card sub-share no-print">
+  <h2>{% trans "Share" %}</h2>
+  <p><a class="button quiet sm" href="?date={{ date|date:'Y-m-d' }}&amp;print=1" target="_blank" rel="noopener">{% icon "printer" %}{% trans "Print substitute sheet" %}</a>
+    <a class="button quiet sm" href="https://wa.me/?text={{ whatsapp|urlencode }}" target="_blank" rel="noopener">{% icon "message-circle" %}{% trans "Send list on WhatsApp" %}</a>
+    <a class="button quiet sm" href="?month={{ date|date:'Y-m' }}">{% icon "calendar-check" %}{% trans "This month by teacher" %}</a></p>
+  <label class="visually-hidden" for="wa-text">{% trans "List for WhatsApp" %}</label>
+  <textarea id="wa-text" rows="6" readonly class="sub-wa">{{ whatsapp }}</textarea>
+</section>{% endif %}
+{% endblock %}

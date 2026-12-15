@@ -17,7 +17,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 
 from django.db import transaction
-from django.db.models import Min, Q, Sum
+from django.db.models import Max, Min, Q, Sum
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from openpyxl import load_workbook
@@ -123,6 +123,57 @@ def judge_day(duty, times, date, today):
     return first, None, _late_status(duty, first), False, ("out" if date < today else "")
 
 
+def absent_cutoff(employee, date, hr=None):
+    """R74 (lead, 15 Dec 2026): the time after which a staff member with no In is Absent — the school's first bell
+    that day (their own bell times when they teach) + the minutes in HR settings (30). None when not used."""
+    hr = hr or HRSettings.for_branch(employee.branch)
+    if hr.absent_after_bell is None:
+        return None
+    from apps.academics.substitutes import first_bell
+
+    bell = first_bell(employee, date)
+    if bell is None:
+        return None
+    return (dt.datetime.combine(date, bell) + dt.timedelta(minutes=hr.absent_after_bell)).time()
+
+
+def attendance_in_at(branch, date):
+    """R74: the local time attendance last came in today — the last good read of an attendance machine, or the last
+    punches saved from a file. Nobody is marked Absent before the attendance after the cut-off is in (a machine read
+    every hour must not mark everyone Absent at 9:00 for punches it has not been read for yet)."""
+    from .models import AttendanceMachine
+
+    moments = [
+        m.last_read_at
+        for m in AttendanceMachine.objects.filter(
+            branch=branch, is_active=True, last_ok=True, last_read_at__isnull=False
+        )
+    ]
+    tz = timezone.get_current_timezone()
+    start = dt.datetime.combine(date, dt.time.min, tzinfo=tz)
+    last_saved = Punch.objects.filter(branch=branch, created_at__gte=start).aggregate(m=Max("created_at"))["m"]
+    if last_saved:
+        moments.append(last_saved)
+    moments = [timezone.localtime(m, tz) for m in moments if m]
+    moments = [m for m in moments if m.date() == date]
+    return max(moments).time() if moments else None
+
+
+def mark_absent_now(branch):
+    """R74: works out today again for staff on the attendance machine who have no day yet, so those with no In by
+    their cut-off show as Absent (the Windows copy runs this every 5 minutes; the Substitutes page too)."""
+    today = timezone.localdate()
+    hr = HRSettings.for_branch(branch)
+    if hr.absent_after_bell is None or today.weekday() not in (hr.working_days or []):
+        return 0
+    have = StaffDay.objects.filter(branch=branch, date=today).values_list("employee_id", flat=True)
+    ids = list(
+        Employee.objects.filter(branch=branch, status=Employee.Status.ACTIVE).exclude(machine_id="")
+        .exclude(id__in=have).values_list("id", flat=True)
+    )  # fmt: skip
+    return rebuild_days(branch, today, today, ids) if ids else 0
+
+
 @transaction.atomic
 def rebuild_days(branch, start, end, employee_ids=None):
     """Works out StaffDay rows for every employee (or the ones given) between two dates.
@@ -132,6 +183,8 @@ def rebuild_days(branch, start, end, employee_ids=None):
     (their attendance is entered by hand), and staff on the machine are marked absent only from their first punch
     on it (they are put on the machine some weeks after joining)."""
     today = timezone.localdate()
+    now = timezone.localtime().time()
+    data_in = None  # R74: when attendance last came in today (worked out only when needed)
     end = min(end, today)
     if end < start:
         return 0
@@ -203,6 +256,16 @@ def rebuild_days(branch, start, end, employee_ids=None):
                 status = StaffDay.Status.LEAVE
             elif date < today and e.machine_id and _on_machine(e, on_machine_from.get(e.id)) <= date:
                 status = StaffDay.Status.ABSENT
+            elif (
+                date == today
+                and e.machine_id
+                and _on_machine(e, on_machine_from.get(e.id)) <= date
+                and (cutoff := absent_cutoff(e, date, hr)) is not None
+                and now >= cutoff
+                and (data_in := data_in or [attendance_in_at(branch, today)])[0] is not None
+                and data_in[0] >= cutoff
+            ):  # R74 (lead, 15 Dec 2026): no In by the first bell + 30 minutes → Absent until an In comes
+                status, note = StaffDay.Status.ABSENT, _("No In by %(t)s") % {"t": cutoff.strftime("%H:%M")}
             else:
                 # Today (not in yet), or nothing to go on: no Biometric ID (entered by hand), or not on the machine
                 # yet. A day worked out earlier from the machine is taken away.

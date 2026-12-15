@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load i18n tasems_tags %}
+{% block title %}{% trans "Substitutes" %} · {{ first|date:"F Y" }}{% endblock %}
+{% block content %}{# R74-5: per teacher, substitute lectures taken and lectures that needed one, for fair sharing. #}
+<p class="no-print"><a href="{% url 'academics:substitutes' %}">‹ {% trans "Substitutes" %}</a></p>
+<div class="page-header">
+  <div><h1>{% trans "Substitutes" %} — {{ first|date:"F Y" }}</h1>
+  <p class="lede">{% blocktrans count n=total %}{{ n }} lecture needed a substitute this month.{% plural %}{{ n }} lectures needed a substitute this month.{% endblocktrans %}</p></div>
+  <div class="actions"><a class="button quiet sm" href="?month={{ prev|date:'Y-m' }}">‹ {{ prev|date:"M Y" }}</a>
+    <a class="button quiet sm" href="?month={{ next|date:'Y-m' }}">{{ next|date:"M Y" }} ›</a>
+    <button class="button quiet sm" type="button" data-print>{% icon "printer" %}{% trans "Print" %}</button></div>
+</div>
+{% if rows %}<div class="table-wrap"><table>
+  <thead><tr><th>{% trans "Teacher" %}</th><th class="num">{% trans "Substitute lectures taken" %}</th><th class="num">{% trans "Own lectures given to others" %}</th><th class="num">{% trans "Not covered" %}</th></tr></thead>
+  <tbody>{% for r in rows %}<tr><td>{{ r.teacher.full_name }}</td><td class="num">{{ r.took }}</td><td class="num">{{ r.needed }}</td><td class="num">{% if r.open %}<span class="status-chip danger">{{ r.open }}</span>{% else %}0{% endif %}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% else %}<div class="card empty-state">{% icon "circle-check" %}<p>{% trans "No substitutes this month." %}</p></div>{% endif %}
+{% endblock %}

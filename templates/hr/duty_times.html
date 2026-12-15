@@ -46,6 +46,15 @@
 </form></details>
 {% endif %}
 
+<section class="card" id="absent-after">
+  <h2>{% trans "Absent if no In" %}</h2>
+  <p class="small muted">{% trans "Staff on the attendance machine with no In by the school's first bell plus these minutes are marked Absent for the day, so the Principal can arrange substitutes. An In that comes later turns it into Late. Teachers follow their own bell times; other staff the earliest bell of their campus. Staff with no machine ID are never marked this way." %}</p>
+  {% if can_edit %}<form method="post" class="inline-form">{% csrf_token %}<input type="hidden" name="action" value="absent_after">
+    <div class="field"><label for="absent_after_bell">{% trans "Minutes after the first bell" %}</label><input type="number" id="absent_after_bell" name="absent_after_bell" min="0" max="240" value="{{ absent_after|default_if_none:'' }}" style="max-inline-size:7rem" placeholder="{% trans 'off' %}"></div>
+    <button class="button" type="submit">{% trans "Save" %}</button></form>
+  {% else %}<p>{% if absent_after is not None %}{% blocktrans with n=absent_after %}{{ n }} minutes after the first bell{% endblocktrans %}{% else %}{% trans "Not used" %}{% endif %}</p>{% endif %}
+</section>
+
 {% if history %}<h2>{% trans "All times" %}</h2>
 {% for date, items in history %}<div class="card">
   <h3>{% trans "From" %} {{ date|date:"d M Y" }}{% if items.0.label %} · {{ items.0.label }}{% endif %}</h3>

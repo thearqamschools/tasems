@@ -64,3 +64,8 @@ This table shows **what TASEMS does today**, as set by the project lead on 23 Oc
 ## 6. Changes
 Any change to a row is made in `apps/accounts/management/commands/seed_tasems.py` (role permissions) and takes
 effect for every login with that role when `seed_tasems` runs on deploy.
+
+## 6. Substitutes (R74, 15 Dec 2026)
+- **Director, Principal, Vice Principal and Coordinator** (roles Branch Owner, Principal, Academic Coordinator) open
+  Timetable → Substitutes: mark teachers away and give their lectures to free teachers. Teachers see their own
+  substitute lectures in the staff app only.

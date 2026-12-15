@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.83.0 — 2026-12-15 — Rounds 74–75: free periods and substitutes; computer code on the register (installer v64, staff app 1.1)
+- **Timetable → Substitutes** (Principal, Vice Principal / Coordinator and Director): for any school day (today by
+  default, ‹ › for other days) the teachers **away** — approved leave, Absent in Staff attendance, or marked away here
+  ("+ Mark a teacher away": Sick, Leave, Official duty, Other; the whole day or from–to) — with "2 of 5 lectures
+  covered". For each of their lectures (a combined lecture once) the teachers **free at that time** (not away, no
+  lecture and no other substitute then), best first with ★: teaches that class, then that subject, then the fewest
+  lectures today and substitutes this week. **Assign** in one tap, **Assign all suggestions**, Change; "someone else"
+  lists the other free teachers and the busy ones (with where they are); or a **note** (e.g. combined, self-study).
+  Assigned lectures show "Not seen yet" / "Seen 7:52". **Print substitute sheet** (A4), **Send list on WhatsApp**,
+  and **This month by teacher** (substitute lectures taken, own lectures given to others, not covered).
+- **Absent if no In** (lead): staff on the attendance machine with no In by the school's first bell + **30 minutes**
+  are marked Absent for the day (bell 8:30 → 9:00); an In that comes later turns it into Late. Teachers follow their
+  own bell times, other staff the earliest bell of their campus; leave, holidays and off days are never marked; staff
+  with no machine ID are not marked this way. The minutes are set on Setup → Staff duty times (empty = off). The
+  Windows copy checks every 5 minutes; the Substitutes page also checks when opened.
+- **Free periods**: a teacher's timetable shows each free period as a green "Free" box and "· 16 free periods" at the
+  top, and lists this week's substitute lectures. (Printed timetables are unchanged.)
+- **Staff app → Today**: "My lectures today" is now the whole day — lectures, Assembly / Break rows, **Free time** with
+  its from–to and minutes, and the **substitute lecture highlighted in orange** ("for Ayesha Noor"); counts on top
+  (lectures · substitute · free time). A banner "Substitute lecture today …" with **OK, seen** (the Principal's page
+  then shows Seen). A teacher who is away sees her lecture greyed with "taken by …".
+- **Staff app for Android 1.1**: checks every 15 minutes in the background (the phone's own scheduler; no Firebase or
+  Google account) and shows a **phone notification** for a new substitute lecture, or one taken back, in English or
+  Urdu as the person chose. Android 13+ asks once to allow notifications. Needs the new app installed once.
+- **R75 — Staff app → Mark attendance**: each student's **computer code** before the name, with a heading row
+  "Comp. code · Name · Attendance".
+
 ## 0.82.1 — 2026-12-14 — Round 73 fix: timetable print and PDF open on Windows (installer v63)
 - **Cause:** the "Printed on …" date was written with a format ("%-d") that works on Linux but that Windows does not
   accept, so Print and Download PDF of a timetable showed "Something went wrong" on the school computer. The date

@@ -4,7 +4,7 @@
 {% if not mine %}<p class="no-print"><a href="{% url 'academics:index' %}">‹ {% trans "Timetable" %}</a></p>{% endif %}
 <div class="page-header">
   <div><h1>{% if mine %}{% trans "My timetable" %}{% else %}{{ teacher|person_name }}{% endif %}</h1>
-  {% if grid %}<p class="lede">{% blocktrans count n=grid.count %}{{ n }} period a week{% plural %}{{ n }} periods a week{% endblocktrans %}</p>{% endif %}</div>
+  {% if grid %}<p class="lede">{% blocktrans count n=grid.count %}{{ n }} period a week{% plural %}{{ n }} periods a week{% endblocktrans %}{% if grid.free %} · <span class="tt-free-count">{% blocktrans count n=grid.free %}{{ n }} free period{% plural %}{{ n }} free periods{% endblocktrans %}</span>{% endif %}</p>{% endif %}</div>
   <div class="actions">{% with q=mine|yesno:"what=mine,what=teacher" %}<a class="button quiet" href="{% url 'academics:timetable_print' %}?{{ q }}{% if not mine %}&amp;teacher={{ teacher.id }}{% endif %}&amp;how=print" target="_blank" rel="noopener">{% icon "printer" %}{% trans "Print" %}</a>
     <a class="button quiet" href="{% url 'academics:timetable_print' %}?{{ q }}{% if not mine %}&amp;teacher={{ teacher.id }}{% endif %}&amp;how=pdf" target="_blank" rel="noopener">{% icon "file-text" %}{% trans "PDF" %}</a>{% endwith %}</div>
 </div>
@@ -20,8 +20,9 @@
   <tbody>{% for r in grid.rows %}<tr{% if r.period.is_break %} class="tt-break"{% endif %}>
     <th scope="row"><span class="tt-period">{% if r.period.is_break %}<span aria-hidden="true">{{ r.period.kind_icon }}</span> {{ r.period.kind_name }}{% else %}{{ r.period.number }}{% endif %}</span><span class="muted small num">{{ r.period.starts_at|time:"H:i" }}–{{ r.period.ends_at|time:"H:i" }}</span></th>
     {% if r.period.is_break %}<td colspan="{{ grid.days|length }}" class="muted">{{ r.period.kind_icon }} {{ r.period.kind_name }}</td>
-    {% else %}{% for entries in r.cells %}<td>{% for e in entries %}<strong>{{ e.where }}</strong><br><span class="muted small">{{ e.subject.name }}</span>{% if not forloop.last %}<br><span class="badge danger">{% trans "Clash" %}</span><br>{% endif %}{% empty %}<span class="muted">—</span>{% endfor %}</td>{% endfor %}{% endif %}
+    {% else %}{% for entries, free in r.cols %}<td{% if free %} class="tt-free"{% endif %}>{% for e in entries %}<strong>{{ e.where }}</strong><br><span class="muted small">{{ e.subject.name }}</span>{% if not forloop.last %}<br><span class="badge danger">{% trans "Clash" %}</span><br>{% endif %}{% empty %}{% if free %}{% trans "Free" %}{% else %}<span class="muted">—</span>{% endif %}{% endfor %}</td>{% endfor %}{% endif %}
   </tr>{% endfor %}</tbody>
 </table></div>
+{% if week_subs %}<section class="card"><h2>{% trans "Substitute lectures this week" %}</h2><ul class="tt-clash-list">{% for s in week_subs %}<li><strong>{{ s.date|date:"l" }}</strong> {{ s.entry.period.starts_at|time:"H:i" }}–{{ s.entry.period.ends_at|time:"H:i" }} · {{ s.entry.section }} · {{ s.entry.subject.name }} — {% blocktrans with n=s.absent.full_name %}for {{ n }}{% endblocktrans %}</li>{% endfor %}</ul></section>{% endif %}
 {% else %}<div class="card empty-state">{% icon "clock" %}<p>{% if mine %}{% trans "No periods are given to you in any class timetable yet." %}{% else %}{% trans "No periods are given to this teacher in any class timetable yet." %}{% endif %}</p></div>{% endif %}
 {% endblock %}

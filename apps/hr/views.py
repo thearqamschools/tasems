@@ -1401,6 +1401,13 @@ def duty_times(request):
     if request.method == "POST":
         if not can_edit:
             raise PermissionDenied
+        if request.POST.get("action") == "absent_after":  # R74: no In by the first bell + minutes → Absent
+            hr = HRSettings.for_branch(branch)
+            value = request.POST.get("absent_after_bell", "").strip()
+            hr.absent_after_bell = int(value) if value.isdigit() and int(value) <= 240 else None
+            hr.save()
+            messages.success(request, _("Saved."))
+            return redirect("hr:duty_times")
         if request.POST.get("action") == "remove":
             date = _date(request.POST.get("starts_from"), None)
             removed, _detail = DutyTime.objects.filter(branch=branch, starts_from=date).delete()
@@ -1487,5 +1494,6 @@ def duty_times(request):
             "day_rows": day_rows,
             "history": sorted(history.items(), reverse=True),
             "today": today,
+            "absent_after": hr.absent_after_bell,
         },
     )

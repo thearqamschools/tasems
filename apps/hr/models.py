@@ -199,6 +199,13 @@ class HRSettings(TimeStampedModel):
     working_days = models.JSONField(
         default=default_working_days, help_text=_("Weekday numbers, Monday = 0 … Sunday = 6.")
     )
+    # R74 (lead, 15 Dec 2026): no In by the school's first bell + these minutes → Absent for the day (until an In
+    # comes). Empty = not used.
+    absent_after_bell = models.PositiveSmallIntegerField(
+        _("absent if no In, minutes after the first bell"), null=True, blank=True, default=30,
+        validators=[MaxValueValidator(240)],
+        help_text=_("e.g. 30: first bell 8:30, no In by 9:00 → Absent. Empty: not used."),
+    )  # fmt: skip
 
     class Meta:
         verbose_name = "HR settings"
@@ -731,3 +738,25 @@ class Resignation(BranchOwnedModel):
         from django.utils import timezone
 
         return (self.last_day - timezone.localtime(self.created_at).date()).days
+
+
+class StaffNotice(BranchOwnedModel):
+    """R74: a message for one staff member in the staff app — shown as a banner on Today and as a phone notification.
+    The Android app asks for new ones every 15 minutes in the background (lead's choice, 15 Dec 2026: no Firebase)."""
+
+    employee = models.ForeignKey(Employee, on_delete=models.CASCADE, related_name="notices")
+    kind = models.CharField(max_length=20, default="substitute")
+    date = models.DateField(help_text=_("The day it is about"))
+    title = models.CharField(max_length=120)
+    body = models.CharField(max_length=300)
+    title_ur = models.CharField(max_length=120, blank=True)
+    body_ur = models.CharField(max_length=300, blank=True)
+    delivered_at = models.DateTimeField(null=True, blank=True, help_text=_("Shown on the phone by the app"))
+    seen_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [models.Index(fields=["employee", "seen_at"])]
+
+    def __str__(self):
+        return f"{self.employee}: {self.title}"

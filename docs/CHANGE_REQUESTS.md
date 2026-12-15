@@ -2275,7 +2275,7 @@ Fix in v63 (lead, 14 Dec 2026: Print and PDF of a class showed "Something went w
 a Linux-only date format that Windows rejects. Fixed; a test guards against it.
 
 
-## Round 74 — Free periods and substitutes (replacement teachers) (lead, 15 Dec 2026, voice note + screenshot) — **design sent, waiting for "kar do"**
+## Round 74 — Free periods and substitutes (replacement teachers) (lead, 15 Dec 2026, voice note + screenshot) — **built (v64, staff app 1.1; "kar do" 15 Dec 2026)**
 
 Lead: (1) show each teacher's free time in the system's timetable and in the staff app; (2) when a teacher is away
 (ill, on leave, any reason) the Principal, or whoever arranges cover, sees each of that teacher's lectures today with
@@ -2352,7 +2352,16 @@ Questions for the lead:
    Late) and their lectures still uncovered drop off the list; substitutes already assigned stay unless removed.
    Leave, holidays and off days are never marked absent.
 
-## Round 75 — Staff app attendance: computer code before the name (lead, 15 Dec 2026, voice note + screenshot) — **noted, waiting for "kar do"**
+Built in v64 (lead: "kar do", 15 Dec 2026) as proposed, with the lead's three answers. Notes:
+- Point 5 is on the Substitutes page as "This month by teacher" (substitute lectures taken, own lectures given to
+  others, not covered), with Print. The teacher's timetable also lists this week's substitute lectures.
+- Staff with no biometric machine ID are not marked Absent by the 30-minute rule (their attendance is entered by
+  hand, as since R7).
+- The staff app 1.1 must be signed with the school's key (`tasems-staff.keystore`, kept by the lead) so phones update
+  in place; Claude built and checked it with a test key only. Not tried on a real phone.
+
+
+## Round 75 — Staff app attendance: computer code before the name (lead, 15 Dec 2026, voice note + screenshot) — **built (v64)**
 
 Lead: on the staff app's Mark attendance page, each student's **computer code** (Comp. code, `Student.admission_no`)
 should show before the name: code · name · P / A / Lv / Lt. Mockup: `tasems/substitution-design/register.png`.

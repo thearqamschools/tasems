@@ -5,6 +5,8 @@ uses one syllabus across Pakistan.
 Branch-owned: sections for each session (e.g. Class 5-A at Samanabad, 2026-27).
 """
 
+import datetime as dt
+
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -405,3 +407,77 @@ class TimetableSetting(BranchOwnedModel):
 
     def __str__(self):
         return f"{self.branch} timetable settings"
+
+
+# --- R74 (lead, 15 Dec 2026): free periods and substitutes ---------------------------------------------------------
+
+
+@audited
+class TeacherAway(BranchOwnedModel):
+    """A teacher marked away on one day by the Principal (or Vice Principal / Coordinator), for the whole day or some
+    lectures. Approved leave and "Absent" days come from Staff attendance by themselves; this is for the rest (e.g.
+    official duty at an exam centre, or sent home ill)."""
+
+    class Reason(models.TextChoices):
+        SICK = "sick", _("Sick")
+        LEAVE = "leave", _("Leave")
+        DUTY = "duty", _("Official duty")
+        OTHER = "other", _("Other")
+
+    date = models.DateField(_("date"))
+    employee = models.ForeignKey("hr.Employee", on_delete=models.CASCADE, related_name="+", verbose_name=_("teacher"))
+    reason = models.CharField(_("reason"), max_length=10, choices=Reason.choices, default=Reason.OTHER)
+    note = models.CharField(_("note"), max_length=120, blank=True)
+    from_time = models.TimeField(_("from"), null=True, blank=True, help_text=_("Empty = the whole day."))
+    to_time = models.TimeField(_("to"), null=True, blank=True)
+    is_cancelled = models.BooleanField(default=False)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+
+    class Meta:
+        ordering = ["date"]
+        constraints = [models.UniqueConstraint(fields=["employee", "date"], name="one_teacher_away_per_day")]
+
+    def __str__(self):
+        return f"{self.employee} away {self.date}"
+
+    def covers(self, starts, ends):
+        """Whether the teacher is away at that time (the whole day when no times are given)."""
+        if self.is_cancelled:
+            return False
+        if self.from_time is None and self.to_time is None:
+            return True
+        return (self.from_time or dt.time.min) < ends and starts < (self.to_time or dt.time.max)
+
+
+@audited
+class Substitution(BranchOwnedModel):
+    """R74: who takes one lecture of a teacher who is away, on one date. Empty substitute = not covered (or covered
+    another way, written in the note, e.g. "Combined with Six-Tulip"). A combined lecture has a row for each of its
+    sections with the same substitute."""
+
+    date = models.DateField(_("date"))
+    entry = models.ForeignKey(TimetableEntry, on_delete=models.CASCADE, related_name="substitutions")
+    absent = models.ForeignKey(
+        "hr.Employee", on_delete=models.PROTECT, related_name="+", verbose_name=_("teacher away")
+    )
+    substitute = models.ForeignKey(
+        "hr.Employee", on_delete=models.PROTECT, null=True, blank=True, related_name="substitutions",
+        verbose_name=_("substitute"),
+    )  # fmt: skip
+    note = models.CharField(_("note"), max_length=120, blank=True)
+    assigned_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    assigned_at = models.DateTimeField(null=True, blank=True)
+    seen_at = models.DateTimeField(null=True, blank=True, help_text=_("When the substitute tapped “OK, seen”."))
+
+    class Meta:
+        ordering = ["date"]
+        constraints = [models.UniqueConstraint(fields=["entry", "date"], name="one_substitute_per_lecture_day")]
+        indexes = [models.Index(fields=["branch", "date"])]
+        permissions = [("assign_substitute", "Can assign substitute teachers")]
+
+    def __str__(self):
+        return f"{self.date} {self.entry}: {self.substitute or '—'}"
+
+    @property
+    def covered(self):
+        return bool(self.substitute_id or self.note)

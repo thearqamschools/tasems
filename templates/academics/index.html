@@ -32,6 +32,7 @@
   <a href="?tab=teachers"{% if tab == "teachers" %} class="on" aria-current="page"{% endif %}>{% trans "Teachers" %} <small>{% trans "lectures & who is free" %}</small></a>
   <a href="?tab=clashes"{% if tab == "clashes" %} class="on" aria-current="page"{% endif %}>{% trans "Clashes" %} <span class="status-chip {% if clashes %}danger{% else %}ok{% endif %}">{{ clashes|length }}</span></a>
   <a href="?tab=print"{% if tab == "print" %} class="on" aria-current="page"{% endif %}>{% icon "printer" %}{% trans "Print & download" %}</a>
+  {% if can_substitute %}<a href="{% url 'academics:substitutes' %}">{% icon "user-check" %}{% trans "Substitutes" %}</a>{% endif %}
 </nav>
 
 {% if tab == "print" %}
@@ -129,6 +130,7 @@
 </form>{% endif %}
 
 <h2>{% trans "Who is free?" %} <small class="muted">— {% trans "for a substitute" %}</small></h2>
+{% if can_substitute %}<p class="small">{% icon "user-check" %} <a href="{% url 'academics:substitutes' %}">{% trans "Arrange substitutes for teachers away today" %} ›</a></p>{% endif %}
 <form method="get" class="card tt-free" data-no-auto><input type="hidden" name="tab" value="teachers">
   <div class="form-grid">
     <div class="field"><label for="free-day">{% trans "Day" %}</label><select id="free-day" name="day" data-autosubmit>{% for d, label in days %}<option value="{{ d }}"{% if d == day %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>

@@ -78,6 +78,7 @@ def index(request):
         "tab": tab,
         "can_edit": can_edit,
         "limit": setting.max_periods_week if setting else None,
+        "can_substitute": request.user.has_branch_perm("academics.assign_substitute", branch.id),  # R74
     }
     if session:  # R71: the Print / download panel
         open_sections = list(
@@ -529,11 +530,34 @@ def _teacher_page(request, branch, teacher, mine=False):
         "academics/teacher_timetable.html",
         {
             "teacher": teacher,
-            "grid": T.teacher_grid(branch, session, teacher) if session else None,
+            "grid": T.teacher_grid(branch, session, teacher, with_free=True) if session else None,
+            "week_subs": _week_subs(teacher),
             "mine": mine,
             "today": dt.date.today().weekday(),
         },
     )
+
+
+def _week_subs(teacher):
+    """R74: this week's substitute lectures of a teacher (a combined lecture once)."""
+    from apps.hr.models import Employee
+
+    from .models import Substitution
+
+    if not isinstance(teacher, Employee):
+        return []
+    today = dt.date.today()
+    monday = today - dt.timedelta(days=today.weekday())
+    rows = Substitution.objects.filter(substitute=teacher, date__gte=monday, date__lte=monday + dt.timedelta(days=4))
+    seen, out = set(), []
+    for s in rows.select_related("entry__period", "entry__section__class_level", "entry__subject", "absent").order_by(
+        "date", "entry__period__starts_at"
+    ):
+        key = (s.date, s.entry.group or s.entry_id)
+        if key not in seen:
+            seen.add(key)
+            out.append(s)
+    return out
 
 
 @login_required
@@ -727,3 +751,178 @@ def holidays(request):
             "today": dt.date.today(),
         },
     )
+
+
+# --- R74 (lead, 15 Dec 2026): substitutes for teachers who are away ------------------------------------------------
+
+
+def _school_day(value, default):
+    try:
+        day = dt.date.fromisoformat(value) if value else default
+    except ValueError:
+        day = default
+    while day.weekday() >= 5:  # R62: no Saturday or Sunday
+        day += dt.timedelta(days=1)
+    return day
+
+
+def _step(day, by):
+    day += dt.timedelta(days=by)
+    while day.weekday() >= 5:
+        day += dt.timedelta(days=by)
+    return day
+
+
+def _clock_or_none(value):
+    try:
+        return dt.time.fromisoformat(value) if value else None
+    except ValueError:
+        return None
+
+
+def _whatsapp_text(date, data):
+    lines = [_("Substitutes — %(d)s") % {"d": date.strftime("%A %d %b %Y")}]
+    for p in data["people"]:
+        if not p["lectures"]:
+            continue
+        lines.append("")
+        lines.append(f"*{p['employee'].full_name}* ({p['label']})")
+        for i in p["lectures"]:
+            sub = i["sub"]
+            who = sub.substitute.full_name if sub and sub.substitute_id else (sub.note if sub and sub.note else "—")
+            lines.append(f"{i['starts']:%H:%M}–{i['ends']:%H:%M} · {i['where']} · {i['subject'].name}: {who}")
+    return "\n".join(lines)
+
+
+@login_required
+def substitutes(request):
+    """R74: the teachers away on a day, each of their lectures with the free teachers to choose from; assigning sends
+    the substitute a notice in the staff app."""
+    from apps.hr.models import Employee
+    from apps.hr.services import mark_absent_now
+
+    from . import substitutes as SUB
+    from .models import TeacherAway
+
+    branch = _branch(request, SUB.ASSIGN_PERM)
+    session = _session()
+    today = dt.date.today()
+    date = _school_day(request.POST.get("date") or request.GET.get("date"), today)
+    chosen = request.POST.get("t") or request.GET.get("t")
+    back = f"{reverse('academics:substitutes')}?date={date.isoformat()}" + (f"&t={chosen}" if chosen else "")
+    if request.method == "POST":
+        action = request.POST.get("action")
+        staff = Employee.objects.filter(branch=branch)
+        try:
+            if action in ("assign", "remove", "note"):
+                entry_id = int(request.POST.get("entry") or 0)
+                who = None
+                if action == "assign":
+                    who = staff.filter(pk=request.POST.get("substitute") or 0).first()
+                    if who is None:
+                        raise ValueError(_("Choose a teacher."))
+                note = request.POST.get("note", "").strip() if action == "note" else ""
+                if action == "note" and not note:
+                    raise ValueError(_("Write what was done, e.g. combined with another section."))
+                item = SUB.assign(branch, session, date, entry_id, who, request.user, note)
+                if who:
+                    text = _("%(name)s will take %(where)s at %(t)s. A notice is sent to the staff app.")
+                    values = {"name": who.full_name, "where": item["where"], "t": item["starts"].strftime("%H:%M")}
+                    messages.success(request, text % values)
+                else:
+                    messages.success(request, _("Saved."))
+            elif action == "assign_all":
+                n = SUB.assign_best(branch, session, date, request.user, int(request.POST.get("employee") or 0) or None)
+                messages.success(request, _("%(n)s lectures given to the suggested teachers.") % {"n": n})
+            elif action == "away":
+                who = staff.filter(pk=request.POST.get("employee") or 0, status=Employee.Status.ACTIVE).first()
+                if who is None:
+                    raise ValueError(_("Choose a teacher."))
+                reason = request.POST.get("reason")
+                if reason not in TeacherAway.Reason.values:
+                    reason = TeacherAway.Reason.OTHER
+                SUB.mark_away(branch, date, who, reason, request.user, request.POST.get("note", "").strip(),
+                              _clock_or_none(request.POST.get("from_time")),
+                              _clock_or_none(request.POST.get("to_time")))  # fmt: skip
+                messages.success(request, _("%(name)s is marked away.") % {"name": who.full_name})
+                back = f"{reverse('academics:substitutes')}?date={date.isoformat()}&t={who.id}"
+            elif action == "unaway":
+                who = staff.filter(pk=request.POST.get("employee") or 0).first()
+                if who is not None:
+                    SUB.unmark_away(branch, date, who)
+                    messages.success(request, _("%(name)s is no longer marked away.") % {"name": who.full_name})
+        except ValueError as error:
+            messages.error(request, str(error))
+        return redirect(back)
+    if date == today:
+        mark_absent_now(branch)
+    data = SUB.board(branch, session, date) if session else {"people": [], "away_count": 0, "total": 0,
+                                                             "covered": 0, "open": 0}  # fmt: skip
+    person = next((p for p in data["people"] if str(p["employee"].id) == str(chosen)), None)
+    if person is None and data["people"]:
+        person = data["people"][0]
+    if person:
+        for item in person["lectures"]:
+            shown = {c["teacher"].id for c in item.get("candidates", [])[:3]}
+            item["others"] = [
+                b for b in SUB.busy_teachers(branch, session, date, item) if b["teacher"].id not in shown
+            ]  # fmt: skip
+        person["free_rows"] = _absent_free_rows(person, date, session)
+    away_ids = {p["employee"].id for p in data["people"]}
+    context = {
+        "date": date, "today": today, "prev": _step(date, -1), "next": _step(date, 1), "data": data,
+        "person": person, "is_today": date == today,
+        "teachers": [t for t in T.teachers_of(branch) if t.id not in away_ids],
+        "reasons": TeacherAway.Reason.choices, "whatsapp": _whatsapp_text(date, data),
+    }  # fmt: skip
+    if request.GET.get("print"):
+        return render(request, "academics/substitutes_print.html", context)
+    if request.GET.get("month"):
+        return render(request, "academics/substitutes_month.html", _month_report(branch, request.GET["month"], date))
+    return render(request, "academics/substitutes.html", context)
+
+
+def _month_report(branch, month, date):
+    """R74-5: one month — per teacher, the substitute lectures they took and the lectures of theirs that needed one
+    (a combined lecture once)."""
+    from .models import Substitution
+
+    try:
+        first = dt.date.fromisoformat(f"{month}-01")
+    except ValueError:
+        first = date.replace(day=1)
+    last = (first.replace(day=28) + dt.timedelta(days=4)).replace(day=1) - dt.timedelta(days=1)
+    rows = {}
+    seen = set()
+    for s in Substitution.objects.filter(branch=branch, date__gte=first, date__lte=last).select_related(
+        "entry", "absent", "substitute"
+    ):
+        key = (s.date, s.entry.group or s.entry_id)
+        if key in seen:
+            continue
+        seen.add(key)
+        away = rows.setdefault(s.absent_id, {"teacher": s.absent, "took": 0, "needed": 0, "open": 0})
+        away["needed"] += 1
+        if not s.covered:
+            away["open"] += 1
+        if s.substitute_id:
+            rows.setdefault(s.substitute_id, {"teacher": s.substitute, "took": 0, "needed": 0, "open": 0})["took"] += 1
+    prev = (first - dt.timedelta(days=1)).replace(day=1)
+    return {
+        "first": first, "rows": sorted(rows.values(), key=lambda r: (-r["took"], r["teacher"].full_name)),
+        "prev": prev, "next": last + dt.timedelta(days=1), "total": len(seen),
+    }  # fmt: skip
+
+
+def _absent_free_rows(person, date, session):
+    """The away teacher's own free periods, shown greyed between their lectures ("nothing to cover")."""
+    from . import substitutes as SUB
+
+    bell, _s = SUB.home_bell_set(person["employee"], session)
+    if bell is None:
+        return []
+    taken = [(i["starts"], i["ends"]) for i in person["lectures"]]
+    return [
+        p for p in sorted(Period.objects.filter(bell_set=bell, is_break=False), key=lambda p: p.starts_at)
+        if p.applies_on(date.weekday()) and not any(a < p.ends_at and p.starts_at < b for a, b in taken)
+    ]  # fmt: skip

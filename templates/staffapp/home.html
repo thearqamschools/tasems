@@ -25,13 +25,28 @@
   </div>
 </section>{% endfor %}
 
-<section class="card sa-card">
-  <h2>{% icon "book-open" %}{% trans "My lectures today" %}</h2>
-  {% if lectures %}<ol class="sa-list">{% for l in lectures %}<li{% if l.now %} class="sa-now"{% elif l.next %} class="sa-next"{% endif %}>
-    <span class="sa-time">{{ l.from|time:"h:i" }}–{{ l.to|time:"h:i" }}</span>
-    <span><strong>{{ l.subject.name }}</strong><br><span class="muted small">{{ l.section.class_level }} · {{ l.section.name }}</span></span>
-    {% if l.now %}<span class="sa-pill now">{% trans "Now" %}</span>{% elif l.next %}<span class="sa-pill">{% trans "Next" %}</span>{% endif %}
-  </li>{% endfor %}</ol>
+{% for n in notices %}<div class="sa-notice" role="status">
+  <span class="sa-notice-icon" aria-hidden="true">🔔</span>
+  <div><strong>{{ n.show_title }}</strong><p>{{ n.show_body }}</p>
+    <form method="post" action="{% url 'staffapp:notice_seen' n.id %}">{% csrf_token %}<button class="button sm" type="submit">{% trans "OK, seen" %}</button></form></div>
+</div>{% endfor %}
+
+<section class="card sa-card">{# R74: the whole day — lectures, substitute lectures, breaks and free time #}
+  <h2>{% icon "book-open" %}{% trans "My lectures today" %}{% if day.starts %} <span class="sa-h2-aside num">{{ day.starts|time:"h:i" }}–{{ day.ends|time:"h:i" }}</span>{% endif %}</h2>
+  {% if day.lectures or day.subs %}
+  <div class="sa-daycount"><span><b>{{ day.lectures }}</b>{% blocktrans count n=day.lectures %}lecture{% plural %}lectures{% endblocktrans %}</span>{% if day.subs %}<span class="sub"><b>{{ day.subs }}</b>{% trans "substitute" %}</span>{% endif %}<span><b>{{ day.free }}</b>{% trans "free time" %}</span></div>
+  <ol class="sa-list">{% for r in day.rows %}
+    {% if r.kind == "break" %}<li class="sa-break"><span class="sa-time">{{ r.from|time:"h:i" }}–{{ r.to|time:"h:i" }}</span><span><span aria-hidden="true">{{ r.period.kind_icon }}</span> {{ r.period.kind_name }}</span></li>
+    {% elif r.kind == "free" %}<li class="sa-free{% if r.now %} sa-now{% endif %}"><span class="sa-time">{{ r.from|time:"h:i" }}–{{ r.to|time:"h:i" }}</span>
+      <span><strong>{% trans "Free time" %}</strong><br><span class="muted small">{% blocktrans with m=r.minutes %}No lecture · {{ m }} min{% endblocktrans %}</span></span>
+      <span class="sa-pill free">{% trans "Free" %}</span></li>
+    {% elif r.kind == "sub" %}<li class="sa-sub{% if r.now %} sa-now{% endif %}"><span class="sa-time">{{ r.from|time:"h:i" }}–{{ r.to|time:"h:i" }}</span>
+      <span><strong>{{ r.subject.name }}</strong> <span class="sa-pill sub">{% trans "Substitute" %}</span><br><span class="small sa-subwhere">{{ r.where }} · {% blocktrans with n=r.absent.full_name %}for {{ n }}{% endblocktrans %}</span></span>
+      {% if r.now %}<span class="sa-pill now">{% trans "Now" %}</span>{% elif r.next %}<span class="sa-pill">{% trans "Next" %}</span>{% endif %}</li>
+    {% else %}<li class="{% if r.now %}sa-now{% elif r.next %}sa-next{% endif %}{% if r.cover %} sa-covered{% endif %}"><span class="sa-time">{{ r.from|time:"h:i" }}–{{ r.to|time:"h:i" }}</span>
+      <span><strong>{{ r.subject.name }}</strong><br><span class="muted small">{{ r.where }}{% if r.cover.substitute %} · {% blocktrans with n=r.cover.substitute.full_name %}taken by {{ n }}{% endblocktrans %}{% endif %}</span></span>
+      {% if r.now %}<span class="sa-pill now">{% trans "Now" %}</span>{% elif r.next %}<span class="sa-pill">{% trans "Next" %}</span>{% endif %}</li>{% endif %}
+  {% endfor %}</ol>
   {% else %}<p class="muted">{% trans "No lectures on the timetable for you today." %}</p>{% endif %}
 </section>
 

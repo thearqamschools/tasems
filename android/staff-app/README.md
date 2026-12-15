@@ -13,3 +13,8 @@ raise `android:versionCode` (1 → 2 …) and `versionName` in AndroidManifest.x
 
 Giving it to staff: put the .apk in the school computer's `%LOCALAPPDATA%\TASEMS-data\media\staff-app\` folder —
 the staff app's sign-in screen then shows **Download app (Android)** (R30) — or send the .apk on WhatsApp.
+
+**Version 1.1 (R74, 15 Dec 2026):** substitute-lecture notifications. `NoticeJob` (the phone's JobScheduler, every 15
+minutes, also after a restart) asks `/staff-app/notices/new/` with the app's sign-in cookie and shows each new notice
+once; tapping it opens Today. No Firebase / Google account (the lead's choice). Android 13+ asks once to allow
+notifications. versionCode 2 — sign with the same `tasems-staff.keystore` so phones update in place.

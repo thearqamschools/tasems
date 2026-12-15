@@ -196,3 +196,56 @@ def may_mark(employee, user, section, day):
     if section.session_id and not (section.session.starts_on <= day <= section.session.ends_on):
         return False
     return is_school_day(section.class_level, day, section.branch_id)
+
+
+# --- R74 (lead, 15 Dec 2026): notices (substitute lectures) ------------------------------------------------------
+
+
+def _text(notice):
+    from django.utils.translation import get_language
+
+    if get_language() == "ur" and notice.title_ur:
+        return notice.title_ur, notice.body_ur or notice.body
+    return notice.title, notice.body
+
+
+def open_notices(employee, today):
+    """Notices not yet marked seen, about today or later (older ones no longer matter)."""
+    from apps.hr.models import StaffNotice
+
+    out = []
+    for n in StaffNotice.objects.filter(employee=employee, seen_at__isnull=True, date__gte=today).order_by(
+        "created_at"
+    ):
+        n.show_title, n.show_body = _text(n)
+        out.append(n)
+    return out
+
+
+def mark_seen(employee, notice_id):
+    from apps.academics.models import Substitution
+    from apps.hr.models import StaffNotice
+
+    now = timezone.now()
+    notice = StaffNotice.objects.filter(pk=notice_id, employee=employee).first()
+    if notice is None:
+        return
+    StaffNotice.objects.filter(pk=notice.pk).update(seen_at=now, delivered_at=notice.delivered_at or now)
+    if notice.kind == "substitute":
+        Substitution.objects.filter(substitute=employee, date=notice.date, seen_at__isnull=True).update(seen_at=now)
+
+
+def take_new_notices(employee):
+    """The notices the phone has not shown yet (each once), newest last."""
+    from apps.hr.models import StaffNotice
+
+    today = timezone.localdate()
+    found = list(
+        StaffNotice.objects.filter(employee=employee, delivered_at__isnull=True, date__gte=today).order_by("created_at")
+    )
+    StaffNotice.objects.filter(pk__in=[n.pk for n in found]).update(delivered_at=timezone.now())
+    out = []
+    for n in found:
+        title, body = _text(n)
+        out.append({"id": n.id, "title": title, "body": body})
+    return out

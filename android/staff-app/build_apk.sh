@@ -16,6 +16,19 @@ for folder, size in (("mdpi", 48), ("hdpi", 72), ("xhdpi", 96), ("xxhdpi", 144),
     canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     canvas.paste(src.resize((size, size), Image.LANCZOS), (0, 0))
     canvas.save(f"{sys.argv[2]}/drawable-{folder}/ic_launcher.png")
+# R74: the small white notification icon (Android shows only its shape): a bell
+from PIL import ImageDraw
+for folder, size in (("mdpi", 24), ("hdpi", 36), ("xhdpi", 48), ("xxhdpi", 72), ("xxxhdpi", 96)):
+    big = size * 4
+    icon = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+    d = ImageDraw.Draw(icon)
+    w = (255, 255, 255, 255)
+    d.ellipse((big * 0.44, big * 0.06, big * 0.56, big * 0.18), fill=w)
+    d.pieslice((big * 0.2, big * 0.12, big * 0.8, big * 0.72), 180, 360, fill=w)
+    d.rectangle((big * 0.2, big * 0.42, big * 0.8, big * 0.70), fill=w)
+    d.polygon([(big * 0.1, big * 0.78), (big * 0.2, big * 0.66), (big * 0.8, big * 0.66), (big * 0.9, big * 0.78)], fill=w)
+    d.ellipse((big * 0.4, big * 0.78, big * 0.6, big * 0.94), fill=w)
+    icon.resize((size, size), Image.LANCZOS).save(f"{sys.argv[2]}/drawable-{folder}/ic_notify.png")
 PY
 aapt package -f -m -J "$B/gen" -M "$HERE/AndroidManifest.xml" -S "$B/res" -A "$HERE/assets" -I "$JAR" -F "$B/unsigned.apk"
 javac -nowarn -source 8 -target 8 -bootclasspath "$JAR" -d "$B/classes" $(find "$HERE/src" "$B/gen" -name '*.java') 2>&1 | grep -v "^warning" || true

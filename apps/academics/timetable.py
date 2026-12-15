@@ -467,7 +467,7 @@ def _save_combined(section, user, old, clean, targets):
     return groups
 
 
-def teacher_grid(branch, session, teacher):
+def teacher_grid(branch, session, teacher, with_free=False):
     """The teacher's week: each period and day with the class and subject they teach — their subjects' lectures,
     less those given to someone else, plus lectures given to them (R41)."""
     from django.db.models import Q
@@ -506,9 +506,23 @@ def teacher_grid(branch, session, teacher):
             first = merged.setdefault(e.group or e.id, e)
             first.where = f"{first.where} + {e.section}" if first is not e else str(e.section)
         entries[key] = list(merged.values())
-    periods = [slots[k] for k in sorted(slots)]
     days = [d for d in WEEKDAYS if d[0] < 5]  # R62: no Saturday
+    rings = {}  # R74: (time) → the days that lecture time rings on, in the teacher's own bell times
+    if with_free and is_staff:
+        from .substitutes import home_bell_set
+
+        bell, _section = home_bell_set(teacher, session)
+        for p in Period.objects.filter(bell_set=bell, is_break=False) if bell is not None else []:
+            key = (p.starts_at, p.ends_at)
+            slots.setdefault(key, p)
+            rings.setdefault(key, set()).update(d for d, _l in days if p.applies_on(d))
+    periods = [slots[k] for k in sorted(slots)]
     rows = [{"period": slots[k], "cells": [entries.get((d, k), []) for d, _l in days]} for k in sorted(slots)]
+    free = 0
+    for k, row in zip(sorted(slots), rows, strict=True):
+        row["cols"] = [(cell, not cell and d in rings.get(k, ())) for (d, _l), cell in zip(days, row["cells"],
+                                                                                        strict=True)]  # fmt: skip
+        free += sum(1 for _c, f in row["cols"] if f)
     count = sum(len(v) for v in entries.values())
     day_lists = [
         {
@@ -518,7 +532,8 @@ def teacher_grid(branch, session, teacher):
         }
         for d, label in days
     ]  # fmt: skip  R60: for phones, one day at a time
-    return {"days": days, "rows": rows, "periods": periods, "count": count, "pairs": len(pairs), "day_lists": day_lists}
+    return {"days": days, "rows": rows, "periods": periods, "count": count, "pairs": len(pairs), "day_lists": day_lists,
+            "free": free}  # fmt: skip
 
 
 # --- R60 (project lead, 11 Dec 2026): the timetable home in 3 steps, and the teachers' view ---------------------

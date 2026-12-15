@@ -16,6 +16,7 @@ from django.utils.translation import gettext_lazy, pgettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
+from apps.academics import substitutes as SUB
 from apps.accounts.middleware import MFA_SESSION_KEY
 from apps.accounts.throttle import is_locked
 from apps.core.net import client_ip
@@ -106,13 +107,35 @@ def home(request):
             "e": e,
             "today": today,
             "me_today": StaffDay.objects.filter(employee=e, date=today).first(),
-            "lectures": S.mark_now(S.lectures_on(e, today)),
+            "day": SUB.my_day(e, today),  # R74: lectures, substitute lectures, breaks and free time
+            "notices": S.open_notices(e, today),
             # R57: each class with how many students, whether marked today, and whether it can be marked
             "sections": [(s, s.id in taken, S.may_mark(e, request.user, s, today), len(roster(s))) for s in sections],
             "bonus": S.bonus_status(e, today),
             "file": file,
         },
     )
+
+
+@staff_only
+@require_POST
+def notice_seen(request, notice_id):
+    """R74: "OK, seen" on a notice; for a substitute lecture the Principal's page then shows "Seen"."""
+    S.mark_seen(request.employee, notice_id)
+    return redirect("staffapp:home")
+
+
+@never_cache
+def notices_new(request):
+    """R74: the Android app asks every 15 minutes (in the background) for notices not yet shown on the phone. JSON:
+    {"notices": [{"id", "title", "body"}]} in the person's language; each is given only once. Not signed in → []."""
+    user = request.user
+    employee = (
+        Employee.objects.filter(user=user, status=Employee.Status.ACTIVE).first() if user.is_authenticated else None
+    )  # fmt: skip
+    if employee is None:
+        return JsonResponse({"notices": []})
+    return JsonResponse({"notices": S.take_new_notices(employee)})
 
 
 # R57-4: the register's short buttons (English P / A / Lv / Lt with a key; Urdu short words).

@@ -4,7 +4,9 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Color;
+import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.View;
@@ -27,6 +29,8 @@ public class MainActivity extends Activity {
     static final String HOST = "tasems.thearqamschools.com";
     static final String START = "https://" + HOST + "/staff-app/";
     static final int PICK_FILE = 7;
+    static final int ASK_NOTIFY = 8;
+    static final String NOTIFY = "android.permission.POST_NOTIFICATIONS";
 
     WebView web;
     ValueCallback<Uri[]> pending;
@@ -44,7 +48,7 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(false);
         s.setMediaPlaybackRequiresUserGesture(true);
-        s.setUserAgentString(s.getUserAgentString() + " TASEMSStaff/1.0");
+        s.setUserAgentString(s.getUserAgentString() + " TASEMSStaff/1.1");
         CookieManager.getInstance().setAcceptCookie(true);
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -100,6 +104,19 @@ public class MainActivity extends Activity {
             web.restoreState(saved);
         } else {
             web.loadUrl(START);
+        }
+        // R74: substitute-lecture notices every 15 minutes in the background (Android 13+ asks once to allow them)
+        NoticeJob.schedule(this);
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(NOTIFY) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[] {NOTIFY}, ASK_NOTIFY);
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (intent != null && intent.getStringExtra("open") != null) {
+            web.loadUrl(START); // a tapped notice opens Today, where it shows with "OK, seen"
         }
     }
 

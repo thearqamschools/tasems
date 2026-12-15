@@ -1,0 +1,26 @@
+{% load i18n static %}<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>{% trans "Substitutes" %} {{ date|date:"d M Y" }}</title>
+<style>
+@page { size: A4 portrait; margin: 12mm; }
+body { font-family: "Noto Sans", Arial, sans-serif; color: #1d2238; font-size: 11pt; }
+h1 { font-size: 16pt; margin: 0 0 2mm; } .sub { color: #5b6078; margin: 0 0 5mm; }
+h2 { font-size: 12pt; margin: 5mm 0 2mm; color: #3e4095; }
+table { inline-size: 100%; border-collapse: collapse; }
+th, td { border: 1px solid #c9ccd8; padding: 1.6mm 2mm; text-align: start; vertical-align: top; }
+th { background: #eef0f9; font-size: 9.5pt; }
+.t { white-space: nowrap; font-variant-numeric: tabular-nums; inline-size: 24mm; }
+.none { color: #b42318; font-weight: 700; }
+footer { margin-block-start: 6mm; color: #5b6078; font-size: 9pt; }
+@media screen { body { max-inline-size: 190mm; margin: 10mm auto; } }
+</style></head>
+<body onload="window.print()">
+<h1>{% trans "Substitutes" %} — {{ date|date:"l, j F Y" }}</h1>
+<p class="sub">{% blocktrans with a=data.covered b=data.total %}{{ a }} of {{ b }} lectures covered{% endblocktrans %}</p>
+{% for p in data.people %}{% if p.lectures %}
+<h2>{{ p.employee.full_name }} <small>({{ p.label }})</small></h2>
+<table><thead><tr><th>{% trans "Time" %}</th><th>{% trans "Class" %}</th><th>{% trans "Subject" %}</th><th>{% trans "Substitute" %}</th></tr></thead>
+<tbody>{% for i in p.lectures %}<tr><td class="t">{{ i.starts|time:"H:i" }}–{{ i.ends|time:"H:i" }}</td><td>{{ i.where }}</td><td>{{ i.subject.name }}</td>
+<td>{% if i.sub and i.sub.substitute %}{{ i.sub.substitute.full_name }}{% elif i.sub and i.sub.note %}{{ i.sub.note }}{% else %}<span class="none">—</span>{% endif %}</td></tr>{% endfor %}</tbody></table>
+{% endif %}{% endfor %}
+<footer>{% blocktrans with d=today|date:"d M Y" %}Printed on {{ d }}{% endblocktrans %}</footer>
+</body></html>

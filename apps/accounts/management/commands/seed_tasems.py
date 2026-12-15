@@ -365,6 +365,8 @@ HIRING_POSTS = ["hiring.add_post", "hiring.change_post"]
 # Deleting records made by mistake (23 Oct 2026): the master login (superuser), head office / network
 # administrators everywhere they look after, and the Director in the branch.
 DELETE_RECORDS = ["core.delete_records"]
+# R74 (lead, 15 Dec 2026): Principal, Vice Principal and Coordinator (and the Director) arrange substitutes.
+SUBSTITUTES = ["academics.assign_substitute", "academics.view_substitution", "academics.view_teacheraway"]
 BRANCH_EVERYTHING = (
     DELETE_RECORDS
     + HIRING_MANAGE
@@ -435,8 +437,9 @@ EXTRA_PERMISSIONS = {
     + ROYALTY_VIEW
     + HR_VIEW
     + ADM_VIEW,
-    "branch_owner": BRANCH_EVERYTHING,
-    "principal": HIRING_MANAGE
+    "branch_owner": BRANCH_EVERYTHING + SUBSTITUTES,
+    "principal": SUBSTITUTES
+    + HIRING_MANAGE
     + EVENTS_MANAGE
     + PAYROLL_VIEW
     + DEFAULTERS
@@ -447,7 +450,7 @@ EXTRA_PERMISSIONS = {
     + EXAM_MANAGE
     + HR_MANAGE
     + ADM_WORK,
-    "academic_coordinator": DEFAULTERS + HIFZ_MANAGE + ATT_MANAGE + DIARY_MANAGE + EXAM_MANAGE,
+    "academic_coordinator": SUBSTITUTES + DEFAULTERS + HIFZ_MANAGE + ATT_MANAGE + DIARY_MANAGE + EXAM_MANAGE,
     "accountant": EVENTS_SELL
     + EVENTS_REFUND
     + FEE_COLLECT

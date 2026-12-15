@@ -244,7 +244,8 @@ def start():
 
 def read_machines_now_and_then(minutes=5):
     """Every few minutes: the attendance machines that are due (each machine's "Read by itself" setting; "Never" is
-    never read here) and, every 6 hours, the hiring clean-up."""
+    never read here), staff with no In by the first bell + 30 minutes marked Absent (R74) and, every 6 hours, the
+    hiring clean-up."""
     import time
 
     from django.core.management import call_command
@@ -259,6 +260,7 @@ def read_machines_now_and_then(minutes=5):
             if rounds % 72 == 0:  # about every 6 hours: old CVs to the Bin, Bin emptied after 30 days
                 call_command("hiring_cleanup", verbosity=0)
             call_command("read_machines", verbosity=0)
+            call_command("mark_absent", verbosity=0)  # R74: no In by the first bell + 30 minutes → Absent
         except Exception as error:  # a machine that is off must not stop TASEMS
             with open(LOGS / "machines.log", "a", encoding="utf-8") as log:
                 log.write(f"{dt.datetime.now()} {error}\n")
