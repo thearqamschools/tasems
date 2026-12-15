@@ -9,15 +9,15 @@
 {% if errors %}<div class="callout danger" role="alert">{% trans "Not saved: some marks are not numbers or are above the total." %}</div>{% endif %}
 <form method="post" class="sa-ct-form" data-total="{{ test.total_marks }}">{% csrf_token %}
   <ol class="card sa-card sa-roll">
-    <li class="sa-reg-head" aria-hidden="true"><span class="sa-code-h">{% trans "Comp. code" %}</span><span class="sa-kid-name">{% trans "Name" %}</span><span>{% trans "Marks" %} / {{ total }}</span></li>
+    <li class="sa-reg-head" aria-hidden="true"><span class="sa-code-h">{% trans "Comp. code" %}</span><span class="sa-kid-name">{% trans "Name" %}</span><span>{% trans "Marks" %} / {{ total }}</span><span>{% trans "Abs." %}</span></li>
     {% for r in rows %}<li class="sa-kid{% if r.absent %} is-absent{% endif %}{% if r.error %} has-error{% endif %}">
       <span class="sa-code num" dir="ltr">{{ r.student.admission_no|default:"—" }}</span>
       <span class="sa-kid-name" id="ct-{{ r.student.id }}">{{ r.student.full_name }}{% if r.from_attendance %}<br><small class="sa-ct-away">{% trans "Absent today (from attendance)" %}</small>{% endif %}{% if r.error %}<br><small class="error">{% if r.error == "range" %}{% blocktrans %}0 to {{ total }}{% endblocktrans %}{% else %}{% trans "A number, e.g. 14 or 14.5" %}{% endif %}</small>{% endif %}</span>
       <input class="sa-ct-mark" type="text" inputmode="decimal" dir="ltr" name="m{{ r.student.id }}" value="{{ r.value }}" aria-labelledby="ct-{{ r.student.id }}" placeholder="–"{% if r.absent %} hidden{% endif %}>
-      <label class="sa-ct-abs"><input type="checkbox" name="a{{ r.student.id }}" value="1"{% if r.absent %} checked{% endif %}><span>{% trans "Absent" %}</span></label>
+      <label class="sa-ct-abs" title="{% trans "Absent" %}"><input type="checkbox" name="a{{ r.student.id }}" value="1"{% if r.absent %} checked{% endif %}><span aria-hidden="true">{% trans "A" context "absent, short" %}</span><span class="visually-hidden">{% trans "Absent" %}</span></label>
     </li>{% endfor %}
   </ol>
-  <p class="sa-hint small">{% trans "Tap Absent to change it. Marks above the total are not accepted. Empty = not entered yet." %}</p>
+  <p class="sa-hint small">{% trans "Tap A (absent) to change it. Marks above the total are not accepted. Empty = not entered yet." %}</p>
   <div class="sa-save sa-save-bar sa-ct-bar">
     <button class="button quiet" type="submit" name="then" value="later">{% trans "Save, finish later" %}</button>
     <button class="button" type="submit" name="then" value="result">{% trans "Make result" %}</button>

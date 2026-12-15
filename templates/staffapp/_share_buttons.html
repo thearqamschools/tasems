@@ -1,0 +1,25 @@
+{% load i18n tasems_tags %}{# R77/R79: Share picture (WhatsApp) and PDF — in app 1.1 the file goes to the share menu; older app: WhatsApp with a link #}
+<div class="sa-ct-share">
+  <a class="button sa-ct-wa" href="{{ jpg }}" data-app-share data-mime="image/jpeg" data-name="{{ share_name|default:'result' }}.jpg" data-text="{{ share_text }}" data-wa="{{ wa }}">{% icon "send" %}{% trans "Share picture (WhatsApp)" %}</a>
+  <a class="button quiet" href="{{ pdf }}" data-app-share data-mime="application/pdf" data-name="{{ share_name|default:'result' }}.pdf" data-text="{{ share_text }}">{% icon "file-text" %}{% trans "PDF" %}</a>
+</div>
+<p class="sa-share-link small"><a href="{{ wa }}" data-wa-link>{% icon "link" %}{% trans "Send a link instead" %}</a></p>
+<script>
+(function () {
+  // R77: in the staff app (1.1 and later) the file is handed straight to WhatsApp / the share menu.
+  // The older app (1.0) has no share bridge: the picture button opens WhatsApp with a link to the picture, and PDF
+  // opens in the phone's own viewer.
+  var app = window.TASEMSApp && window.TASEMSApp.shareFile;
+  document.querySelectorAll("[data-app-share]").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      if (app) {
+        e.preventDefault();
+        window.TASEMSApp.shareFile(a.href, a.dataset.mime, a.dataset.name, a.dataset.text || "");
+      } else if (a.dataset.wa) {
+        e.preventDefault();
+        window.location.href = a.dataset.wa;
+      }
+    });
+  });
+})();
+</script>

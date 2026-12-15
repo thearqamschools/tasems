@@ -185,6 +185,23 @@ def week(employee):
     return out if any(items for _d, _l, items in out) else []
 
 
+def week_ahead(employee, today=None, days=7):
+    """R79 (lead, 15 Dec 2026): "My week" is the next 7 school days from today, with dates, each day as on Today —
+    lectures, substitute lectures given in advance, breaks and free time, with minutes. Holidays show as such."""
+    from apps.academics import substitutes as SUB
+    from apps.attendance.services import student_holiday
+
+    today = today or timezone.localdate()
+    out, day = [], today
+    while len(out) < days:
+        if day.weekday() < 5:  # Monday–Friday, as the timetable's day view (my_day)
+            holiday = student_holiday(day, employee.branch_id)
+            plan = {"rows": [], "lectures": 0, "subs": 0, "free": 0} if holiday else SUB.my_day(employee, day)
+            out.append({"date": day, "holiday": holiday, **plan})
+        day += dt.timedelta(days=1)
+    return out if any(d["rows"] for d in out) else []
+
+
 def may_mark(employee, user, section, day):
     """The class teacher marks her own class, today, on a school day (R25-6)."""
     from apps.attendance.services import is_school_day

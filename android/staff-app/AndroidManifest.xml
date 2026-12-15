@@ -10,6 +10,13 @@
     <!-- R74 (v1.1): substitute-lecture notices every 15 minutes, kept after a restart of the phone -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- R77: to give WhatsApp (and other share targets) read access to the shared result file -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.SEND" />
+            <data android:mimeType="*/*" />
+        </intent>
+    </queries>
     <application
         android:label="@string/app_name"
         android:icon="@drawable/ic_launcher"

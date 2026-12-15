@@ -57,6 +57,23 @@ def recent_complaints(student, days=ATTENTION_DAYS, today=None):
     )
 
 
+def flags_for(students, days=ATTENTION_DAYS, today=None):
+    """R79-5: {student id: {"bad": complaints, "good": good work}} in the last 30 days, for the student list."""
+    from django.db.models import Count
+
+    today = today or timezone.localdate()
+    out = {}
+    rows = (
+        StudentNote.objects.filter(student__in=students, date__gt=today - dt.timedelta(days=days))
+        .values("student_id", "kind")
+        .annotate(n=Count("id"))
+    )
+    for r in rows:
+        key = "good" if r["kind"] == StudentNote.Kind.GOOD else "bad"
+        out.setdefault(r["student_id"], {"bad": 0, "good": 0})[key] += r["n"]
+    return out
+
+
 def add(student, section, kind, category, level, text, user, employee=None, tell_principal=False, date=None):
     if kind == StudentNote.Kind.GOOD:
         category, level = StudentNote.Category.GOOD, StudentNote.Level.NORMAL

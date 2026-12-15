@@ -282,9 +282,7 @@ def classes(request):
     by_section = {s: [] for s in class_of}  # R57-4: one card — my class first, then the classes I teach
     for link in links:
         by_section.setdefault(link.section, []).append(link.subject)
-    week = S.week(e)
-    weekday = timezone.localdate().weekday()
-    open_day = weekday if any(d == weekday for d, _l, _i in week) else (week[0][0] if week else None)
+    week = S.week_ahead(e)  # R79: next 7 school days with dates
     return render(
         request,
         "staffapp/classes.html",
@@ -293,9 +291,8 @@ def classes(request):
             "e": e,
             "class_of": class_of,
             "teaching": list(by_section.items()),
-            "week": [(d, label, WEEKDAYS_SHORT[d], items) for d, label, items in week],
-            "open_day": open_day,
-            "today_wd": weekday,
+            "week": week,
+            "today": timezone.localdate(),
         },
     )
 
@@ -326,7 +323,7 @@ def register(request, section_id):
             marks[en.student_id] = (status, "")
         A.save_register(section, today, marks, request.user)
         messages.success(request, _("Attendance saved for %(section)s.") % {"section": section})
-        return redirect("staffapp:home")
+        return redirect("staffapp:register_done", section_id=section.id)  # R79-7: then share it on WhatsApp
     saved = {r.student_id: r.status for r in AttendanceRecord.objects.filter(section=section, date=today)}
     rows = [(en, saved.get(en.student_id, Status.PRESENT)) for en in entries]
     return render(

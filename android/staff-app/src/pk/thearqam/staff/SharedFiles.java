@@ -55,8 +55,21 @@ public class SharedFiles extends ContentProvider {
         } catch (FileNotFoundException e) {
             return null;
         }
-        MatrixCursor c = new MatrixCursor(new String[] {OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE});
-        c.addRow(new Object[] {f.getName(), f.length()});
+        // Answer exactly the columns asked for (WhatsApp asks for more than name and size); unknown ones are empty.
+        String[] cols = projection != null && projection.length > 0
+                ? projection : new String[] {OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE};
+        Object[] row = new Object[cols.length];
+        for (int i = 0; i < cols.length; i++) {
+            if (OpenableColumns.DISPLAY_NAME.equals(cols[i])) {
+                row[i] = f.getName();
+            } else if (OpenableColumns.SIZE.equals(cols[i])) {
+                row[i] = f.length();
+            } else if ("mime_type".equals(cols[i])) {
+                row[i] = getType(uri);
+            }
+        }
+        MatrixCursor c = new MatrixCursor(cols, 1);
+        c.addRow(row);
         return c;
     }
 

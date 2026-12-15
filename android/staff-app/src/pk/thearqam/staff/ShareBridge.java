@@ -2,7 +2,9 @@ package pk.thearqam.staff;
 
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
 import android.content.Intent;
+import android.content.pm.ResolveInfo;
 import android.net.Uri;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
@@ -52,9 +54,18 @@ public class ShareBridge {
                             Toast.makeText(activity, "Could not get the file. Check the internet.", Toast.LENGTH_LONG).show();
                             return;
                         }
+                        Uri shared = SharedFiles.uriFor(file);
                         Intent send = new Intent(Intent.ACTION_SEND);
                         send.setType(type);
-                        send.putExtra(Intent.EXTRA_STREAM, SharedFiles.uriFor(file));
+                        send.putExtra(Intent.EXTRA_STREAM, shared);
+                        send.setClipData(ClipData.newRawUri(safeName, shared));
+                        // Lead, 15 Dec 2026: WhatsApp showed the picture but sent nothing. WhatsApp reads the file
+                        // again after Send, when the one-time grant of the share menu may be gone, so every app that
+                        // can receive it gets a lasting read grant for this one file (it is replaced by the next share).
+                        for (ResolveInfo r : activity.getPackageManager().queryIntentActivities(send, 0)) {
+                            activity.grantUriPermission(r.activityInfo.packageName, shared,
+                                    Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        }
                         if (text != null && text.length() > 0) {
                             send.putExtra(Intent.EXTRA_TEXT, text);
                         }

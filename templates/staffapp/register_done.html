@@ -1,0 +1,18 @@
+{% extends "staffapp/base.html" %}{% load i18n tasems_tags %}
+{% block title %}{% trans "Attendance saved" %}{% endblock %}
+{% block content %}{# R79-7 (lead, 15 Dec 2026): after saving the register, send the day's attendance to the class's WhatsApp group. #}
+{% url 'staffapp:home' as back %}{% trans "Today" as back_label %}{% include "staffapp/_back.html" with href=back label=back_label %}
+<h1 class="sa-h1">{{ section.class_level }} · {{ section.name }}</h1>
+<p class="muted small">{{ today|date:"l, j F Y" }}</p>
+<div class="sa-ct-kpis">
+  <span><b>{{ d.total }}</b>{% trans "students" %}</span><span><b>{{ d.present }}</b>{% trans "present" %}</span>
+  <span><b>{{ d.late }}</b>{% trans "late" %}</span><span><b>{{ d.absent }}</b>{% trans "absent" %}</span><span><b>{{ d.leave }}</b>{% trans "leave" %}</span>
+</div>
+{% include "staffapp/_share_buttons.html" %}
+<p class="sa-hint small">{% trans "The picture is the A4 attendance sheet of the whole class. Send it to the class's WhatsApp group." %}</p>
+<section class="card sa-card"><h2>{% trans "Absent and on leave" %}</h2>
+  {% if away %}<ul class="sa-list plain sa-stu-list">{% for l in away %}<li class="sa-stu-row"><span class="sa-code num" dir="ltr">{{ l.student.admission_no|default:"—" }}</span><span class="sa-stu-name"><strong>{{ l.student.full_name }}</strong></span><span class="sa-flag {% if l.status == 'absent' %}bad{% else %}leave{% endif %}">{{ l.label }}</span></li>{% endfor %}</ul>
+  {% else %}<p class="muted">{% trans "Everyone came today." %}</p>{% endif %}
+</section>
+<p><a class="button quiet sa-wide" href="{% url 'staffapp:register' section.id %}">{% trans "Change attendance" %}</a></p>
+{% endblock %}

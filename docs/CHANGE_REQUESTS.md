@@ -2456,7 +2456,7 @@ sheet (edit). "Yahan se bhi khatam hona chahiye … isko theek karein."
 - Not changed: on a section's Subject teachers page, "Add another subject" still lists every active subject, so a
   subject can be given to one section on purpose.
 
-## Round 79 — Staff app "My week": free periods, minutes, substitutes in advance (lead, 15 Dec 2026) — noted, not built
+## Round 79 — Staff app "My week": free periods, minutes, substitutes in advance (lead, 15 Dec 2026) — **built (v69)**
 
 Lead's screenshot: staff app → Classes → My week (day buttons Mon–Fri with lecture counts, then the day's lectures).
 Build only after "kar do". (Round 78 is the removed-subjects fix in another thread.)
@@ -2494,3 +2494,9 @@ Build only after "kar do". (Round 78 is the removed-subjects fix in another thre
   (present, absent, leave, late), the list in computer-code order with status (absent / leave clearly marked), and
   totals at the bottom. Mockup to be shown before building.
 - Question for the lead: My week = this Monday–Saturday, or the next 7 school days from today (proposal)?
+- R79-8. (lead, 15 Dec 2026) Today: assembly and break rows too wordy — one thin line. Class tests / Student notes
+  boxes: icon and title only.
+- Bug (lead, 15 Dec 2026): Share on the class test result showed the file in WhatsApp but sent nothing — the app
+  fetched /exams/… which the app sign-in may not open. Fixed in v69 (see CHANGELOG 0.85.0).
+- **Built (v69):** R79-1…8 as above. My week: next 7 school days (proposal; the lead did not choose, easy to change).
+  Lead said "kar do" for all design changes on 15 Dec 2026.

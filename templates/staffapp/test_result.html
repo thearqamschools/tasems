@@ -10,10 +10,7 @@
   <span><b>{% if r.average is not None %}{{ r.average }}%{% else %}—{% endif %}</b>{% trans "average" %}</span>
   <span><b>{{ r.highest|default:"—" }}</b>{% trans "highest" %}</span><span><b>{% if r.passed_pct is not None %}{{ r.passed_pct }}%{% else %}—{% endif %}</b>{% trans "passed" %}</span>
 </div>
-<div class="sa-ct-share">
-  <a class="button sa-ct-wa" href="{{ jpg }}" data-app-share data-mime="image/jpeg" data-name="result.jpg" data-text="{{ share_text }}" data-wa="{{ wa }}">{% icon "send" %}{% trans "Share picture (WhatsApp)" %}</a>
-  <a class="button quiet" href="{{ pdf }}" data-app-share data-mime="application/pdf" data-name="result.pdf" data-text="{{ share_text }}">{% icon "file-text" %}{% trans "PDF" %}</a>
-</div>
+{% include "staffapp/_share_buttons.html" %}
 <p class="sa-hint small">{% trans "The picture is the A4 result sheet of the whole class. Send it to the class's WhatsApp group." %}</p>
 <section class="card sa-card"><table class="sa-ct-table">
   <thead><tr><th>{% trans "Code" %}</th><th>{% trans "Name" %}</th><th class="num">{% trans "Marks" %}</th><th class="num">%</th><th>{% trans "Grade" %}</th></tr></thead>
@@ -23,23 +20,5 @@
   </tr>{% endfor %}</tbody>
 </table></section>
 <p><a class="button quiet sa-wide" href="{% url 'staffapp:test_marks' test.id %}">{% trans "Change marks" %}</a></p>
-<script>
-(function () {
-  // R77: in the staff app (1.1 and later) the file is handed straight to WhatsApp / the share menu.
-  // The older app (1.0) has no share bridge: the picture button opens WhatsApp with a link to the picture, and PDF
-  // opens in the phone's own viewer.
-  var app = window.TASEMSApp && window.TASEMSApp.shareFile;
-  document.querySelectorAll("[data-app-share]").forEach(function (a) {
-    a.addEventListener("click", function (e) {
-      if (app) {
-        e.preventDefault();
-        window.TASEMSApp.shareFile(a.href, a.dataset.mime, a.dataset.name, a.dataset.text || "");
-      } else if (a.dataset.wa) {
-        e.preventDefault();
-        window.location.href = a.dataset.wa;
-      }
-    });
-  });
-})();
-</script>
+
 {% endblock %}

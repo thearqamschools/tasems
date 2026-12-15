@@ -3,24 +3,26 @@
 {% block content %}{# R57-4: my classes in one card, and the week as day buttons (today open). #}
 <h1 class="sa-h1">{% trans "My classes" %}</h1>
 <div class="sa-ct-links">{# R77 #}
-  <a class="card sa-card sa-ct-link" href="{% url 'staffapp:tests' %}">{% icon "file-text" %}<span><strong>{% trans "Class tests" %}</strong><small>{% trans "Marks, result, share on WhatsApp" %}</small></span></a>
-  <a class="card sa-card sa-ct-link" href="{% url 'staffapp:notes' %}">{% icon "notebook-pen" %}<span><strong>{% trans "Student notes" %}</strong><small>{% trans "Complaint or good work" %}</small></span></a>
+  <a class="card sa-card sa-ct-link" href="{% url 'staffapp:tests' %}"><span class="sa-ct-ic">{% icon "file-text" %}</span><strong>{% trans "Class tests" %}</strong></a>
+  <a class="card sa-card sa-ct-link" href="{% url 'staffapp:notes' %}"><span class="sa-ct-ic">{% icon "notebook-pen" %}</span><strong>{% trans "Student notes" %}</strong></a>
 </div>
 <section class="card sa-card">
   <h2>{% icon "graduation-cap" %}{% trans "Classes and subjects" %}</h2>
   {% if teaching %}<ul class="sa-list plain sa-classes">{% for section, subjects in teaching %}<li><span><strong>{{ section.class_level }} · {{ section.name }}</strong>{% if section in class_of %} <span class="badge ok sa-ct-badge">{% trans "Class teacher" %}</span>{% endif %}
     {% if subjects %}<br><span class="muted small">{% for s in subjects %}{{ s.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>{% endif %}</span>
-    <span class="sa-ct-mini"><a href="{% url 'staffapp:note_add' %}?section={{ section.id }}">{% trans "Add note" %}</a>{% if subjects %} · <a href="{% url 'staffapp:tests' %}?pick={{ section.id }}-{{ subjects.0.id }}">{% trans "New test" %}</a>{% endif %}</span></li>{% endfor %}</ul>
+    <span class="sa-class-btns">{# R79-4: real buttons #}<a class="button sa-btn-note" href="{% url 'staffapp:note_add' %}?section={{ section.id }}">{% icon "pencil" %}{% trans "Add note" %}</a>{% if subjects %}<a class="button sa-btn-test" href="{% url 'staffapp:tests' %}?pick={{ section.id }}-{{ subjects.0.id }}">{% icon "plus" %}{% trans "New test" %}</a>{% endif %}</span></li>{% endfor %}</ul>
   {% else %}<p class="muted">{% trans "No subjects given to you yet." %}</p>{% endif %}
   {% if not class_of %}<p class="muted small">{% trans "You are not a class teacher this session." %}</p>{% endif %}
 </section>
-{% if week %}<h2 class="sa-h2">{% trans "My week" %}</h2>
-<div class="sa-daybar" role="tablist" aria-label="{% trans 'My week' %}">{% for d, label, short, items in week %}
-  <button type="button" role="tab" id="day-tab-{{ d }}" aria-controls="day-{{ d }}" aria-selected="{% if d == open_day %}true{% else %}false{% endif %}"{% if d == today_wd %} class="today"{% endif %} aria-label="{{ label }}"><span>{{ short }}</span><b class="num">{{ items|length }}</b></button>{% endfor %}
+{% if week %}<h2 class="sa-h2">{% trans "My week" %}</h2>{# R79: the next 7 school days with dates; free time, substitutes given in advance, minutes #}
+<div class="sa-daybar sa-daybar-dates" role="tablist" aria-label="{% trans 'My week' %}">{% for d in week %}
+  <button type="button" role="tab" id="day-tab-{{ forloop.counter }}" aria-controls="day-{{ forloop.counter }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"{% if d.date == today %} class="today"{% endif %} aria-label="{{ d.date|date:'l j F' }}"><span>{{ d.date|date:"D" }}</span><b class="num">{{ d.date|date:"j" }}</b>{% if d.subs %}<i class="sa-dot-sub" title="{% trans 'Substitute' %}"></i>{% endif %}</button>{% endfor %}
 </div>
-{% for d, label, short, items in week %}<section class="card sa-card sa-daypanel" id="day-{{ d }}" role="tabpanel" aria-labelledby="day-tab-{{ d }}" data-day="{{ d }}">
-  <h3>{{ label }}{% if d == today_wd %} · <span class="sa-today-tag">{% trans "Today" %}</span>{% endif %}</h3>
-  {% if items %}<ol class="sa-list">{% for l in items %}<li><span class="sa-time">{{ l.from|time:"h:i" }}–{{ l.to|time:"h:i" }}</span><span><strong>{{ l.subject.name }}</strong><br><span class="muted small">{{ l.section.class_level }} · {{ l.section.name }}</span></span></li>{% endfor %}</ol>
+{% for d in week %}<section class="card sa-card sa-daypanel" id="day-{{ forloop.counter }}" role="tabpanel" aria-labelledby="day-tab-{{ forloop.counter }}">
+  <h3>{{ d.date|date:"l, j M" }}{% if d.date == today %} · <span class="sa-today-tag">{% trans "Today" %}</span>{% endif %}</h3>
+  {% if d.holiday %}<p class="muted">{% blocktrans with n=d.holiday.name %}Holiday: {{ n }}{% endblocktrans %}</p>
+  {% elif d.lectures or d.subs %}<div class="sa-daycount"><span><b>{{ d.lectures }}</b>{% blocktrans count n=d.lectures %}lecture{% plural %}lectures{% endblocktrans %}</span>{% if d.subs %}<span class="sub"><b>{{ d.subs }}</b>{% trans "substitute" %}</span>{% endif %}<span><b>{{ d.free }}</b>{% trans "free time" %}</span></div>
+  {% include "staffapp/_day_rows.html" with rows=d.rows %}
   {% else %}<p class="muted">{% trans "No lectures on this day." %}</p>{% endif %}
 </section>{% endfor %}
 <script>

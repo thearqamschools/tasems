@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.85.0 — 2026-12-15 — Round 79: staff app My week, class tests and notes screens, attendance share, Share fix (installer v69)
+- **Share fixed (staff app 1.1)**: "Share picture (WhatsApp)" and "PDF" on a class test result showed a file in
+  WhatsApp but nothing was sent. The app fetched the sheet from /exams/…, which an app sign-in may not open, so it got
+  the Today page instead of the picture. The sheet now comes from the app's own address (/staff-app/tests/<id>/sheet).
+  The app also gives WhatsApp a lasting read permission for the shared file (new test APK). "Send a link instead"
+  under the buttons opens WhatsApp with a link to the picture (works in any app version, 3 days, no sign-in).
+- **My week** (R79-1/2/3) = the next 7 school days from today with dates on the day buttons; each day as on Today:
+  lectures, **free time**, breaks, and **substitute lectures given in advance** (a dot on that day's button). Minutes
+  in brackets under every time, e.g. "(40 min)". Holidays show as "Holiday: …".
+- **Today**: assembly and breaks are one thin line ("☕ Break · 10:00–10:20 · 20 min"); free time shows just "Free time".
+- **My classes** (R79-4): Class tests and Student notes as small boxes (icon + title); under each class two real
+  buttons, "Add note" and "New test".
+- **Add note** (R79-5): student list with the computer code in its own column first, then the name, and a small
+  "N complaints · 30 days" / "good work" mark; Type as two cards, Level as one Normal / Serious bar.
+- **Enter marks** (R79-5): rows code · name · marks · A (absent), lined up. Recent tests: one line each with a date box.
+- **New class test** (R79-6): no long dropdown — tap the class card, then the subject; from "New test" on a class it
+  is already chosen (only one class: chosen automatically). Quick total marks (10, 20, 25, 50) and Today / Yesterday.
+- **Attendance share** (R79-7): after Save, a page with the day's counts, the absent / on leave list and **Share picture
+  (WhatsApp)** / **PDF** of an A4 "ATTENDANCE" sheet in the test result's design. Also from the register once saved.
+- Setup → Class subjects: the leftover-subject notice is now one short line (R78 follow-up).
+
 ## 0.84.3 — 2026-12-15 — Class test result: Share and PDF buttons fixed (installer v68)
 - Staff app → class test result: on the older staff app (1.0, no share bridge) "Share picture (WhatsApp)" now opens
   WhatsApp with the result text and a link to the A4 result picture (works for 3 days without signing in), instead

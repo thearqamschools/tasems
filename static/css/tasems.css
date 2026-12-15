@@ -2165,3 +2165,75 @@ tr.note-new td:first-child { box-shadow: inset 4px 0 0 #b3261e; }
 .note-timeline li { position: relative; padding-block-end: 0.8rem; font-size: 0.9rem; }
 .note-timeline li::before { content: ""; position: absolute; inset-inline-start: -1.55rem; inset-block-start: 0.3rem; inline-size: 0.6rem; block-size: 0.6rem; border-radius: 50%; background: #fff; border: 3px solid #f0a53b; }
 .note-timeline li.serious::before { border-color: #b3261e; } .note-timeline li.good::before { border-color: #1f7a3d; }
+
+/* R79 (lead, 15 Dec 2026): staff app day rows — minutes under the time; assembly and breaks as one thin line */
+.sa-time small { display: block; font-size: 0.72rem; font-weight: 500; color: var(--ink-soft, #5b6078); }
+.sa-list li.sa-break { display: flex; align-items: center; gap: 0.4rem; padding: 0.2rem 0.6rem; font-size: 0.78rem; min-block-size: 0; }
+.sa-list li.sa-break .sa-break-time { margin-inline-start: auto; font-variant-numeric: tabular-nums; opacity: 0.85; }
+
+/* R79-4: Class tests / Student notes as small boxes (icon + title), and real buttons under each class */
+.sa-ct-link { padding: 0.6rem 0.75rem; gap: 0.6rem; }
+.sa-ct-ic { flex: none; display: grid; place-items: center; inline-size: 2.1rem; block-size: 2.1rem; border-radius: 0.6rem; background: var(--blue-tint, #eef0f9); }
+.sa-ct-link strong { font-size: 0.92rem; line-height: 1.2; }
+.sa-classes > li { flex-wrap: wrap; }
+.sa-class-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; inline-size: 100%; margin-block-start: 0.55rem; }
+.sa-class-btns .button { justify-content: center; gap: 0.4rem; min-block-size: 2.6rem; font-size: 0.9rem; margin: 0; }
+.sa-class-btns .sa-btn-note { background: #fdeced; color: #d62839; border: 1px solid #f6c7ca; }
+.sa-class-btns .sa-btn-test { background: var(--brand); color: #fff; border-color: var(--brand); }
+.sa-daybar-dates button { position: relative; }
+.sa-dot-sub { position: absolute; inset-block-start: 0.25rem; inset-inline-end: 0.3rem; inline-size: 0.45rem; block-size: 0.45rem; border-radius: 50%; background: #f0a53b; }
+/* R79-6: new class test — class cards, subject chips, quick buttons, summary */
+.sa-ctpick { border: 0; padding: 0; margin: 0 0 0.9rem; }
+.sa-ctpick legend { font-weight: 700; margin-block-end: 0.45rem; padding: 0; }
+.sa-pick-classes { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.sa-pick-class { position: relative; display: block; cursor: pointer; }
+.sa-pick-class input { position: absolute; opacity: 0; inset: 0; }
+.sa-pick-class span { display: block; border: 1.5px solid var(--line); border-radius: 0.75rem; padding: 0.6rem 0.7rem; background: var(--surface, #fff); min-block-size: 100%; }
+.sa-pick-class strong { display: block; font-size: 0.95rem; }
+.sa-pick-class small { display: block; font-size: 0.74rem; color: var(--ok, #1f7a3a); font-weight: 600; }
+.sa-pick-class input:checked + span { border-color: var(--brand); background: var(--blue-tint, #eef0f9); color: var(--brand); }
+.sa-pick-class input:focus-visible + span { outline: 2px solid var(--brand); outline-offset: 2px; }
+.sa-quick { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-block-start: 0.4rem; }
+.sa-quick button { border: 1px solid var(--line); background: var(--surface, #fff); border-radius: 1rem; padding: 0.25rem 0.7rem; font: inherit; font-size: 0.8rem; font-weight: 600; color: var(--ink); cursor: pointer; }
+.sa-pick-sum { background: var(--blue-tint, #eef0f9); color: var(--brand); font-weight: 600; font-size: 0.85rem; border-radius: 0.6rem; padding: 0.5rem 0.75rem; margin-block: 0.6rem; }
+/* R79-5: recent tests, one line each */
+.sa-recent-row { display: flex; align-items: center; gap: 0.7rem; text-decoration: none; color: inherit; padding-block: 0.15rem; inline-size: 100%; }
+.sa-datebox { flex: none; inline-size: 2.6rem; text-align: center; background: var(--blue-tint, #eef0f9); color: var(--brand); border-radius: 0.5rem; font-weight: 700; font-size: 1rem; line-height: 1.1; padding-block: 0.3rem; }
+.sa-datebox small { display: block; font-size: 0.62rem; text-transform: uppercase; }
+.sa-recent-main { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; }
+.sa-recent-main strong { font-size: 0.92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sa-recent-main small { font-size: 0.78rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sa-recent-row .status-chip { flex: none; }
+/* R79-5: student list (code column first), note form */
+.sa-stu-row { display: grid; grid-template-columns: 3.6rem 1fr auto; align-items: center; gap: 0.6rem; text-decoration: none; color: inherit; padding-block: 0.1rem; }
+.sa-stu-row .sa-code { justify-self: stretch; text-align: center; }
+.sa-stu-name { display: flex; flex-direction: column; min-inline-size: 0; }
+.sa-stu-name strong { font-weight: 600; }
+.sa-flag { align-self: flex-start; font-size: 0.7rem; font-weight: 700; border-radius: 1rem; padding: 0.05rem 0.5rem; margin-block-start: 0.15rem; }
+.sa-flag.bad { background: #fdeced; color: #d62839; }
+.sa-flag.good { background: #e6f4ea; color: #1f7a3a; }
+.sa-chev { color: var(--ink-soft); }
+.sa-note-kinds { grid-template-columns: 1fr 1fr; }
+.sa-note-kinds .sa-type > span { min-block-size: 4rem; gap: 0.15rem; }
+.sa-kind-ic { font-size: 1.15rem; line-height: 1; }
+.sa-kind-complaint input:checked + span { border-color: #d62839; background: #fdeced; color: #d62839; }
+.sa-kind-good input:checked + span { border-color: #1f7a3a; background: #e6f4ea; color: #1f7a3a; }
+.sa-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 1px solid var(--line); border-radius: 0.65rem; overflow: hidden; }
+.sa-seg .sa-chip span { border: 0; border-radius: 0; text-align: center; padding-block: 0.55rem; }
+.sa-note-who { border: 0; background: var(--blue-tint, #eef0f9); }
+/* R79-5: marks rows — code · name · marks · A, lined up */
+.sa-ct-form .sa-kid, .sa-ct-form .sa-reg-head { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr) 3.8rem 2.5rem; align-items: center; gap: 0.45rem; }
+.sa-ct-form .sa-reg-head > span:nth-child(3), .sa-ct-form .sa-reg-head > span:nth-child(4) { text-align: center; }
+.sa-ct-form .sa-kid { padding-block: 0.35rem; }
+.sa-ct-form .sa-kid .sa-code { justify-self: stretch; text-align: center; }
+.sa-ct-form .sa-kid-name { overflow-wrap: anywhere; font-weight: 600; }
+.sa-ct-form input.sa-ct-mark { inline-size: 100%; padding-block: 0.4rem; }
+.sa-ct-form input.sa-ct-mark[hidden] { display: block; visibility: hidden; }
+.sa-ct-form .sa-ct-abs span[aria-hidden] { text-align: center; padding: 0.45rem 0; font-size: 0.85rem; }
+.sa-ct-form .sa-ct-abs input:checked + span { background: #fdeced; border-color: #f6c7ca; color: #d62839; }
+.sa-share-link { text-align: center; margin-block: 0.2rem 0.4rem; } .sa-share-link a { display: inline-flex; gap: 0.3rem; align-items: center; } .sa-flag.leave { background: #fff4e0; color: #b45309; }
+.sa-ctpick { text-align: start; }
+.sa-stu-list > li { padding-inline: 0; }
+.sa-stu-list .sa-stu-row { inline-size: 100%; }
+.sa-stu-list, .sa-recent { padding: 0 !important; margin-block-start: 0.4rem; }
+.sa-list li.sa-stu-row { display: grid; justify-content: stretch; }

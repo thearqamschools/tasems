@@ -4,25 +4,60 @@
 {% url 'staffapp:classes' as back %}{% trans "My classes" as back_label %}{% include "staffapp/_back.html" with href=back label=back_label %}
 <h1 class="sa-h1">{% trans "New class test" %}</h1>
 {% if options %}<form method="post" class="card sa-card sa-form" novalidate>{% csrf_token %}
-  <div class="field{% if errors.pick %} has-error{% endif %}"><label for="ct-pick">{% trans "Class and subject" %}</label>
-    <select id="ct-pick" name="pick" required><option value="">—</option>{% for s, subs in options %}<optgroup label="{{ s.class_level }} · {{ s.name }}">{% for sub in subs %}{% with key=s.id|stringformat:"s"|add:"-"|add:sub.id|stringformat:"s" %}<option value="{{ s.id }}-{{ sub.id }}"{% if form.pick == key %} selected{% endif %}>{{ s.class_level }} · {{ s.name }} · {{ sub.name }}</option>{% endwith %}{% endfor %}</optgroup>{% endfor %}</select>
-    {% if errors.pick %}<p class="error small">{{ errors.pick }}</p>{% endif %}</div>
-  <div class="field{% if errors.topic %} has-error{% endif %}"><label for="ct-topic">{% trans "Chapter / topic" %}</label><input id="ct-topic" name="topic" maxlength="150" value="{{ form.topic }}" placeholder="{% trans 'e.g. Ch. 4 – Parts of a plant' %}" required>
+  {# R79-6 (lead, 15 Dec 2026): no long dropdown — tap the class, then the subject; from "New test" on a class it is chosen #}
+  <fieldset class="field sa-ctpick{% if errors.pick %} has-error{% endif %}"><legend>1. {% trans "Class" %}</legend>
+    <div class="sa-pick-classes">{% for s, subs in options %}<label class="sa-pick-class"><input type="radio" name="cls" value="{{ s.id }}"{% if s.id in picked_section or options|length == 1 %} checked{% endif %}><span><strong>{{ s.class_level }} · {{ s.name }}</strong>{% if s in class_of %}<small>{% trans "Class teacher" %}</small>{% endif %}</span></label>{% endfor %}</div>
+  </fieldset>
+  <fieldset class="field sa-ctpick{% if errors.pick %} has-error{% endif %}"><legend>2. {% trans "Subject" %}</legend>
+    {% for s, subs in pick_options %}<div class="sa-chips sa-pick-subjects" data-for="{{ s.id }}" aria-label="{{ s.class_level }} · {{ s.name }}">{% for sub, key in subs %}<label class="sa-chip"><input type="radio" name="pick" value="{{ key }}"{% if form.pick == key %} checked{% endif %} required><span>{{ sub.name }}</span></label>{% endfor %}</div>{% endfor %}
+    <p class="small muted" data-pick-first hidden>{% trans "Choose the class first." %}</p>
+    {% if errors.pick %}<p class="error small">{{ errors.pick }}</p>{% endif %}</fieldset>
+  <div class="field{% if errors.topic %} has-error{% endif %}"><label for="ct-topic">3. {% trans "Chapter / topic" %}</label><input id="ct-topic" name="topic" maxlength="150" value="{{ form.topic }}" placeholder="{% trans 'e.g. Ch. 4 – Parts of a plant' %}" required>
     {% if errors.topic %}<p class="error small">{{ errors.topic }}</p>{% endif %}</div>
   <div class="sa-two">
     <div class="field{% if errors.total %} has-error{% endif %}"><label for="ct-total">{% trans "Total marks" %}</label><input id="ct-total" name="total" type="number" inputmode="decimal" min="1" max="500" step="0.5" value="{{ form.total }}" required>
+      <span class="sa-quick" data-quick="ct-total">{% for n in quick_totals %}<button type="button" data-v="{{ n }}">{{ n }}</button>{% endfor %}</span>
       {% if errors.total %}<p class="error small">{{ errors.total }}</p>{% endif %}</div>
     <div class="field{% if errors.date %} has-error{% endif %}"><label for="ct-date">{% trans "Test date" %}</label><input id="ct-date" name="date" type="date" value="{{ form.date }}" min="{{ earliest|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}" required>
+      <span class="sa-quick" data-quick="ct-date"><button type="button" data-v="{{ today|date:'Y-m-d' }}">{% trans "Today" %}</button><button type="button" data-v="{{ yesterday|date:'Y-m-d' }}">{% trans "Yesterday" %}</button></span>
       {% if errors.date %}<p class="error small">{{ errors.date }}</p>{% endif %}</div>
   </div>
+  <p class="sa-pick-sum" data-pick-sum hidden></p>
   <p class="sa-hint small">{% trans "Not one of the 4 exams (Assessment 1, Assessment 2, Mid Term, Final). You can make it days later: choose the day the test was given." %}</p>
   <button class="button sa-wide" type="submit">{% trans "Next: enter marks" %} ›</button>
 </form>
 {% else %}<div class="card sa-card"><p class="muted">{% trans "No class or subject is given to you this session, so you cannot make a class test yet." %}</p></div>{% endif %}
 <h2 class="sa-h2">{% trans "My recent tests" %}</h2>
-<section class="card sa-card">{% if recent %}<ul class="sa-list plain">{% for t in recent %}<li>
-  <a class="sa-ct-row" href="{% if t.finished_at %}{% url 'staffapp:test_result' t.id %}{% else %}{% url 'staffapp:test_marks' t.id %}{% endif %}"><span><strong>{{ t.section.class_level }} · {{ t.section.name }} · {{ t.subject.name }}</strong><br><span class="muted small">{{ t.topic }} · {{ t.date|date:"j M" }}</span></span>
+<section class="card sa-card">{% if recent %}<ul class="sa-list plain sa-recent">{% for t in recent %}<li>{# R79-5: one line each, date box, whole row opens it #}
+  <a class="sa-recent-row" href="{% if t.finished_at %}{% url 'staffapp:test_result' t.id %}{% else %}{% url 'staffapp:test_marks' t.id %}{% endif %}"><span class="sa-datebox num">{{ t.date|date:"j" }}<small>{{ t.date|date:"M" }}</small></span>
+  <span class="sa-recent-main"><strong>{{ t.subject.name }} · {{ t.section.class_level }} {{ t.section.name }}</strong><small class="muted">{{ t.topic }}</small></span>
   {% if t.finished_at %}<span class="status-chip ok">{% trans "Done" %}</span>{% else %}<span class="status-chip attention">{% blocktrans with n=t.done_count %}{{ n }} entered{% endblocktrans %}</span>{% endif %}</a>
-  {% if t.finished_at %}<a class="sa-ct-edit small" href="{% url 'staffapp:test_marks' t.id %}">{% trans "Change marks" %}</a>{% endif %}
 </li>{% endfor %}</ul>{% else %}<p class="muted">{% trans "No class tests yet." %}</p>{% endif %}</section>
+<script>
+(function () {
+  var form = document.querySelector(".sa-form"); if (!form) return;
+  var sum = form.querySelector("[data-pick-sum]"), first = form.querySelector("[data-pick-first]");
+  function cls() { var c = form.querySelector('input[name="cls"]:checked'); return c ? c.value : null; }
+  function show(auto) {
+    var c = cls();
+    form.querySelectorAll(".sa-pick-subjects").forEach(function (g) {
+      var on = g.dataset.for === c; g.hidden = !on;
+      g.querySelectorAll("input").forEach(function (i) { i.disabled = !on; });
+      if (on && auto && !g.querySelector("input:checked")) { var one = g.querySelector("input"); if (one) one.checked = true; }
+    });
+    first.hidden = !!c;
+    var p = form.querySelector('input[name="pick"]:checked:not(:disabled)'), t = form.querySelector("#ct-total").value, d = form.querySelector("#ct-date").value;
+    var cl = form.querySelector('input[name="cls"]:checked');
+    sum.hidden = !(p && cl);
+    if (p && cl) sum.textContent = cl.parentNode.querySelector("strong").textContent + " · " + p.parentNode.textContent.trim() + (t ? " · " + t : "") + (d ? " · " + d.split("-").reverse().join("-") : "");
+  }
+  form.querySelectorAll('input[name="cls"]').forEach(function (r) { r.addEventListener("change", function () { show(true); }); });
+  form.addEventListener("change", function () { show(false); }); form.addEventListener("input", function () { show(false); });
+  form.querySelectorAll("[data-quick]").forEach(function (box) {
+    var input = document.getElementById(box.dataset.quick);
+    box.querySelectorAll("button").forEach(function (b) { b.addEventListener("click", function () { input.value = b.dataset.v; show(false); }); });
+  });
+  show(false);
+})();
+</script>
 {% endblock %}
