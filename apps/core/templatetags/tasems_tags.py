@@ -259,3 +259,13 @@ def wa_link(phone):
     if digits.startswith("923") and len(digits) == 12:
         return "https://wa.me/" + digits
     return ""
+
+
+@register.filter
+def code_chip(student):
+    """R76-3 (lead, 15 Dec 2026): the student's computer code in a small box before the name, because two children
+    can have the same name. Empty when there is no code."""
+    from django.utils.html import format_html
+
+    code = getattr(student, "admission_no", "") or ""
+    return format_html('<span class="st-code num">{}</span> ', code) if code else ""

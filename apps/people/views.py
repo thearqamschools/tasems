@@ -163,10 +163,40 @@ def student_detail(request, pk):
             "moves": student.section_moves.select_related("moved_by"),
             "certificates": student.certificates.select_related("issued_by"),
             "progress": _exam_progress(request.user, student),
+            **_r77_progress(request.user, student),
             "hifz": request.user.has_branch_perm("hifz.view_hifzlesson", student.branch_id)
             and (student.is_hifz or student.enrolments.filter(section__class_level__code="hifz").exists()),
         },
     )
+
+
+def _r77_progress(user, student):
+    """R77: class tests by subject (this session) and the teachers' notes, for those who may see them — notes: the
+    Director, Principal, Vice Principal, Coordinator, Admin, and the student's class teacher."""
+    out = {"class_tests": [], "student_notes": None}
+    if user.has_branch_perm("exams.view_mark", student.branch_id) or user.has_branch_perm(
+        "exams.view_classtest", student.branch_id
+    ):
+        from apps.exams.class_tests import student_summary
+
+        session = AcademicSession.objects.filter(is_current=True).first()
+        out["class_tests"] = student_summary(student, session)
+    from . import notes as N
+
+    see = N.can_see_all(user, student.branch_id)
+    if not see:
+        from django.db.models import Q
+
+        see = (
+            student.enrolments.filter(session__is_current=True)
+            .filter(Q(section__class_teacher=user) | Q(section__class_teacher_staff__user=user))
+            .exists()
+        )
+    if see:
+        out["student_notes"] = list(student.teacher_notes.select_related("teacher", "section__class_level")[:50])
+        out["note_complaints"] = sum(1 for n in out["student_notes"] if n.kind == "complaint")
+        out["note_good"] = sum(1 for n in out["student_notes"] if n.kind == "good")
+    return out
 
 
 def _exam_progress(user, student):

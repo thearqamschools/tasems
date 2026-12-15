@@ -10,6 +10,7 @@
 <nav class="tabs no-print" data-tab-panels aria-label="{% trans 'Sections of this page' %}">
   <a href="#details">{% trans "Details" %}</a><a href="#family">{% trans "Family details" %}</a>
   {% if siblings %}<a href="#siblings">{% trans "Brothers and sisters" %}</a>{% endif %}<a href="#classes">{% trans "Classes by session" %}</a>
+  {% if progress or class_tests or student_notes is not None %}<a href="#progress">{% trans "Progress" %}</a>{% endif %}
   {% if history %}<a href="#history">{% trans "Record history" %}</a>{% endif %}
 </nav>
 <div class="actions profile-actions no-print">{% if can_edit %}<a class="button" href="{% url 'people:student_edit' student.pk %}">{% icon "notebook-pen" %}{% trans "Edit student" %}</a>{% endif %}
@@ -75,13 +76,31 @@
   <tbody>{% for m in moves %}<tr><td>{{ m.moved_on|date:"d M Y" }}</td><td>{{ m.from_label|default:"—" }}</td><td><strong>{{ m.to_label }}</strong></td><td>{{ m.reason|default:"—" }}</td><td>{{ m.moved_by|who }}</td></tr>{% endfor %}</tbody>
 </table></div>{% endif %}
 
+{% if progress or class_tests or student_notes is not None %}<section id="progress" class="progress-tab">
 {% if progress %}
-<div class="heading-tools"><h2 id="progress">{% trans "Exam results by year" %}</h2>
+<div class="heading-tools"><h2>{% trans "Exam results by year" %}</h2>
   <div class="list-tools no-print"><a class="button quiet sm" href="{% url 'exams:progress' student.id %}" target="_blank" rel="noopener">{% icon "printer" %}{% trans "Progress report (this session)" %}</a><a class="button quiet sm" href="{% url 'exams:progress' student.id %}?all=1" target="_blank" rel="noopener">{% icon "printer" %}{% trans "All years" %}</a></div></div>
 <div class="table-wrap"><table>
   <thead><tr><th>{% trans "Session" %}</th><th>{% trans "Exam" %}</th><th class="num">{% trans "Marks" %}</th><th class="num">%</th></tr></thead>
   <tbody>{% for x in progress %}<tr><td>{{ x.exam.session }}</td><td>{{ x.exam.get_kind_display }}</td><td class="num">{{ x.obtained|floatformat:"-1" }} / {{ x.total }}</td><td class="num"><strong>{% if x.percent is not None %}{{ x.percent|floatformat:"-2" }}%{% else %}—{% endif %}</strong></td></tr>{% endfor %}</tbody>
 </table></div>
+{% endif %}
+{% if class_tests %}<h2>{% trans "Class tests by subject" %} <small class="muted">— {% trans "this session" %}</small></h2>
+<div class="table-wrap progress-ct"><table>
+  <thead><tr><th>{% trans "Subject" %}</th><th class="num">{% trans "Tests" %}</th><th>{% trans "Last 6 (%)" %}</th><th class="num">{% trans "Average" %}</th><th>{% trans "Last test" %}</th></tr></thead>
+  <tbody>{% for c in class_tests %}<tr>
+    <td><details><summary><strong>{{ c.subject.name }}</strong></summary><ul class="small">{% for m in c.marks %}<li>{{ m.test.date|date:"j M" }} · {{ m.test.topic }} · {% if m.is_absent %}{% trans "Absent" %}{% elif m.obtained is None %}—{% else %}{{ m.obtained|floatformat:"-1" }}/{{ m.test.total_marks|floatformat:"-1" }}{% endif %}</li>{% endfor %}</ul></details></td>
+    <td class="num">{{ c.tests }}{% if c.absent %} <span class="small muted">({% blocktrans count n=c.absent %}{{ n }} absent{% plural %}{{ n }} absent{% endblocktrans %})</span>{% endif %}</td>
+    <td><span class="spark" aria-label="{% for p, low in c.recent %}{{ p }}%{% if not forloop.last %}, {% endif %}{% endfor %}">{% for p, low in c.recent %}<i class="{% if low %}low{% endif %}" style="block-size:{{ p|default:0|add:5 }}%"></i>{% endfor %}</span></td>
+    <td class="num"><strong class="{% if c.average_low %}ct-low{% endif %}">{% if c.average is not None %}{{ c.average }}%{% else %}—{% endif %}</strong></td>
+    <td>{{ c.last.test.topic }} · {{ c.last.test.date|date:"j M" }} · {% if c.last.is_absent %}{% trans "Absent" %}{% elif c.last_marks %}<span class="{% if c.last_low %}ct-low{% endif %}">{{ c.last_marks }}/{{ c.last.test.total_marks|floatformat:"-1" }}</span>{% else %}—{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>{% endif %}
+{% if student_notes is not None %}<h2>{% trans "Student notes" %} {% if student_notes %}<small><span class="status-chip danger">{% blocktrans count n=note_complaints %}{{ n }} complaint{% plural %}{{ n }} complaints{% endblocktrans %}</span> <span class="status-chip ok">{% blocktrans count n=note_good %}{{ n }} good work{% plural %}{{ n }} good work{% endblocktrans %}</span></small>{% endif %}</h2>
+{% if student_notes %}<ul class="note-timeline">{% for n in student_notes %}<li class="{% if n.kind == 'good' %}good{% elif n.level == 'serious' %}serious{% endif %}"><strong>{{ n.date|date:"j M Y" }} · {{ n.get_category_display }}{% if n.level == 'serious' %} · {{ n.get_level_display }}{% endif %}</strong><br>{{ n.text }}<br>
+  <span class="small muted">{{ n.teacher.full_name|default:"—" }}{% if n.section %} · {{ n.section }}{% endif %}{% if n.action %} · {% trans "Action" %}: {{ n.action }}{% elif n.seen_at %} · {% trans "Seen" %}{% else %} · {% trans "New" %}{% endif %}</span></li>{% endfor %}</ul>
+{% else %}<p class="muted">{% trans "No notes about this student." %}</p>{% endif %}{% endif %}
+</section>
 {% endif %}
 
 {% if certificates %}

@@ -2,10 +2,15 @@
 {% block title %}{% trans "My classes" %}{% endblock %}
 {% block content %}{# R57-4: my classes in one card, and the week as day buttons (today open). #}
 <h1 class="sa-h1">{% trans "My classes" %}</h1>
+<div class="sa-ct-links">{# R77 #}
+  <a class="card sa-card sa-ct-link" href="{% url 'staffapp:tests' %}">{% icon "file-text" %}<span><strong>{% trans "Class tests" %}</strong><small>{% trans "Marks, result, share on WhatsApp" %}</small></span></a>
+  <a class="card sa-card sa-ct-link" href="{% url 'staffapp:notes' %}">{% icon "notebook-pen" %}<span><strong>{% trans "Student notes" %}</strong><small>{% trans "Complaint or good work" %}</small></span></a>
+</div>
 <section class="card sa-card">
   <h2>{% icon "graduation-cap" %}{% trans "Classes and subjects" %}</h2>
   {% if teaching %}<ul class="sa-list plain sa-classes">{% for section, subjects in teaching %}<li><span><strong>{{ section.class_level }} · {{ section.name }}</strong>{% if section in class_of %} <span class="badge ok sa-ct-badge">{% trans "Class teacher" %}</span>{% endif %}
-    {% if subjects %}<br><span class="muted small">{% for s in subjects %}{{ s.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>{% endif %}</span></li>{% endfor %}</ul>
+    {% if subjects %}<br><span class="muted small">{% for s in subjects %}{{ s.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>{% endif %}</span>
+    <span class="sa-ct-mini"><a href="{% url 'staffapp:note_add' %}?section={{ section.id }}">{% trans "Add note" %}</a>{% if subjects %} · <a href="{% url 'staffapp:tests' %}?pick={{ section.id }}-{{ subjects.0.id }}">{% trans "New test" %}</a>{% endif %}</span></li>{% endfor %}</ul>
   {% else %}<p class="muted">{% trans "No subjects given to you yet." %}</p>{% endif %}
   {% if not class_of %}<p class="muted small">{% trans "You are not a class teacher this session." %}</p>{% endif %}
 </section>

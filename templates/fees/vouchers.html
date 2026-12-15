@@ -25,7 +25,7 @@
   <thead><tr><th class="num">{% trans "Voucher" %}</th><th>{% trans "Student" %}</th><th>{% trans "Class" %}</th><th>{% trans "Months" %}</th><th>{% trans "Due" %}</th><th class="num">{% trans "Payable (Rs)" %}</th><th>{% trans "Status" %}</th><th></th></tr></thead>
   <tbody>{% for v in page.object_list %}<tr>
     <td class="num">{{ v.number }}</td>
-    <td><a href="{% url 'fees:student' v.student_id %}">{{ v.student.full_name }}</a></td>
+    <td><a href="{% url 'fees:student' v.student_id %}">{{ v.student|code_chip }}{{ v.student.full_name }}</a></td>
     <td>{{ v.section|default:"—" }}</td>
     <td>{{ v.first_month|date:"M Y" }}{% if v.last_month != v.first_month %} – {{ v.last_month|date:"M Y" }}{% endif %}</td>
     <td>{{ v.due_on|date:"d M" }}</td>

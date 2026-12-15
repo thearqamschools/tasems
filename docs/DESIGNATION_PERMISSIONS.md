@@ -69,3 +69,12 @@ effect for every login with that role when `seed_tasems` runs on deploy.
 - **Director, Principal, Vice Principal and Coordinator** (roles Branch Owner, Principal, Academic Coordinator) open
   Timetable → Substitutes: mark teachers away and give their lectures to free teachers. Teachers see their own
   substitute lectures in the staff app only.
+
+## 7. Class tests and student notes (R77, 15 Dec 2026)
+- **Class tests:** a teacher makes class tests in the staff app for the classes and subjects she teaches (no extra
+  permission). **Director, Principal, Vice Principal and Coordinator** (roles Branch Owner, Principal, Academic
+  Coordinator) make them for any class and see all of them (Academics → Class tests); the Regional Director sees them.
+- **Student notes:** any teacher writes them in the staff app for a class she teaches. **Director, Principal, Vice
+  Principal, Coordinator and Admin** (roles Branch Owner, Principal, Academic Coordinator, Admissions Officer) see all
+  and write the action taken (Students → Student notes); the Regional Director sees them; a class teacher sees her
+  own class's notes in the staff app and on the student's page.

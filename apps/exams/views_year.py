@@ -713,7 +713,10 @@ def progress_report(request, student_id):
         raise Http404
     session = None if request.GET.get("all") else AcademicSession.objects.filter(is_current=True).first()
     data = reports.student_progress(student, session)
-    if not data["exams"]:
+    from . import class_tests as CT
+
+    tests = CT.student_summary(student, session)  # R77: class tests, one line per subject
+    if not data["exams"] and not tests:
         messages.info(request, _("No exam marks for this student yet."))
         return redirect("people:student_detail", pk=student.pk)
     headers = ["Subject"] + [f"{e.get_kind_display()} {e.session.name}" if not session else e.get_kind_display()
@@ -752,9 +755,29 @@ def progress_report(request, student_id):
         "landscape": len(data["exams"]) > 5,
         "summary": [(f"{t['exam'].get_kind_display()}", _pct_text(t["percent"])) for t in data["totals"]][-7:],
         "key": [f"Pass = {PASS_TEXT} or more of the exam's total marks", "Each exam stands alone"],
-        "sections": [{"headers": headers, "rows": rows}],
+        "sections": [{"headers": headers, "rows": rows}] if data["exams"] else [],
     }
+    if tests:
+        paper["sections"].append({
+            "heading": "Class tests",
+            "headers": ["Subject", "Tests", "Absent", "Average", "Last test"],
+            "rows": [_class_test_row(c) for c in tests],
+        })  # fmt: skip
+        paper["key"] = paper["key"] + ["Class tests: average of the tests in the session (not part of the exams)"]
     return paper_report(request, paper, f"Progress {student.admission_no}")
+
+
+def _class_test_row(c):
+    """R77: one subject's class tests on the printed progress report."""
+    last = c["last"]
+    got = "Absent" if last.is_absent else f"{c['last_marks'] or '—'} / {_fmt(last.test.total_marks)}"
+    return [
+        {"text": c["subject"].short or c["subject"].name, "cls": "l"},
+        {"text": str(c["tests"])},
+        {"text": str(c["absent"]) if c["absent"] else "–"},
+        {"text": f"{c['average']}%" if c["average"] is not None else "—", "cls": "bad" if c["average_low"] else ""},
+        {"text": f"{last.test.date:%d %b} · {got}", "cls": "bad" if c["last_low"] or last.is_absent else ""},
+    ]
 
 
 @login_required

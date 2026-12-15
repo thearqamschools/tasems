@@ -1140,4 +1140,22 @@
     bar.querySelector("[data-pick-clear]").addEventListener("click", function () { boxes.forEach(function (b) { b.checked = false; }); update(); });
     update();
   });
+  // ---------- R76-1: type a name to narrow a list: [data-name-filter] with an input and items carrying data-name ----------
+  Array.prototype.forEach.call(document.querySelectorAll("[data-name-filter]"), function (box) {
+    var input = box.querySelector("[data-name-filter-input]");
+    var none = box.querySelector("[data-name-filter-none]");
+    if (!input) return;
+    input.addEventListener("input", function () {
+      var q = input.value.trim().toLowerCase(), shown = 0;
+      box.querySelectorAll("[data-name]").forEach(function (li) {
+        var hit = !q || li.getAttribute("data-name").indexOf(q) !== -1;
+        li.hidden = !hit;
+        if (hit) shown++;
+      });
+      box.querySelectorAll(".who-level").forEach(function (g) {
+        g.hidden = !g.querySelector("[data-name]:not([hidden])");
+      });
+      if (none) none.hidden = shown > 0;
+    });
+  });
 })();

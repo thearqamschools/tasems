@@ -2368,7 +2368,7 @@ should show before the name: code · name · P / A / Lv / Lt. Mockup: `tasems/su
 Proposal: the code in a small blue box at the start of each row, a header row "Comp. code · Name · Attendance"; order
 stays as now (by name); long names wrap under the name, the buttons do not move.
 
-## Round 76 — Changes noted by the lead (15 Dec 2026, voice notes + screenshots) — **noting only; build after the lead says so**
+## Round 76 — Changes noted by the lead (15 Dec 2026, voice notes + screenshots) — **built (v65; "kr do" 15 Dec 2026)**
 
 Lead: "Abhi kuch karna nahi hai, sirf ye sari changing note kar lein, main baad mein batata hoon." More points may
 follow.
@@ -2396,7 +2396,7 @@ follow.
   box before the name (as in R75), or "Name (4012)" where space is tight; printouts keep their own layout unless the
   lead asks.
 
-## Round 77 — Class tests and student notes in the staff app (lead, 15 Dec 2026, voice note) — **design only; build after the lead approves ("kar do"), together with Round 76**
+## Round 77 — Class tests and student notes in the staff app (lead, 15 Dec 2026, voice note) — **built (v65; "kr do" 15 Dec 2026)**
 
 Lead: "Iska flow kya banega, app ke andar kaise integrate karenge, system mein kaise show hoga, pehle mujhe bata
 dein, aise screenshots dikha dein, phir isko aur baaqi jo changings ko implement kar dein." Mockups (made-up names
@@ -2430,3 +2430,10 @@ and codes): project files `tasems/round77-design/` (flow, a1–a4 staff app, s1�
   WhatsApp share? Category list OK? Can a teacher edit a test / note after saving (proposal: same day; Coordinator
   any time)? Progress report: class test average per subject per term OK? Who may see notes (proposal: Principal,
   VP, Coordinator, and the class teacher of that class)?
+- **Lead's answers (15 Dec 2026):** parent portal is not built yet — keep the data ready to show there later; for now
+  the teacher sends the result to the class's WhatsApp group as an **A4 portrait sheet in the date sheet's style**
+  (all information on top, marks per student, totals at the bottom). Categories OK. A teacher can make a test and
+  enter marks **any time** (e.g. 4–5 days later, with the test date); a Coordinator can also make tests, enter and
+  change marks. Notes are seen by the Principal, Vice Principal, Coordinator, Admin, Director and the class teacher.
+- **Built (v65):** as above; see CHANGELOG 0.84.0. Not done: parent portal display (no portal yet); notes are not on
+  the printed progress report.

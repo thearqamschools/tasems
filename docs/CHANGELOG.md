@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.84.0 — 2026-12-15 — Rounds 76–77: class tests, student notes, Who is free, save with a clash, computer codes (installer v65)
+- **Class tests (R77-1)**, separate from the four exams. Staff app → My classes → **Class tests**: choose class and
+  subject (only your own; a Director / Principal / Vice Principal / Coordinator can choose any class), chapter / topic,
+  total marks and the test date (today, or days later with the day the test was given). Marks in computer-code order;
+  students absent or on leave in that day's attendance start as **Absent** (can be changed); marks above the total
+  are refused; "Save, finish later" or **Make result**. Marks can be changed any time by the teacher or a manager.
+  The result: students, appeared, average, highest, passed, each student's marks, % and grade (the school's grading
+  bands; below the pass mark in red, highest ★). **Share picture (WhatsApp)** sends the **A4 portrait result sheet**
+  (the date sheet's design: logo, TEST RESULT tab, class · subject · date, chapter, teacher, total marks, every
+  student, totals at the bottom) as JPG; also PDF. Office: **Academics → Class tests** (filters by class, subject,
+  teacher, dates; New class test; marks and result; PDF / JPG).
+- **Student progress**: the student page has a **Progress** tab — exam results, **class tests by subject** (tests,
+  last 6 as small bars, average, last test; open a subject for every test) and the **student notes** timeline. The
+  printed progress report adds a "Class tests" table (one line per subject). Notes are not printed.
+- **Student notes (R77-2)**. Staff app → My classes → **Student notes** (or "Add note" on a class): choose the
+  student (search by name or code), **Complaint** or **Good work**, category (Homework not done, Discipline, Late,
+  Uniform, Disrespect, Fight, Other), level (Normal / Serious), the note, "Tell the Principal now". It shows if the
+  student already has complaints in the last 30 days. A serious complaint, or one marked "Tell the Principal now",
+  reaches the Principal's staff app as a notice. Office: **Students → Student notes** for the Director, Principal,
+  Vice Principal, Coordinator and Admin (counts, filters, new ones on top, **Write action**, "3 or more complaints in
+  30 days", by category this month). A class teacher sees her own class's notes in the staff app.
+- **Who is free? (R76-1)**: counts on top ("23 free · 58 busy"), free teachers as green name chips (each opens the
+  teacher's timetable), busy teachers in cards by class (section · teacher · subject), and a search box.
+- **Save with a clash (R76-2)**: when a teacher is already in another class at that time, the editor now offers
+  **Save anyway (show as a clash)** — both lectures stay and the clash shows under Timetable → Clashes until it is
+  fixed — next to "Save and empty those boxes in the other classes".
+- **Computer code before student names (R76-3)** on Absent students, the office register (Take attendance),
+  exam marks / ratings / remarks / section results, fee vouchers, receive, quick receive, collections, concessions,
+  family vouchers, the Hifz record, notices (choosing students) and admissions (brothers and sisters).
+- **Staff app 1.1** (not released yet) also hands the result picture straight to WhatsApp / the share menu. Version
+  1.0 still works: the picture opens in the phone's browser by a signed link (valid 3 days) and can be shared there.
+
 ## 0.83.0 — 2026-12-15 — Rounds 74–75: free periods and substitutes; computer code on the register (installer v64, staff app 1.1)
 - **Timetable → Substitutes** (Principal, Vice Principal / Coordinator and Director): for any school day (today by
   default, ‹ › for other days) the teachers **away** — approved leave, Absent in Staff attendance, or marked away here

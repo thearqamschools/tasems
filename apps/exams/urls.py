@@ -1,11 +1,15 @@
 from django.urls import path
 
-from . import views, views_year
+from . import views, views_class_tests, views_year
 
 app_name = "exams"
 
 urlpatterns = [
     path("", views.index, name="index"),
+    path("class-tests/", views_class_tests.index, name="class_tests"),  # R77
+    path("class-tests/new/", views_class_tests.new, name="class_test_new"),
+    path("class-tests/<int:test_id>/", views_class_tests.detail, name="class_test"),
+    path("class-tests/<int:test_id>/sheet.<str:fmt>", views_class_tests.sheet, name="class_test_sheet"),
     path("add-session-exams/", views_year.add_session_exams, name="add_session_exams"),
     path("<int:exam_id>/papers/", views_year.papers, name="papers"),
     path("<int:exam_id>/date-sheet.pdf", views_year.date_sheet_pdf, name="date_sheet_pdf"),

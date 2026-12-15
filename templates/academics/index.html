@@ -137,9 +137,19 @@
     <div class="field"><label for="free-slot">{% trans "Lecture time" %}</label><select id="free-slot" name="slot" data-autosubmit>{% for a, b, names in slots %}<option value="{{ a|time:'Hi' }}-{{ b|time:'Hi' }}"{% if slot and a == slot.0 and b == slot.1 %} selected{% endif %}>{{ a|time:"g:i" }}–{{ b|time:"g:i" }} ({{ names|join:", " }})</option>{% empty %}<option value="">{% trans "No lectures that day" %}</option>{% endfor %}</select></div>
   </div>
   <noscript><button class="button sm" type="submit">{% trans "Show" %}</button></noscript>
-  {% if slot %}<p><span class="status-chip ok">{% trans "Free" %}</span> {% for t in free %}{{ t|person_name }}{% if not forloop.last %} · {% endif %}{% empty %}<span class="muted">{% trans "No one" %}</span>{% endfor %}</p>
-  {% if busy %}<p><span class="status-chip">{% trans "Busy" %}</span> {% for t, s, sub in busy %}{{ t|person_name }} ({{ s }}, {{ sub }}){% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}{% endif %}
 </form>
+{% if slot %}<section class="card who-free" data-name-filter>
+  <div class="who-head">
+    <p class="who-count"><span class="status-chip ok">{% blocktrans count n=free|length %}{{ n }} free{% plural %}{{ n }} free{% endblocktrans %}</span> <span class="status-chip">{% blocktrans count n=busy|length %}{{ n }} busy{% plural %}{{ n }} busy{% endblocktrans %}</span> <span class="small muted">{{ slot.0|time:"g:i" }}–{{ slot.1|time:"g:i" }}</span></p>
+    <label class="who-search"><span class="visually-hidden">{% trans "Find a teacher" %}</span><input type="search" placeholder="{% trans 'Find a teacher' %}" data-name-filter-input></label>
+  </div>
+  <h3 class="who-title">{% trans "Free" %}</h3>
+  <ul class="who-chips">{% for t in free %}<li data-name="{{ t|person_name|lower }}">{% if t|is_staff_record %}<a class="who-chip free" href="{% url 'academics:teacher_timetable' t.id %}">{{ t|person_name }}</a>{% else %}<span class="who-chip free">{{ t|person_name }}</span>{% endif %}</li>{% empty %}<li class="muted">{% trans "No one" %}</li>{% endfor %}</ul>
+  {% if free_today and free and can_substitute %}<p class="small"><a href="{% url 'academics:substitutes' %}">{% icon "user-check" %}{% trans "Give a substitute lecture to one of them" %} ›</a></p>{% endif %}
+  {% if busy_groups %}<h3 class="who-title">{% trans "Busy" %}</h3>
+  <div class="who-busy">{% for level, rows in busy_groups %}<div class="who-level"><h4>{{ level }}</h4><ul>{% for t, s, sub in rows %}<li data-name="{{ t|person_name|lower }}"><span class="who-sec">{{ s }}</span><span class="who-name">{% if t|is_staff_record %}<a href="{% url 'academics:teacher_timetable' t.id %}">{{ t|person_name }}</a>{% else %}{{ t|person_name }}{% endif %}</span><span class="who-sub muted">{{ sub }}</span></li>{% endfor %}</ul></div>{% endfor %}</div>{% endif %}
+  <p class="small muted" data-name-filter-none hidden>{% trans "No teacher with that name." %}</p>
+</section>{% endif %}
 
 {% else %}
 {% for t, day, period, entries in clashes %}{% if forloop.first %}<div class="card"><ul class="tt-clash-list">{% endif %}

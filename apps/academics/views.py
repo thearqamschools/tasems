@@ -122,9 +122,18 @@ def index(request):
         free, busy = T.who_is_free(branch, session, day, slot[0], slot[1]) if slot else ([], [])
         from .models import WEEKDAYS
 
+        # R76-1: Busy grouped by class (Play Group … Ten), each class's sections in order, so 60+ names read easily
+        groups = {}
+        for t, s, sub in busy:
+            groups.setdefault(s.class_level, []).append((t, s, sub))
+        busy_groups = [
+            (level, sorted(rows, key=lambda r: (str(r[1]), T.teacher_name(r[0]))))
+            for level, rows in sorted(groups.items(), key=lambda kv: kv[0].sort_order)
+        ]
         context.update({
             "loads": loads, "days": WEEKDAYS[:5], "day": day, "slots": slots, "slot": slot,
             "slot_key": f"{slot[0]:%H%M}-{slot[1]:%H%M}" if slot else "", "free": free, "busy": busy,
+            "busy_groups": busy_groups, "free_today": day == today,
         })  # fmt: skip
     return render(request, "academics/index.html", context)
 
@@ -445,13 +454,23 @@ def section_timetable(request, section_id):
                 together = {int(x) for x in request.POST.getlist(f"g_{day}_{p.id}") if x.isdigit()}  # R70-C
                 cells[(day, p.id)] = (subject, teacher, together) if subject else None
                 posted[(day, p.id)] = (value, who, {str(x) for x in together})
+        kept = []
         try:
-            emptied = T.save_grid(section, cells, request.user, replace=request.POST.get("replace") == "1")
+            emptied = T.save_grid(
+                section, cells, request.user, replace=request.POST.get("replace") == "1",
+                keep_clash=request.POST.get("keep") == "1", kept_out=kept,
+            )  # fmt: skip
         except ValueError as exc:
             errors = exc.args[0]
             can_replace = len(exc.args) > 1 and exc.args[1]
         else:
             messages.success(request, _("Timetable saved for %(s)s.") % {"s": section})
+            if kept:  # R76-2
+                messages.warning(
+                    request,
+                    _("Saved with a clash (shown under Timetable → Clashes until it is fixed): %(l)s")
+                    % {"l": " ".join(str(k) for k in kept)},
+                )
             for other, lines in (emptied or {}).items():  # R65
                 messages.info(
                     request,

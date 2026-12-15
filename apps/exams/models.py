@@ -322,3 +322,58 @@ class PrintHeader(TimeStampedModel):
     @classmethod
     def current(cls):
         return cls.objects.order_by("-updated_at").first()
+
+
+# --- R77 (lead, 15 Dec 2026): class tests — short tests a teacher gives in class, not one of the four exams ---------
+
+
+@audited
+class ClassTest(BranchOwnedModel):
+    """One class test of one section in one subject: chapter or topic, total marks, the test date. The subject
+    teacher (staff app) or a Coordinator (office) makes it, on the day or days later with the test's own date; marks
+    can be entered and changed any time (lead, 15 Dec 2026). Shared as an A4 result sheet; shown on the student's
+    progress page and progress report."""
+
+    section = models.ForeignKey("academics.Section", on_delete=models.PROTECT, related_name="class_tests")
+    subject = models.ForeignKey("academics.Subject", on_delete=models.PROTECT, related_name="+")
+    date = models.DateField(_("test date"))
+    topic = models.CharField(_("chapter / topic"), max_length=150)
+    total_marks = models.DecimalField(
+        _("total marks"), max_digits=5, decimal_places=1,
+        validators=[MinValueValidator(Decimal("1")), MaxValueValidator(Decimal("500"))],
+    )  # fmt: skip
+    teacher = models.ForeignKey(
+        "hr.Employee", on_delete=models.PROTECT, null=True, blank=True, related_name="class_tests",
+        verbose_name=_("teacher"),
+    )  # fmt: skip
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    finished_at = models.DateTimeField(null=True, blank=True, help_text=_("When every student had marks or Absent."))
+
+    class Meta:
+        ordering = ["-date", "-id"]
+        indexes = [models.Index(fields=["section", "subject", "date"]), models.Index(fields=["branch", "date"])]
+        permissions = [("manage_classtest", "Can make class tests and enter marks for any class")]
+
+    def __str__(self):
+        return f"{self.section} · {self.subject} · {self.topic} ({self.date})"
+
+
+@audited
+class ClassTestMark(BranchOwnedModel):
+    """A student's marks in a class test, or Absent (filled from that day's attendance, changeable)."""
+
+    test = models.ForeignKey(ClassTest, on_delete=models.CASCADE, related_name="marks")
+    student = models.ForeignKey("people.Student", on_delete=models.PROTECT, related_name="class_test_marks")
+    obtained = models.DecimalField(max_digits=5, decimal_places=1, null=True, blank=True)
+    is_absent = models.BooleanField(default=False)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["test", "student"], name="one_mark_per_class_test_student"),
+            models.CheckConstraint(
+                condition=Q(is_absent=False) | Q(obtained__isnull=True), name="class_test_absent_has_no_marks"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.student} {self.test_id}: {'Absent' if self.is_absent else self.obtained}"

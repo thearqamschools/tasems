@@ -299,7 +299,7 @@ def clashes(branch, session):
 
 
 @transaction.atomic
-def save_grid(section, cells, user, replace=False):
+def save_grid(section, cells, user, replace=False, keep_clash=False, kept_out=None):
     """`cells` = {(weekday, period_id): subject or (subject, teacher or None[, set of section ids]) or None}; the
     teacher is the staff record chosen for that lecture (R41), None = the section's teacher for the subject,
     NO_TEACHER = "No teacher for now" (R70-B). The section ids are the sections this lecture is combined with
@@ -310,7 +310,11 @@ def save_grid(section, cells, user, replace=False):
 
     R65 (lead, 11 Dec 2026): with `replace`, a clash with another class is settled by emptying that class's box (its
     lecture at that time is removed, recorded in the audit trail) and this timetable is saved. A teacher twice in this
-    same class is never settled that way."""
+    same class is never settled that way.
+
+    R76-2 (lead, 15 Dec 2026): with `keep_clash`, a clash with another class is saved as it is — both lectures stay —
+    and shows under Clashes until someone fixes it. The clashes kept are added to `kept_out` (a list) when given; a
+    teacher twice in this same class is still refused."""
     from .models import Section
 
     teachers = _teacher_map([section])
@@ -328,6 +332,7 @@ def save_grid(section, cells, user, replace=False):
     problems = []
     here_twice = False  # a clash inside this class: Save-and-empty cannot settle it
     to_empty = []  # R65: other classes' lectures emptied when `replace`
+    kept = []  # R76-2: clashes with other classes saved on purpose
     days = dict(WEEKDAYS)
     rung = {d: {p.id: p for p in periods_for(section, d)} for d, _l in WEEKDAYS if d < 5}
     # the lecture number as the grid shows it (breaks are not counted) — R64: messages said "Period 2" for lecture 1
@@ -380,6 +385,12 @@ def save_grid(section, cells, user, replace=False):
                 to_empty.append(item[2])
                 mine.remove(item)
             hits = []
+        if hits and keep_clash and all(e is not None for _p, _s, e in hits):
+            kept.append(
+                _("%(t)s also teaches %(s)s on %(d)s, %(p)s.")
+                % {"t": teacher_name(t), "s": hits[0][1], "d": days[day], "p": _slot_text(here, lecture_no[day])}
+            )
+            hits = []
         if hits:
             here_twice = here_twice or any(e is None for _p, _s, e in hits)
             problems.append(
@@ -417,8 +428,11 @@ def save_grid(section, cells, user, replace=False):
         object_repr=f"{section} timetable"[:255],
         branch_id=section.branch_id,
         changes={"cells": len(clean), "own_teacher": sum(1 for _s, c in clean.values() if c and c != NO_TEACHER),
-                 "no_teacher": sum(1 for _s, c in clean.values() if c == NO_TEACHER), "combined": len(combined)},
+                 "no_teacher": sum(1 for _s, c in clean.values() if c == NO_TEACHER), "combined": len(combined),
+                 **({"clash_kept": [str(k) for k in kept]} if kept else {})},
     )  # fmt: skip
+    if kept_out is not None:
+        kept_out.extend(kept)
     return dict(emptied)
 
 

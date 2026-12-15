@@ -99,6 +99,7 @@ public class MainActivity extends Activity {
                 openOutside(Uri.parse(url)); // PDFs (e.g. a result card) open in the phone's own viewer
             }
         });
+        web.addJavascriptInterface(new ShareBridge(this), "TASEMSApp"); // R77: share a result sheet to WhatsApp
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         if (saved != null) {
             web.restoreState(saved);

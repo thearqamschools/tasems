@@ -18,3 +18,8 @@ the staff app's sign-in screen then shows **Download app (Android)** (R30) — o
 minutes, also after a restart) asks `/staff-app/notices/new/` with the app's sign-in cookie and shows each new notice
 once; tapping it opens Today. No Firebase / Google account (the lead's choice). Android 13+ asks once to allow
 notifications. versionCode 2 — sign with the same `tasems-staff.keystore` so phones update in place.
+
+Also in 1.1 (R77, 15 Dec 2026): **Share picture (WhatsApp)** on a class test result. The page calls
+`TASEMSApp.shareFile(...)` (`ShareBridge`); the file is fetched from TASEMS with the sign-in cookie into the app's
+cache and handed to the share menu through the app's own read-only `SharedFiles` provider (one file at a time).
+Version 1.0 still works: the link opens in the phone's browser with a signed link valid for 3 days.

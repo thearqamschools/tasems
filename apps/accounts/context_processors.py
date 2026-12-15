@@ -59,6 +59,7 @@ def _menu(user, branch):
         _("Students"),
         [
             perm("people.view_student") and (reverse("people:student_list"), _("Students"), "users"),
+            perm("people.view_studentnote") and (reverse("people:student_notes"), _("Student notes"), "notebook-pen"),
             perm("people.add_enrolment") and (reverse("people:promotion"), _("Promotion"), "graduation-cap"),
             perm("people.change_student") and (reverse("people:students_move"), _("Move students"), "users"),
             perm("people.add_student")
@@ -88,6 +89,7 @@ def _menu(user, branch):
         [
             perm("diary.view_diary") and (reverse("diary:day"), _("Daily Diary"), "notebook-pen"),
             perm("exams.view_mark") and (reverse("exams:index"), _("Exams & Results"), "graduation-cap"),
+            perm("exams.view_classtest") and (reverse("exams:class_tests"), _("Class tests"), "file-text"),
             perm("academics.view_section") and (reverse("academics:index"), _("Timetable"), "clock"),
             perm("academics.view_section") and (reverse("academics:holidays"), _("Holiday calendar"), "calendar-check"),
             perm("hifz.view_hifzlesson") and (reverse("hifz:index"), _("Hifz"), "book-open"),

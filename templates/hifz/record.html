@@ -9,7 +9,7 @@
 <form method="post" novalidate>{% csrf_token %}
 {% for r, f in lines %}
 <fieldset class="card hifz-line{% if f.errors %} has-error{% endif %}">
-  <legend><span class="num muted">{{ r.enrolment.roll_no|default:"" }}</span> {{ r.enrolment.student.full_name }}</legend>
+  <legend><span class="num muted">{{ r.enrolment.roll_no|default:"" }}</span> {{ r.enrolment.student|code_chip }}{{ r.enrolment.student.full_name }}</legend>
   {% if f.errors %}<p class="error">{% for field in f %}{% for e in field.errors %}{{ field.label }}: {{ e }} {% endfor %}{% endfor %}</p>{% endif %}
   <div class="hifz-grid">
     <label>{% trans "Status" %}{{ f.status }}</label>

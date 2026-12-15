@@ -1,0 +1,47 @@
+{% extends "staffapp/base.html" %}{% load i18n tasems_tags %}
+{% block title %}{% trans "Enter marks" %}{% endblock %}
+{% block content %}{# R77: marks per student in computer-code order; absent in that day's attendance = Absent to start with (can be changed). #}
+{% url 'staffapp:tests' as back %}{% trans "Class tests" as back_label %}{% include "staffapp/_back.html" with href=back label=back_label %}
+<h1 class="sa-h1">{{ test.section.class_level }} · {{ test.section.name }} · {{ test.subject.name }}</h1>
+<p class="muted small">{{ test.topic }} · {{ test.date|date:"j M Y" }} · {% blocktrans %}out of {{ total }}{% endblocktrans %}</p>
+<div class="sa-ct-prog" aria-hidden="true"><i style="inline-size:{% widthratio done rows|length 100 %}%"></i></div>
+<p class="small muted" aria-live="polite"><span data-ct-done>{{ done }}</span> / {{ rows|length }} {% trans "done" %}{% if away %} · {% blocktrans count n=away %}{{ n }} absent filled from attendance{% plural %}{{ n }} absent filled from attendance{% endblocktrans %}{% endif %}</p>
+{% if errors %}<div class="callout danger" role="alert">{% trans "Not saved: some marks are not numbers or are above the total." %}</div>{% endif %}
+<form method="post" class="sa-ct-form" data-total="{{ test.total_marks }}">{% csrf_token %}
+  <ol class="card sa-card sa-roll">
+    <li class="sa-reg-head" aria-hidden="true"><span class="sa-code-h">{% trans "Comp. code" %}</span><span class="sa-kid-name">{% trans "Name" %}</span><span>{% trans "Marks" %} / {{ total }}</span></li>
+    {% for r in rows %}<li class="sa-kid{% if r.absent %} is-absent{% endif %}{% if r.error %} has-error{% endif %}">
+      <span class="sa-code num" dir="ltr">{{ r.student.admission_no|default:"—" }}</span>
+      <span class="sa-kid-name" id="ct-{{ r.student.id }}">{{ r.student.full_name }}{% if r.from_attendance %}<br><small class="sa-ct-away">{% trans "Absent today (from attendance)" %}</small>{% endif %}{% if r.error %}<br><small class="error">{% if r.error == "range" %}{% blocktrans %}0 to {{ total }}{% endblocktrans %}{% else %}{% trans "A number, e.g. 14 or 14.5" %}{% endif %}</small>{% endif %}</span>
+      <input class="sa-ct-mark" type="text" inputmode="decimal" dir="ltr" name="m{{ r.student.id }}" value="{{ r.value }}" aria-labelledby="ct-{{ r.student.id }}" placeholder="–"{% if r.absent %} hidden{% endif %}>
+      <label class="sa-ct-abs"><input type="checkbox" name="a{{ r.student.id }}" value="1"{% if r.absent %} checked{% endif %}><span>{% trans "Absent" %}</span></label>
+    </li>{% endfor %}
+  </ol>
+  <p class="sa-hint small">{% trans "Tap Absent to change it. Marks above the total are not accepted. Empty = not entered yet." %}</p>
+  <div class="sa-save sa-save-bar sa-ct-bar">
+    <button class="button quiet" type="submit" name="then" value="later">{% trans "Save, finish later" %}</button>
+    <button class="button" type="submit" name="then" value="result">{% trans "Make result" %}</button>
+  </div>
+</form>
+<script>
+(function () {
+  var form = document.querySelector(".sa-ct-form"), total = parseFloat(form.dataset.total), out = document.querySelector("[data-ct-done]");
+  function count() {
+    var n = 0;
+    form.querySelectorAll(".sa-kid").forEach(function (row) {
+      var box = row.querySelector(".sa-ct-mark"), abs = row.querySelector(".sa-ct-abs input");
+      box.hidden = abs.checked; row.classList.toggle("is-absent", abs.checked);
+      var v = box.value.trim(), bad = v !== "" && (isNaN(v) || parseFloat(v) < 0 || parseFloat(v) > total);
+      box.classList.toggle("over", !abs.checked && bad);
+      if (abs.checked || (v !== "" && !bad)) n++;
+    });
+    out.textContent = n;
+  }
+  form.addEventListener("input", count); form.addEventListener("change", count);
+  form.querySelectorAll(".sa-ct-mark").forEach(function (box, i, all) {
+    box.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); var next = all[i + 1]; if (next) next.focus(); } });
+  });
+  count();
+})();
+</script>
+{% endblock %}

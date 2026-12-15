@@ -22,7 +22,7 @@
   <tbody>{% for fv in made %}<tr>
     <td class="num">{{ fv.number }}</td>
     <td>{{ fv.father_name|default:"—" }}<br><span class="muted small num">{{ fv.father_cnic }}{% if fv.phone %} · {{ fv.phone }}{% endif %}</span></td>
-    <td>{% for i in fv.items.all %}<a href="{% url 'fees:student' i.voucher.student_id %}">{{ i.voucher.student.full_name }}</a> <span class="muted small">{{ i.voucher.section.class_level|default:"" }} · <span class="num">{{ i.voucher.number }}</span> · {{ i.amount|rupees }}</span>{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
+    <td>{% for i in fv.items.all %}<a href="{% url 'fees:student' i.voucher.student_id %}">{{ i.voucher.student|code_chip }}{{ i.voucher.student.full_name }}</a> <span class="muted small">{{ i.voucher.section.class_level|default:"" }} · <span class="num">{{ i.voucher.number }}</span> · {{ i.amount|rupees }}</span>{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
     <td class="num"><strong>{{ fv.payable|rupees }}</strong></td>
     <td>{% if fv.status == "paid" %}<span class="badge ok">{{ fv.get_status_display }}</span>{% else %}<span class="badge attention">{{ fv.get_status_display }}</span>{% endif %}</td>
     <td class="no-print">{% if fv.status == "open" %}<a href="{% url 'fees:family_voucher_pdf' fv.id %}" target="_blank" rel="noopener">{% trans "Print" %}</a>{% if can_pay %} · <a href="{% url 'fees:family_receive' fv.id %}">{% trans "Receive" %}</a>{% endif %}{% elif can_pay %}<a href="{% url 'fees:family_receive' fv.id %}">{% trans "Payments" %}</a>{% endif %}</td>

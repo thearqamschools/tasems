@@ -13,7 +13,7 @@
   {% for r in rows %}
     <li class="register-row" data-status="{{ r.status }}">
       <span class="who"><span class="roll num">{{ r.enrolment.roll_no|default:"" }}</span>
-        <span>{{ r.enrolment.student.full_name }}{% if r.enrolment.student.full_name_ur %}<br><span class="ur muted" lang="ur" dir="rtl">{{ r.enrolment.student.full_name_ur }}</span>{% endif %}</span></span>
+        <span>{{ r.enrolment.student|code_chip }}{{ r.enrolment.student.full_name }}{% if r.enrolment.student.full_name_ur %}<br><span class="ur muted" lang="ur" dir="rtl">{{ r.enrolment.student.full_name_ur }}</span>{% endif %}</span></span>
       <fieldset class="toggle"><legend class="visually-hidden">{{ r.enrolment.student.full_name }}</legend>
         {% for value, label in statuses %}<label class="opt-{{ value }}"><input type="radio" name="s{{ r.enrolment.student_id }}" value="{{ value }}" {% if r.status == value %}checked{% endif %}><span>{{ label }}</span></label>{% endfor %}
       </fieldset>

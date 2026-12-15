@@ -1,0 +1,87 @@
+<!doctype html>
+{% comment %}R77 (lead, 15 Dec 2026): a class test result for the class's WhatsApp group, A4 portrait, in the date sheet's design — logo and THE ARQAM SCHOOLS with the campus line, a TEST RESULT tab, the class, subject and date on a light bar, the chapter, teacher and total marks, a row per student (computer code order) with marks, % and grade, and the totals at the bottom. One page; always in English.{% endcomment %}
+<html lang="en"><head><meta charset="utf-8"><title>Class test result</title>
+<style>
+  @font-face { font-family: "Poppins"; src: url("{{ font_base }}Poppins-Regular.ttf"); font-weight: 400; }
+  @font-face { font-family: "Poppins"; src: url("{{ font_base }}Poppins-Medium.ttf"); font-weight: 500; }
+  @font-face { font-family: "Poppins"; src: url("{{ font_base }}Poppins-SemiBold.ttf"); font-weight: 600; }
+  @font-face { font-family: "Poppins"; src: url("{{ font_base }}Poppins-Bold.ttf"); font-weight: 700; }
+  @font-face { font-family: "Inserat"; src: url("{{ font_base }}HelveticaInseratLTStd-Roman.ttf"); }
+  @page { size: A4 portrait; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Poppins", sans-serif; color: #1b1d45; }
+  .page { position: relative; width: 210mm; height: 297mm; padding: 9mm 9mm 0; overflow: hidden; }
+  .ring { position: absolute; right: -18mm; top: -30mm; width: 80mm; height: 80mm; border: 5mm solid #ec3237; border-radius: 50%; opacity: .09; }
+  table.head { width: 100%; border-collapse: collapse; position: relative; }
+  table.head td { padding: 0; vertical-align: middle; }
+  td.logo { width: 18mm; } td.logo img { width: 15.5mm; height: 15.5mm; display: block; }
+  .school { font-family: "Inserat", "Poppins", sans-serif; color: #3e4095; font-size: 21pt; line-height: .9; letter-spacing: .01em; }
+  .campus { font-size: 6.4pt; font-weight: 600; letter-spacing: .42em; color: #3b3d63; margin-top: .9mm; text-transform: uppercase; }
+  td.tab { text-align: right; width: 62mm; }
+  .tab-box { display: inline-block; background: #3e4095; color: #fff; width: 60mm; height: 15mm; text-align: center;
+    border-radius: 9mm 1.6mm 2.4mm 1mm; font-family: "Inserat", "Poppins", sans-serif; font-size: 21pt; letter-spacing: .06em;
+    line-height: 15mm; padding-top: 1mm; }
+  .bar { margin-top: 6mm; background: #eef0f9; border-radius: 3mm; }
+  .bar table { width: 100%; border-collapse: collapse; }
+  .bar td { padding: 3mm 5mm; vertical-align: middle; line-height: 1.1; white-space: nowrap; }
+  .bar .cls { font-size: 12.5pt; font-weight: 700; width: 30%; }
+  .bar .sub { text-align: center; font-size: 13pt; font-weight: 700; color: #3e4095; letter-spacing: .06em; text-transform: uppercase; }
+  .bar .dt { text-align: right; font-size: 10pt; font-weight: 700; width: 30%; }
+  .bar .dt span { color: #d62839; }
+  table.info { width: 100%; border-collapse: separate; border-spacing: 3mm 0; margin: 3mm -3mm 0; }
+  table.info td { border: .6pt solid #d9dbec; border-radius: 2mm; padding: 1.4mm 3mm; font-size: 9pt; font-weight: 500; vertical-align: top; }
+  table.info b { display: block; font-size: 6.4pt; letter-spacing: .14em; color: #6b6e95; text-transform: uppercase; font-weight: 600; }
+  .tbl { margin-top: 3.5mm; border: .9pt solid #3e4095; border-radius: 3mm; overflow: hidden; }
+  table.g { width: 100%; border-collapse: collapse; }
+  table.g th { background: #3e4095; color: #fff; font-size: 7.2pt; letter-spacing: .1em; padding: 1.6mm 1mm; font-weight: 700; text-align: center; }
+  table.g th.nm { text-align: left; padding-left: 3mm; }
+  table.g td { font-size: {{ font }}; font-weight: 600; text-align: center; height: {{ row_h }}; padding: 0 1mm; border-top: .5pt solid #d9dbec; line-height: 1.1; }
+  table.g tbody tr:nth-child(even) td { background: #f5f6fb; }
+  table.g td.nm { text-align: left; padding-left: 3mm; }
+  table.g td.cc { color: #3e4095; font-weight: 700; letter-spacing: .03em; }
+  table.g td.mk { font-weight: 700; }
+  table.g tr.ab td { color: #8a8db0; } table.g td.abs { letter-spacing: .3em; font-size: 7.4pt; font-weight: 700; }
+  table.g tr.lo td { color: #d62839; }
+  table.g tbody tr.hi td { background: #eaf6ee; }
+  table.sum { width: 100%; border-collapse: separate; border-spacing: 2.2mm 0; margin: 3.5mm -2.2mm 0; }
+  table.sum td { background: #3e4095; color: #fff; border-radius: 2.4mm; text-align: center; padding: 1.8mm 1mm; }
+  table.sum td:nth-child(even) { background: #2b3990; }
+  table.sum b { display: block; font-size: 13pt; line-height: 1.15; }
+  table.sum span { font-size: 6.2pt; letter-spacing: .12em; text-transform: uppercase; }
+  .note { position: absolute; left: 9mm; right: 9mm; bottom: 5mm; font-size: 7pt; color: #3b3d63; }
+  .note .r { float: right; color: #6b6e95; }
+</style></head>
+<body><div class="page">
+  <div class="ring"></div>
+  <table class="head"><tr>
+    <td class="logo"><img src="{{ logo }}" alt=""></td>
+    <td><div class="school">THE ARQAM SCHOOLS</div>{% if campus %}<div class="campus">{{ campus }}</div>{% endif %}</td>
+    <td class="tab"><div class="tab-box">TEST RESULT</div></td>
+  </tr></table>
+  <div class="bar"><table><tr>
+    <td class="cls">{{ test.section.class_level }} · {{ test.section.name }}</td>
+    <td class="sub">{{ test.subject.name }} · Class Test</td>
+    <td class="dt">{{ test.date|date:"D, j M Y" }}{% if test.section.session %} <span>· {{ test.section.session.name }}</span>{% endif %}</td>
+  </tr></table></div>
+  <table class="info"><tr>
+    <td style="width:50%"><b>Chapter / topic</b>{{ test.topic }}</td>
+    <td><b>Teacher</b>{{ teacher.full_name|default:"—" }}</td>
+    <td style="width:22%"><b>Total marks</b>{{ r.total }}</td>
+  </tr></table>
+  <div class="tbl"><table class="g">
+    <thead><tr><th style="width:9mm">SR</th><th style="width:24mm">COMP. CODE</th><th class="nm">STUDENT NAME</th><th style="width:24mm">MARKS / {{ r.total }}</th><th style="width:16mm">%</th><th style="width:16mm">GRADE</th></tr></thead>
+    <tbody>{% for l in r.lines %}<tr class="{% if l.absent %}ab{% elif l.passed is False %}lo{% elif l.top %}hi{% endif %}">
+      <td>{{ forloop.counter }}</td><td class="cc">{{ l.student.admission_no }}</td><td class="nm">{{ l.student.full_name }}{% if l.top %} ★{% endif %}</td>
+      {% if l.absent %}<td colspan="3" class="abs">ABSENT</td>{% elif l.marks is None %}<td>—</td><td></td><td></td>{% else %}<td class="mk">{{ l.marks }}</td><td>{{ l.pct|floatformat:0 }}%</td><td>{{ l.grade|default:"" }}</td>{% endif %}
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  <table class="sum"><tr>
+    <td><b>{{ r.students }}</b><span>Students</span></td>
+    <td><b>{{ r.appeared }}</b><span>Appeared</span></td>
+    <td><b>{{ r.absent }}</b><span>Absent</span></td>
+    <td><b>{% if r.average is not None %}{{ r.average }}%{% else %}—{% endif %}</b><span>Class average</span></td>
+    <td><b>{% if r.highest %}{{ r.highest }}/{{ r.total }}{% else %}—{% endif %}</b><span>Highest</span></td>
+    <td><b>{% if r.passed_pct is not None %}{{ r.passed_pct }}%{% else %}—{% endif %}</b><span>Passed</span></td>
+  </tr></table>
+  <div class="note">★ Highest marks · Red: below the pass mark ({{ r.pass_pct }}%)<span class="r">The Arqam Schools · TASEMS</span></div>
+</div></body></html>

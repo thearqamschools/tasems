@@ -1,0 +1,12 @@
+{% extends "staffapp/base.html" %}{% load i18n tasems_tags %}
+{% block title %}{% trans "Student notes" %}{% endblock %}
+{% block content %}{# R77: notes I wrote, and the notes about my class (class teacher). #}
+{% url 'staffapp:classes' as back %}{% trans "My classes" as back_label %}{% include "staffapp/_back.html" with href=back label=back_label %}
+<h1 class="sa-h1">{% trans "Student notes" %}</h1>
+{% if sections %}<p><a class="button sa-wide" href="{% url 'staffapp:note_add' %}">+ {% trans "Add a student note" %}</a></p>{% endif %}
+<section class="card sa-card">{% if rows %}<ul class="sa-list plain sa-notes">{% for n in rows %}<li class="sa-note sa-note-{{ n.kind }}{% if n.level == 'serious' %} serious{% endif %}">
+  <span><span class="sa-code num" dir="ltr">{{ n.student.admission_no }}</span> <strong>{{ n.student.full_name }}</strong> <span class="muted small">{{ n.section.class_level }} · {{ n.section.name }}</span><br>
+  <span class="status-chip {% if n.kind == 'good' %}ok{% elif n.level == 'serious' %}danger{% else %}attention{% endif %}">{{ n.get_category_display }}{% if n.level == 'serious' %} · {{ n.get_level_display }}{% endif %}</span> <span class="small">{{ n.text }}</span><br>
+  <span class="muted small">{{ n.date|date:"j M" }}{% if n.teacher %} · {{ n.teacher.full_name }}{% endif %}{% if n.action %} · {% trans "Action" %}: {{ n.action }}{% elif n.seen_at %} · {% trans "Seen" %}{% endif %}</span></span>
+</li>{% endfor %}</ul>{% else %}<p class="muted">{% trans "No notes yet." %}</p>{% endif %}</section>
+{% endblock %}

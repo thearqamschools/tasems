@@ -260,3 +260,67 @@ class SectionMove(BranchOwnedModel):
 
     def __str__(self):
         return f"{self.student}: {self.from_label} → {self.to_label} ({self.moved_on})"
+
+
+# --- R77 (lead, 15 Dec 2026): notes about a student — complaints and good work, written in the staff app ----------
+
+
+@audited
+class StudentNote(BranchOwnedModel):
+    """A teacher's note about one student: a complaint (with a category and level) or good work. Seen by the
+    Principal, Vice Principal, Coordinator, Admin, Director and the class teacher (lead, 15 Dec 2026); the action
+    taken is written on it. Shown on the student's progress page so a pattern is visible."""
+
+    class Kind(models.TextChoices):
+        COMPLAINT = "complaint", _("Complaint")
+        GOOD = "good", _("Good work")
+
+    class Category(models.TextChoices):
+        HOMEWORK = "homework", _("Homework not done")
+        DISCIPLINE = "discipline", _("Discipline")
+        LATE = "late", _("Late")
+        UNIFORM = "uniform", _("Uniform")
+        DISRESPECT = "disrespect", _("Disrespect")
+        FIGHT = "fight", _("Fight")
+        OTHER = "other", _("Other")
+        GOOD = "good", _("Good work")
+
+    class Level(models.TextChoices):
+        NORMAL = "normal", _("Normal")
+        SERIOUS = "serious", _("Serious")
+
+    student = models.ForeignKey(Student, on_delete=models.PROTECT, related_name="teacher_notes")
+    section = models.ForeignKey("academics.Section", on_delete=models.PROTECT, null=True, blank=True, related_name="+")
+    date = models.DateField(_("date"))
+    kind = models.CharField(_("type"), max_length=10, choices=Kind.choices, default=Kind.COMPLAINT)
+    category = models.CharField(_("category"), max_length=12, choices=Category.choices)
+    level = models.CharField(_("level"), max_length=8, choices=Level.choices, default=Level.NORMAL)
+    text = models.TextField(_("note"), max_length=1000)
+    teacher = models.ForeignKey(
+        "hr.Employee", on_delete=models.PROTECT, null=True, blank=True, related_name="student_notes",
+        verbose_name=_("teacher"),
+    )  # fmt: skip
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    tell_principal = models.BooleanField(_("tell the Principal now"), default=False)
+    seen_at = models.DateTimeField(null=True, blank=True)
+    seen_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    action = models.CharField(_("action taken"), max_length=300, blank=True)
+    action_at = models.DateTimeField(null=True, blank=True)
+    action_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+
+    class Meta:
+        ordering = ["-date", "-id"]
+        indexes = [models.Index(fields=["branch", "date"]), models.Index(fields=["student", "date"])]
+
+    def __str__(self):
+        return f"{self.student} · {self.get_category_display()} ({self.date})"
+
+    @property
+    def status(self):
+        if self.action:
+            return "action"
+        return "seen" if self.seen_at else "new"

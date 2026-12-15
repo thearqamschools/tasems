@@ -27,7 +27,7 @@
 <div class="table-wrap"><table>
   <thead><tr><th>{% trans "Mobile" %}</th><th>{% trans "Student" %}</th><th>{% trans "Message" %}</th><th></th></tr></thead>
   <tbody>{% for r in rows %}<tr>
-    <td class="num">{{ r.phone }}</td><td>{{ r.student.full_name }}<br><span class="muted small">{{ r.section|default:"" }}</span></td>
+    <td class="num">{{ r.phone }}</td><td>{{ r.student|code_chip }}{{ r.student.full_name }}<br><span class="muted small">{{ r.section|default:"" }}</span></td>
     <td><div class="message-preview small" dir="auto">{{ r.message|linebreaksbr }}</div></td>
     <td><a class="button sm" href="{{ r.whatsapp }}" target="_blank" rel="noopener">{% trans "WhatsApp" %}</a></td>
   </tr>{% endfor %}</tbody>

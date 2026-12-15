@@ -94,6 +94,12 @@ RLS_TABLES = [
     "hiring_onlineapplication",
     "admissions_inquiry",
     "admissions_followup",
+    "academics_teacheraway",  # R74
+    "academics_substitution",
+    "hr_staffnotice",
+    "exams_classtest",  # R77
+    "exams_classtestmark",
+    "people_studentnote",
 ]
 
 # Policies are created by migrations: core/, exams/, fees/, hr/ and admissions/0002_row_level_security.py.

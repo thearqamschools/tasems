@@ -2,7 +2,7 @@
 {% block title %}{% trans "Receive fee" %}{% endblock %}
 {% block content %}
 <h1>{% trans "Receive fee" %}</h1>
-<p class="lede">{% trans "Voucher" %} <span class="num">{{ voucher.number }}</span> · <a href="{% url 'fees:student' student.id %}">{{ student.full_name }}</a> · {{ voucher.section|default:"" }}</p>
+<p class="lede">{% trans "Voucher" %} <span class="num">{{ voucher.number }}</span> · <a href="{% url 'fees:student' student.id %}">{{ student|code_chip }}{{ student.full_name }}</a> · {{ voucher.section|default:"" }}</p>
 {% if newer %}<ul class="messages"><li class="warning">{% blocktrans with n=newer.number %}A newer voucher ({{ n }}) has been issued and already includes this voucher's balance. The amount below is the student's full balance today.{% endblocktrans %}</li></ul>{% endif %}
 {% if voucher.status == "paid" %}<ul class="messages"><li>{% trans "This voucher is already paid." %}</li></ul>{% endif %}
 

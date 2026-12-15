@@ -1,0 +1,56 @@
+{% extends "staffapp/base.html" %}{% load i18n tasems_tags %}
+{% block title %}{% trans "Add a student note" %}{% endblock %}
+{% block content %}{# R77 (lead, 15 Dec 2026): a complaint or good work about one student; the Principal sees it in the office. #}
+{% url 'staffapp:notes' as back %}{% trans "Student notes" as back_label %}{% include "staffapp/_back.html" with href=back label=back_label %}
+<h1 class="sa-h1">{% trans "Add a student note" %}</h1>
+{% if not sections %}<div class="card sa-card"><p class="muted">{% trans "You have no class this session, so you cannot write a student note yet." %}</p></div>
+{% elif not section %}
+<section class="card sa-card"><h2>{% trans "Choose the class" %}</h2><ul class="sa-list plain">{% for s in sections %}<li><a class="sa-ct-row" href="?section={{ s.id }}"><strong>{{ s.class_level }} · {{ s.name }}</strong><span aria-hidden="true">›</span></a></li>{% endfor %}</ul></section>
+{% elif not student %}
+<p class="muted small">{{ section.class_level }} · {{ section.name }} · <a href="?">{% trans "Change class" %}</a></p>
+<section class="card sa-card" data-name-filter><h2>{% trans "Choose the student" %}</h2>
+  <label class="field"><span class="visually-hidden">{% trans "Find a student" %}</span><input type="search" placeholder="{% trans 'Name or computer code' %}" data-name-filter-input></label>
+  <ul class="sa-list plain">{% for s in students %}<li data-name="{{ s.full_name|lower }} {{ s.admission_no }}"><a class="sa-ct-row" href="?section={{ section.id }}&amp;student={{ s.id }}"><span><span class="sa-code num" dir="ltr">{{ s.admission_no|default:"—" }}</span> {{ s.full_name }}</span><span aria-hidden="true">›</span></a></li>{% empty %}<li class="muted">{% trans "No students in this section." %}</li>{% endfor %}</ul>
+  <p class="small muted" data-name-filter-none hidden>{% trans "No student with that name." %}</p>
+</section>
+<script>
+(function () {
+  var box = document.querySelector("[data-name-filter]"), input = box.querySelector("[data-name-filter-input]"), none = box.querySelector("[data-name-filter-none]");
+  input.addEventListener("input", function () {
+    var q = input.value.trim().toLowerCase(), shown = 0;
+    box.querySelectorAll("[data-name]").forEach(function (li) { var hit = !q || li.dataset.name.indexOf(q) !== -1; li.hidden = !hit; if (hit) shown++; });
+    none.hidden = shown > 0;
+  });
+})();
+</script>
+{% else %}
+<form method="post" class="card sa-card sa-form sa-note-form" novalidate>{% csrf_token %}
+  <input type="hidden" name="section" value="{{ section.id }}"><input type="hidden" name="student" value="{{ student.id }}">
+  <div class="sa-note-who"><span class="sa-code num" dir="ltr">{{ student.admission_no|default:"—" }}</span><span><strong>{{ student.full_name }}</strong><br><span class="muted small">{{ section.class_level }} · {{ section.name }}</span></span><a class="small" href="?section={{ section.id }}">{% trans "Change" %}</a></div>
+  {% if recent %}<div class="callout danger small">{% blocktrans count n=recent|length with cats=recent_cats|join:", " %}Already {{ n }} complaint in the last 30 days ({{ cats }}).{% plural %}Already {{ n }} complaints in the last 30 days ({{ cats }}).{% endblocktrans %}</div>{% endif %}
+  <fieldset class="field sa-types"><legend>{% trans "Type" %}</legend><div class="sa-type-grid three sa-note-kinds">{% for v, l in kinds %}<label class="sa-type sa-kind-{{ v }}"><input type="radio" name="kind" value="{{ v }}"{% if form.kind == v %} checked{% endif %}><span><strong>{{ l }}</strong></span></label>{% endfor %}</div>
+    {% if errors.kind %}<p class="error small">{{ errors.kind }}</p>{% endif %}</fieldset>
+  <div data-complaint-only>
+  <fieldset class="field sa-types{% if errors.category %} has-error{% endif %}"><legend>{% trans "Category" %}</legend><div class="sa-chips">{% for v, l in categories %}<label class="sa-chip"><input type="radio" name="category" value="{{ v }}"{% if form.category == v %} checked{% endif %}><span>{{ l }}</span></label>{% endfor %}</div>
+    {% if errors.category %}<p class="error small">{{ errors.category }}</p>{% endif %}</fieldset>
+  <fieldset class="field sa-types"><legend>{% trans "Level" %}</legend><div class="sa-chips">{% for v, l in levels %}<label class="sa-chip{% if v == 'serious' %} serious{% endif %}"><input type="radio" name="level" value="{{ v }}"{% if form.level == v %} checked{% endif %}><span>{{ l }}</span></label>{% endfor %}</div></fieldset>
+  </div>
+  <div class="field{% if errors.text %} has-error{% endif %}"><label for="note-text">{% trans "Note" %}</label><textarea id="note-text" name="text" rows="3" maxlength="1000" required>{{ form.text }}</textarea>
+    {% if errors.text %}<p class="error small">{{ errors.text }}</p>{% endif %}</div>
+  <label class="sa-switch" data-complaint-only><input type="checkbox" name="tell" value="1"{% if form.tell == "1" %} checked{% endif %}><span>{% trans "Tell the Principal now" %}</span></label>
+  <p class="sa-hint small" data-complaint-only>{% trans "A serious complaint always goes to the Principal's app." %}</p>
+  <button class="button sa-wide" type="submit">{% trans "Save note" %}</button>
+</form>
+<script>
+(function () {
+  var form = document.querySelector(".sa-note-form");
+  function show() {
+    var k = form.querySelector('input[name="kind"]:checked');
+    var good = k && k.value === "good";
+    form.querySelectorAll("[data-complaint-only]").forEach(function (el) { el.hidden = good; });
+  }
+  form.addEventListener("change", show); show();
+})();
+</script>
+{% endif %}
+{% endblock %}

@@ -367,6 +367,14 @@ HIRING_POSTS = ["hiring.add_post", "hiring.change_post"]
 DELETE_RECORDS = ["core.delete_records"]
 # R74 (lead, 15 Dec 2026): Principal, Vice Principal and Coordinator (and the Director) arrange substitutes.
 SUBSTITUTES = ["academics.assign_substitute", "academics.view_substitution", "academics.view_teacheraway"]
+# R77 (lead, 15 Dec 2026): class tests — the subject teacher makes them in the staff app (own classes only, no
+# permission needed); Director, Principal, Vice Principal and Coordinator make them for any class and see them all.
+CLASS_TESTS_MANAGE = ["exams.manage_classtest", "exams.view_classtest", "exams.add_classtest", "exams.change_classtest"]
+CLASS_TESTS_VIEW = ["exams.view_classtest"]
+# Student notes are seen by the Director, Principal, Vice Principal, Coordinator and Admin (and a class teacher sees
+# her own class's in the staff app); the office writes the action taken.
+NOTES_MANAGE = ["people.view_studentnote", "people.change_studentnote"]
+NOTES_VIEW = ["people.view_studentnote"]
 BRANCH_EVERYTHING = (
     DELETE_RECORDS
     + HIRING_MANAGE
@@ -425,6 +433,8 @@ EXTRA_PERMISSIONS = {
     + HR_SETUP
     + ADM_VIEW,
     "regional_director": HIRING_VIEW
+    + CLASS_TESTS_VIEW
+    + NOTES_VIEW
     + EVENTS_VIEW
     + HIFZ_VIEW
     + INVENTORY_VIEW
@@ -437,8 +447,10 @@ EXTRA_PERMISSIONS = {
     + ROYALTY_VIEW
     + HR_VIEW
     + ADM_VIEW,
-    "branch_owner": BRANCH_EVERYTHING + SUBSTITUTES,
+    "branch_owner": BRANCH_EVERYTHING + SUBSTITUTES + CLASS_TESTS_MANAGE + NOTES_MANAGE,
     "principal": SUBSTITUTES
+    + CLASS_TESTS_MANAGE
+    + NOTES_MANAGE
     + HIRING_MANAGE
     + EVENTS_MANAGE
     + PAYROLL_VIEW
@@ -450,7 +462,14 @@ EXTRA_PERMISSIONS = {
     + EXAM_MANAGE
     + HR_MANAGE
     + ADM_WORK,
-    "academic_coordinator": SUBSTITUTES + DEFAULTERS + HIFZ_MANAGE + ATT_MANAGE + DIARY_MANAGE + EXAM_MANAGE,
+    "academic_coordinator": SUBSTITUTES
+    + CLASS_TESTS_MANAGE
+    + NOTES_MANAGE
+    + DEFAULTERS
+    + HIFZ_MANAGE
+    + ATT_MANAGE
+    + DIARY_MANAGE
+    + EXAM_MANAGE,
     "accountant": EVENTS_SELL
     + EVENTS_REFUND
     + FEE_COLLECT
@@ -458,7 +477,7 @@ EXTRA_PERMISSIONS = {
     + INVENTORY_MANAGE
     + PAYROLL_MANAGE
     + ["hr.view_employee", "hr.view_staffday", "hr.view_leaverequest"],
-    "admissions_officer": HIRING_ENTRY + EVENTS_SELL + FEE_COLLECT + ADM_WORK,
+    "admissions_officer": HIRING_ENTRY + EVENTS_SELL + FEE_COLLECT + ADM_WORK + NOTES_MANAGE,
     "class_teacher": ATT_MARK + DIARY_WRITE + EXAM_ENTER,
     "hifz_teacher": HIFZ_WRITE + ATT_MARK + DIARY_WRITE,
     "subject_teacher": ATT_VIEW + DIARY_VIEW + EXAM_VIEW,

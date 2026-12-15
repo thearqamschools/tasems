@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% load i18n tasems_tags %}
+{% block title %}{% trans "Class tests" %}{% endblock %}
+{% block content %}{# R77 (lead, 15 Dec 2026): class tests of the branch — teachers make them in the staff app; a Director, Principal, Vice Principal or Coordinator can make one for any class here. #}
+<div class="page-header">
+  <div><h1>{% trans "Class tests" %}</h1>
+  <p class="lede">{% trans "Short tests teachers give in class (not one of the four exams). Results go to the class's WhatsApp group and to each student's progress." %}</p></div>
+</div>
+{% if can_manage %}<details class="card ct-new"><summary class="button sm">+ {% trans "New class test" %}</summary>
+<form method="post" action="{% url 'exams:class_test_new' %}" class="form-grid">{% csrf_token %}
+  <div class="field"><label for="ct-pick">{% trans "Class and subject" %}</label><select id="ct-pick" name="pick" required><option value="">—</option>{% for s, subs in options %}<optgroup label="{{ s }}">{% for sub in subs %}<option value="{{ s.id }}-{{ sub.id }}">{{ s }} · {{ sub.name }}</option>{% endfor %}</optgroup>{% endfor %}</select></div>
+  <div class="field"><label for="ct-topic">{% trans "Chapter / topic" %}</label><input id="ct-topic" name="topic" maxlength="150" required></div>
+  <div class="field"><label for="ct-total">{% trans "Total marks" %}</label><input id="ct-total" name="total" type="number" min="1" max="500" step="0.5" inputmode="decimal" required></div>
+  <div class="field"><label for="ct-date">{% trans "Test date" %}</label><input id="ct-date" name="date" type="date" value="{{ today|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}" required></div>
+  <div class="field"><button class="button" type="submit">{% trans "Next: enter marks" %}</button></div>
+</form></details>{% endif %}
+<form method="get" class="filters card" data-no-auto>
+  <div class="form-grid">
+    <div class="field"><label for="f-sec">{% trans "Class" %}</label><select id="f-sec" name="section" data-autosubmit><option value="">{% trans "All" %}</option>{% for s in sections %}<option value="{{ s.id }}"{% if f.section == s.id|stringformat:"s" %} selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="f-sub">{% trans "Subject" %}</label><select id="f-sub" name="subject" data-autosubmit><option value="">{% trans "All" %}</option>{% for s in subjects %}<option value="{{ s.id }}"{% if f.subject == s.id|stringformat:"s" %} selected{% endif %}>{{ s.name }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="f-t">{% trans "Teacher" %}</label><select id="f-t" name="teacher" data-autosubmit><option value="">{% trans "All" %}</option>{% for t in teachers %}<option value="{{ t.id }}"{% if f.teacher == t.id|stringformat:"s" %} selected{% endif %}>{{ t.full_name }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="f-from">{% trans "From" %}</label><input id="f-from" type="date" name="from" value="{{ f.from }}" data-autosubmit></div>
+    <div class="field"><label for="f-to">{% trans "To" %}</label><input id="f-to" type="date" name="to" value="{{ f.to }}" data-autosubmit></div>
+  </div>
+  <noscript><button class="button sm" type="submit">{% trans "Show" %}</button></noscript>
+</form>
+{% if tests %}<div class="table-wrap"><table>
+  <thead><tr><th>{% trans "Date" %}</th><th>{% trans "Class" %}</th><th>{% trans "Subject" %}</th><th>{% trans "Chapter / topic" %}</th><th>{% trans "Teacher" %}</th><th class="num">{% trans "Total" %}</th><th class="num">{% trans "Appeared" %}</th><th class="num">{% trans "Average" %}</th><th></th></tr></thead>
+  <tbody>{% for t in tests %}<tr data-href="{% url 'exams:class_test' t.id %}">
+    <td class="nowrap">{{ t.date|date:"d M Y" }}</td><td>{{ t.section }}</td><td>{{ t.subject.name }}</td><td>{{ t.topic }}</td>
+    <td>{{ t.teacher.full_name|default:"—" }}</td><td class="num">{{ t.total_marks|floatformat:"-1" }}</td><td class="num">{{ t.appeared }}</td>
+    <td class="num">{% if t.avg is not None %}{{ t.avg }}%{% else %}—{% endif %}</td>
+    <td><a class="button quiet sm" href="{% url 'exams:class_test' t.id %}">{% trans "Open" %}</a></td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% else %}<div class="card empty-state">{% icon "file-text" %}<p>{% trans "No class tests yet. Teachers make them in the staff app: My classes → Class tests." %}</p></div>{% endif %}
+{% endblock %}

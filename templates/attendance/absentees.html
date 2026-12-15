@@ -31,7 +31,7 @@
 {% if long_absences %}
 <div class="callout attention">{% icon "triangle-alert" %}<div>
   <strong>{% trans "Absent 3 or more days in a row" %}</strong>
-  <ul>{% for a in long_absences %}<li>{{ a.record.student.full_name }} ({{ a.record.section.class_level }} · {{ a.record.section.name }}) — {% blocktrans count n=a.streak %}{{ n }} day{% plural %}{{ n }} days{% endblocktrans %}{% if a.father %} · <a href="tel:{{ a.father }}" class="num">{{ a.father }}</a>{% endif %}{% if a.mother %} · <a href="tel:{{ a.mother }}" class="num">{{ a.mother }}</a>{% endif %}</li>{% endfor %}</ul>
+  <ul>{% for a in long_absences %}<li>{{ a.record.student|code_chip }}{{ a.record.student.full_name }} ({{ a.record.section.class_level }} · {{ a.record.section.name }}) — {% blocktrans count n=a.streak %}{{ n }} day{% plural %}{{ n }} days{% endblocktrans %}{% if a.father %} · <a href="tel:{{ a.father }}" class="num">{{ a.father }}</a>{% endif %}{% if a.mother %} · <a href="tel:{{ a.mother }}" class="num">{{ a.mother }}</a>{% endif %}</li>{% endfor %}</ul>
 </div></div>
 {% endif %}
 

@@ -31,5 +31,11 @@
             android:name=".NoticeJob"
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
+        <!-- R77 (v1.1): the class test result shared to WhatsApp, read-only, one file at a time -->
+        <provider
+            android:name=".SharedFiles"
+            android:authorities="pk.thearqam.staff.files"
+            android:exported="false"
+            android:grantUriPermissions="true" />
     </application>
 </manifest>
