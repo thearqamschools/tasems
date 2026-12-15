@@ -2274,3 +2274,75 @@ changes. Notes:
 Fix in v63 (lead, 14 Dec 2026: Print and PDF of a class showed "Something went wrong"): the "Printed on" date used
 a Linux-only date format that Windows rejects. Fixed; a test guards against it.
 
+
+## Round 74 — Free periods and substitutes (replacement teachers) (lead, 15 Dec 2026, voice note + screenshot) — **design sent, waiting for "kar do"**
+
+Lead: (1) show each teacher's free time in the system's timetable and in the staff app; (2) when a teacher is away
+(ill, on leave, any reason) the Principal, or whoever arranges cover, sees each of that teacher's lectures today with
+the teachers who are free at that time, and assigns a substitute; (3) the staff app's "My lectures today" shows the
+whole day: lectures, **free time "from … to …"** in the gaps (e.g. 10:10–10:45), and a **highlighted substitute
+lecture** ("from this time to this time, this class"); (4) the substitute gets a notification. "Sketch first, then we
+implement." Mockups: project files `tasems/substitution-design/` (principal.png, ttable.png, today.png, notif.png).
+
+What exists already: Timetable → Teachers → "Who is free? — for a substitute" (one day and one lecture time at a
+time, `timetable.who_is_free`); the teacher's week (`teacher_grid`); approved leave (`hr.LeaveRequest`) and the day's
+attendance (`hr.StaffDay`); the staff app's Today list (`staffapp.services.lectures_on`). No push notifications yet:
+the Android app is a WebView with no Firebase.
+
+Proposal:
+1. **Free time everywhere.** A teacher's free time = a lecture period (not Assembly/Break/Dispersal) of their bell
+   times on that day with no lecture for them. Bell times = the set of the sections they teach most (their class's
+   set when they are a class teacher). Before the first lecture and after the last one count too, inside the school
+   day.
+   - System → teacher's timetable: free boxes show "Free" (light green hatching) and the top line gives
+     "24 lectures a week · 16 free periods". The printed page keeps free boxes white (as in R73).
+   - Staff app → My lectures today: a "Free time" row with its from–to time and minutes, hatched grey, with a
+     "Free" pill; breaks keep their own rows. A small line on top: "7 lectures · 1 substitute · 1 free time".
+2. **Timetable → new tab "Substitutes"** (Principal and anyone given the new permission "Assign substitutes"):
+   - Date (today by default, ◀ ▶ to plan tomorrow); counts: teachers away · lectures to cover · assigned · still
+     without a teacher.
+   - **Away today** list (left): filled by itself from approved leave covering the day and from teachers with no In
+     by a set time (setting, e.g. 8:15; off by default until the machine data comes in early enough); plus
+     "+ Mark a teacher away" (reason: Sick, Leave, Official duty, Other; whole day or some lectures). Each shows
+     "2 of 5 lectures covered".
+   - For the chosen teacher, each lecture of the day (combined lectures once): class · subject, and the teachers
+     **free at that time** — present today (In marked or no machine data yet), not on leave, not away, no lecture
+     and no other substitute then. Sorted best first, ★ on the best: teaches that class, then that subject, then
+     fewest lectures today, fewest substitutes this week. Each shows "3 lectures today · 1 sub this week".
+   - **Assign** one tap; "Assign all ★ suggestions" in one go; Change / Remove after. When no one is free: "Pick a
+     busy teacher" (warns of the clash), or a note (e.g. combine with another section, self-study).
+   - Assigned rows show "Notified 7:41 · Seen 7:52" or "not seen yet".
+   - **Print substitute sheet** (A4, for the staff room) and **WhatsApp list** (text to copy).
+   - The teacher's own free periods are shown greyed: "Free period — nothing to cover".
+3. **Staff app → Today**: the substitute lecture sits in its place in the list, **highlighted orange** with a
+   "Substitute" pill: time, class · section, subject, "for Ayesha Noor". A banner on top until the teacher taps
+   "OK, seen" (that tick goes back to the Principal's screen). The lecture also shows in the teacher's timetable for
+   that week (not in the printed timetable). If a substitute is removed, that time shows as free time again.
+4. **Notification** to the substitute when assigned, changed or removed: "Substitute lecture today · 10:10–10:45 ·
+   Five · Pansy · Urdu · In place of Ayesha Noor". In English or Urdu by the staff member's language. Delivery:
+   see question 1 below.
+5. **Records**: Reports → Substitutes: by month, how many substitute lectures each teacher took and how many each
+   absent teacher needed (fair sharing; can feed into pay later only if the lead asks).
+
+Data (new model, academics app): `Substitution` — branch, date, timetable entry (absent teacher's lecture; one per
+entry per date; combined lectures via the entry's group), absent teacher (Employee), substitute (Employee, empty =
+not covered), reason (leave / absent / duty / other), leave (link to LeaveRequest, optional), note, assigned by,
+assigned at, notified at, seen at. `TeacherAway` — branch, date, employee, reason, from/to period (empty = whole day),
+created by. Audit log on both. Permission `academics.assign_substitute`. Optional `HRSettings.absent_if_no_in_by`.
+For push: `PushDevice` — employee, token, platform, last seen.
+
+Questions for the lead:
+1. Push notification: (a) **Firebase (Google) push** — free, arrives at once even with the app closed; needs a
+   Firebase project on the school's Google account and a new app version that all staff install once; or (b) the app
+   checks for news every 15 minutes in the background (no Google account; may arrive late, some phones stop it); or
+   (c) no push: banner inside the app + WhatsApp list only. Suggested: (a), with the banner and WhatsApp as backup.
+2. Who can assign: Principal only, or also Vice Principal / Coordinator? (Suggested: anyone given "Assign
+   substitutes"; Principal by default.)
+3. Automatic "away" from no In by a set time: yes / no, and which time?
+
+## Round 75 — Staff app attendance: computer code before the name (lead, 15 Dec 2026, voice note + screenshot) — **noted, waiting for "kar do"**
+
+Lead: on the staff app's Mark attendance page, each student's **computer code** (Comp. code, `Student.admission_no`)
+should show before the name: code · name · P / A / Lv / Lt. Mockup: `tasems/substitution-design/register.png`.
+Proposal: the code in a small blue box at the start of each row, a header row "Comp. code · Name · Attendance"; order
+stays as now (by name); long names wrap under the name, the buttons do not move.
