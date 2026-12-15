@@ -2395,3 +2395,38 @@ follow.
   needs attention; Admissions detail; parent portal home and slips. Proposal (to confirm): the code in a small blue
   box before the name (as in R75), or "Name (4012)" where space is tight; printouts keep their own layout unless the
   lead asks.
+
+## Round 77 — Class tests and student notes in the staff app (lead, 15 Dec 2026, voice note) — **design only; build after the lead approves ("kar do"), together with Round 76**
+
+Lead: "Iska flow kya banega, app ke andar kaise integrate karenge, system mein kaise show hoga, pehle mujhe bata
+dein, aise screenshots dikha dein, phir isko aur baaqi jo changings ko implement kar dein." Mockups (made-up names
+and codes): project files `tasems/round77-design/` (flow, a1–a4 staff app, s1–s2 system).
+
+- R77-1. **Class tests** (separate from the 4 exams: Assessment 1, Assessment 2, Mid Term, Final).
+  - Staff app → Classes → Class tests → New: class and subject (only from the teacher's own timetable), chapter /
+    topic, total marks, date (today by default). "My recent tests" shows done and unfinished tests.
+  - Marks entry: class list with computer code; students marked Absent in that day's attendance come pre-filled as
+    Absent (teacher can change it); marks above the total are refused; "Save, finish later" or "Make result".
+  - Class result sheet (school header, class, subject, chapter, date, teacher, total): students, appeared, average,
+    highest, pass %, each student's marks, %, grade (from the school's grading scheme); highest marked, below pass in
+    red. Buttons: WhatsApp share, Save JPG, PDF.
+  - System: Academics → Class tests list (filters by class, subject, teacher, dates) for Principal / VP /
+    Coordinator; student page Progress tab: class tests by subject (number of tests, last 6 as small bars, average,
+    last test); progress report print: one line per subject with number of tests and average % for the term.
+  - Data (proposal): `ClassTest` (branch, section, subject, teacher, date, chapter, total_marks, finished_at,
+    created_by) and `ClassTestMark` (test, student, marks or absent, unique per test + student).
+- R77-2. **Student notes** (complaints, behaviour, good work).
+  - Staff app → Classes → class → student (or from the attendance list) → Add note: type (Complaint / Good work),
+    category (Homework not done, Discipline, Late, Uniform, Disrespect, Fight, Other — list to confirm), level
+    (Normal / Serious), note, "Tell the Principal now". Shows if the student already has complaints in the last 30 days.
+  - System: Students → Student notes for Principal / VP / Coordinator: counts (new, serious this week, this month),
+    filters, new notes on top, "Write action" (action taken is saved with date and name), side list "3 or more
+    complaints in 30 days" and counts by category. Serious notes (or "Tell the Principal now") reach the Principal's
+    staff app as a notice (Round 74 notices).
+  - Student page Progress tab: notes timeline with teacher, status and action.
+  - Data (proposal): `StudentNote` (branch, student, section, date, kind, category, level, text, teacher,
+    notify_principal, seen_at/seen_by, action_text, action_at/action_by).
+- Questions for the lead: should parents see class test results or notes (parent portal), or only via the teacher's
+  WhatsApp share? Category list OK? Can a teacher edit a test / note after saving (proposal: same day; Coordinator
+  any time)? Progress report: class test average per subject per term OK? Who may see notes (proposal: Principal,
+  VP, Coordinator, and the class teacher of that class)?
