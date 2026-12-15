@@ -2457,4 +2457,11 @@ Build only after "kar do". (Round 78 is the removed-subjects fix in another thre
   weak). Under each class name and subjects, two full-size buttons side by side with icons: red-tint "Add note"
   (pencil) and blue "New test" (+). The two top boxes (Class tests, Student notes) made shorter: icon in a tinted
   square, text on one or two lines. Mockup: project files tasems/round79-design/class-buttons.png.
+- R79-5. **Add note and class test screens, full UI/UX pass** (lead: computer codes sit above the names and the
+  alignment is bad). Every student list: computer code in its own fixed column first, then the name, all rows lined
+  up (the note's student list showed the code above the name because the row stacks its parts). Add note: student
+  list marks recent complaints / good work; form with Type as two big cards, Category chips, Level as one
+  Normal/Serious bar, "Tell the Principal now" as a switch. Marks: narrower rows (code · name · marks · "A" for
+  absent) so more students fit; recent tests as one line each with a date box and status (Done / N left), the whole
+  row tappable. Mockup: tasems/round79-design/note-and-test-screens.png.
 - Question for the lead: My week = this Monday–Saturday, or the next 7 school days from today (proposal)?
