@@ -2367,3 +2367,15 @@ Lead: on the staff app's Mark attendance page, each student's **computer code** 
 should show before the name: code · name · P / A / Lv / Lt. Mockup: `tasems/substitution-design/register.png`.
 Proposal: the code in a small blue box at the start of each row, a header row "Comp. code · Name · Attendance"; order
 stays as now (by name); long names wrap under the name, the buttons do not move.
+
+## Round 76 — Changes noted by the lead (15 Dec 2026, voice notes + screenshots) — **noting only; build after the lead says so**
+
+Lead: "Abhi kuch karna nahi hai, sirf ye sari changing note kar lein, main baad mein batata hoon." More points may
+follow.
+
+- R76-1. **Timetable → Teachers → "Who is free? — for a substitute": better layout** (screenshot, school PC, Tuesday
+  8:40–9:15, Boys and Girls 6–10). Today Free and Busy are two long run-on lines of names separated by dots, hard to
+  read with 60+ teachers. Proposal (to confirm): a count on top ("23 free · 58 busy"); **Free** as a grid of name
+  chips (green), in name order, each chip opening that teacher's timetable (and, for today, a link to Substitutes);
+  **Busy** as a table or grid of cards: teacher · class-section · subject, grouped by class (Play Group … Ten) or
+  sortable; a search box to find a name; on the phone one column.
