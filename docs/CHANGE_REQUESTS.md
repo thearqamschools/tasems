@@ -2438,6 +2438,24 @@ and codes): project files `tasems/round77-design/` (flow, a1–a4 staff app, s1�
 - **Built (v65):** as above; see CHANGELOG 0.84.0. Not done: parent portal display (no portal yet); notes are not on
   the printed progress report.
 
+## Round 78 — A subject taken off a class in Setup still showed elsewhere (lead, 15 Dec 2026, voice note) — **built (v67)**
+
+Lead: "Reading and Speaking" was added, then unticked and saved in Setup → Class subjects for Play Group, Nursery and
+Prep. It went from Setup but still showed in Academics → Timetable (Subject teachers) and in Exams & Results → Date
+sheet (edit). "Yahan se bhi khatam hona chahiye … isko theek karein."
+
+- Cause: unticking only removed the class ↔ subject link. The section's subject teacher row (SectionSubject), the
+  timetable lectures and the exam papers made while it was listed stayed, and those pages show whatever exists.
+- R78-1. Saving Setup → Class subjects with a subject unticked also removes, for the **current session**, that
+  subject's subject teacher rows of the class's sections, its timetable lectures in those sections, and its papers
+  for the class that have **no marks**. A message lists what was removed. Written to the audit log.
+- R78-2. Papers **with marks** are kept and named in the message (remove from Exams → Papers → "Remove with its
+  marks", the lead's rule of 3 Dec 2026). Past sessions, class tests and Summer Vacation Work are never touched.
+- R78-3. For subjects unticked before v67, the class's Setup page lists "Not in this class's list, but still used"
+  with counts and a **Take off** button (network Setup permission only).
+- Not changed: on a section's Subject teachers page, "Add another subject" still lists every active subject, so a
+  subject can be given to one section on purpose.
+
 ## Round 79 — Staff app "My week": free periods, minutes, substitutes in advance (lead, 15 Dec 2026) — noted, not built
 
 Lead's screenshot: staff app → Classes → My week (day buttons Mon–Fri with lecture counts, then the day's lectures).

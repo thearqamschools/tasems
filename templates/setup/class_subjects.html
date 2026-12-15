@@ -26,6 +26,16 @@
   {% if summer %}<p class="summer-short"><label>{% trans "Summer Vacation Work (in every Mid-Term) — short name" %} <input type="text" name="short_{{ summer.id }}" value="{{ summer.short_name }}" maxlength="12" placeholder="SVW"></label></p>{% endif %}
   <div class="actions"><button class="button" type="submit">{% trans "Save" %} {{ level }}</button></div>
 </form>
+{% if leftovers %}<div class="card callout attention">
+  <h3>{% icon "triangle-alert" %}{% trans "Not in this class's list, but still used" %}</h3>
+  <p class="small muted">{% trans "These subjects are no longer ticked for this class, but this session's subject teachers, timetables or date sheets still have them. Take one off to remove it from all of them. Papers that already have marks are kept." %}</p>
+  <ul class="plain-list">{% for r in leftovers %}<li>
+    <form method="post" class="filter-inline">{% csrf_token %}<input type="hidden" name="action" value="take_off"><input type="hidden" name="subject_id" value="{{ r.subject.id }}">
+      <strong>{{ r.subject.name }}</strong>
+      <span class="small muted">{% blocktrans with t=r.teachers l=r.lectures p=r.papers %}{{ t }} subject teacher(s), {{ l }} timetable lecture(s), {{ p }} date sheet paper(s){% endblocktrans %}{% if r.with_marks %} · {% blocktrans with m=r.with_marks %}{{ m }} paper(s) with marks (kept){% endblocktrans %}{% endif %}</span>
+      <button class="button quiet sm" type="submit">{% trans "Take off" %} {{ level }}</button>
+    </form></li>{% endfor %}</ul>
+</div>{% endif %}
 <form method="post" class="card filter-inline">{% csrf_token %}<input type="hidden" name="action" value="add_subject">
   <label for="name">{% trans "A new subject for" %} {{ level }}</label><input type="text" id="name" name="name" maxlength="80" placeholder="{% trans 'e.g. Biology' %}" required>
   <button class="button quiet" type="submit">{% trans "Add subject" %}</button></form>

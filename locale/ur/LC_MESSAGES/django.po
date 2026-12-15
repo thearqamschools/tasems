@@ -18977,3 +18977,61 @@ msgstr "%(n)s درج"
 #: templates/staffapp/tests.html:27
 msgid "No class tests yet."
 msgstr "ابھی کوئی کلاس ٹیسٹ نہیں۔"
+
+#. R78
+#, python-format
+msgid "%(n)s subject teacher(s)"
+msgstr "%(n)s مضمون کے استاد"
+
+#, python-format
+msgid "%(n)s timetable lecture(s)"
+msgstr "ٹائم ٹیبل کے %(n)s پیریڈ"
+
+#, python-format
+msgid "%(n)s date sheet paper(s)"
+msgstr "ڈیٹ شیٹ کے %(n)s پرچے"
+
+#, python-format
+msgid "%(s)s taken off %(c)s: %(l)s removed."
+msgstr "%(s)s کو %(c)s سے ہٹا دیا گیا: %(l)s ختم کر دیے گئے۔"
+
+#, python-format
+msgid ""
+"%(n)s paper(s) of %(s)s already have marks, so they were kept. To remove "
+"them with their marks, use Exams & Results → Papers → “Remove with its "
+"marks”."
+msgstr ""
+"%(s)s کے %(n)s پرچوں میں نمبر لگ چکے ہیں، اس لیے انہیں رکھا گیا ہے۔ نمبروں "
+"سمیت ہٹانے کے لیے Exams & Results → Papers → “Remove with its marks” استعمال"
+" کریں۔"
+
+msgid "This subject is in the class's list; untick it first."
+msgstr "یہ مضمون کلاس کی فہرست میں ہے؛ پہلے اس کا ٹِک ہٹائیں۔"
+
+msgid "Nothing left to remove."
+msgstr "ہٹانے کے لیے کچھ باقی نہیں۔"
+
+msgid "Not in this class's list, but still used"
+msgstr "اس کلاس کی فہرست میں نہیں، مگر ابھی تک استعمال ہو رہے ہیں"
+
+msgid ""
+"These subjects are no longer ticked for this class, but this session's "
+"subject teachers, timetables or date sheets still have them. Take one off to"
+" remove it from all of them. Papers that already have marks are kept."
+msgstr ""
+"یہ مضامین اب اس کلاس کے لیے ٹِک نہیں ہیں، مگر اس سیشن کے مضمون اساتذہ، ٹائم "
+"ٹیبل یا ڈیٹ شیٹ میں ابھی موجود ہیں۔ ہٹانے سے یہ سب جگہ سے ختم ہو جائیں گے۔ "
+"جن پرچوں میں نمبر لگ چکے ہیں وہ رکھے جائیں گے۔"
+
+#, python-format
+msgid ""
+"%(t)s subject teacher(s), %(l)s timetable lecture(s), %(p)s date sheet "
+"paper(s)"
+msgstr "%(t)s مضمون کے استاد، ٹائم ٹیبل کے %(l)s پیریڈ، ڈیٹ شیٹ کے %(p)s پرچے"
+
+#, python-format
+msgid "%(m)s paper(s) with marks (kept)"
+msgstr "نمبروں والے %(m)s پرچے (رکھے گئے)"
+
+msgid "Take off"
+msgstr "ہٹائیں"
