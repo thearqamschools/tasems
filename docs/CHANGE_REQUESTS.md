@@ -2386,3 +2386,12 @@ follow.
   "Clash" mark on both classes and the teacher's timetable) so it can be fixed later. Proposal (to confirm): the
   warning stays, with two buttons — **"Save anyway (show as a clash)"** (new, the main one) and "Save and empty those
   boxes in the other classes" (as now); the clash count on the Timetable home goes up until it is fixed.
+- R76-3. **Computer code next to every student name on the attendance pages, and wherever two students could be
+  confused** (lead: two children can have the same name). Attendance pages that show names without the code today
+  (checked in the code): Take register (`attendance/take.html`), Absent students (`absentees.html`), Today /
+  people lists (`today.html`, `_people.html`), Reminders (`remind.html`). Other student lists without the code, to
+  go through with the lead: Exams — enter marks, ratings, remarks, section results; Fees — vouchers, family vouchers,
+  receive, quick receive, collections, concessions; Hifz record; Notices → compose (choosing students); Waiting /
+  needs attention; Admissions detail; parent portal home and slips. Proposal (to confirm): the code in a small blue
+  box before the name (as in R75), or "Name (4012)" where space is tight; printouts keep their own layout unless the
+  lead asks.
