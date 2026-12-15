@@ -2453,4 +2453,8 @@ Build only after "kar do". (Round 78 is the removed-subjects fix in another thre
   away teacher loses could also show as "Covered by …" on her own week (proposal).
 - Needs: My week to work on real dates (this week's dates, or the next 7 school days from today, so a Friday shows
   next week's Monday), not only weekdays. Proposal: the next 7 school days from today, date on each day button.
+- R79-4. **Better buttons in My classes → Classes and subjects** (lead's screenshot: "Add note · New test" links look
+  weak). Under each class name and subjects, two full-size buttons side by side with icons: red-tint "Add note"
+  (pencil) and blue "New test" (+). The two top boxes (Class tests, Student notes) made shorter: icon in a tinted
+  square, text on one or two lines. Mockup: project files tasems/round79-design/class-buttons.png.
 - Question for the lead: My week = this Monday–Saturday, or the next 7 school days from today (proposal)?
