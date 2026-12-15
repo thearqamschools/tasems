@@ -2328,7 +2328,7 @@ Data (new model, academics app): `Substitution` — branch, date, timetable entr
 entry per date; combined lectures via the entry's group), absent teacher (Employee), substitute (Employee, empty =
 not covered), reason (leave / absent / duty / other), leave (link to LeaveRequest, optional), note, assigned by,
 assigned at, notified at, seen at. `TeacherAway` — branch, date, employee, reason, from/to period (empty = whole day),
-created by. Audit log on both. Permission `academics.assign_substitute`. Optional `HRSettings.absent_if_no_in_by`.
+created by. Audit log on both. Permission `academics.assign_substitute`. `HRSettings.absent_after_bell_minutes` (default 30).
 For notifications: `StaffNotice` — employee, text, link, created, delivered at (by the app's 15-minute check), seen at.
 
 Questions for the lead:
@@ -2344,6 +2344,13 @@ Questions for the lead:
    **Lead (15 Dec 2026): Principal, Vice Principal and Coordinator** — the permission is given to those three roles
    by default.
 3. Automatic "away" from no In by a set time: yes / no, and which time?
+   **Lead (15 Dec 2026): yes — 30 minutes after the school's bell time**, for all staff, not only teachers. E.g.
+   bell 8:30 → absent at 9:00; bell 7:30 → absent at 8:00. Bell time = the first bell of the day (Assembly start) of
+   the staff member's bell times (teachers: the set they teach most; other staff: the campus's earliest set; Friday
+   uses Friday's times). At that time anyone with no In shows as **Absent** on the day and as "away" on the
+   Substitutes tab. If an In comes later (machine file or by hand), the day follows the usual rules again (e.g.
+   Late) and their lectures still uncovered drop off the list; substitutes already assigned stay unless removed.
+   Leave, holidays and off days are never marked absent.
 
 ## Round 75 — Staff app attendance: computer code before the name (lead, 15 Dec 2026, voice note + screenshot) — **noted, waiting for "kar do"**
 
