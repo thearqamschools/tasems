@@ -2379,3 +2379,10 @@ follow.
   chips (green), in name order, each chip opening that teacher's timetable (and, for today, a link to Substitutes);
   **Busy** as a table or grid of cards: teacher · class-section · subject, grouped by class (Play Group … Ten) or
   sortable; a search box to find a name; on the phone one column.
+- R76-2. **Change timetable: saving with a clash keeps both lectures** (screenshot, Pre-Nine-Tulip, Muhammad Anwar
+  already in Nine-Rose, Monday–Thursday period 6). Today the editor stops with "Not saved: a teacher would be in two
+  places at once" and offers only "Save and empty those boxes in the other classes". Lead: saving must not take the
+  lecture out of the other class; **save both**, and show it under **Clashes** (Timetable → Clashes, and the red
+  "Clash" mark on both classes and the teacher's timetable) so it can be fixed later. Proposal (to confirm): the
+  warning stays, with two buttons — **"Save anyway (show as a clash)"** (new, the main one) and "Save and empty those
+  boxes in the other classes" (as now); the clash count on the Timetable home goes up until it is fixed.
