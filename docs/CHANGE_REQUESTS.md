@@ -2329,13 +2329,16 @@ entry per date; combined lectures via the entry's group), absent teacher (Employ
 not covered), reason (leave / absent / duty / other), leave (link to LeaveRequest, optional), note, assigned by,
 assigned at, notified at, seen at. `TeacherAway` — branch, date, employee, reason, from/to period (empty = whole day),
 created by. Audit log on both. Permission `academics.assign_substitute`. Optional `HRSettings.absent_if_no_in_by`.
-For push: `PushDevice` — employee, token, platform, last seen.
+For notifications: `StaffNotice` — employee, text, link, created, delivered at (by the app's 15-minute check), seen at.
 
 Questions for the lead:
 1. Push notification: (a) **Firebase (Google) push** — free, arrives at once even with the app closed; needs a
    Firebase project on the school's Google account and a new app version that all staff install once; or (b) the app
    checks for news every 15 minutes in the background (no Google account; may arrive late, some phones stop it); or
    (c) no push: banner inside the app + WhatsApp list only. Suggested: (a), with the banner and WhatsApp as backup.
+   **Lead's choice (15 Dec 2026): (b)** — the app checks every 15 minutes in the background (Android WorkManager,
+   no Firebase / Google account). Needs a new app version (versionCode up) that staff install once. The in-app
+   banner stays; the Principal's screen shows "not seen yet" so a late one can be followed up on WhatsApp.
 2. Who can assign: Principal only, or also Vice Principal / Coordinator? (Suggested: anyone given "Assign
    substitutes"; Principal by default.)
 3. Automatic "away" from no In by a set time: yes / no, and which time?
