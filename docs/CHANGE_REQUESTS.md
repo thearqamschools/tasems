@@ -2341,6 +2341,8 @@ Questions for the lead:
    banner stays; the Principal's screen shows "not seen yet" so a late one can be followed up on WhatsApp.
 2. Who can assign: Principal only, or also Vice Principal / Coordinator? (Suggested: anyone given "Assign
    substitutes"; Principal by default.)
+   **Lead (15 Dec 2026): Principal, Vice Principal and Coordinator** — the permission is given to those three roles
+   by default.
 3. Automatic "away" from no In by a set time: yes / no, and which time?
 
 ## Round 75 — Staff app attendance: computer code before the name (lead, 15 Dec 2026, voice note + screenshot) — **noted, waiting for "kar do"**
