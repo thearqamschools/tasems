@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.84.2 — 2026-12-15 — Round 78: a subject taken off a class goes from everywhere (installer v67)
+- **Setup → Class subjects**: unticking a subject and saving now also takes it off that class's **subject teachers**
+  (Academics → Timetable → Subject teachers, with its "lectures a week"), its **timetable lectures** and its **date
+  sheet papers** in this session's exams. A message says what was removed.
+- A paper that already has **marks** is kept (they are results); the message says so. Remove it with its marks from
+  Exams & Results → Papers → "Remove with its marks". Last sessions' timetables and exams, and class tests, are not
+  touched.
+- Subjects unticked before this version (e.g. Reading and Speaking in Play Group, Nursery, Prep) show on the class's
+  Setup page under **"Not in this class's list, but still used"** with a **Take off** button.
+
 ## 0.84.1 — 2026-12-15 — Class tests and student notes easier to find (installer v66)
 - Staff app **Today** screen now has **Class tests** and **Student notes** buttons at the top (before, they were
   only on the My classes tab).

@@ -261,13 +261,27 @@ def class_subjects(request):
             )  # fmt: skip
             messages.success(request, _("%(s)s added to %(c)s.") % {"s": subject.name, "c": level})
             return redirect(here)
+        if request.POST.get("action") == "take_off":  # R78: a subject still used though no longer listed
+            from apps.academics import unlist
+
+            raw = request.POST.get("subject_id", "")
+            subject = Subject.objects.filter(pk=int(raw)).first() if raw.isdigit() else None
+            listed = CurriculumSubject.objects.filter(class_level=level, subject=subject).exists()
+            if subject is None or listed:
+                messages.error(request, _("This subject is in the class's list; untick it first."))
+                return redirect(here)
+            line = unlist.summary(subject, level, unlist.take_off(level, subject, request.user))
+            messages.success(request, line or _("Nothing left to remove."))
+            return redirect(here)
         ids = lambda name: [int(x) for x in request.POST.getlist(name) if x.isdigit()]  # noqa: E731
         # R19-6: the list in its (dragged) order, minus the ones unticked, plus the newly ticked ones at the end
         kept = [sid for sid in ids("order") if sid in set(ids("keep"))] if "order" in request.POST else []
         chosen = kept + [sid for sid in ids("subject") if sid not in kept]
         current = {c.subject_id: c for c in CurriculumSubject.objects.filter(class_level=level)}
+        removed = []
         for sid, link in current.items():
             if sid not in chosen:
+                removed.append(link.subject)
                 link.delete()
         for position, sid in enumerate(chosen, start=1):
             link = current.get(sid)
@@ -284,6 +298,13 @@ def class_subjects(request):
                 subject.short_name = short
                 subject.save(update_fields=["short_name", "updated_at"])
         messages.success(request, _("Subjects of %(c)s saved.") % {"c": level})
+        if removed:  # R78: taken off the class everywhere it is listed (timetable, subject teachers, date sheet)
+            from apps.academics import unlist
+
+            for subject in removed:
+                line = unlist.summary(subject, level, unlist.take_off(level, subject, request.user))
+                if line:
+                    messages.info(request, line)
         return redirect(here)
     links = list(
         CurriculumSubject.objects.filter(class_level=level)
@@ -313,8 +334,15 @@ def class_subjects(request):
                 if s.id not in mapped
             ],
             "summer": Subject.objects.filter(code="summer-vacation-work").first(),
+            "leftovers": _leftovers(level),  # R78
         },
     )
+
+
+def _leftovers(level):
+    from apps.academics import unlist
+
+    return unlist.leftovers(level)
 
 
 @login_required
