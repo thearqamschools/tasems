@@ -2505,3 +2505,13 @@ Build only after "kar do". (Round 78 is the removed-subjects fix in another thre
 - **Paid AI** (Teacher Assistant, Question Paper Generator, summaries; M13b) and **fee data from outside** (arrears
   from the old software, Bank Alfalah's API document and test account, JazzCash's real file layout): skipped for now.
   Lead: these will be taken up when the work on fee vouchers starts; until then other changes come first.
+
+## Round 80 — Staff app: sharing a class test result to WhatsApp (lead, 17 Dec 2026, screen video) — noted only
+Seen in the video's stills (the sound could not be heard; to confirm with the lead), on the staff app 1.1 with
+Five · Jasmine · Art (15 Dec 2026):
+- **Share picture (WhatsApp)** opens WhatsApp's "Send to"; the item sent shows as a *document*
+  ("Five-Jasmine Art class test result (15-12-2026)"), not as a picture.
+- **PDF** opens result.pdf (12 kB) in WhatsApp with "Add a caption…"; after sending, the chat shows
+  **"The file you picked was not a document."**
+Waiting for the lead to say what is wanted (and whether anything else was said in the video); then a fix with the
+next installer.
