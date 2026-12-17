@@ -2515,3 +2515,11 @@ Five · Jasmine · Art (15 Dec 2026):
   **"The file you picked was not a document."**
 Waiting for the lead to say what is wanted (and whether anything else was said in the video); then a fix with the
 next installer.
+
+## Round 81 — Staff app: Class tests and Notes boxes smaller and neater (lead, 17 Dec 2026, voice note) — mockup sent; noted only
+Lead: the two boxes (notes and marks / class tests) can look better; make them smaller, remove the text under them,
+keep only the two boxes; send a redesigned screenshot first.
+Proposal (mockup: project files tasems/round81-design/tests-notes-boxes-before-after.png), on Today and My classes:
+one slim white strip split in two — "Class tests" and "Notes", each on one line with a small icon (blue for tests,
+red for notes) and a › arrow; about half the old height; "Student notes" shortened to "Notes" so it never wraps.
+Waiting for the lead's OK; built with the next installer.
