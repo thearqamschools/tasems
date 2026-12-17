@@ -17,15 +17,30 @@ APP_PREFIX = "/staff-app/"
 STAY_SIGNED_IN = 60 * 60 * 24 * 365 * 5  # until the app is removed or the person signs out (lead, 1 Dec 2026)
 
 
+def _apk_version(path):
+    """(1, 1) from "TASEMS-Staff-1.1.apk"; files without a version count as oldest."""
+    found = re.search(r"(\d+(?:\.\d+)+)\.apk$", path.name)
+    return tuple(int(n) for n in found.group(1).split(".")) if found else (0,)
+
+
 def apk_file():
-    """R30: the staff app's Android file, if the school has put it in TASEMS (MEDIA_ROOT/staff-app/*.apk, newest)."""
+    """R30: the staff app's Android file for the sign-in screen's Download link. Lead, 17 Dec 2026: the link always
+    gives the newest app by itself — every installer carries the current app (android/staff-app/release/); a file
+    the school put in MEDIA_ROOT/staff-app/ is used only when its version is higher."""
     from pathlib import Path
 
     from django.conf import settings
 
-    folder = Path(settings.MEDIA_ROOT) / "staff-app"
-    files = sorted(folder.glob("*.apk"), key=lambda p: p.stat().st_mtime) if folder.is_dir() else []
-    return files[-1] if files else None
+    files = []
+    for folder in (
+        Path(settings.BASE_DIR) / "android" / "staff-app" / "release",
+        Path(settings.MEDIA_ROOT) / "staff-app",
+    ):
+        if folder.is_dir():
+            files += [p for p in folder.glob("*.apk") if p.is_file()]
+    if not files:
+        return None
+    return max(files, key=lambda p: (_apk_version(p), p.stat().st_mtime))
 
 
 def normalise_mobile(raw):

@@ -11,7 +11,11 @@ Pillow, then `sh build_apk.sh <keystore> <password> [out.apk]`.
 its password: every later version must be signed with the same key, or phones refuse the update. For a new version,
 raise `android:versionCode` (1 → 2 …) and `versionName` in AndroidManifest.xml.
 
-Giving it to staff: put the .apk in the school computer's `%LOCALAPPDATA%\TASEMS-data\media\staff-app\` folder —
+Giving it to staff (lead, 17 Dec 2026): the signed .apk of each new version goes in `release/` (named
+`TASEMS-Staff-<version>.apk`, the old one removed) and is committed; every installer carries it, and the sign-in
+screen's **Download app (Android)** link gives the highest version by itself. The signing key is kept in the
+project's files (not in this repository). A file in the school computer's `%LOCALAPPDATA%\TASEMS-data\media\staff-app\`
+folder is used only when its version is higher —
 the staff app's sign-in screen then shows **Download app (Android)** (R30) — or send the .apk on WhatsApp.
 
 **Version 1.1 (R74, 15 Dec 2026):** substitute-lecture notifications. `NoticeJob` (the phone's JobScheduler, every 15

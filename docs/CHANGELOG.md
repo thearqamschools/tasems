@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased (next installer)
+- **Staff app download link updates by itself** (lead, 17 Dec 2026): the installer now carries the signed staff app
+  (android/staff-app/release/TASEMS-Staff-1.1.apk, new permanent signing key); the sign-in screen's
+  **Download app (Android)** link gives the highest version. Phones with app 1.0 or a test app: uninstall once.
+
 ## 0.85.0 — 2026-12-15 — Round 79: staff app My week, class tests and notes screens, attendance share, Share fix (installer v69)
 - **Share fixed (staff app 1.1)**: "Share picture (WhatsApp)" and "PDF" on a class test result showed a file in
   WhatsApp but nothing was sent. The app fetched the sheet from /exams/…, which an app sign-in may not open, so it got
