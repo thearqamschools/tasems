@@ -19227,3 +19227,13 @@ msgid ""
 msgstr ""
 "%(s)s کے %(n)s پرچوں کے نمبر پہلے سے درج ہیں، اس لیے رکھے گئے۔ نمبروں سمیت "
 "ہٹانے کے لیے Exams & Results → Edit → Remove کالم استعمال کریں۔"
+
+msgid "Class tests and student notes"
+msgstr "کلاس ٹیسٹ اور طلبہ کے نوٹس"
+
+msgid ""
+"The file could not be made. Check the internet and try again, or use “Send a"
+" link instead”."
+msgstr ""
+"فائل نہیں بن سکی۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں، یا “Send a link "
+"instead” استعمال کریں۔"

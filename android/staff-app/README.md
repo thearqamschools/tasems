@@ -27,3 +27,9 @@ Also in 1.1 (R77, 15 Dec 2026): **Share picture (WhatsApp)** on a class test res
 `TASEMSApp.shareFile(...)` (`ShareBridge`); the file is fetched from TASEMS with the sign-in cookie into the app's
 cache and handed to the share menu through the app's own read-only `SharedFiles` provider (one file at a time).
 Version 1.0 still works: the link opens in the phone's browser with a signed link valid for 3 days.
+
+**Version 1.2 (R80, 17 Dec 2026):** sharing a class test result or the day's attendance to WhatsApp. The page now
+fetches the picture / PDF itself (same sign-in as the screen), checks it is really a JPEG or PDF, and passes its bytes
+to `TASEMSApp.shareData`; the app checks the bytes again and shares it with the right type (picture or PDF). Before,
+the app fetched the file again by itself and could get a web page, which WhatsApp sent as a document or refused
+("The file you picked was not a document"). Signed with the permanent key (tasems-staff, made 17 Dec 2026).

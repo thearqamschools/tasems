@@ -2237,3 +2237,16 @@ tr.note-new td:first-child { box-shadow: inset 4px 0 0 #b3261e; }
 .sa-stu-list .sa-stu-row { inline-size: 100%; }
 .sa-stu-list, .sa-recent { padding: 0 !important; margin-block-start: 0.4rem; }
 .sa-list li.sa-stu-row { display: grid; justify-content: stretch; }
+
+/* R81 (lead, 17 Dec 2026): Class tests and Notes as one slim strip on Today and My classes: half the height, one line
+   each, a small icon (blue for tests, red for notes) and an arrow; nothing written under them. */
+.sa-ct-links { gap: 0; align-items: stretch; background: #fff; border: 1px solid var(--line); border-radius: 0.9rem; overflow: hidden; }
+.sa-ct-links .sa-ct-link { margin: 0; border: 0; border-radius: 0; box-shadow: none; padding: 0.55rem 0.7rem; gap: 0.5rem; }
+.sa-ct-links .sa-ct-link + .sa-ct-link { border-inline-start: 1px solid var(--line); }
+.sa-ct-links .sa-ct-ic { inline-size: 1.75rem; block-size: 1.75rem; border-radius: 0.5rem; }
+.sa-ct-links .sa-ct-ic svg { inline-size: 1rem; block-size: 1rem; }
+.sa-ct-links .sa-ct-link:nth-child(2) .sa-ct-ic { background: #fdeced; }
+.sa-ct-links .sa-ct-link:nth-child(2) .sa-ct-ic svg { color: #d62839; }
+.sa-ct-links .sa-ct-link strong { font-size: 0.9rem; white-space: nowrap; }
+.sa-ct-links .sa-ct-link::after { content: "›"; margin-inline-start: auto; color: var(--ink-soft); font-size: 1.2rem; line-height: 1; }
+[dir="rtl"] .sa-ct-links .sa-ct-link::after { content: "‹"; }

@@ -2,9 +2,9 @@
 {% block title %}{% trans "My classes" %}{% endblock %}
 {% block content %}{# R57-4: my classes in one card, and the week as day buttons (today open). #}
 <h1 class="sa-h1">{% trans "My classes" %}</h1>
-<div class="sa-ct-links">{# R77 #}
+<div class="sa-ct-links" aria-label="{% trans 'Class tests and student notes' %}">{# R77 #}
   <a class="card sa-card sa-ct-link" href="{% url 'staffapp:tests' %}"><span class="sa-ct-ic">{% icon "file-text" %}</span><strong>{% trans "Class tests" %}</strong></a>
-  <a class="card sa-card sa-ct-link" href="{% url 'staffapp:notes' %}"><span class="sa-ct-ic">{% icon "notebook-pen" %}</span><strong>{% trans "Student notes" %}</strong></a>
+  <a class="card sa-card sa-ct-link" href="{% url 'staffapp:notes' %}"><span class="sa-ct-ic">{% icon "notebook-pen" %}</span><strong>{% trans "Notes" %}</strong></a>
 </div>
 <section class="card sa-card">
   <h2>{% icon "graduation-cap" %}{% trans "Classes and subjects" %}</h2>

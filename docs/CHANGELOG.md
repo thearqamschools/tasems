@@ -1,11 +1,21 @@
 # Changelog
 
-## Unreleased (next installer)
+## 0.87.0 — 2026-12-17 — Rounds 38, 49, 80, 81; staff app 1.2 (installer v70)
+- **Staff app 1.2 — WhatsApp share fixed** (R80, lead's video 17 Dec 2026): "Share picture (WhatsApp)" went as a
+  document and PDF gave "The file you picked was not a document". The app fetched the file again by itself and could
+  be given a web page instead of the picture / PDF. Now the page fetches the file with the same sign-in, checks it is a
+  real picture or PDF, and the app shares exactly those bytes with the right type. If the file cannot be made, a
+  message says so and "Send a link instead" still works. Install 1.2 over 1.1 (same key).
+- **Class tests and Notes** (R81): one slim strip on Today and My classes, half the height, one line each with a small
+  blue / red icon and an arrow; "Student notes" is now "Notes".
+- Rounds 38 and 49 (below, 0.86.0) and the signed staff app in the installer (below) are in this installer.
+
+## Staff app in the installer (17 Dec 2026)
 - **Staff app download link updates by itself** (lead, 17 Dec 2026): the installer now carries the signed staff app
   (android/staff-app/release/TASEMS-Staff-1.1.apk, new permanent signing key); the sign-in screen's
   **Download app (Android)** link gives the highest version. Phones with app 1.0 or a test app: uninstall once.
 
-## 0.86.0 — 2026-12-17 — Rounds 38 and 49: staff attendance filters, Remove column, My salary (not in an installer yet)
+## 0.86.0 — 2026-12-17 — Rounds 38 and 49: staff attendance filters, Remove column, My salary (in installer v70)
 - **Staff attendance filters** (R38-1/2): Staff → Staff attendance (the day) and Monthly sheet have filters for
   designation, staff type, campus (when there is more than one), the day's status (day page only, including "Nothing
   recorded") and a name / EMP.code search. Excel, PDF and Print give only the staff shown, with the filters written

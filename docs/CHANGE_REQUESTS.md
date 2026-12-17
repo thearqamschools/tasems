@@ -1381,7 +1381,7 @@ Proposed (school-system practice):
   Not tried on a real phone by Claude (no phone or emulator in the session) — the lead installs and checks.
 
 
-## Round 38 — filters on staff attendance, and the PDF / Excel / print of what is shown (lead, 3 Dec 2026) — **built 17 Dec 2026** (lead: "jitne task reh gaye hain complete kar lo"; in the next installer)
+## Round 38 — filters on staff attendance, and the PDF / Excel / print of what is shown (lead, 3 Dec 2026) — **built 17 Dec 2026** (lead: "jitne task reh gaye hain complete kar lo"; installer v70)
 
 - R38-1. **Staff → Staff attendance** (the day) and **Staff → Monthly sheet**: filters above the table — **designation**
   (e.g. only Teachers, only Sweepers), **staff type** (teaching / Hifz / office / support), **campus**, and **status
@@ -1620,7 +1620,7 @@ Also made 7–8 Dec (not code): **TASEMS Staff App user guide** PDFs, English (1
 link and QR code, install steps, first-time password by WhatsApp to 0339-2406479 (name + mobile number), "works during
 school timings only", every screen, updates, problems and answers, contacts.
 
-## Round 49 — Staff app: my salary history (lead, 8 Dec 2026, voice note) — **built 17 Dec 2026** (lead: "jitne task reh gaye hain complete kar lo"; in the next installer)
+## Round 49 — Staff app: my salary history (lead, 8 Dec 2026, voice note) — **built 17 Dec 2026** (lead: "jitne task reh gaye hain complete kar lo"; installer v70)
 
 Lead: the staff app should show the salary history — for each month how much salary was made, how much the person has
 received, and how it was received (cash or otherwise).
@@ -2506,7 +2506,7 @@ Build only after "kar do". (Round 78 is the removed-subjects fix in another thre
   from the old software, Bank Alfalah's API document and test account, JazzCash's real file layout): skipped for now.
   Lead: these will be taken up when the work on fee vouchers starts; until then other changes come first.
 
-## Round 80 — Staff app: sharing a class test result to WhatsApp (lead, 17 Dec 2026, screen video) — noted only
+## Round 80 — Staff app: sharing a class test result to WhatsApp (lead, 17 Dec 2026, screen video) — **built (v70, staff app 1.2; lead "ok sab kr do" 17 Dec 2026)**
 Seen in the video's stills (the sound could not be heard; to confirm with the lead), on the staff app 1.1 with
 Five · Jasmine · Art (15 Dec 2026):
 - **Share picture (WhatsApp)** opens WhatsApp's "Send to"; the item sent shows as a *document*
@@ -2516,7 +2516,7 @@ Five · Jasmine · Art (15 Dec 2026):
 Waiting for the lead to say what is wanted (and whether anything else was said in the video); then a fix with the
 next installer.
 
-## Round 81 — Staff app: Class tests and Notes boxes smaller and neater (lead, 17 Dec 2026, voice note) — mockup sent; noted only
+## Round 81 — Staff app: Class tests and Notes boxes smaller and neater (lead, 17 Dec 2026, voice note) — **built (v70, as the mockup; lead "ok sab kr do")**
 Lead: the two boxes (notes and marks / class tests) can look better; make them smaller, remove the text under them,
 keep only the two boxes; send a redesigned screenshot first.
 Proposal (mockup: project files tasems/round81-design/tests-notes-boxes-before-after.png), on Today and My classes:

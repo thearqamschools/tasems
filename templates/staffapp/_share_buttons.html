@@ -1,20 +1,42 @@
-{% load i18n tasems_tags %}{# R77/R79: Share picture (WhatsApp) and PDF — in app 1.1 the file goes to the share menu; older app: WhatsApp with a link #}
+{% load i18n tasems_tags %}{# R77/R79/R80: Share picture (WhatsApp) and PDF — in the app the file goes to the share menu; older app: WhatsApp with a link #}
 <div class="sa-ct-share">
   <a class="button sa-ct-wa" href="{{ jpg }}" data-app-share data-mime="image/jpeg" data-name="{{ share_name|default:'result' }}.jpg" data-text="{{ share_text }}" data-wa="{{ wa }}">{% icon "send" %}{% trans "Share picture (WhatsApp)" %}</a>
   <a class="button quiet" href="{{ pdf }}" data-app-share data-mime="application/pdf" data-name="{{ share_name|default:'result' }}.pdf" data-text="{{ share_text }}">{% icon "file-text" %}{% trans "PDF" %}</a>
 </div>
 <p class="sa-share-link small"><a href="{{ wa }}" data-wa-link>{% icon "link" %}{% trans "Send a link instead" %}</a></p>
+<p class="sa-share-error small" role="alert" hidden>{% trans "The file could not be made. Check the internet and try again, or use “Send a link instead”." %}</p>
 <script>
 (function () {
-  // R77: in the staff app (1.1 and later) the file is handed straight to WhatsApp / the share menu.
-  // The older app (1.0) has no share bridge: the picture button opens WhatsApp with a link to the picture, and PDF
-  // opens in the phone's own viewer.
-  var app = window.TASEMSApp && window.TASEMSApp.shareFile;
+  // R80 (app 1.2): the page fetches the file itself (same sign-in as the screen), checks it is really a picture or a
+  // PDF, and hands its bytes to the app, which gives it to WhatsApp / the share menu.
+  // App 1.1: the app fetches the file by itself. App 1.0 has no share bridge: the picture button opens WhatsApp with a
+  // link to the picture, and PDF opens in the phone's own viewer.
+  var bridge = window.TASEMSApp;
+  var error = document.querySelector(".sa-share-error");
+  function fail() { if (error) error.hidden = false; }
   document.querySelectorAll("[data-app-share]").forEach(function (a) {
     a.addEventListener("click", function (e) {
-      if (app) {
+      if (bridge && bridge.shareData) {
         e.preventDefault();
-        window.TASEMSApp.shareFile(a.href, a.dataset.mime, a.dataset.name, a.dataset.text || "");
+        if (error) error.hidden = true;
+        a.setAttribute("aria-busy", "true");
+        fetch(a.href, { credentials: "same-origin", cache: "no-store" }).then(function (r) {
+          var type = (r.headers.get("Content-Type") || "").split(";")[0].trim();
+          if (!r.ok || type !== a.dataset.mime) throw new Error("not the file");
+          return r.blob();
+        }).then(function (blob) {
+          return new Promise(function (done, stop) {
+            var reader = new FileReader();
+            reader.onload = function () { done(String(reader.result).split(",")[1] || ""); };
+            reader.onerror = stop;
+            reader.readAsDataURL(blob);
+          });
+        }).then(function (b64) {
+          bridge.shareData(b64, a.dataset.mime, a.dataset.name, a.dataset.text || "");
+        }).catch(fail).then(function () { a.removeAttribute("aria-busy"); });
+      } else if (bridge && bridge.shareFile) {
+        e.preventDefault();
+        bridge.shareFile(a.href, a.dataset.mime, a.dataset.name, a.dataset.text || "");
       } else if (a.dataset.wa) {
         e.preventDefault();
         window.location.href = a.dataset.wa;

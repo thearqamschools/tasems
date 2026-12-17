@@ -3,9 +3,11 @@ package pk.thearqam.staff;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
+import android.content.ClipDescription;
 import android.content.Intent;
 import android.content.pm.ResolveInfo;
 import android.net.Uri;
+import android.util.Base64;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.widget.Toast;
@@ -54,31 +56,108 @@ public class ShareBridge {
                             Toast.makeText(activity, "Could not get the file. Check the internet.", Toast.LENGTH_LONG).show();
                             return;
                         }
-                        Uri shared = SharedFiles.uriFor(file);
-                        Intent send = new Intent(Intent.ACTION_SEND);
-                        send.setType(type);
-                        send.putExtra(Intent.EXTRA_STREAM, shared);
-                        send.setClipData(ClipData.newRawUri(safeName, shared));
-                        // Lead, 15 Dec 2026: WhatsApp showed the picture but sent nothing. WhatsApp reads the file
-                        // again after Send, when the one-time grant of the share menu may be gone, so every app that
-                        // can receive it gets a lasting read grant for this one file (it is replaced by the next share).
-                        for (ResolveInfo r : activity.getPackageManager().queryIntentActivities(send, 0)) {
-                            activity.grantUriPermission(r.activityInfo.packageName, shared,
-                                    Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                        }
-                        if (text != null && text.length() > 0) {
-                            send.putExtra(Intent.EXTRA_TEXT, text);
-                        }
-                        send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                        try {
-                            activity.startActivity(Intent.createChooser(send, "Share"));
-                        } catch (ActivityNotFoundException e) {
-                            Toast.makeText(activity, "No app on this phone can share it.", Toast.LENGTH_LONG).show();
-                        }
+                        share(file, type, safeName, text);
                     }
                 });
             }
         }).start();
+    }
+
+    /**
+     * R80 (v1.2, lead 17 Dec 2026): the file comes from the page itself (it is fetched inside the app's web view with
+     * its own sign-in), so what is shared is exactly the picture or PDF on the screen. Before, the app fetched it
+     * again by itself and could be given a web page instead, which WhatsApp sent as a document or refused ("The file
+     * you picked was not a document").
+     */
+    @JavascriptInterface
+    public void shareData(final String base64, final String mime, final String name, final String text) {
+        final String type = "application/pdf".equals(mime) ? "application/pdf" : "image/jpeg";
+        String n = clean(name);
+        if ("application/pdf".equals(type) && !n.endsWith(".pdf")) {
+            n = n + ".pdf";
+        } else if ("image/jpeg".equals(type) && !n.endsWith(".jpg")) {
+            n = n + ".jpg";
+        }
+        final String safeName = n;
+        final File file = save(base64, safeName, type);
+        activity.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (file == null) {
+                    Toast.makeText(activity, "Could not make the file. Please try again.", Toast.LENGTH_LONG).show();
+                    return;
+                }
+                share(file, type, safeName, text);
+            }
+        });
+    }
+
+    File save(String base64, String name, String type) {
+        try {
+            byte[] data = Base64.decode(base64 == null ? "" : base64, Base64.DEFAULT);
+            if (data.length == 0 || data.length > 15 * 1024 * 1024 || !looksRight(data, type)) {
+                return null;
+            }
+            File dir = freshDir();
+            if (dir == null) {
+                return null;
+            }
+            File out = new File(dir, name);
+            OutputStream os = new FileOutputStream(out);
+            try {
+                os.write(data);
+            } finally {
+                os.close();
+            }
+            return out;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** A real PDF starts with "%PDF", a JPEG with FF D8: anything else (a web page) is never shared. */
+    static boolean looksRight(byte[] d, String type) {
+        if ("application/pdf".equals(type)) {
+            return d.length > 4 && d[0] == '%' && d[1] == 'P' && d[2] == 'D' && d[3] == 'F';
+        }
+        return d.length > 2 && (d[0] & 0xff) == 0xff && (d[1] & 0xff) == 0xd8;
+    }
+
+    File freshDir() {
+        File dir = new File(activity.getCacheDir(), "shared");
+        if (!dir.isDirectory() && !dir.mkdirs()) {
+            return null;
+        }
+        File[] old = dir.listFiles();
+        if (old != null) {
+            for (File f : old) {
+                f.delete(); // only the latest shared file is kept
+            }
+        }
+        return dir;
+    }
+
+    void share(File file, String type, String safeName, String text) {
+        Uri shared = SharedFiles.uriFor(file);
+        Intent send = new Intent(Intent.ACTION_SEND);
+        send.setType(type);
+        send.putExtra(Intent.EXTRA_STREAM, shared);
+        // R80: the clip says what the file is (a picture or a PDF); a "raw URI" clip made WhatsApp treat it as text.
+        send.setClipData(new ClipData(new ClipDescription(safeName, new String[] {type}), new ClipData.Item(shared)));
+        // Lead, 15 Dec 2026: WhatsApp reads the file again after Send, when the one-time grant of the share menu may
+        // be gone, so every app that can receive it gets a lasting read grant for this one file.
+        for (ResolveInfo r : activity.getPackageManager().queryIntentActivities(send, 0)) {
+            activity.grantUriPermission(r.activityInfo.packageName, shared, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        }
+        if (text != null && text.length() > 0) {
+            send.putExtra(Intent.EXTRA_TEXT, text);
+        }
+        send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        try {
+            activity.startActivity(Intent.createChooser(send, "Share"));
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(activity, "No app on this phone can share it.", Toast.LENGTH_LONG).show();
+        }
     }
 
     static String clean(String name) {
@@ -92,15 +171,9 @@ public class ShareBridge {
     File fetch(String url, String name) {
         HttpURLConnection c = null;
         try {
-            File dir = new File(activity.getCacheDir(), "shared");
-            if (!dir.isDirectory() && !dir.mkdirs()) {
+            File dir = freshDir();
+            if (dir == null) {
                 return null;
-            }
-            File[] old = dir.listFiles();
-            if (old != null) {
-                for (File f : old) {
-                    f.delete(); // only the latest shared file is kept
-                }
             }
             c = (HttpURLConnection) new URL(url).openConnection();
             c.setConnectTimeout(20000);
@@ -130,6 +203,17 @@ public class ShareBridge {
             } finally {
                 os.close();
                 in.close();
+            }
+            byte[] head = new byte[4];
+            java.io.FileInputStream check = new java.io.FileInputStream(out);
+            int got;
+            try {
+                got = check.read(head);
+            } finally {
+                check.close();
+            }
+            if (got < 4 || !looksRight(head, name.endsWith(".pdf") ? "application/pdf" : "image/jpeg")) {
+                return null; // R80: a web page instead of the file is never shared
             }
             return out;
         } catch (Exception e) {
