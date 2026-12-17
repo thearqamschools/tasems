@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased (next installer)
+- **Staff app download link updates by itself** (lead, 17 Dec 2026): the installer now carries the signed staff app
+  (android/staff-app/release/TASEMS-Staff-1.1.apk, new permanent signing key); the sign-in screen's
+  **Download app (Android)** link gives the highest version. Phones with app 1.0 or a test app: uninstall once.
+
 ## 0.86.0 — 2026-12-17 — Rounds 38 and 49: staff attendance filters, Remove column, My salary (not in an installer yet)
 - **Staff attendance filters** (R38-1/2): Staff → Staff attendance (the day) and Monthly sheet have filters for
   designation, staff type, campus (when there is more than one), the day's status (day page only, including "Nothing

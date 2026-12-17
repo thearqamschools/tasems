@@ -235,6 +235,7 @@ def test_waiting_leave_count_on_the_menu_for_those_who_approve(app, client, logi
 def test_download_button_on_the_sign_in_screen(client, settings, tmp_path):
     """R30: with the .apk in TASEMS the sign-in screen offers it; without it, installing from the browser."""
     settings.MEDIA_ROOT = str(tmp_path)
+    settings.BASE_DIR = tmp_path  # no app carried by the installer (R30 as it was)
     page = client.get("/staff-app/sign-in/").content.decode()
     assert "Install the app on this phone" in page and client.get("/staff-app/download/").status_code == 404
     (tmp_path / "staff-app").mkdir()
@@ -269,3 +270,22 @@ def test_stylesheet_link_changes_with_each_version(client):
 
     page = client.get("/staff-app/sign-in/").content.decode()
     assert f"css/tasems.css?v={ASSET_VERSION}" in page and len(ASSET_VERSION) == 10
+
+
+def test_download_link_gives_the_newest_app_by_itself(client, settings, tmp_path):
+    """Lead, 17 Dec 2026: the installer carries the current app, so the link updates with every installer; a file
+    the school put in media/staff-app/ wins only when its version is higher."""
+    from django.conf import settings as live
+
+    from apps.staffapp import services as S
+
+    settings.MEDIA_ROOT = str(tmp_path)
+    carried = S.apk_file()
+    assert carried is not None and carried.parent.name == "release" and carried.name.endswith(".apk")
+    assert carried.is_relative_to(live.BASE_DIR)
+    (tmp_path / "staff-app").mkdir()
+    (tmp_path / "staff-app" / "TASEMS-Staff-1.0.apk").write_bytes(b"PK\x03\x04old")
+    assert S.apk_file() == carried  # an older app left in media does not win
+    (tmp_path / "staff-app" / "TASEMS-Staff-9.9.apk").write_bytes(b"PK\x03\x04new")
+    assert S.apk_file().name == "TASEMS-Staff-9.9.apk"
+    assert client.get("/staff-app/download/").status_code == 200
