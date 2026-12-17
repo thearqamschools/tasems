@@ -2500,3 +2500,8 @@ Build only after "kar do". (Round 78 is the removed-subjects fix in another thre
   fetched /exams/… which the app sign-in may not open. Fixed in v69 (see CHANGELOG 0.85.0).
 - **Built (v69):** R79-1…8 as above. My week: next 7 school days (proposal; the lead did not choose, easy to change).
   Lead said "kar do" for all design changes on 15 Dec 2026.
+
+## Deferred by the lead (17 Dec 2026)
+- **Paid AI** (Teacher Assistant, Question Paper Generator, summaries; M13b) and **fee data from outside** (arrears
+  from the old software, Bank Alfalah's API document and test account, JazzCash's real file layout): skipped for now.
+  Lead: these will be taken up when the work on fee vouchers starts; until then other changes come first.
