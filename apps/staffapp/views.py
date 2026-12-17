@@ -870,3 +870,22 @@ def service_worker(request):
 def offline(request):
     """Shown by the app when TASEMS cannot be reached (kept on the phone by the service worker, R33)."""
     return render(request, "staffapp/offline.html")
+
+
+# R49 (project lead, 8 Dec 2026): my salary history — for each finalised month the net salary, and what was received,
+# when and how, or "Not paid yet". Every staff member sees only their own; no cuts line by line (lead's answer).
+@staff_only
+def salary(request):
+    from apps.payroll.models import PayrollRun, Payslip
+
+    e = request.employee
+    slips = (
+        Payslip.objects.filter(employee=e, run__status=PayrollRun.Status.FINAL)
+        .select_related("run", "payment")
+        .order_by("-run__month")
+    )
+    months = []
+    for p in slips[:36]:
+        paid = getattr(p, "payment", None)
+        months.append({"month": p.run.month, "net": p.net_pay, "paid": paid})
+    return render(request, "staffapp/salary.html", {"tab": "about", "e": e, "months": months})

@@ -9,6 +9,8 @@
   {% if next %}<a class="button quiet" href="?date={{ next|date:'Y-m-d' }}">{% trans "Next day" %} ›</a>{% endif %}
   {% if can_correct %}<a class="button quiet" href="?date={{ date|date:'Y-m-d' }}&refresh=1">{% trans "Work out again" %}</a>{% endif %}
 </form>
+{% if can_read_machines %}<form method="post" class="filter-inline no-print">{% csrf_token %}<input type="hidden" name="action" value="read_machines"><button class="button" type="submit">{% trans "Get attendance now" %}</button> <span class="small muted">{% trans "Reads every attendance machine in use and shows the new punches here." %}</span></form>{% endif %}
+{% include "hr/_attendance_filters.html" %}
 <div class="figures">
   <div class="figure"><div class="value">{{ counts.in|default:0 }}</div><div class="label">{% trans "In" %}</div></div>
   <div class="figure {% if counts.late %}attention{% endif %}"><div class="value">{{ counts.late|default:0 }}</div><div class="label">{% trans "Late" %}</div></div>
@@ -16,7 +18,7 @@
   <div class="figure"><div class="value">{{ counts.leave|default:0 }}</div><div class="label">{% trans "On leave" %}</div></div>
   <div class="figure"><div class="value">{{ counts.none|default:0 }}</div><div class="label">{% trans "Nothing recorded" %}</div></div>
 </div>
-{% if not machine_rows and not hand_rows %}<div class="card empty-state">{% icon "briefcase" %}<p>{% trans "No staff records yet." %}</p></div>{% endif %}
+{% if not machine_rows and not hand_rows %}<div class="card empty-state">{% icon "briefcase" %}<p>{% if filter_line %}{% trans "No staff match these filters." %}{% else %}{% trans "No staff records yet." %}{% endif %}</p></div>{% endif %}
 {% trans "Entered by hand" as hand_note %}
 
 {% if machine_rows %}

@@ -1381,7 +1381,7 @@ Proposed (school-system practice):
   Not tried on a real phone by Claude (no phone or emulator in the session) — the lead installs and checks.
 
 
-## Round 38 — filters on staff attendance, and the PDF / Excel / print of what is shown (lead, 3 Dec 2026) — noted, not built yet
+## Round 38 — filters on staff attendance, and the PDF / Excel / print of what is shown (lead, 3 Dec 2026) — **built 17 Dec 2026** (lead: "jitne task reh gaye hain complete kar lo"; in the next installer)
 
 - R38-1. **Staff → Staff attendance** (the day) and **Staff → Monthly sheet**: filters above the table — **designation**
   (e.g. only Teachers, only Sweepers), **staff type** (teaching / Hifz / office / support), **campus**, and **status
@@ -1402,7 +1402,7 @@ Proposed (school-system practice):
   class order by subject **name** when the copy differs, and Setup → Class subjects gets "Merge duplicate subjects"
   (moves papers, marks and class lists to one copy, after asking).
 
-## Round 39 — the school's bell times and timetables into TASEMS (lead, 3 Dec 2026) — data received, waiting for the lead's answer
+## Round 39 — the school's bell times and timetables into TASEMS (lead, 3 Dec 2026) — **closed 17 Dec 2026**: done through Rounds 41, 43, 60 and 68 (the school's Monday–Thursday and Friday bell times loaded from the Bell times page; timetables entered in Change timetable)
 
 - Bell times for Mon–Thu and **Friday** (shorter day) by campus and class group, and section timetables with
   teachers — kept in docs/school-data/bell-times-2026-12.md.
@@ -1620,7 +1620,7 @@ Also made 7–8 Dec (not code): **TASEMS Staff App user guide** PDFs, English (1
 link and QR code, install steps, first-time password by WhatsApp to 0339-2406479 (name + mobile number), "works during
 school timings only", every screen, updates, problems and answers, contacts.
 
-## Round 49 — Staff app: my salary history (lead, 8 Dec 2026, voice note) — noted only
+## Round 49 — Staff app: my salary history (lead, 8 Dec 2026, voice note) — **built 17 Dec 2026** (lead: "jitne task reh gaye hain complete kar lo"; in the next installer)
 
 Lead: the staff app should show the salary history — for each month how much salary was made, how much the person has
 received, and how it was received (cash or otherwise).

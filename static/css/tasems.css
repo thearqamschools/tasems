@@ -1124,7 +1124,7 @@ details.callout > summary { margin-block-end: var(--space-2); font-weight: 600; 
 .sa-list li.sa-now { background: #eef8f1; margin-inline: -0.6rem; padding-inline: 0.6rem; border-radius: 0.6rem; }
 html:has(body.staff-app), body.staff-app { overflow-x: hidden; max-inline-size: 100vw; }
 body.staff-app img { max-inline-size: 100%; }
-.remove-paper { display: flex; align-items: center; gap: 0.3rem; justify-content: center; margin-block-start: 0.35rem; color: #b3261e; white-space: nowrap; }
+.remove-paper { display: flex; flex-direction: column; align-items: center; gap: 0.15rem; justify-content: center; color: #b3261e; white-space: nowrap; }  /* R38-4: its own Remove column */
 
 /* R41: class timetable like the school's paper form — each day with its own bell times */
 .tt-grid { table-layout: fixed; min-inline-size: 46rem; }

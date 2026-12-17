@@ -1,0 +1,14 @@
+{% extends "staffapp/base.html" %}{% load i18n tasems_tags %}
+{% block title %}{% trans "My salary" %}{% endblock %}
+{% block content %}
+{% url 'staffapp:about' as back %}{% trans "About me" as back_label %}{% include "staffapp/_back.html" with href=back label=back_label %}
+<h1 class="sa-h1">{% trans "My salary" %}</h1>
+<p class="muted small sa-lede">{% trans "Each month after the office finalises the payroll: your net salary, and the salary you received, when and how." %}</p>
+<section class="card sa-card">
+  {% if months %}<ul class="sa-items sa-salary">{% for m in months %}<li><div><strong>{{ m.month|date:"F Y" }}</strong>
+    <span class="sa-meta">{% trans "Net salary" %} <span class="num">Rs {{ m.net|rupees }}</span></span>
+    {% if m.paid %}<span class="sa-meta">{% trans "Received" %} <span class="num">Rs {{ m.paid.amount|rupees }}</span> · {{ m.paid.paid_on|date:"d M Y" }} · {{ m.paid.get_method_display }}</span>{% endif %}</div>
+    {% if m.paid %}<span class="badge ok">{% icon "circle-check" %}{% trans "Received" %}</span>{% else %}<span class="badge attention">{% trans "Not paid yet" %}</span>{% endif %}</li>{% endfor %}</ul>
+  {% else %}<p class="muted small sa-none">{% trans "No finalised month yet. Your salary shows here after the office finalises a month's payroll." %}</p>{% endif %}
+</section>
+{% endblock %}

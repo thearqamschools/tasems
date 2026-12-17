@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.86.0 — 2026-12-17 — Rounds 38 and 49: staff attendance filters, Remove column, My salary (not in an installer yet)
+- **Staff attendance filters** (R38-1/2): Staff → Staff attendance (the day) and Monthly sheet have filters for
+  designation, staff type, campus (when there is more than one), the day's status (day page only, including "Nothing
+  recorded") and a name / EMP.code search. Excel, PDF and Print give only the staff shown, with the filters written
+  under the title (e.g. "Designation: Teacher"). The day's figures count only the staff shown.
+- **Get attendance now** (R38-3) on Staff → Staff attendance for those who may use the machines: reads every machine
+  in use and shows the new punches on the same page.
+- **Exams → Edit: Remove column** (R38-4): the tick to remove a paper that has marks is now its own last column,
+  "Remove", with "with its marks (N)" under it; rows without marks leave it empty.
+- **Staff app: My salary** (R49): About me → "My salary: month by month" and the ⋮ menu. One line per finalised
+  month, newest first: net salary, and what was received (amount, date, Cash / Bank transfer / Online) or "Not paid
+  yet". Only the person's own months; cancelled months are not shown; no cuts line by line (lead, 8 Dec 2026).
+- Round 39 closed (its work was done in Rounds 41–68).
+
 ## 0.85.0 — 2026-12-15 — Round 79: staff app My week, class tests and notes screens, attendance share, Share fix (installer v69)
 - **Share fixed (staff app 1.1)**: "Share picture (WhatsApp)" and "PDF" on a class test result showed a file in
   WhatsApp but nothing was sent. The app fetched the sheet from /exams/…, which an app sign-in may not open, so it got

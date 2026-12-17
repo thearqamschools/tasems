@@ -40,11 +40,12 @@ def test_paper_removed_with_its_marks_and_emptied_cells(exam_setup, login_as, ma
     principal.post(marks_url, {f"m_{a.id}_{english.id}": "40", f"m_{a.id}_{urdu.id}": "",
                                f"m_{b.id}_{english.id}": "35", f"m_{b.id}_{urdu.id}": "20"})  # fmt: skip
     assert not Mark.objects.filter(student=a, paper=urdu).exists() and Mark.objects.count() == 3
-    # A paper with marks is kept unless "Remove with its marks" is ticked.
+    # A paper with marks is kept unless it is ticked in the Remove column (R38-4).
     admin = login_as(make_user("network_admin", Scope.NETWORK))
     url = f"/exams/{exam.id}/papers/?class={section.class_level_id}"
     keep = {f"total_{english.subject_id}": "50", f"total_{urdu.subject_id}": ""}
-    assert "Remove with its marks" in admin.post(url, keep, follow=True).content.decode()  # the hint and the tick
+    page = admin.post(url, keep, follow=True).content.decode()
+    assert "Remove column" in page and "with its marks (" in page  # the hint and the tick in its own column
     assert Paper.objects.filter(pk=urdu.pk).exists()
     admin.post(url, {**keep, f"remove_{urdu.subject_id}": "1"})
     assert not Paper.objects.filter(pk=urdu.pk).exists() and Mark.objects.filter(paper=english).count() == 2

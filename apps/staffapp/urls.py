@@ -27,6 +27,7 @@ urlpatterns = [
     path("about/documents/<int:doc_id>/", views.document_file, name="document_file"),
     path("about/terms/", views.terms, name="terms"),
     path("about/items/", views.items, name="items"),
+    path("about/salary/", views.salary, name="salary"),  # R49: my salary history
     path("about/resign/", views.resign, name="resign"),
     path("about/request/<int:request_id>/withdraw/", views.about_request_withdraw, name="about_request_withdraw"),
     path("about/<slug:kind>/", views.about_list, name="about_list"),

@@ -159,7 +159,10 @@ def papers(request, exam_id):
                     messages.info(request, _("%(s)s removed with its %(n)s marks.") % {"s": subject.name, "n": n})
                 elif paper is not None:
                     problems.append(
-                        _("%(s)s has marks entered; it was kept. Tick “Remove with its marks” to remove it.")
+                        _(
+                            "%(s)s has marks entered; it was kept. Tick it in the Remove column to remove it with "
+                            "its marks."
+                        )
                         % {"s": subject.name}
                     )
                 continue

@@ -19166,3 +19166,64 @@ msgstr "%(n)s درج"
 #: templates/staffapp/tests.html:35
 msgid "No class tests yet."
 msgstr "ابھی کوئی کلاس ٹیسٹ نہیں۔"
+
+msgid "Status of the day"
+msgstr "دن کی حالت"
+
+msgid "Name or EMP.code"
+msgstr "نام یا EMP.code"
+
+msgid "Clear filters"
+msgstr "فلٹر ہٹائیں"
+
+msgid "Showing only:"
+msgstr "صرف یہ دکھایا جا رہا ہے:"
+
+msgid "No staff match these filters."
+msgstr "ان فلٹرز کے مطابق کوئی اسٹاف نہیں۔"
+
+msgid "Reads every attendance machine in use and shows the new punches here."
+msgstr "استعمال میں ہر حاضری مشین پڑھتا ہے اور نئی پنچز یہیں دکھاتا ہے۔"
+
+msgid "My salary"
+msgstr "میری تنخواہ"
+
+msgid "My salary: month by month"
+msgstr "میری تنخواہ: ہر مہینے کی"
+
+msgid "Net salary"
+msgstr "خالص تنخواہ"
+
+#, python-format
+msgid "with its marks (%(n)s)"
+msgstr "اس کے نمبروں سمیت (%(n)s)"
+
+msgid ""
+"Each month after the office finalises the payroll: your net salary, and the "
+"salary you received, when and how."
+msgstr ""
+"دفتر کے پے رول مکمل کرنے کے بعد ہر مہینے: آپ کی خالص تنخواہ، اور جو تنخواہ "
+"آپ کو ملی، کب اور کیسے۔"
+
+msgid ""
+"No finalised month yet. Your salary shows here after the office finalises a "
+"month's payroll."
+msgstr ""
+"ابھی کوئی مہینہ مکمل نہیں ہوا۔ دفتر کے پے رول مکمل کرنے کے بعد آپ کی تنخواہ "
+"یہاں نظر آئے گی۔"
+
+#, python-format
+msgid ""
+"%(s)s has marks entered; it was kept. Tick it in the Remove column to remove"
+" it with its marks."
+msgstr ""
+"%(s)s کے نمبر درج ہیں، اس لیے یہ رکھا گیا۔ نمبروں سمیت ہٹانے کے لیے Remove "
+"کالم میں ٹِک کریں۔"
+
+#, python-format
+msgid ""
+"%(n)s paper(s) of %(s)s already have marks, so they were kept. To remove "
+"them with their marks, use Exams & Results → Edit → the Remove column."
+msgstr ""
+"%(s)s کے %(n)s پرچوں کے نمبر پہلے سے درج ہیں، اس لیے رکھے گئے۔ نمبروں سمیت "
+"ہٹانے کے لیے Exams & Results → Edit → Remove کالم استعمال کریں۔"

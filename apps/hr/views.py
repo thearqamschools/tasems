@@ -24,6 +24,7 @@ from apps.core import exports, paths
 from apps.core.branch import current_branch
 from apps.organisation.models import AcademicSession
 
+from . import filters_r38 as R38
 from . import importer
 from . import services as S
 from .forms import CorrectionForm, EmployeeForm, LeaveForm, staff_formsets
@@ -859,6 +860,11 @@ def day(request):
     date = min(_date(request.GET.get("date"), today), today)
     can_correct = request.user.has_branch_perm(S.CORRECT_PERM, branch.id)
     if request.method == "POST":
+        if request.POST.get("action") == "read_machines":  # R38-3: "Get attendance now" on the day page
+            if not _can_read_machines(request, branch):
+                raise PermissionDenied
+            _read_all_machines(request, branch)
+            return redirect(f"{reverse('hr:day')}?date={date:%Y-%m-%d}")
         if not can_correct:
             raise PermissionDenied
         if request.POST.get("action") == "hand":
@@ -884,15 +890,26 @@ def day(request):
     if request.GET.get("refresh") and can_correct:
         S.rebuild_days(branch, date, date)
     rows, counts = S.day_summary(branch, date)
+    f, options = R38.chosen(request, branch, with_status=True)  # R38-1: filters above the table
+    if R38.any_chosen(f):
+        rows = [(e, d) for e, d in rows if R38.keep(e, d, f)]
+        counts = R38.counts_for(rows)
+    filter_line = R38.describe(f, options)
     rows = sort_by_heading(request, rows, DAY_SORTS, default="code")
     if request.GET.get("format") == "xlsx":
-        return _day_xlsx(branch, date, rows, counts)
+        return _day_xlsx(branch, date, rows, counts, filter_line)
     if request.GET.get("format") == "pdf" or request.GET.get("print"):
-        return _report(request, _day_report(branch, date, rows, counts), f"Staff-attendance-{date:%Y-%m-%d}")
+        return _report(
+            request, _day_report(branch, date, rows, counts, filter_line), f"Staff-attendance-{date:%Y-%m-%d}"
+        )
     return render(
         request,
         "hr/day.html",
         {
+            "f": f,
+            "options": options,
+            "filter_line": filter_line,
+            "can_read_machines": _can_read_machines(request, branch),
             "date": date,
             "machine_rows": [r for r in rows if r[0].machine_id],
             "hand_rows": [r for r in rows if not r[0].machine_id],
@@ -903,6 +920,23 @@ def day(request):
             "statuses": [c for c in CorrectionForm.base_fields["status"].choices],
         },
     )
+
+
+def _can_read_machines(request, branch):
+    from .models import AttendanceMachine
+
+    return request.user.has_branch_perm("hr.change_attendancemachine", branch.id) and (
+        AttendanceMachine.objects.filter(branch=branch, is_active=True).exists()
+    )
+
+
+def _read_all_machines(request, branch):
+    """R38-3: one button reads every machine in use, as "Get attendance now" on Staff attendance → Machines."""
+    from .models import AttendanceMachine
+
+    for machine in AttendanceMachine.objects.filter(branch=branch, is_active=True):
+        result = S.read_machine(machine, request.user)
+        (messages.success if machine.last_ok else messages.error)(request, f"{machine.name}: {result}")
 
 
 def _clock(value):
@@ -934,17 +968,25 @@ def month(request):
     branch = _branch(request)
     first = _month(request)
     dates, rows = S.month_sheet(branch, first)
+    f, options = R38.chosen(request, branch)  # R38-1: the same filters as the day page (no day status)
+    rows = [r for r in rows if R38.keep(r["employee"], None, f)]
+    filter_line = R38.describe(f, options)
     rows = sort_by_heading(request, rows, STAFF_SORTS, person=lambda r: r["employee"])
     if request.GET.get("format") == "xlsx":
-        return _month_xlsx(branch, first, dates, rows)
+        return _month_xlsx(branch, first, dates, rows, filter_line)
     if request.GET.get("format") == "pdf" or request.GET.get("print"):
-        return _report(request, _month_report(branch, first, dates, rows), f"Staff-attendance-{first:%Y-%m}")
+        return _report(
+            request, _month_report(branch, first, dates, rows, filter_line), f"Staff-attendance-{first:%Y-%m}"
+        )
     can_correct = request.user.has_branch_perm(S.CORRECT_PERM, branch.id)
     return render(
         request,
         "hr/month.html",
-        {"month": first, "dates": dates, "rows": rows, "key": MONTH_KEY, "can_correct": can_correct},
-    )
+        {
+            "month": first, "dates": dates, "rows": rows, "key": MONTH_KEY, "can_correct": can_correct,
+            "f": f, "options": options, "filter_line": filter_line,
+        },
+    )  # fmt: skip
 
 
 # The key to the marks (R13-4, project lead 19 Nov 2026): "P = Present | L = Late | …", early left stays a small "e".
@@ -994,7 +1036,7 @@ def _cell(text, cls=""):
     return {"text": "" if text is None else text, "cls": cls}
 
 
-def _month_report(branch, first, dates, rows):
+def _month_report(branch, first, dates, rows, filter_line=""):
     headers = ["EMP.code", "MAC.ID", "Name", "Designation"] + [d.day for d in dates]
     headers += ["P", "L", "H", "A", "LV", "EL", "!", "Unpaid"]
     body = []
@@ -1012,6 +1054,7 @@ def _month_report(branch, first, dates, rows):
         "branch": branch,
         "title": "MONTHLY STAFF ATTENDANCE",
         "subtitle": f"{first:%B %Y}",
+        "subtitle_lines": [f"{first:%B %Y}", filter_line] if filter_line else None,
         "landscape": True,
         "font_size": "6.3pt",
         "cell_pad": "0.9mm 0.5mm",
@@ -1067,7 +1110,7 @@ def _day_lines(rows):
         )
 
 
-def _day_report(branch, date, rows, counts):
+def _day_report(branch, date, rows, counts, filter_line=""):
     machine, hand = [], []
     for e, d, values in _day_lines(rows):
         cls = "" if d is None else "bad" if d.status == "absent" else "warn" if d.status in ("late", "half_day") else ""
@@ -1086,13 +1129,14 @@ def _day_report(branch, date, rows, counts):
         "branch": branch,
         "title": "STAFF ATTENDANCE",
         "subtitle": f"{date:%A %d %B %Y}",
+        "subtitle_lines": [f"{date:%A %d %B %Y}", filter_line] if filter_line else None,
         "landscape": False,
         "summary": _day_summary_items(counts),
         "sections": sections,
     }
 
 
-def _day_xlsx(branch, date, rows, counts):
+def _day_xlsx(branch, date, rows, counts, filter_line=""):
     from openpyxl import Workbook
     from openpyxl.styles import Alignment, Font, PatternFill
 
@@ -1100,7 +1144,7 @@ def _day_xlsx(branch, date, rows, counts):
     ws = wb.active
     ws.title = f"{date:%d %b %Y}"
     ws.append([f"{branch.name} — staff attendance {date:%A %d %B %Y}"])
-    ws.append([])
+    ws.append([filter_line])  # R38-2: the filters, under the title (empty when none)
     summary = _day_summary_items(counts)
     ws.append([label for label, _v in summary])
     ws.append([value for _l, value in summary])
@@ -1138,14 +1182,14 @@ TOTAL_COLUMNS = [
 ]
 
 
-def _month_xlsx(branch, first, dates, rows):
+def _month_xlsx(branch, first, dates, rows, filter_line=""):
     from openpyxl import Workbook
     from openpyxl.styles import Font, PatternFill
 
     wb = Workbook()
     ws = wb.active
     ws.title = f"{first:%b %Y}"
-    ws.append([f"{branch.name} — staff attendance {first:%B %Y}"])
+    ws.append([f"{branch.name} — staff attendance {first:%B %Y}" + (f" · {filter_line}" if filter_line else "")])
     ws.append(["EMP.code", "MAC.ID", "Name", "Designation"] + [d.day for d in dates] + [c for _s, c in TOTAL_COLUMNS])
     for cell in ws[2]:
         cell.font = Font(bold=True)

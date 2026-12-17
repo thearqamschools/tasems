@@ -127,6 +127,6 @@ def summary(subject, level, done):
     if done["with_marks"]:
         line += " " + _(
             "%(n)s paper(s) of %(s)s already have marks, so they were kept. To remove them with their marks, use "
-            "Exams & Results → Papers → “Remove with its marks”."
+            "Exams & Results → Edit → the Remove column."
         ) % {"n": done["with_marks"], "s": subject.name}
     return line.strip()
