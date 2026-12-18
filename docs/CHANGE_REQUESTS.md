@@ -2535,3 +2535,11 @@ Not built yet; the lead will send attendance changes next, then one installer.
 - R82-2 (lead, 18 Dec 2026): the green **"Share picture (WhatsApp)"** button (class test result and the day's
   attendance) becomes just **"Share picture"**: remove "(WhatsApp)" so the button is smaller and neater; the green
   colour and icon stay.
+- R82-3 (lead, 18 Dec 2026): **the day's attendance picture** (staff app, R79-7; templates/attendance/day_sheet.html),
+  also readable on a phone without zooming:
+  - Remove the info row under the class bar (**Present today** % and **Students** count): the same figures are already
+    in the totals row at the end.
+  - Write the **class teacher's name** at the top instead, e.g. under the class name ("Five · Rose"), so that row goes
+    and the table moves up.
+  - Remove the line at the foot (**"Red: absent · Orange: on leave"** and "The Arqam Schools · TASEMS").
+  - Larger, easier type overall (as for the class test picture, R82).
