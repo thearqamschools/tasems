@@ -2551,3 +2551,20 @@ Not built yet; the lead will send attendance changes next, then one installer.
   leaving"** in the More menu is too long (it breaks into two lines over Delete). Write only **"Left"** (one word, one
   line), with Delete under it as now. (The lead also said "Leaving" while thinking aloud; "Left" used unless the lead
   prefers "Leaving".)
+
+## Round 83 — Timetable → Clashes: interactive, fix a clash right there (lead, 18 Dec 2026, photo + voice note) — mockup sent; noted only
+Lead: the Clashes tab is a plain list (15 lines such as "Mamoona Amber — Monday, Period 7: Pre-Nine-Tulip (Physics),
+Ten-Pansy (Physics)"); make it interactive and easy to understand, and let the office fix a clash there: choose which
+lecture stays and give the other to another teacher.
+Proposal (mockup: project files tasems/round83-design/clashes-mockup.png):
+1. Figures on top: clashes, left to fix (the same clash on several days counted once), fixed today; All / By teacher /
+   By day.
+2. One card per clash, the same clash on Mon–Thu grouped into one card with the days marked red.
+3. The two lectures side by side with "CLASH" between them; tap one to keep (green "Keep with <teacher>"), the other
+   turns red "Give to another teacher"; "Swap which one stays".
+4. "Choose teacher" list for the other lecture: only teachers free at that time on those days, teachers of that
+   subject first; "Same change on Mon, Tue, Wed, Thu" ticked; Save.
+5. Two sections of the same class with the same subject (e.g. Pre-Nine Daisy + Tulip, Biology/Computer): a hint and
+   "Make it a combined lecture" (R70-C) — then it is not a clash.
+6. A fixed clash stays as a faded card "Fixed — …" with Undo until the page is left.
+Waiting for the lead's OK; built with the next installer.
