@@ -2532,3 +2532,6 @@ the image. It should read on a phone screen without zooming.
 - **Remove the lines at the end** (total students, appeared, highest marks, below 33% and the like).
 - Everything larger and easier to read in the picture (fewer columns, bigger type), so no zoom is needed.
 Not built yet; the lead will send attendance changes next, then one installer.
+- R82-2 (lead, 18 Dec 2026): the green **"Share picture (WhatsApp)"** button (class test result and the day's
+  attendance) becomes just **"Share picture"**: remove "(WhatsApp)" so the button is smaller and neater; the green
+  colour and icon stay.
