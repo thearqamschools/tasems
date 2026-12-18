@@ -2523,3 +2523,12 @@ Proposal (mockup: project files tasems/round81-design/tests-notes-boxes-before-a
 one slim white strip split in two — "Class tests" and "Notes", each on one line with a small icon (blue for tests,
 red for notes) and a › arrow; about half the old height; "Student notes" shortened to "Notes" so it never wraps.
 Waiting for the lead's OK; built with the next installer.
+
+## Round 82 — Class test result picture: simpler, readable on a phone without zooming (lead, 18 Dec 2026, voice note) — noted only
+Lead: the class test result picture (the one shared to WhatsApp) has too much detail; the marks do not show well in
+the image. It should read on a phone screen without zooming.
+- The top part (heading, class, subject, chapter, date, out of) stays as it is.
+- Table: keep **marks** and **percentage**; **remove the Grade column**.
+- **Remove the lines at the end** (total students, appeared, highest marks, below 33% and the like).
+- Everything larger and easier to read in the picture (fewer columns, bigger type), so no zoom is needed.
+Not built yet; the lead will send attendance changes next, then one installer.
