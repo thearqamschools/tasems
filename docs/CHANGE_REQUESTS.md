@@ -2543,3 +2543,7 @@ Not built yet; the lead will send attendance changes next, then one installer.
     and the table moves up.
   - Remove the line at the foot (**"Red: absent · Orange: on leave"** and "The Arqam Schools · TASEMS").
   - Larger, easier type overall (as for the class test picture, R82).
+- R82-4 (lead, 18 Dec 2026, screenshot of Five · Rose register in the staff app): the button **"Share today's
+  attendance (WhatsApp / PDF)"** above the register becomes **"Share today's attendance"** (remove "(WhatsApp /
+  PDF)"). Its size is fine, but it should look better: today it is a plain white box whose text runs to both edges.
+  Proposed: a neat button with the share icon, green like "Share picture", text on one line with space around it.
