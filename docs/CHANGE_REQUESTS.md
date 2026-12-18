@@ -2547,3 +2547,7 @@ Not built yet; the lead will send attendance changes next, then one installer.
   attendance (WhatsApp / PDF)"** above the register becomes **"Share today's attendance"** (remove "(WhatsApp /
   PDF)"). Its size is fine, but it should look better: today it is a plain white box whose text runs to both edges.
   Proposed: a neat button with the share icon, green like "Share picture", text on one line with space around it.
+- R82-5 (lead, 18 Dec 2026, photo of a staff member's page in the office, More ▾ menu): the red **"Staff member is
+  leaving"** in the More menu is too long (it breaks into two lines over Delete). Write only **"Left"** (one word, one
+  line), with Delete under it as now. (The lead also said "Leaving" while thinking aloud; "Left" used unless the lead
+  prefers "Leaving".)
