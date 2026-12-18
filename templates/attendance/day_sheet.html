@@ -59,7 +59,8 @@
   table.g tr.leave td { color: #b45309; } table.g tr.leave td.st { background: #fff4e0; }
   table.g tr.late td.st { color: #2b3990; }
   table.g td.st.present { color: #1f7a3a; }
-</style></head>
+  .bar .ct { font-size: 8pt; font-weight: 500; color: #545675; margin-top: .8mm; }
+</style>{% if phone %}{% include "includes/phone_sheet_style.html" %}{% endif %}</head>
 <body><div class="page">
   <div class="ring"></div>
   <table class="head"><tr>
@@ -68,15 +69,10 @@
     <td class="tab"><div class="tab-box">ATTENDANCE</div></td>
   </tr></table>
   <div class="bar"><table><tr>
-    <td class="cls">{{ section.class_level }} · {{ section.name }}</td>
+    <td class="cls">{{ section.class_level }} · {{ section.name }}{% if teacher %}<div class="ct">Class teacher: {{ teacher.full_name }}</div>{% endif %}</td>
     <td class="sub">Daily Attendance</td>
     <td class="dt">{{ date|date:"D, j M Y" }}{% if section.session %} <span>· {{ section.session.name }}</span>{% endif %}</td>
   </tr></table></div>
-  <table class="info"><tr>
-    <td style="width:50%"><b>Class teacher</b>{{ teacher.full_name|default:"—" }}</td>
-    <td><b>Present today</b>{% if d.pct is not None %}{{ d.pct }}%{% else %}—{% endif %}</td>
-    <td style="width:22%"><b>Students</b>{{ d.total }}</td>
-  </tr></table>
   <div class="tbl"><table class="g">
     <thead><tr><th style="width:9mm">SR</th><th style="width:24mm">COMP. CODE</th><th class="nm">STUDENT NAME</th><th style="width:34mm">STATUS</th></tr></thead>
     <tbody>{% for l in d.lines %}<tr class="{{ l.status }}">
@@ -92,5 +88,4 @@
     <td><b>{{ d.leave }}</b><span>Leave</span></td>
     <td><b>{% if d.pct is not None %}{{ d.pct }}%{% else %}—{% endif %}</b><span>Attendance</span></td>
   </tr></table>
-  <div class="note">Red: absent · Orange: on leave<span class="r">The Arqam Schools · TASEMS</span></div>
 </div></body></html>

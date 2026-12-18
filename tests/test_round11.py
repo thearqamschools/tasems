@@ -46,7 +46,7 @@ def test_staff_member_leaving_and_taking_it_back(staff, login_as, org, make_user
     t, b = staff["teacher"], staff["branch"]
     client = login_as(staff["director"])
     page = client.get(f"/staff/{t.id}/").content.decode()
-    assert "Staff member is leaving" in page
+    assert "Left</a>" in page
     yesterday = dt.date(2026, 11, 4)
     StaffDay.objects.create(branch=b, employee=t, date=yesterday, status="absent")
     Punch.objects.create(branch=b, employee=t, created_by=staff["director"],

@@ -21,7 +21,7 @@
     <a href="{% url 'hr:clearance_pdf' employee.id %}" target="_blank" rel="noopener">{% icon "printer" %}{% trans "Clearance form" %}</a>{% endif %}
   </div></details>{% endif %}
   {% if can_edit and employee.status == "active" %}<details class="more-menu start" data-dropdown><summary class="button quiet">{% trans "More" %} ▾</summary><div class="more-panel">
-    <a class="danger" href="{% url 'hr:leaving' employee.id %}">{% icon "log-out" %}{% trans "Staff member is leaving" %}</a>
+    <a class="danger" href="{% url 'hr:leaving' employee.id %}">{% icon "log-out" %}{% trans "Left" %}</a>
     {% delete_button "employee" employee %}
   </div></details>{% else %}<span class="actions-end">{% delete_button "employee" employee %}</span>{% endif %}
 </div>

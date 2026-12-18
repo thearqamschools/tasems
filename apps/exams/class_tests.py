@@ -272,7 +272,16 @@ def _fit(count):
     return {"row_h": f"{max(3.6, total):.1f}mm", "font": "9.5pt" if total >= 6.2 else "8pt" if total >= 4.8 else "7pt"}
 
 
-def sheet_html(test):
+def phone_fit(count, fixed_mm):
+    """R82: the narrow phone page (125 mm wide) for the WhatsApp picture: rows as tall as a phone can read without
+    zooming, and the page as long as the class needs (rows get smaller only for a very large class)."""
+    count = max(count, 1)
+    row = 7.6 if count <= 40 else 6.4 if count <= 55 else 5.4
+    font = "11pt" if row >= 7.6 else "9.5pt" if row >= 6.4 else "8.5pt"
+    return {"phone": True, "row_h": f"{row:.1f}mm", "font": font, "page_h": round(fixed_mm + (count + 1) * row + 8)}
+
+
+def sheet_html(test, phone=False):
     from .views_year import _campus_line
 
     data = result(test)
@@ -285,29 +294,29 @@ def sheet_html(test):
             "teacher": test.teacher,
             "logo": paths.file_uri(paths.Path(settings.BASE_DIR) / "static" / "img" / "arqam-logo-512.png"),
             "font_base": paths.font_base(),
-            **_fit(data["students"]),
+            **(phone_fit(data["students"], 62) if phone else _fit(data["students"])),
         },
     )
 
 
-def sheet_pdf(test):
+def sheet_pdf(test, phone=False):
     from django.utils import translation
     from weasyprint import HTML
 
     with translation.override("en"):  # printed in English, like the date sheet
-        html = sheet_html(test)
+        html = sheet_html(test, phone)
     return HTML(string=html, base_url=str(settings.BASE_DIR)).write_pdf()
 
 
 def sheet_jpg(test):
-    """The first (only) page of the PDF as a JPG for WhatsApp, 150 dpi."""
+    """The WhatsApp picture: the narrow phone page (R82) as a JPG, 200 dpi."""
     import io
 
     import pypdfium2 as pdfium
 
-    pdf = pdfium.PdfDocument(sheet_pdf(test))
+    pdf = pdfium.PdfDocument(sheet_pdf(test, phone=True))
     try:
-        image = pdf[0].render(scale=150 / 72).to_pil().convert("RGB")
+        image = pdf[0].render(scale=200 / 72).to_pil().convert("RGB")
     finally:
         pdf.close()
     out = io.BytesIO()

@@ -19237,3 +19237,120 @@ msgid ""
 msgstr ""
 "فائل نہیں بن سکی۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں، یا “Send a link "
 "instead” استعمال کریں۔"
+
+msgid "Share picture"
+msgstr "تصویر شیئر کریں"
+
+msgid "Share today's attendance"
+msgstr "آج کی حاضری شیئر کریں"
+
+msgid "Teach %(s)s"
+msgstr "%(s)s پڑھاتے ہیں"
+
+msgid "Other free teachers"
+msgstr "دیگر فارغ اساتذہ"
+
+msgid "Choose at least one day."
+msgstr "کم از کم ایک دن منتخب کریں۔"
+
+msgid "Choose the teacher who will take this lecture."
+msgstr "وہ استاد منتخب کریں جو یہ پیریڈ لیں گے۔"
+
+msgid "%(t)s is not free then on %(d)s."
+msgstr "%(t)s اس وقت %(d)s کو فارغ نہیں ہیں۔"
+
+msgid "%(sec)s %(sub)s given to %(t)s (%(d)s)"
+msgstr "%(sec)s %(sub)s، %(t)s کو دیا گیا (%(d)s)"
+
+msgid "Only sections of the same class with the same subject can be combined."
+msgstr ""
+"صرف ایک ہی کلاس کے سیکشن، ایک ہی مضمون کے ساتھ، اکٹھے کیے جا سکتے ہیں۔"
+
+msgid "%(sec)s %(sub)s made one combined lecture (%(d)s)"
+msgstr "%(sec)s %(sub)s ایک مشترکہ پیریڈ بنا دیا گیا (%(d)s)"
+
+msgid "There is nothing to undo."
+msgstr "واپس کرنے کے لیے کچھ نہیں۔"
+
+msgid "Undone: %(t)s"
+msgstr "واپس کر دیا: %(t)s"
+
+msgid "Fixed — %(t)s."
+msgstr "درست ہو گیا — %(t)s۔"
+
+msgid "Choose which lecture goes to another teacher."
+msgstr "منتخب کریں کہ کون سا پیریڈ دوسرے استاد کو جائے گا۔"
+
+msgid "left to fix (the same clash on several days counted once)"
+msgstr "درست کرنا باقی (کئی دنوں کا ایک ہی ٹکراؤ ایک بار گنا گیا)"
+
+msgid "fixed today"
+msgstr "آج درست ہوئے"
+
+msgid "Show clashes"
+msgstr "ٹکراؤ دکھائیں"
+
+msgid "By day"
+msgstr "دن کے حساب سے"
+
+msgid "Fixed — %(t)s"
+msgstr "درست ہو گیا — %(t)s"
+
+msgid "Undo"
+msgstr "واپس کریں"
+
+msgid "Two sections of the same class"
+msgstr "ایک ہی کلاس کے دو سیکشن"
+
+msgid "Two classes at the same time"
+msgstr "ایک ہی وقت میں دو کلاسیں"
+
+msgid "Days of this clash"
+msgstr "اس ٹکراؤ کے دن"
+
+msgid "CLASH"
+msgstr "ٹکراؤ"
+
+msgid "Keep with %(t)s"
+msgstr "%(t)s کے پاس رہنے دیں"
+
+msgid "Give to another teacher"
+msgstr "دوسرے استاد کو دیں"
+
+msgid "Open timetable"
+msgstr "ٹائم ٹیبل کھولیں"
+
+msgid ""
+"Same class and subject: if the sections sit together, make it a combined "
+"lecture — then it is not a clash."
+msgstr ""
+"ایک ہی کلاس اور مضمون: اگر سیکشن اکٹھے بیٹھتے ہیں تو اسے مشترکہ پیریڈ بنا "
+"دیں — پھر یہ ٹکراؤ نہیں رہے گا۔"
+
+msgid "Make it a combined lecture"
+msgstr "مشترکہ پیریڈ بنا دیں"
+
+msgid "Keep one, give the other to a teacher…"
+msgstr "ایک رہنے دیں، دوسرا کسی استاد کو دیں…"
+
+msgid "Teacher for %(s)s %(sub)s"
+msgstr "%(s)s %(sub)s کے لیے استاد"
+
+msgid "Choose teacher for %(s)s %(sub)s"
+msgstr "%(s)s %(sub)s کے لیے استاد منتخب کریں"
+
+msgid "Same change on"
+msgstr "یہی تبدیلی ان دنوں پر"
+
+msgid "Swap which one stays"
+msgstr "بدلیں کون سا رہے"
+
+msgid "Free then on %(d)s: %(n)s teacher"
+msgid_plural "Free then on %(d)s: %(n)s teachers"
+msgstr[0] "%(d)s کو اس وقت فارغ: %(n)s استاد"
+msgstr[1] "%(d)s کو اس وقت فارغ: %(n)s اساتذہ"
+
+msgid "clash"
+msgid_plural "clashes"
+msgstr[0] "ٹکراؤ"
+msgstr[1] "ٹکراؤ"

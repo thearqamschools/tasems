@@ -110,7 +110,7 @@ def test_attendance_share_after_saving(app, client):  # noqa: F811
     r = client.post(url, {f"s{kids[0].id}": "absent", f"s{kids[1].id}": "leave"})
     assert r.status_code == 302 and r["Location"] == f"/staff-app/register/{section.id}/done/"
     page = client.get(r["Location"]).content.decode()
-    assert "Share picture (WhatsApp)" in page and kids[0].full_name in page and "wa.me" in page
+    assert "Share picture</a>" in page and kids[0].full_name in page and "wa.me" in page
     assert "Share today" in client.get(url).content.decode()  # already saved: share again from the register
     jpg = client.get(f"/staff-app/register/{section.id}/sheet.jpg?download=1")
     assert jpg.status_code == 200 and jpg.content[:2] == b"\xff\xd8"

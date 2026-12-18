@@ -2250,3 +2250,42 @@ tr.note-new td:first-child { box-shadow: inset 4px 0 0 #b3261e; }
 .sa-ct-links .sa-ct-link strong { font-size: 0.9rem; white-space: nowrap; }
 .sa-ct-links .sa-ct-link::after { content: "›"; margin-inline-start: auto; color: var(--ink-soft); font-size: 1.2rem; line-height: 1; }
 [dir="rtl"] .sa-ct-links .sa-ct-link::after { content: "‹"; }
+
+/* R82-4: Share today's attendance as a green button with the share icon (lead, 18 Dec 2026) */
+.sa-share-att { display: flex; align-items: center; justify-content: center; gap: .45rem; padding: .7rem 1rem;
+  background: #1f8a4c; border-color: #1f8a4c; color: #fff; font-weight: 600; white-space: nowrap; border-radius: 10px; }
+.sa-share-att:hover, .sa-share-att:focus-visible { background: #18723e; border-color: #18723e; color: #fff; }
+
+/* R83: Timetable → Clashes cards (lead, 18 Dec 2026) */
+.cl-top { display: flex; flex-wrap: wrap; gap: .75rem; align-items: stretch; margin-bottom: 1rem; }
+.cl-fig { background: #fff; border: 1px solid #e3e4ef; border-radius: 12px; padding: .6rem 1rem; display: flex; flex-direction: column; }
+.cl-fig b { font-size: 1.5rem; line-height: 1.1; }
+.cl-red { color: #c62828; } .cl-green { color: #1f7a3d; }
+.cl-views { margin-left: auto; display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
+.cl-views a { border: 1px solid #d9dbec; border-radius: 999px; padding: .35rem .9rem; text-decoration: none; color: inherit; }
+.cl-views a.on { background: #3e4095; border-color: #3e4095; color: #fff; }
+.cl-head { margin: 1.2rem 0 .5rem; }
+.cl-card { padding: 0; margin-bottom: 1rem; overflow: hidden; }
+.cl-card-head { display: flex; gap: .75rem; align-items: center; padding: .8rem 1rem; border-bottom: 1px solid #ececf4; background: #fafaff; }
+.cl-card-head h4 { margin: 0; font-size: 1.05rem; }
+.cl-card-head p { margin: 0; }
+.cl-avatar { width: 2.4rem; height: 2.4rem; border-radius: 50%; background: #eef0f9; color: #3e4095; font-weight: 700; display: grid; place-items: center; flex: none; }
+.cl-days { margin: 0 0 0 auto; padding: 0; list-style: none; display: flex; gap: .3rem; flex-wrap: wrap; }
+.cl-days li { padding: .15rem .5rem; border-radius: 6px; background: #f1f1f5; color: #999; font-size: .85rem; }
+.cl-days li.on { background: #fdecec; color: #c62828; font-weight: 600; }
+.cl-pair { display: flex; gap: .75rem; align-items: center; padding: 1rem; flex-wrap: wrap; }
+.cl-vs { color: #c62828; font-weight: 700; font-size: .85rem; }
+.cl-lec { flex: 1 1 14rem; border: 1.5px solid #d9dbec; border-radius: 12px; padding: .7rem .9rem; display: flex; flex-direction: column; gap: .15rem; cursor: pointer; position: relative; }
+.cl-lec input[type=radio] { position: absolute; top: .8rem; right: .8rem; }
+.cl-lec .cl-tag { display: none; align-self: flex-start; font-size: .75rem; font-weight: 700; text-transform: uppercase; border-radius: 6px; padding: .1rem .45rem; margin-top: .25rem; }
+.cl-lec.is-keep { border-color: #1f7a3d; background: #f3faf5; } .cl-lec.is-keep .keep { display: inline-block; background: #dff1e5; color: #1f7a3d; }
+.cl-lec.is-give { border-color: #c62828; background: #fff7f7; } .cl-lec.is-give .give { display: inline-block; background: #fde3e3; color: #c62828; }
+.cl-hint { margin: 0 1rem .75rem; background: #eef0f9; border-radius: 10px; padding: .6rem .8rem; }
+.cl-give { padding: 0 1rem 1rem; display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; }
+.cl-give select { min-width: 16rem; max-width: 100%; }
+.cl-on { border: 0; padding: 0; margin: 0; display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+.cl-on legend { float: left; margin-right: .4rem; }
+.cl-actions { display: flex; gap: .5rem; flex-wrap: wrap; margin: 0 1rem 1rem; }
+.cl-give .cl-actions { margin: 0; width: 100%; }
+.cl-done { display: flex; justify-content: space-between; align-items: center; padding: .7rem 1rem; opacity: .85; }
+.cl-done p { margin: 0; color: #1f7a3d; font-weight: 600; }

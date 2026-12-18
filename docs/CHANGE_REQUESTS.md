@@ -2524,7 +2524,7 @@ one slim white strip split in two — "Class tests" and "Notes", each on one lin
 red for notes) and a › arrow; about half the old height; "Student notes" shortened to "Notes" so it never wraps.
 Waiting for the lead's OK; built with the next installer.
 
-## Round 82 — Class test result picture: simpler, readable on a phone without zooming (lead, 18 Dec 2026, voice note) — noted only
+## Round 82 — Class test result picture: simpler, readable on a phone without zooming (lead, 18 Dec 2026, voice note) — BUILT (v71, lead "Ab kr do", 18 Dec 2026)
 Lead: the class test result picture (the one shared to WhatsApp) has too much detail; the marks do not show well in
 the image. It should read on a phone screen without zooming.
 - The top part (heading, class, subject, chapter, date, out of) stays as it is.
@@ -2552,7 +2552,10 @@ Not built yet; the lead will send attendance changes next, then one installer.
   line), with Delete under it as now. (The lead also said "Leaving" while thinking aloud; "Left" used unless the lead
   prefers "Leaving".)
 
-## Round 83 — Timetable → Clashes: interactive, fix a clash right there (lead, 18 Dec 2026, photo + voice note) — mockup sent; noted only
+Built in installer v71: the JPG is a narrow phone page (125 mm wide, rows and type sized by the class size); the PDF
+keeps the A4 page. Grade column, totals table and foot lines removed; class teacher under the class name; "Left" used.
+
+## Round 83 — Timetable → Clashes: interactive, fix a clash right there (lead, 18 Dec 2026, photo + voice note) — BUILT (v71, lead "Ab kr do", 18 Dec 2026)
 Lead: the Clashes tab is a plain list (15 lines such as "Mamoona Amber — Monday, Period 7: Pre-Nine-Tulip (Physics),
 Ten-Pansy (Physics)"); make it interactive and easy to understand, and let the office fix a clash there: choose which
 lecture stays and give the other to another teacher.
@@ -2567,4 +2570,6 @@ Proposal (mockup: project files tasems/round83-design/clashes-mockup.png):
 5. Two sections of the same class with the same subject (e.g. Pre-Nine Daisy + Tulip, Biology/Computer): a hint and
    "Make it a combined lecture" (R70-C) — then it is not a clash.
 6. A fixed clash stays as a faded card "Fixed — …" with Undo until the page is left.
-Waiting for the lead's OK; built with the next installer.
+Built in installer v71 (apps/academics/clash_fix.py, templates/academics/_clash_cards.html). The days of a fix are
+ticked per day (all ticked by default); the faded "Fixed — …" card with Undo stays for an hour in that sign-in.
+A teacher is offered only when free at that time on every day of the clash, and is checked again on Save.

@@ -102,6 +102,17 @@ def index(request):
                 (t for t in teaching if t._meta.model_name == "employee"), key=person_name
             )
             context["print_teaching"] = len(teaching)
+    if tab == "clashes" and session:  # R83: one card per clash, fixed right here
+        from . import clash_fix as CF
+
+        view = request.GET.get("view", "all")
+        view = view if view in ("all", "teacher", "day") else "all"
+        card_list, _n = CF.cards(branch, session)
+        context.update({
+            "clash_groups": CF.grouped(card_list, view), "clash_cards": len(card_list), "clash_view": view,
+            "fixed_today": CF.fixed_today(branch), "last_fix": CF.last_fix(request, branch),
+            "days_short": [(d, CF.SHORT_DAYS[d]) for d in range(6 if any(5 in c["days"] for c in card_list) else 5)],
+        })  # fmt: skip
     if tab == "teachers" and session:
         loads = T.teacher_loads(branch, session)
         limit = context["limit"]
@@ -136,6 +147,43 @@ def index(request):
             "busy_groups": busy_groups, "free_today": day == today,
         })  # fmt: skip
     return render(request, "academics/index.html", context)
+
+
+@login_required
+def clash_fix(request):
+    """R83 (lead, 18 Dec 2026): fix a clash from the Clashes tab — give one lecture to a free teacher, make a
+    combined lecture, or undo the last fix."""
+    from . import clash_fix as CF
+
+    if request.method != "POST":
+        return redirect(f"{reverse('academics:index')}?tab=clashes")
+    branch = _branch(request)
+    session = _session()
+    if not request.user.has_branch_perm(EDIT_PERM, branch.id) or session is None:
+        raise PermissionDenied
+    action = request.POST.get("action")
+    try:
+        if action == "give":
+            lectures = request.POST.getlist("lecture")
+            try:
+                pick = int(request.POST.get("give", ""))
+                ids = lectures[pick]
+            except (ValueError, IndexError):
+                raise ValueError(_("Choose which lecture goes to another teacher.")) from None
+            days = {int(d) for d in request.POST.getlist("day") if d.isdigit()}
+            text = CF.give(request, branch, session, ids, request.POST.get(f"teacher_{pick}"), days)
+            messages.success(request, _("Fixed — %(t)s.") % {"t": text})
+        elif action == "combine":
+            text = CF.combine(request, branch, session, request.POST.getlist("lecture"))
+            messages.success(request, _("Fixed — %(t)s.") % {"t": text})
+        elif action == "undo":
+            text = CF.undo(request, branch)
+            messages.success(request, _("Undone: %(t)s") % {"t": text})
+    except ValueError as e:
+        messages.error(request, str(e))
+    view = request.POST.get("view", "")
+    suffix = f"&view={view}" if view in ("teacher", "day") else ""
+    return redirect(f"{reverse('academics:index')}?tab=clashes{suffix}")
 
 
 def defaultdict_count(clashes):

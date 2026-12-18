@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.88.0 — 2026-12-18 — Rounds 82 and 83 (installer v71)
+- **Pictures readable on a phone** (R82-1/R82-3): the class test result and the day's attendance pictures (JPG) are a
+  narrow phone page with larger rows and type, so they read on WhatsApp without zooming. The class test picture has no
+  Grade column, no totals lines and no foot line; the attendance picture shows the class teacher under the class name,
+  without the Present today / Students row or the colour key line. The PDFs keep the A4 page.
+- **Buttons** (R82-2/R82-4): "Share picture" (no "(WhatsApp)"); "Share today's attendance" is a green button with the
+  share icon. Staff page More menu: "Left" (R82-5).
+- **Timetable → Clashes** (R83): figures on top (clashes, left to fix, fixed today), All / By teacher / By day; one card
+  per clash with the same clash on several days in one card; choose which lecture stays and give the other to a
+  teacher free then (teachers of that subject first), on the ticked days; two sections of the same class with the same
+  subject can be made one combined lecture; the last fix can be undone. No new staff app (no app code changed).
+
 ## 0.87.0 — 2026-12-17 — Rounds 38, 49, 80, 81; staff app 1.2 (installer v70)
 - **Staff app 1.2 — WhatsApp share fixed** (R80, lead's video 17 Dec 2026): "Share picture (WhatsApp)" went as a
   document and PDF gave "The file you picked was not a document". The app fetched the file again by itself and could

@@ -1,0 +1,72 @@
+{% load i18n tasems_tags %}{# R83 (lead, 18 Dec 2026): Clashes — one card per clash, fix it right here #}
+<div class="cl-top">
+  <div class="cl-fig"><b class="cl-red">{{ clashes|length }}</b><span>{% blocktrans count n=clashes|length %}clash{% plural %}clashes{% endblocktrans %}</span></div>
+  <div class="cl-fig"><b>{{ clash_cards }}</b><span>{% trans "left to fix (the same clash on several days counted once)" %}</span></div>
+  <div class="cl-fig"><b class="cl-green">{{ fixed_today }}</b><span class="cl-green">{% trans "fixed today" %}</span></div>
+  <nav class="cl-views" aria-label="{% trans 'Show clashes' %}">
+    <a href="?tab=clashes"{% if clash_view == "all" %} class="on" aria-current="page"{% endif %}>{% trans "All" %}</a>
+    <a href="?tab=clashes&amp;view=teacher"{% if clash_view == "teacher" %} class="on" aria-current="page"{% endif %}>{% trans "By teacher" %}</a>
+    <a href="?tab=clashes&amp;view=day"{% if clash_view == "day" %} class="on" aria-current="page"{% endif %}>{% trans "By day" %}</a>
+  </nav>
+</div>
+{% if last_fix %}<div class="card cl-card cl-done">
+  <p>{% icon "circle-check" %}{% blocktrans with t=last_fix.text %}Fixed — {{ t }}{% endblocktrans %}</p>
+  {% if can_edit %}<form method="post" action="{% url 'academics:clash_fix' %}">{% csrf_token %}<input type="hidden" name="view" value="{{ clash_view }}"><button class="button quiet" name="action" value="undo">{% trans "Undo" %}</button></form>{% endif %}
+</div>{% endif %}
+{% for heading, cards in clash_groups %}
+{% if heading %}<h3 class="cl-head">{{ heading }}</h3>{% endif %}
+{% for c in cards %}
+<form method="post" action="{% url 'academics:clash_fix' %}" class="card cl-card" id="{{ c.id }}" data-clash-card>{% csrf_token %}
+  <input type="hidden" name="view" value="{{ clash_view }}">
+  <header class="cl-card-head">
+    <span class="cl-avatar" aria-hidden="true">{{ c.initials }}</span>
+    <div><h4>{{ c.teacher|person_name }} · {{ c.period }}</h4>
+      <p class="muted small">{% if c.combine %}{% trans "Two sections of the same class" %}{% else %}{% trans "Two classes at the same time" %}{% endif %}</p></div>
+    <ul class="cl-days" aria-label="{% trans 'Days of this clash' %}">{% for d, label in days_short %}<li class="{% if d in c.days %}on{% endif %}">{{ label }}</li>{% endfor %}</ul>
+  </header>
+  <div class="cl-pair">
+    {% for lec in c.lectures %}{% if not forloop.first %}<span class="cl-vs" aria-hidden="true">{% trans "CLASH" %}</span>{% endif %}
+    <label class="cl-lec">
+      <input type="hidden" name="lecture" value="{{ lec.ids }}">
+      {% if can_edit %}<input type="radio" name="give" value="{{ forloop.counter0 }}"{% if forloop.last %} checked{% endif %} data-give>{% endif %}
+      <strong>{{ lec.section }}</strong><span class="muted">{{ lec.subject }}</span>
+      {% if can_edit %}<span class="cl-tag keep">✓ {% blocktrans with t=c.teacher|person_name %}Keep with {{ t }}{% endblocktrans %}</span><span class="cl-tag give">{% trans "Give to another teacher" %}</span>{% endif %}
+      <a class="small" href="{% url 'academics:section_timetable' lec.section.id %}?edit=1">{% trans "Open timetable" %} ›</a>
+    </label>{% endfor %}
+  </div>
+  {% if can_edit %}
+  {% if c.combine %}<p class="cl-hint">{% icon "info" %}{% trans "Same class and subject: if the sections sit together, make it a combined lecture — then it is not a clash." %}</p>
+  <p class="cl-actions"><button class="button" name="action" value="combine">{% trans "Make it a combined lecture" %}</button>
+    <button type="button" class="button quiet" data-show-give>{% trans "Keep one, give the other to a teacher…" %}</button></p>{% endif %}
+  <div class="cl-give"{% if c.combine %} hidden{% endif %} data-give-panel>
+    {% for lec in c.lectures %}<label class="cl-pick" data-pick="{{ forloop.counter0 }}"{% if not forloop.last %} hidden{% endif %}>
+      <span class="visually-hidden">{% blocktrans with s=lec.section sub=lec.subject %}Teacher for {{ s }} {{ sub }}{% endblocktrans %}</span>
+      <select name="teacher_{{ forloop.counter0 }}">
+        <option value="">{% blocktrans with s=lec.section sub=lec.subject %}Choose teacher for {{ s }} {{ sub }}{% endblocktrans %}</option>
+        {% for heading, people in lec.choices %}{% if people %}<optgroup label="{{ heading }}">{% for t in people %}<option value="{{ t.id }}">{{ t.full_name }}</option>{% endfor %}</optgroup>{% endif %}{% endfor %}
+      </select></label>{% endfor %}
+    <span class="small muted">{% blocktrans with d=c.days_text count n=c.free_count %}Free then on {{ d }}: {{ n }} teacher{% plural %}Free then on {{ d }}: {{ n }} teachers{% endblocktrans %}</span>
+    <fieldset class="cl-on"><legend class="small">{% trans "Same change on" %}</legend>{% for d in c.days %}{% for dd, label in days_short %}{% if dd == d %}<label><input type="checkbox" name="day" value="{{ d }}" checked> {{ label }}</label>{% endif %}{% endfor %}{% endfor %}</fieldset>
+    <p class="cl-actions">{% if c.lectures|length == 2 %}<button type="button" class="button quiet" data-swap>⇄ {% trans "Swap which one stays" %}</button>{% endif %}
+      <button class="button" name="action" value="give">{% trans "Save" %}</button></p>
+  </div>
+  {% endif %}
+</form>
+{% endfor %}
+{% empty %}<div class="card empty-state">{% icon "circle-check" %}<p>{% trans "No teacher is in two classes at the same time." %}</p></div>
+{% endfor %}
+<script>
+document.querySelectorAll("[data-clash-card]").forEach(function (card) {
+  function sync() {
+    var on = card.querySelector("[data-give]:checked");
+    card.querySelectorAll(".cl-lec").forEach(function (l) { var r = l.querySelector("[data-give]"); l.classList.toggle("is-give", !!r && r.checked); l.classList.toggle("is-keep", !!r && !r.checked); });
+    card.querySelectorAll("[data-pick]").forEach(function (p) { var show = on && p.getAttribute("data-pick") === on.value; p.hidden = !show; p.querySelector("select").disabled = !show; });
+  }
+  card.addEventListener("change", sync);
+  var swap = card.querySelector("[data-swap]");
+  if (swap) swap.addEventListener("click", function () { var r = card.querySelectorAll("[data-give]"); var i = r[0].checked ? 1 : 0; r[i].checked = true; sync(); });
+  var show = card.querySelector("[data-show-give]");
+  if (show) show.addEventListener("click", function () { card.querySelector("[data-give-panel]").hidden = false; show.hidden = true; });
+  sync();
+});
+</script>

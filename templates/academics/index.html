@@ -152,9 +152,7 @@
 </section>{% endif %}
 
 {% else %}
-{% for t, day, period, entries in clashes %}{% if forloop.first %}<div class="card"><ul class="tt-clash-list">{% endif %}
-  <li><strong>{{ t|person_name }}</strong> — {{ day }}, {{ period }}: {% for e in entries %}<a href="{% url 'academics:section_timetable' e.section_id %}?edit=1">{{ e.section }}</a> ({{ e.subject }}){% if not forloop.last %}, {% endif %}{% endfor %}</li>
-{% if forloop.last %}</ul></div>{% endif %}{% empty %}<div class="card empty-state">{% icon "circle-check" %}<p>{% trans "No teacher is in two classes at the same time." %}</p></div>{% endfor %}
+{% include "academics/_clash_cards.html" %}
 {% endif %}
 {% endif %}
 {% endblock %}

@@ -1,6 +1,6 @@
-{% load i18n tasems_tags %}{# R77/R79/R80: Share picture (WhatsApp) and PDF — in the app the file goes to the share menu; older app: WhatsApp with a link #}
+{% load i18n tasems_tags %}{# R77/R79/R80: Share picture and PDF — in the app the file goes to the share menu; older app: WhatsApp with a link #}
 <div class="sa-ct-share">
-  <a class="button sa-ct-wa" href="{{ jpg }}" data-app-share data-mime="image/jpeg" data-name="{{ share_name|default:'result' }}.jpg" data-text="{{ share_text }}" data-wa="{{ wa }}">{% icon "send" %}{% trans "Share picture (WhatsApp)" %}</a>
+  <a class="button sa-ct-wa" href="{{ jpg }}" data-app-share data-mime="image/jpeg" data-name="{{ share_name|default:'result' }}.jpg" data-text="{{ share_text }}" data-wa="{{ wa }}">{% icon "send" %}{% trans "Share picture" %}</a>
   <a class="button quiet" href="{{ pdf }}" data-app-share data-mime="application/pdf" data-name="{{ share_name|default:'result' }}.pdf" data-text="{{ share_text }}">{% icon "file-text" %}{% trans "PDF" %}</a>
 </div>
 <p class="sa-share-link small"><a href="{{ wa }}" data-wa-link>{% icon "link" %}{% trans "Send a link instead" %}</a></p>

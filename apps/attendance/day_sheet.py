@@ -44,9 +44,10 @@ def _fit(count):
     return {"row_h": f"{max(3.4, total):.1f}mm", "font": "9.5pt" if total >= 6.2 else "8pt" if total >= 4.8 else "7pt"}
 
 
-def sheet_html(section, date, teacher=None):
+def sheet_html(section, date, teacher=None, phone=False):
     from django.utils import translation
 
+    from apps.exams.class_tests import phone_fit  # R82
     from apps.exams.views_year import _campus_line
 
     data = day(section, date)
@@ -57,15 +58,16 @@ def sheet_html(section, date, teacher=None):
                 "section": section, "date": date, "d": data, "teacher": teacher,
                 "campus": _campus_line(section.branch),
                 "logo": paths.file_uri(paths.Path(settings.BASE_DIR) / "static" / "img" / "arqam-logo-512.png"),
-                "font_base": paths.font_base(), **_fit(data["total"]),
+                "font_base": paths.font_base(),
+                **(phone_fit(data["total"], 66) if phone else _fit(data["total"])),
             },
         )  # fmt: skip
 
 
-def sheet_pdf(section, date, teacher=None):
+def sheet_pdf(section, date, teacher=None, phone=False):
     from weasyprint import HTML
 
-    return HTML(string=sheet_html(section, date, teacher), base_url=str(settings.BASE_DIR)).write_pdf()
+    return HTML(string=sheet_html(section, date, teacher, phone), base_url=str(settings.BASE_DIR)).write_pdf()
 
 
 def sheet_jpg(section, date, teacher=None):
@@ -73,9 +75,9 @@ def sheet_jpg(section, date, teacher=None):
 
     import pypdfium2 as pdfium
 
-    pdf = pdfium.PdfDocument(sheet_pdf(section, date, teacher))
+    pdf = pdfium.PdfDocument(sheet_pdf(section, date, teacher, phone=True))  # R82: the narrow phone page
     try:
-        image = pdf[0].render(scale=150 / 72).to_pil().convert("RGB")
+        image = pdf[0].render(scale=200 / 72).to_pil().convert("RGB")
     finally:
         pdf.close()
     out = io.BytesIO()

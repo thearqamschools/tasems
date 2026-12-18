@@ -174,5 +174,5 @@ def test_staff_list_columns_sorting_and_staff_page(staff, login_as):
     assert 'aria-sort="descending"' in by_name_desc
     person = client.get(f"/staff/{a.id}/").content.decode()
     # R58-5: Delete sits at the end of More ▾, away from Edit, so it is not pressed by mistake
-    assert person.index("Record leave") < person.index("Staff member is leaving") < person.index("/delete/employee/")
+    assert person.index("Record leave") < person.index("Left</a>") < person.index("/delete/employee/")
     assert "Biometric ID not set" in person

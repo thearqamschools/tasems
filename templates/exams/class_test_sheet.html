@@ -1,5 +1,5 @@
 <!doctype html>
-{% comment %}R77 (lead, 15 Dec 2026): a class test result for the class's WhatsApp group, A4 portrait, in the date sheet's design — logo and THE ARQAM SCHOOLS with the campus line, a TEST RESULT tab, the class, subject and date on a light bar, the chapter, teacher and total marks, a row per student (computer code order) with marks, % and grade, and the totals at the bottom. One page; always in English.{% endcomment %}
+{% comment %}R77 (lead, 15 Dec 2026): a class test result for the class's WhatsApp group, A4 portrait, in the date sheet's design — logo and THE ARQAM SCHOOLS with the campus line, a TEST RESULT tab, the class, subject and date on a light bar, the chapter, teacher and total marks, a row per student (computer code order) with marks and %. R82 (lead, 18 Dec 2026): no grade, no totals or key at the bottom; the picture for WhatsApp is a narrow page (phone) so it reads on a phone without zooming. One page; always in English.{% endcomment %}
 <html lang="en"><head><meta charset="utf-8"><title>Class test result</title>
 <style>
   @font-face { font-family: "Poppins"; src: url("{{ font_base }}Poppins-Regular.ttf"); font-weight: 400; }
@@ -50,7 +50,7 @@
   table.sum span { font-size: 6.2pt; letter-spacing: .12em; text-transform: uppercase; }
   .note { position: absolute; left: 9mm; right: 9mm; bottom: 5mm; font-size: 7pt; color: #3b3d63; }
   .note .r { float: right; color: #6b6e95; }
-</style></head>
+</style>{% if phone %}{% include "includes/phone_sheet_style.html" %}{% endif %}</head>
 <body><div class="page">
   <div class="ring"></div>
   <table class="head"><tr>
@@ -69,19 +69,10 @@
     <td style="width:22%"><b>Total marks</b>{{ r.total }}</td>
   </tr></table>
   <div class="tbl"><table class="g">
-    <thead><tr><th style="width:9mm">SR</th><th style="width:24mm">COMP. CODE</th><th class="nm">STUDENT NAME</th><th style="width:24mm">MARKS / {{ r.total }}</th><th style="width:16mm">%</th><th style="width:16mm">GRADE</th></tr></thead>
+    <thead><tr><th style="width:9mm">SR</th><th style="width:24mm">COMP. CODE</th><th class="nm">STUDENT NAME</th><th style="width:24mm">MARKS / {{ r.total }}</th><th style="width:16mm">%</th></tr></thead>
     <tbody>{% for l in r.lines %}<tr class="{% if l.absent %}ab{% elif l.passed is False %}lo{% elif l.top %}hi{% endif %}">
       <td>{{ forloop.counter }}</td><td class="cc">{{ l.student.admission_no }}</td><td class="nm">{{ l.student.full_name }}{% if l.top %} ★{% endif %}</td>
-      {% if l.absent %}<td colspan="3" class="abs">ABSENT</td>{% elif l.marks is None %}<td>—</td><td></td><td></td>{% else %}<td class="mk">{{ l.marks }}</td><td>{{ l.pct|floatformat:0 }}%</td><td>{{ l.grade|default:"" }}</td>{% endif %}
+      {% if l.absent %}<td colspan="2" class="abs">ABSENT</td>{% elif l.marks is None %}<td>—</td><td></td>{% else %}<td class="mk">{{ l.marks }}</td><td>{{ l.pct|floatformat:0 }}%</td>{% endif %}
     </tr>{% endfor %}</tbody>
   </table></div>
-  <table class="sum"><tr>
-    <td><b>{{ r.students }}</b><span>Students</span></td>
-    <td><b>{{ r.appeared }}</b><span>Appeared</span></td>
-    <td><b>{{ r.absent }}</b><span>Absent</span></td>
-    <td><b>{% if r.average is not None %}{{ r.average }}%{% else %}—{% endif %}</b><span>Class average</span></td>
-    <td><b>{% if r.highest %}{{ r.highest }}/{{ r.total }}{% else %}—{% endif %}</b><span>Highest</span></td>
-    <td><b>{% if r.passed_pct is not None %}{{ r.passed_pct }}%{% else %}—{% endif %}</b><span>Passed</span></td>
-  </tr></table>
-  <div class="note">★ Highest marks · Red: below the pass mark ({{ r.pass_pct }}%)<span class="r">The Arqam Schools · TASEMS</span></div>
 </div></body></html>
