@@ -2622,3 +2622,19 @@ neither, the same name and the same date) already has a CV received on that date
 imported after v72 is installed, and only the CVs not yet in TASEMS are added. The CV bank Excel now has a CNIC
 column. Menu: Hiring → Hiring home first. R84-1 (renaming the Drive files with the TASEMS CV No.) is done by Claude
 after the import, from the CV bank Excel. Came By of the 242: still to confirm with the lead.
+
+## Round 85 — Hiring: CV bank linked with the Google Drive CV Bank folder (lead, 19 Dec 2026, voice note) — NOTED, proposal only, waiting "kar do"
+Lead: can TASEMS's CV bank be linked to the Google Drive CV Bank folder? And if all old CVs are taken out and uploaded
+again, will they be duplicated? (Answer: not from v72 on — R84-2 skips CVs already in TASEMS.)
+Proposal (free, no Google account keys in TASEMS, works with the local school PC):
+- Google Drive for desktop (free) on the school PC keeps the Drive "CV Bank" folder as a normal folder on the PC.
+  TASEMS is told that folder once (Setup, or HIRING_DRIVE_FOLDER in TASEMS-data\config.env).
+- R85-1 TASEMS → Drive: every CV file in the CV bank (old ones once, then each new one) is copied into
+  "CV Bank\TASEMS CVs" named "CV-<No> - Name - Post"; Drive for desktop uploads it. A changed name or post renames it.
+- R85-2 Drive → TASEMS: a ZIP / Excel put in "CV Bank\3 TASEMS Imports" shows on Import CVs and Hiring home as
+  "New file in Google Drive — Check and import" (one click to the usual check screen; nothing saved without Import);
+  imported files move to "3 TASEMS Imports\Done".
+- Not proposed: Google Drive API inside TASEMS (needs a Google Cloud project, sign-in keys, internet on every run,
+  more to maintain) — only if the PC cannot run Drive for desktop.
+To confirm with the lead: is Google Drive for desktop installed (or may it be installed) on the Samanabad TASEMS PC,
+with the school's Google account?
