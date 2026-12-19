@@ -2289,3 +2289,23 @@ tr.note-new td:first-child { box-shadow: inset 4px 0 0 #b3261e; }
 .cl-give .cl-actions { margin: 0; width: 100%; }
 .cl-done { display: flex; justify-content: space-between; align-items: center; padding: .7rem 1rem; opacity: .85; }
 .cl-done p { margin: 0; color: #1f7a3d; font-weight: 600; }
+
+/* R84 (19 Dec 2026): hiring — check new CVs one by one, buttons on the vacancy board cards */
+.button.ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+.button.ok:hover { background: #17532d; border-color: #17532d; color: #fff; }
+.button.wa { background: #1f8f4e; border-color: #1f8f4e; color: #fff; }
+.button.wa:hover { background: #18723e; border-color: #18723e; color: #fff; }
+.review-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+.review-cv img { display: block; inline-size: 100%; block-size: auto; border-radius: var(--radius-sm); border: 1px solid var(--line); margin-block-end: var(--space-2); }
+.review-cv iframe { inline-size: 100%; block-size: 70vh; border: 1px solid var(--line); border-radius: var(--radius-sm); background: #fff; }
+.review-buttons { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.review-buttons .button { min-block-size: 3rem; font-size: var(--step-0); }
+.review-buttons kbd { font: inherit; font-size: var(--step--2); border: 1px solid currentColor; border-radius: 4px; padding: 0 0.3rem; opacity: 0.8; }
+.board-actions { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-block-start: 0.35rem; }
+.board-actions .button { padding: 0.3rem 0.55rem; min-block-size: 2.1rem; font-size: var(--step--1); }
+.board-actions details { inline-size: 100%; }
+.board-actions details > summary { list-style: none; display: inline-flex; }
+.board-actions details > summary::-webkit-details-marker { display: none; }
+.board-actions details > summary::marker { content: ""; }
+.board-actions details[open] form { margin-block-start: 0.4rem; display: grid; gap: 0.35rem; }
+@media (max-width: 900px) { .review-grid { grid-template-columns: 1fr; } .review-cv iframe { block-size: 60vh; } }

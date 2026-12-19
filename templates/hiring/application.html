@@ -9,6 +9,7 @@
 <div class="actions">
   <a class="button quiet" href="{% url 'hiring:candidate' c.id %}">{% trans "CV and details" %}</a>
   {% if can.sheet_view %}<a class="button quiet" href="{% url 'hiring:sheet' app.id %}">{% if sheet %}{% trans "Marks" %} {{ sheet.total }}/{{ sheet.OUT_OF }}{% else %}{% trans "Interview mark sheet" %}{% endif %}</a>{% endif %}
+  {% if invite %}<a class="button wa" href="{{ invite }}" target="_blank" rel="noopener">{% icon "message-circle" %}{% trans "WhatsApp invite" %}</a>{% endif %}
   {% if app.stage == "selected" and can.staff %}<a class="button" href="{% url 'hr:employee_new' %}?candidate={{ c.id }}">{% trans "Create staff record" %}</a>{% endif %}
 </div>
 

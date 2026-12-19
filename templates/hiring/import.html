@@ -10,18 +10,20 @@
   <h2>{% blocktrans with f=filename %}Check of {{ f }}{% endblocktrans %}</h2>
   {% for e in result.errors %}<p class="callout danger">{{ e }}</p>{% endfor %}
   {% if result.rows %}
-  <p>{% blocktrans count n=result.good|length %}{{ n }} CV ready to import{% plural %}{{ n }} CVs ready to import{% endblocktrans %}{% if result.bad %} · <span class="badge danger">{% blocktrans count n=result.bad|length %}{{ n }} row cannot be imported{% plural %}{{ n }} rows cannot be imported{% endblocktrans %}</span>{% endif %} · {% blocktrans count n=file_count %}{{ n }} CV file in the ZIP{% plural %}{{ n }} CV files in the ZIP{% endblocktrans %}</p>
+  <p>{% blocktrans count n=result.to_import|length %}{{ n }} CV ready to import{% plural %}{{ n }} CVs ready to import{% endblocktrans %}{% if result.skipped %} · <span class="badge muted">{% blocktrans count n=result.skipped|length %}{{ n }} already in TASEMS (skipped){% plural %}{{ n }} already in TASEMS (skipped){% endblocktrans %}</span>{% endif %}{% if result.bad %} · <span class="badge danger">{% blocktrans count n=result.bad|length %}{{ n }} row cannot be imported{% plural %}{{ n }} rows cannot be imported{% endblocktrans %}</span>{% endif %} · {% blocktrans count n=file_count %}{{ n }} CV file in the ZIP{% plural %}{{ n }} CV files in the ZIP{% endblocktrans %}</p>
   <div class="table-wrap"><table>
     <thead><tr><th class="num">{% trans "Row" %}</th><th>{% trans "Name" %}</th><th>{% trans "Applied for" %}</th><th>{% trans "Mobile" %}</th><th>{% trans "Can teach" %}</th><th class="num">{% trans "Files" %}</th><th>{% trans "Will" %}</th><th>{% trans "Notes" %}</th></tr></thead>
     <tbody>{% for r in result.rows %}<tr>
       <td class="num">{{ r.number }}</td><td>{{ r.data.full_name|default:"—" }}</td><td>{{ r.data.post|default:"—" }}</td><td class="num">{{ r.data.mobile|default:"—" }}</td>
       <td>{{ r.data.subjects|join:", "|default:"—" }}</td><td class="num">{{ r.files|length }}</td>
-      <td>{% if r.errors %}<span class="badge danger">{% trans "Left out" %}</span>{% elif r.same %}<span class="badge attention">{% blocktrans with n=r.same.full_name %}Add CV to {{ n }}{% endblocktrans %}</span>{% else %}<span class="badge ok">{% trans "New candidate" %}</span>{% endif %}</td>
+      <td>{% if r.errors %}<span class="badge danger">{% trans "Left out" %}</span>{% elif r.already %}<span class="badge muted">{% if r.already.number %}{% blocktrans with no=r.already.number %}Already in TASEMS (CV No. {{ no }}){% endblocktrans %}{% else %}{% trans "Already in TASEMS" %}{% endif %}</span>{% elif r.same %}<span class="badge attention">{% blocktrans with n=r.same.full_name %}Add CV to {{ n }}{% endblocktrans %}</span>{% else %}<span class="badge ok">{% trans "New candidate" %}</span>{% endif %}</td>
       <td class="small">{% for e in r.errors %}<span class="error">{{ e }}</span>{% if not forloop.last %}; {% endif %}{% endfor %}{% if r.errors and r.notes %}; {% endif %}{{ r.notes|join:"; " }}</td>
     </tr>{% endfor %}</tbody></table></div>
-  {% if result.good %}<form method="post" class="actions" data-busy>{% csrf_token %}<input type="hidden" name="token" value="{{ token }}">
-    <button class="button" type="submit">{% blocktrans count n=result.good|length %}Import {{ n }} CV{% plural %}Import {{ n }} CVs{% endblocktrans %}</button>
-    <a class="button quiet" href="{% url 'hiring:import' %}">{% trans "Choose another file" %}</a></form>{% endif %}
+  {% if result.to_import %}<form method="post" class="actions" data-busy>{% csrf_token %}<input type="hidden" name="token" value="{{ token }}">
+    <button class="button" type="submit">{% blocktrans count n=result.to_import|length %}Import {{ n }} CV{% plural %}Import {{ n }} CVs{% endblocktrans %}</button>
+    <a class="button quiet" href="{% url 'hiring:import' %}">{% trans "Choose another file" %}</a></form>
+  {% elif result.good %}<p class="callout">{% trans "Every CV in this file is already in TASEMS. Nothing to import." %}</p>
+  {% endif %}
   {% endif %}
 </section>
 {% endif %}
@@ -30,9 +32,11 @@
   <h2>{% trans "Upload the file from Claude" %}</h2>
   <form method="post" enctype="multipart/form-data" class="filter-inline" data-busy>{% csrf_token %}
     <input type="file" name="file" accept=".xlsx,.zip" required aria-label="{% trans 'Filled template or ZIP' %}">
+    <label class="field" style="margin:0"><span class="small muted">{% trans "Came by (where the file leaves it empty)" %}</span>
+      <select name="channel"><option value="">{% trans "As written in the file" %}</option>{% for v, l in channels %}<option value="{{ v }}" {% if channel == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
     <button class="button" type="submit">{% trans "Check file" %}</button>
   </form>
-  <p class="small muted">{% trans "The filled template (.xlsx), or a ZIP with the filled template and the CV files: each CV file is attached to its row by the CV File column. A mobile number or CNIC already in the CV bank adds the CV to that person." %}</p>
+  <p class="small muted">{% trans "The filled template (.xlsx), or a ZIP with the filled template and the CV files: each CV file is attached to its row by the CV File column. A mobile number or CNIC already in the CV bank adds the CV to that person. A CV already in TASEMS (same person, same date or older) is skipped, so a file can be uploaded again safely." %}</p>
 </section>
 
 <section class="card">

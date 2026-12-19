@@ -19354,3 +19354,189 @@ msgid "clash"
 msgid_plural "clashes"
 msgstr[0] "ٹکراؤ"
 msgstr[1] "ٹکراؤ"
+
+# Round 84 (19 Dec 2026): hiring
+msgid "Hiring home"
+msgstr "ہائرنگ ہوم"
+
+msgid "New (not checked)"
+msgstr "نئی (چیک نہیں ہوئیں)"
+
+#, python-format
+msgid "%(n)s shortlisted for %(v)s."
+msgstr "%(n)s کو %(v)s کے لیے شارٹ لسٹ کیا گیا۔"
+
+msgid "Tick the CVs and choose the vacancy."
+msgstr "سی ویز پر ٹک لگائیں اور ویکنسی منتخب کریں۔"
+
+#, python-format
+msgid "%(n)s: %(r)s."
+msgstr "%(n)s: %(r)s۔"
+
+#, python-format
+msgid "%(n)s: did not pick up."
+msgstr "%(n)s: فون نہیں اٹھایا۔"
+
+#, python-format
+msgid "%(n)s: interview on %(d)s."
+msgstr "%(n)s: انٹرویو %(d)s کو۔"
+
+#, python-format
+msgid "%(n)s: spoke."
+msgstr "%(n)s: بات ہو گئی۔"
+
+#, python-format
+msgid ""
+"Assalamualaikum %(n)s,\n"
+"The Arqam Schools (%(p)s): your interview for %(post)s is on %(d)s at %(t)s."
+msgstr ""
+"السلام علیکم %(n)s،\n"
+"The Arqam Schools (%(p)s): %(post)s کے لیے آپ کا انٹرویو %(d)s کو %(t)s بجے ہے۔"
+
+#, python-format
+msgid "Demo lesson: %(c)s."
+msgstr "ڈیمو لیسن: %(c)s۔"
+
+msgid "Please bring your CNIC, your CV and copies of your degrees. Thank you."
+msgstr ""
+"براہ کرم اپنا شناختی کارڈ، سی وی اور ڈگریوں کی کاپیاں ساتھ لائیں۔ شکریہ۔"
+
+#, python-format
+msgid "%(s)s CVs were already in TASEMS and were not added again."
+msgstr "%(s)s سی ویز پہلے سے TASEMS میں تھیں، دوبارہ شامل نہیں کی گئیں۔"
+
+msgid "WhatsApp invite"
+msgstr "واٹس ایپ دعوت"
+
+#, python-format
+msgid "%(n)s candidate in the CV bank"
+msgid_plural "%(n)s candidates in the CV bank"
+msgstr[0] "سی وی بینک میں %(n)s امیدوار"
+msgstr[1] "سی وی بینک میں %(n)s امیدوار"
+
+msgid "New CVs not checked yet"
+msgstr "نئی سی ویز جو ابھی چیک نہیں ہوئیں"
+
+msgid "Check them"
+msgstr "چیک کریں"
+
+msgid "Interviews and demos today"
+msgstr "آج کے انٹرویو اور ڈیمو"
+
+msgid "Selected, not joined yet"
+msgstr "منتخب، ابھی جوائن نہیں کیا"
+
+msgid "Needed"
+msgstr "ضرورت"
+
+msgid "People in it"
+msgstr "امیدوار"
+
+msgid "Nobody waiting to join."
+msgstr "کوئی جوائن کرنے کا منتظر نہیں۔"
+
+#, python-format
+msgid "%(n)s already in TASEMS (skipped)"
+msgid_plural "%(n)s already in TASEMS (skipped)"
+msgstr[0] "%(n)s پہلے سے TASEMS میں (چھوڑ دی گئی)"
+msgstr[1] "%(n)s پہلے سے TASEMS میں (چھوڑ دی گئیں)"
+
+#, python-format
+msgid "Already in TASEMS (CV No. %(no)s)"
+msgstr "پہلے سے TASEMS میں (سی وی نمبر %(no)s)"
+
+msgid "Already in TASEMS"
+msgstr "پہلے سے TASEMS میں"
+
+msgid "Every CV in this file is already in TASEMS. Nothing to import."
+msgstr "اس فائل کی ہر سی وی پہلے سے TASEMS میں ہے۔ امپورٹ کے لیے کچھ نہیں۔"
+
+msgid "Came by (where the file leaves it empty)"
+msgstr "کیسے آئی (جہاں فائل میں خالی ہو)"
+
+msgid "As written in the file"
+msgstr "جیسا فائل میں لکھا ہے"
+
+msgid ""
+"The filled template (.xlsx), or a ZIP with the filled template and the CV "
+"files: each CV file is attached to its row by the CV File column. A mobile "
+"number or CNIC already in the CV bank adds the CV to that person. A CV "
+"already in TASEMS (same person, same date or older) is skipped, so a file "
+"can be uploaded again safely."
+msgstr ""
+"بھرا ہوا ٹیمپلیٹ (.xlsx)، یا اس کے ساتھ سی وی فائلوں کی ZIP: ہر سی وی فائل "
+"CV File کالم سے اپنی قطار کے ساتھ لگتی ہے۔ سی وی بینک میں پہلے سے موجود "
+"موبائل نمبر یا شناختی کارڈ والی سی وی اسی شخص کے ساتھ لگتی ہے۔ جو سی وی پہلے"
+" سے TASEMS میں ہو (وہی شخص، وہی یا پرانی تاریخ) وہ چھوڑ دی جاتی ہے، اس لیے "
+"فائل دوبارہ اپ لوڈ کرنا محفوظ ہے۔"
+
+msgid "CV lists"
+msgstr "سی وی فہرستیں"
+
+msgid "Check new CVs one by one"
+msgstr "نئی سی ویز ایک ایک کر کے چیک کریں"
+
+msgid "More filters"
+msgstr "مزید فلٹر"
+
+msgid "Download CVs (ZIP)"
+msgstr "سی ویز ڈاؤن لوڈ (ZIP)"
+
+msgid "Ticked CVs:"
+msgstr "ٹک لگی سی ویز:"
+
+msgid "Tick"
+msgstr "ٹک"
+
+msgid "Check new CVs"
+msgstr "نئی سی ویز چیک کریں"
+
+#, python-format
+msgid "%(n)s new CV left to check"
+msgid_plural "%(n)s new CVs left to check"
+msgstr[0] "%(n)s نئی سی وی چیک کرنا باقی"
+msgstr[1] "%(n)s نئی سی ویز چیک کرنا باقی"
+
+#, python-format
+msgid "%(n)s skipped"
+msgid_plural "%(n)s skipped"
+msgstr[0] "%(n)s چھوڑی گئی"
+msgstr[1] "%(n)s چھوڑی گئیں"
+
+msgid "Full details"
+msgstr "مکمل تفصیل"
+
+msgid "Open the CV in a new tab"
+msgstr "سی وی نئے ٹیب میں کھولیں"
+
+msgid "Came by"
+msgstr "کیسے آئی"
+
+msgid "Reason (optional)"
+msgstr "وجہ (اختیاری)"
+
+msgid "Skip"
+msgstr "چھوڑیں"
+
+msgid "One press saves and opens the next new CV. Keys 1, 2, 3 work too."
+msgstr ""
+"ایک بٹن دبانے سے محفوظ ہو کر اگلی نئی سی وی کھل جاتی ہے۔ 1، 2، 3 کی بٹن بھی "
+"کام کرتی ہیں۔"
+
+#, python-format
+msgid "Only skipped CVs are left (%(n)s)."
+msgid_plural "Only skipped CVs are left (%(n)s)."
+msgstr[0] "صرف چھوڑی ہوئی سی ویز باقی ہیں (%(n)s)۔"
+msgstr[1] "صرف چھوڑی ہوئی سی ویز باقی ہیں (%(n)s)۔"
+
+msgid "All new CVs are checked."
+msgstr "تمام نئی سی ویز چیک ہو گئیں۔"
+
+msgid "Show the skipped CVs again"
+msgstr "چھوڑی ہوئی سی ویز دوبارہ دکھائیں"
+
+msgid "Spoke"
+msgstr "بات ہوئی"
+
+msgid "Interview / demo on (optional)"
+msgstr "انٹرویو / ڈیمو کب (اختیاری)"

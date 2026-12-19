@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.89.0 — 2026-12-19 — Round 84: hiring simpler, CVs imported again safely (installer v72)
+- **Import safe to repeat** (R84-2): a CV already in TASEMS (same person by mobile or CNIC, or the same name and date
+  when neither is given; a CV of that date or later already there) is shown as "Already in TASEMS (CV No. …)" and is
+  not added again. A file where every CV is already there says so. **Came By for the whole file** (R84-4).
+- **Hiring home** (R84-5): new CVs not checked, open vacancies, today's interviews and demos, selected waiting to join.
+- **CV bank** (R84-6/3/10): tabs New · Relevant · Keep for later · In process · Hired · All with counts; search on top,
+  other filters under "More filters"; tick CVs and shortlist them for a vacancy; **Download CVs (ZIP)** of the list
+  (files named "CV-0001 - Name - Post", plus the Excel); the Excel has a CNIC column.
+- **Check new CVs one by one** (R84-7): the CV and its details on one screen; Relevant / Keep for later / Not relevant
+  in one press (keys 1, 2, 3), then the next new CV opens; Skip.
+- **Vacancy board** (R84-8/9): "Spoke" (with the interview time: call and step in one save) and "Did not pick up" on
+  the card; **WhatsApp invite** with the date, time and what to bring, also on the candidate's step page.
+
 ## 0.88.0 — 2026-12-18 — Rounds 82 and 83 (installer v71)
 - **Pictures readable on a phone** (R82-1/R82-3): the class test result and the day's attendance pictures (JPG) are a
   narrow phone page with larger rows and type, so they read on WhatsApp without zooming. The class test picture has no

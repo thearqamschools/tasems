@@ -138,6 +138,7 @@ class Row:
     errors: list = field(default_factory=list)
     same: Candidate | None = None
     files: list = field(default_factory=list)  # names inside the ZIP
+    already: object = None  # R84-2: the CV already in TASEMS that this row repeats (then the row is skipped)
 
 
 @dataclass
@@ -152,6 +153,15 @@ class Check:
     @property
     def bad(self):
         return [r for r in self.rows if r.errors]
+
+    @property
+    def to_import(self):
+        """Good rows that are not already in TASEMS (R84-2)."""
+        return [r for r in self.good if r.already is None]
+
+    @property
+    def skipped(self):
+        return [r for r in self.good if r.already is not None]
 
 
 def open_upload(name, content):
@@ -173,7 +183,26 @@ def open_upload(name, content):
     return content, {}
 
 
-def check(name, content, *, branch):
+def already_there(branch, person, data):
+    """R84-2 (lead, 19 Dec 2026): importing the same file again, or a file that repeats CVs already imported, must
+    not add them twice. A row is "already in TASEMS" when its person (same mobile or CNIC; without either, the same
+    name) already has a CV received on that date or later. Returns that CV, or None."""
+    if person is None and not S.mobile_key(data["mobile"]) and not S.digits(data["cnic"]):
+        person = (
+            Candidate.objects.filter(branch=branch, full_name__iexact=data["full_name"]).order_by("-id").first()
+            if data["full_name"]
+            else None
+        )
+        if person is None:
+            return None
+        return person.cvs.filter(received_on=data["received_on"]).order_by("-number").first()
+    if person is None:
+        return None
+    return person.cvs.filter(received_on__gte=data["received_on"]).order_by("-number").first()
+
+
+def check(name, content, *, branch, default_channel=""):
+    """Reads the file. `default_channel` (R84-4) is the Came By used where a row leaves it empty."""
     result = Check()
     try:
         excel, files = open_upload(name, content)
@@ -230,7 +259,11 @@ def check(name, content, *, branch):
         if d["received_on"] > today:
             d["received_on"] = today
             row.notes.append("date in the future: today used")
-        d["channel"] = CHANNELS.get(key(raw.get("channel")), "other")
+        channel_text = key(raw.get("channel"))
+        if channel_text:
+            d["channel"] = CHANNELS.get(channel_text, "other")
+        else:
+            d["channel"] = default_channel if default_channel in CandidateCV.Channel.values else "other"
         campus_name = _text(raw.get("campus"))
         d["campus"] = campuses.get(key(campus_name)) if campus_name else None
         if campus_name and d["campus"] is None:
@@ -283,6 +316,7 @@ def check(name, content, *, branch):
             seen_mobiles[mobile] = number
         if not row.errors:
             row.same = S.find_same_person(branch, d["mobile"], d["cnic"])
+            row.already = already_there(branch, row.same, d)
         result.rows.append(row)
     if not result.rows and not result.errors:
         result.errors.append("No CV rows found in the Excel file.")
@@ -290,7 +324,8 @@ def check(name, content, *, branch):
 
 
 def run_import(result, files, *, branch, user):
-    """Saves the good rows. Returns (new people, CVs added to people already in the CV bank, CV numbers given)."""
+    """Saves the good rows that are not already in TASEMS. Returns (new people, CVs added to people already in the CV
+    bank, CV numbers given)."""
     from django.core.files.base import ContentFile
     from django.db import transaction
 
@@ -300,7 +335,7 @@ def run_import(result, files, *, branch, user):
     numbers = []
     by_mobile = {}
     with transaction.atomic():
-        for row in result.good:
+        for row in result.to_import:
             d = row.data
             mobile = S.mobile_key(d["mobile"])
             person = row.same or (by_mobile.get(mobile) if len(mobile) >= 7 else None)

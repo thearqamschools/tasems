@@ -19,6 +19,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
+from django.views.decorators.clickjacking import xframe_options_sameorigin
 
 from apps.core import exports
 from apps.core.branch import current_branch
@@ -102,11 +104,43 @@ SORTS = {
 }
 
 
+# R84-6 (lead, 19 Dec 2026): tabs on top of the CV bank in place of the drop-downs for the usual lists.
+TABS = [
+    ("new", gettext_lazy("New (not checked)"), {"relevance": Candidate.Relevance.UNCHECKED}),
+    ("relevant", gettext_lazy("Relevant"), {"relevance": Candidate.Relevance.RELEVANT}),
+    ("later", gettext_lazy("Keep for later"), {"relevance": Candidate.Relevance.LATER}),
+    ("in_process", gettext_lazy("In process"), {"status": Candidate.Status.IN_PROCESS}),
+    ("hired", gettext_lazy("Hired"), {"status": Candidate.Status.HIRED}),
+    ("all", gettext_lazy("All"), {}),
+]
+
+
 @login_required
 def index(request):
-    """CV bank: every candidate of the branch, latest CV first; search and filters (R8-7)."""
+    """CV bank: every candidate of the branch, latest CV first; tabs, search and filters (R8-7, R84-6); tick several
+    to shortlist them (R84-10); download the CV files as a ZIP (R84-3)."""
     branch = _branch(request)
-    qs = Candidate.objects.filter(branch=branch, binned_at__isnull=True).select_related("post", "campus")
+    can = _can(request, branch)
+    if request.method == "POST":
+        if request.POST.get("action") != "shortlist" or not can["move"]:
+            raise PermissionDenied
+        vacancy = Vacancy.objects.filter(branch=branch, pk=request.POST.get("vacancy") or 0, status="open").first()
+        ids = [i for i in request.POST.getlist("candidate") if i.isdigit()]
+        if vacancy and ids:
+            added = S.shortlist(vacancy, Candidate.objects.filter(branch=branch, pk__in=ids), request.user)
+            messages.success(request, _("%(n)s shortlisted for %(v)s.") % {"n": added, "v": vacancy})
+        else:
+            messages.error(request, _("Tick the CVs and choose the vacancy."))
+        return redirect(request.get_full_path())
+    base = Candidate.objects.filter(branch=branch, binned_at__isnull=True)
+    tab = request.GET.get("tab", "")
+    tabs = []
+    for value, label, where in TABS:
+        tabs.append({"value": value, "label": label, "count": base.filter(**where).count()})
+    qs = base.select_related("post", "campus")
+    where = dict((v, w) for v, _l, w in TABS).get(tab)
+    if where:
+        qs = qs.filter(**where)
     f = {k: request.GET.get(k, "") for k in ("post", "subject", "level", "campus", "relevance", "status")}
     qs = S.filter_bank(S.search(qs, request.GET.get("q", "")), **f)
     received_from = request.GET.get("from", "")
@@ -116,23 +150,16 @@ def index(request):
         except ValueError:
             pass
     rows = _natural_sort(request, S.with_cv_numbers(list(qs[:2000])), SORTS)
+    if request.GET.get("download") == "zip":
+        return _cv_zip(branch, rows)
     if exports.wants_xlsx(request):
-        return exports.xlsx_response(
-            _("CV bank"),
-            [_("CV No."), _("Latest CV"), _("Name"), _("Father / spouse name"), _("Mobile"), _("Applied for"),
-             _("Can teach"), _("Level"), _("Qualification"), _("Experience (years)"), _("Address"), _("Relevant?"),
-             _("Status")],
-            (
-                [c.cv_no, c.last_received_on, c.full_name, c.father_name, c.mobile, str(c.post),
-                 ", ".join(c.subject_labels()), ", ".join(c.level_labels()), c.qualification, c.experience_years,
-                 c.address, c.get_relevance_display(), c.get_status_display()]
-                for c in rows
-            ),
-            branch=branch,
-        )  # fmt: skip
+        return exports.xlsx_response(_("CV bank"), *_bank_sheet(rows), branch=branch)
     page = exports.paginate(request, rows, PAGE_SIZE)
     params = request.GET.copy()
     params.pop("page", None)
+    tab_params = request.GET.copy()
+    for k in ("page", "tab"):
+        tab_params.pop(k, None)
     from apps.organisation.models import Campus
 
     return render(
@@ -143,6 +170,10 @@ def index(request):
             "total": len(rows),
             "f": f,
             "q": request.GET.get("q", ""),
+            "tab": tab if where is not None else "all",
+            "tabs": tabs,
+            "tab_query": tab_params.urlencode(),
+            "more_filters": any(f.values()) or bool(received_from),
             "received_from": received_from,
             "posts": Post.objects.filter(is_active=True),
             "subjects": SUBJECTS,
@@ -152,9 +183,148 @@ def index(request):
             "statuses": Candidate.Status.choices,
             "binned": Candidate.objects.filter(branch=branch, binned_at__isnull=False).count(),
             "querystring": params.urlencode(),
-            "can": _can(request, branch),
+            "open_vacancies": Vacancy.objects.filter(branch=branch, status=Vacancy.Status.OPEN).select_related("post")
+            if can["move"]
+            else [],
+            "can": can,
         },
     )
+
+
+def _bank_sheet(rows):
+    heads = [_("CV No."), _("Latest CV"), _("Name"), _("Father / spouse name"), _("Mobile"), _("CNIC"),
+             _("Applied for"), _("Can teach"), _("Level"), _("Qualification"), _("Experience (years)"),
+             _("Address"), _("Relevant?"), _("Status")]  # fmt: skip
+    body = (
+        [c.cv_no, c.last_received_on, c.full_name, c.father_name, c.mobile, c.cnic, str(c.post),
+         ", ".join(c.subject_labels()), ", ".join(c.level_labels()), c.qualification, c.experience_years,
+         c.address, c.get_relevance_display(), c.get_status_display()]
+        for c in rows
+    )  # fmt: skip
+    return heads, body
+
+
+def _safe_name(text, size=60):
+    cleaned = "".join(ch if ch.isalnum() or ch in " .&()-" else " " for ch in str(text or ""))
+    return " ".join(cleaned.split())[:size] or "-"
+
+
+def _cv_zip(branch, rows):
+    """R84-3 (lead, 19 Dec 2026): the CV files of the list as filtered, one file per CV named
+    "CV-<No> - Name - Post", plus the list as Excel, so the Google Drive CV Bank can be kept the same as TASEMS."""
+    import tempfile
+    import zipfile
+
+    from openpyxl import Workbook
+
+    spool = tempfile.TemporaryFile()
+    ids = [c.id for c in rows]
+    by_id = {c.id: c for c in rows}
+    with zipfile.ZipFile(spool, "w", zipfile.ZIP_DEFLATED) as z:
+        used = set()
+        cvs = CandidateCV.objects.filter(branch=branch, candidate_id__in=ids).select_related("post")
+        for cv in cvs.prefetch_related("files").order_by("number", "id"):
+            c = by_id[cv.candidate_id]
+            files = list(cv.files.all())
+            stem = f"CV-{cv.number or 0:04d} - {_safe_name(c.full_name)} - {_safe_name(cv.post, 30)}"
+            for i, f in enumerate(files, start=1):
+                suffix = Path(f.file.name).suffix.lower()
+                name = f"{stem}{'' if len(files) == 1 else f' ({i})'}{suffix}"
+                while name in used:
+                    name = name.replace(suffix, f"-{secrets.token_hex(2)}{suffix}")
+                used.add(name)
+                try:
+                    with f.file.open("rb") as handle:
+                        z.writestr(name, handle.read())
+                except (FileNotFoundError, OSError):
+                    continue
+        heads, body = _bank_sheet(rows)
+        wb = Workbook()
+        ws = wb.active
+        ws.title = "CV bank"
+        ws.append([str(h) for h in heads])
+        for line in body:
+            ws.append([str(v) if v is not None and not isinstance(v, (int, float, dt.date)) else v for v in line])
+        buffer = io.BytesIO()
+        wb.save(buffer)
+        z.writestr("CV bank.xlsx", buffer.getvalue())
+    spool.seek(0)
+    stamp = timezone.localdate().strftime("%Y-%m-%d")
+    return FileResponse(spool, as_attachment=True, filename=f"CVs {_safe_name(branch.name, 40)} {stamp}.zip")
+
+
+# --- R84 (lead, 19 Dec 2026): Hiring home and checking new CVs one by one -------------------------------------
+
+
+@login_required
+def home(request):
+    """Hiring home (R84-5): what needs doing — new CVs not checked, open vacancies, today's interviews and demos,
+    people selected who have not joined yet — each opening its list."""
+    branch = _branch(request)
+    can = _can(request, branch)
+    today = timezone.localdate()
+    start = timezone.make_aware(dt.datetime.combine(today, dt.time.min))
+    open_apps = Application.objects.filter(branch=branch, stage__in=Application.OPEN_STAGES)
+    bank = Candidate.objects.filter(branch=branch, binned_at__isnull=True)
+    return render(
+        request,
+        "hiring/home.html",
+        {
+            "new": bank.filter(relevance=Candidate.Relevance.UNCHECKED).count(),
+            "bank": bank.count(),
+            "vacancies": Vacancy.objects.filter(branch=branch, status=Vacancy.Status.OPEN)
+            .select_related("post", "campus")
+            .annotate(people=Count("applications")),
+            "today": open_apps.filter(interview_at__gte=start, interview_at__lt=start + dt.timedelta(days=1))
+            .select_related("candidate", "vacancy__post")
+            .order_by("interview_at"),
+            "selected": open_apps.filter(stage=Application.Stage.SELECTED).select_related("candidate", "vacancy__post"),
+            "can": can,
+        },
+    )
+
+
+REVIEW_SKIP_KEY = "hiring_review_skipped"
+
+
+@login_required
+def review(request):
+    """Check new CVs one by one (R84-7): the CV and its main details on one screen; Relevant / Keep for later / Not
+    relevant in one press (keys 1, 2, 3), saved, and the next new CV opens. Skip leaves it for later."""
+    branch = _branch(request, S.EDIT_PERM)
+    skipped = [i for i in request.session.get(REVIEW_SKIP_KEY, []) if isinstance(i, int)]
+    if request.method == "POST":
+        c = get_object_or_404(Candidate, branch=branch, pk=request.POST.get("candidate") or 0)
+        value = request.POST.get("relevance", "")
+        if value == "skip":
+            request.session[REVIEW_SKIP_KEY] = (skipped + [c.id])[-500:]
+        elif value in Candidate.Relevance.values and value != Candidate.Relevance.UNCHECKED:
+            c.relevance, c.relevance_note = value, request.POST.get("relevance_note", "")[:200]
+            c.save(update_fields=["relevance", "relevance_note", "updated_at"])
+            messages.success(request, _("%(n)s: %(r)s.") % {"n": c.full_name, "r": c.get_relevance_display()})
+        return redirect("hiring:review")
+    if request.GET.get("again"):
+        request.session[REVIEW_SKIP_KEY] = skipped = []
+    waiting = Candidate.objects.filter(branch=branch, binned_at__isnull=True, relevance=Candidate.Relevance.UNCHECKED)
+    left = waiting.count()
+    c = (
+        waiting.exclude(pk__in=skipped)
+        .select_related("post", "campus")
+        .prefetch_related("education", "experience")
+        .order_by("last_received_on", "id")
+        .first()
+    )
+    cv = files = None
+    if c is not None:
+        S.with_cv_numbers([c])
+        cv = c.cvs.select_related("post").prefetch_related("files").order_by("-received_on", "-id").first()
+        files = list(cv.files.all()) if cv else []
+    return render(
+        request,
+        "hiring/review.html",
+        {"c": c, "cv": cv, "files": files, "left": left, "skipped": len(skipped),
+         "choices": [(v, label) for v, label in Candidate.Relevance.choices if v != Candidate.Relevance.UNCHECKED]},
+    )  # fmt: skip
 
 
 # --- Add a CV -------------------------------------------------------------------------------------------
@@ -344,6 +514,7 @@ def candidate(request, pk):
 
 
 @login_required
+@xframe_options_sameorigin  # R84-7: the PDF opens inside the "check new CVs" screen
 def cv_file(request, file_id):
     """CV files are private: only people who may see this branch's CV bank open them."""
     branch = _branch(request)
@@ -382,8 +553,31 @@ def vacancy(request, pk):
     branch = _branch(request, "hiring.view_vacancy")
     v = get_object_or_404(Vacancy.objects.select_related("post", "campus"), branch=branch, pk=pk)
     can = _can(request, branch)
+    can["call"] = request.user.has_branch_perm("hiring.add_candidatecall", branch.id)
     if request.method == "POST":
         action = request.POST.get("action")
+        if action in ("no_answer", "spoke"):  # R84-8: the buttons on the board's cards
+            app = get_object_or_404(Application, vacancy=v, pk=request.POST.get("application") or 0)
+            if not can["call"]:
+                raise PermissionDenied
+            if action == "no_answer":
+                S.log_call(app.candidate, CandidateCall.Result.NO_ANSWER, request.user, application=app)
+                messages.success(request, _("%(n)s: did not pick up.") % {"n": app.candidate})
+            else:
+                note = request.POST.get("note", "")[:200]
+                S.log_call(app.candidate, CandidateCall.Result.PICKED, request.user, note, application=app)
+                step = StepForm(request.POST)
+                when = step.cleaned_data.get("interview_at") if step.is_valid() else None
+                if when and can["move"] and app.is_open:
+                    S.move(app, Application.Stage.INTERVIEW, request.user, note, interview_at=when)
+                    messages.success(
+                        request,
+                        _("%(n)s: interview on %(d)s.")
+                        % {"n": app.candidate, "d": timezone.localtime(when).strftime("%d %b, %I:%M %p")},
+                    )
+                else:
+                    messages.success(request, _("%(n)s: spoke.") % {"n": app.candidate})
+            return redirect("hiring:vacancy", v.pk)
         if not can["move"]:
             raise PermissionDenied
         if action == "shortlist":
@@ -411,6 +605,7 @@ def vacancy(request, pk):
     for a in apps:
         a.unanswered = a.candidate.unanswered_calls()
         a.sheet_or_none = InterviewSheet.objects.filter(application=a).first() if can["sheet_view"] else None
+        a.invite = invite_link(a, branch)
     board = [(value, label, [a for a in apps if a.stage == value]) for value, label in Application.Stage.choices
              if value in Application.BOARD]  # fmt: skip
     out = [a for a in apps if a.stage not in Application.BOARD]
@@ -428,6 +623,26 @@ def vacancy(request, pk):
             "can": can,
         },
     )
+
+
+def invite_link(app, branch):
+    """R84-9 (lead, 19 Dec 2026): a WhatsApp message to the candidate with the interview / demo date and time, what
+    to bring, from the school (free wa.me link). "" when there is no time yet or no Pakistani mobile."""
+    from apps.core.templatetags.tasems_tags import wa_link
+    from apps.notices.messaging import whatsapp_link
+
+    if not app.interview_at or not app.is_open or not wa_link(app.candidate.mobile):
+        return ""
+    when = timezone.localtime(app.interview_at)
+    place = app.vacancy.campus.name if app.vacancy.campus_id else branch.name
+    text = _(
+        "Assalamualaikum %(n)s,\nThe Arqam Schools (%(p)s): your interview for %(post)s is on %(d)s at %(t)s."
+    ) % {"n": app.candidate.full_name, "p": place, "post": app.vacancy.post, "d": when.strftime("%A %d %B %Y"),
+         "t": when.strftime("%I:%M %p")}  # fmt: skip
+    if app.demo_class:
+        text += "\n" + _("Demo lesson: %(c)s.") % {"c": app.demo_class}
+    text += "\n" + _("Please bring your CNIC, your CV and copies of your degrees. Thank you.")
+    return whatsapp_link(app.candidate.mobile, text)
 
 
 @login_required
@@ -476,6 +691,7 @@ def application(request, application_id):
             "stages": [(v, label) for v, label in Application.Stage.choices if v != Application.Stage.JOINED],
             "stage_fields": STAGE_FIELDS,
             "sheet": InterviewSheet.objects.filter(application=app).first() if can["sheet_view"] else None,
+            "invite": invite_link(app, branch),
             "can": can,
         },
     )
@@ -638,7 +854,7 @@ def _import_context(branch):
         {"today": timezone.localdate().strftime("%d/%m/%Y"), "posts": posts,
          "subjects": [str(label) for _c, label in SUBJECTS], "levels": [str(label) for _c, label in LEVELS]},
     )  # fmt: skip
-    return {"branch": branch, "prompt": prompt.strip()}
+    return {"branch": branch, "prompt": prompt.strip(), "channels": CandidateCV.Channel.choices}
 
 
 @login_required
@@ -655,7 +871,7 @@ def import_cvs(request):
             return redirect("hiring:import")
         with default_storage.open(saved["path"], "rb") as handle:
             content = handle.read()
-        result, files = importer.check(saved["name"], content, branch=branch)
+        result, files = importer.check(saved["name"], content, branch=branch, default_channel=saved.get("channel", ""))
         new, added, numbers = importer.run_import(result, files, branch=branch, user=request.user)
         default_storage.delete(saved["path"])
         messages.success(
@@ -666,6 +882,11 @@ def import_cvs(request):
             )
             % {"n": new, "a": added, "f": min(numbers, default="—"), "t": max(numbers, default="—")},
         )
+        if result.skipped:
+            messages.info(
+                request,
+                _("%(s)s CVs were already in TASEMS and were not added again.") % {"s": len(result.skipped)},
+            )
         return redirect("hiring:index")
     if request.method == "POST":
         upload = request.FILES.get("file")
@@ -676,14 +897,16 @@ def import_cvs(request):
             messages.error(request, _("The file is larger than 200 MB. Import the CVs in smaller groups."))
             return redirect("hiring:import")
         content = upload.read()
-        result, files = importer.check(upload.name, content, branch=branch)
+        channel = request.POST.get("channel", "")
+        channel = channel if channel in CandidateCV.Channel.values else ""
+        result, files = importer.check(upload.name, content, branch=branch, default_channel=channel)
         token = secrets.token_hex(8)
         path = default_storage.save(f"private/hiring-pending/import-{token}{Path(upload.name).suffix.lower()}",
                                     File(io.BytesIO(content), name=upload.name))  # fmt: skip
         pending = request.session.get(IMPORT_KEY, {})
-        pending[token] = {"path": path, "name": upload.name}
+        pending[token] = {"path": path, "name": upload.name, "channel": channel}
         request.session[IMPORT_KEY] = pending
-        context.update(result=result, token=token, filename=upload.name, file_count=len(files))
+        context.update(result=result, token=token, filename=upload.name, file_count=len(files), channel=channel)
     return render(request, "hiring/import.html", context)
 
 

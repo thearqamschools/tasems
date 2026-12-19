@@ -2574,7 +2574,7 @@ Built in installer v71 (apps/academics/clash_fix.py, templates/academics/_clash_
 ticked per day (all ticked by default); the faded "Fixed — …" card with Undo stays for an hour in that sign-in.
 A teacher is offered only when free at that time on every day of the clash, and is checked again on Save.
 
-## Round 84 — Hiring: TASEMS and Google Drive CV Bank kept the same; whole hiring flow simpler, fewer clicks (lead, 19 Dec 2026, voice note) — NOTED, design only, waiting "kar do"
+## Round 84 — Hiring: TASEMS and Google Drive CV Bank kept the same; whole hiring flow simpler, fewer clicks (lead, 19 Dec 2026, voice note) — BUILT (v72, lead "ye changings kar dein", 19 Dec 2026)
 Lead: CVs are imported into the branch the office is signed in to (Samanabad Campus / Head Office hiring). "Came By"
 means how the CV arrived: WhatsApp, email, dropped at the office, etc. Many CVs are already in TASEMS with CV numbers;
 check them against the Google Drive CV Bank (242 candidates, codes CV-0001 … CV-0243, made 19 Dec 2026 with Claude),
@@ -2616,3 +2616,9 @@ Simpler flow
 - R84-10. CV bank: tick several CVs → "Shortlist for a vacancy" (today only from the vacancy page or one by one).
 To confirm with the lead: Came By for the 242 Drive CVs — proposed: paper scans = In hand, WhatsApp files = WhatsApp,
 the rest = Other unless the office knows.
+Built in installer v72 (lead, 19 Dec 2026: "ye jo changings hain ye kar dein"; the 3 import ZIPs were put in Drive
+CV Bank → 3 TASEMS Imports): R84-2 to R84-10. R84-2 rule: a row is skipped when its person (same mobile or CNIC; with
+neither, the same name and the same date) already has a CV received on that date or later — so the 3 ZIPs can be
+imported after v72 is installed, and only the CVs not yet in TASEMS are added. The CV bank Excel now has a CNIC
+column. Menu: Hiring → Hiring home first. R84-1 (renaming the Drive files with the TASEMS CV No.) is done by Claude
+after the import, from the CV bank Excel. Came By of the 242: still to confirm with the lead.

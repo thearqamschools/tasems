@@ -1,0 +1,49 @@
+{% extends "base.html" %}{% load i18n tasems_tags %}
+{% block title %}{% trans "Check new CVs" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'hiring:index' %}?tab=new">‹ {% trans "CV bank" %}</a></p>
+{% if c %}
+<div class="page-header">
+  <div><h1>{% if c.cv_no %}{% trans "CV No." %} {{ c.cv_no }} · {% endif %}{{ c.full_name }}</h1>
+  <p class="lede">{% blocktrans count n=left %}{{ n }} new CV left to check{% plural %}{{ n }} new CVs left to check{% endblocktrans %}{% if skipped %} · {% blocktrans count n=skipped %}{{ n }} skipped{% plural %}{{ n }} skipped{% endblocktrans %}{% endif %}</p></div>
+  <div class="actions"><a class="button quiet" href="{% url 'hiring:candidate' c.id %}">{% trans "Full details" %}</a>{% if perms.hiring.change_candidate %}<a class="button quiet" href="{% url 'hiring:edit' c.id %}">{% trans "Change details" %}</a>{% endif %}</div>
+</div>
+<div class="review-grid">
+  <section class="card review-cv">
+    {% for f in files %}{% if f.is_image %}<a href="{% url 'hiring:file' f.id %}" target="_blank" rel="noopener"><img src="{% url 'hiring:file' f.id %}" alt="{% trans 'CV page' %} {{ forloop.counter }}"></a>{% else %}<iframe src="{% url 'hiring:file' f.id %}" title="{% trans 'CV' %} {{ forloop.counter }}"></iframe><p class="small"><a href="{% url 'hiring:file' f.id %}" target="_blank" rel="noopener">{% trans "Open the CV in a new tab" %}</a></p>{% endif %}
+    {% empty %}<p class="muted">{% trans "No file attached." %}</p>{% endfor %}
+  </section>
+  <section class="card">
+    <table class="details"><tbody>
+      <tr><th>{% trans "Applied for" %}</th><td>{{ c.post }}{% if c.campus %} · {{ c.campus }}{% endif %}</td></tr>
+      <tr><th>{% trans "Can teach" %}</th><td>{{ c.subject_labels|join:", "|default:"—" }}</td></tr>
+      <tr><th>{% trans "Level" %}</th><td>{{ c.level_labels|join:", "|default:"—" }}</td></tr>
+      <tr><th>{% trans "Highest qualification" %}</th><td>{{ c.qualification|default:"—" }}</td></tr>
+      <tr><th>{% trans "Experience" %}</th><td>{% if c.experience_years %}{{ c.experience_years }} {% trans "years" %}{% else %}—{% endif %}{% for x in c.experience.all|slice:":3" %}<br><span class="small muted">{{ x.organisation }}{% if x.post %} · {{ x.post }}{% endif %}{% if x.years %} · {{ x.years }}{% endif %}</span>{% endfor %}</td></tr>
+      <tr><th>{% trans "Address" %}</th><td>{{ c.address|default:"—" }}</td></tr>
+      <tr><th>{% trans "Mobile" %}</th><td class="num">{{ c.mobile|default:"—" }}</td></tr>
+      {% if c.salary_asked %}<tr><th>{% trans "Salary asked (Rs)" %}</th><td class="num">{{ c.salary_asked|rupees }}</td></tr>{% endif %}
+      {% if cv %}<tr><th>{% trans "Came by" %}</th><td>{{ cv.get_channel_display }} · {{ cv.received_on|date:"d M Y" }}</td></tr>{% endif %}
+      {% if c.notes %}<tr><th>{% trans "Notes" %}</th><td class="small">{{ c.notes|truncatechars:300 }}</td></tr>{% endif %}
+    </tbody></table>
+    <form method="post" class="stack" data-review>{% csrf_token %}<input type="hidden" name="candidate" value="{{ c.id }}">
+      <div class="field"><label for="relevance_note">{% trans "Reason (optional)" %}</label><input id="relevance_note" name="relevance_note" maxlength="200" placeholder="{% trans 'e.g. lives far away, another city' %}"></div>
+      <div class="review-buttons">{% for v, l in choices %}<button class="button {% if v == 'relevant' %}ok{% elif v == 'later' %}secondary{% else %}danger-soft{% endif %}" type="submit" name="relevance" value="{{ v }}" data-key="{{ forloop.counter }}"><kbd>{{ forloop.counter }}</kbd> {{ l }}</button>{% endfor %}
+        <button class="button quiet" type="submit" name="relevance" value="skip">{% trans "Skip" %} ›</button></div>
+      <p class="small muted">{% trans "One press saves and opens the next new CV. Keys 1, 2, 3 work too." %}</p>
+    </form>
+  </section>
+</div>
+<script>
+// Keys 1, 2, 3 press the buttons (not while typing the reason).
+document.addEventListener("keydown", function (e) {
+  if (e.ctrlKey || e.metaKey || e.altKey || /input|textarea|select/i.test(e.target.tagName)) return;
+  var b = document.querySelector("[data-review] [data-key='" + e.key + "']");
+  if (b) { e.preventDefault(); b.click(); }
+});
+</script>
+{% else %}
+<div class="card empty-state">{% icon "circle-check" %}<p>{% if left %}{% blocktrans count n=left %}Only skipped CVs are left ({{ n }}).{% plural %}Only skipped CVs are left ({{ n }}).{% endblocktrans %}{% else %}{% trans "All new CVs are checked." %}{% endif %}</p>
+{% if left %}<a class="button" href="?again=1">{% trans "Show the skipped CVs again" %}</a>{% endif %}<a class="button quiet" href="{% url 'hiring:home' %}">{% trans "Hiring home" %}</a></div>
+{% endif %}
+{% endblock %}

@@ -147,6 +147,7 @@ def _menu(user, branch):
     group(
         _("Hiring"),
         [
+            hiring and (reverse("hiring:home"), _("Hiring home"), "layout-dashboard"),
             hiring and (reverse("hiring:index"), _("CV bank"), "file-text"),
             perm("hiring.add_candidate") and (reverse("hiring:add"), _("Add a CV"), "user-plus"),
             perm("hiring.add_candidate") and (reverse("hiring:import"), _("Import CVs"), "file-spreadsheet"),

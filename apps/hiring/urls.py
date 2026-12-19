@@ -6,6 +6,8 @@ app_name = "hiring"
 
 urlpatterns = [
     path("", views.index, name="index"),
+    path("home/", views.home, name="home"),
+    path("review/", views.review, name="review"),
     path("add/", views.add, name="add"),
     path("import/", views.import_cvs, name="import"),
     path("import/template.xlsx", views.import_template, name="import_template"),

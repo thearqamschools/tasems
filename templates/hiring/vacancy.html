@@ -18,7 +18,18 @@
     {% if a.note %}<span class="muted">{{ a.note }}</span>{% endif %}
     {% if a.stage == "selected" and can.staff %}<a class="button sm" href="{% url 'hr:employee_new' %}?candidate={{ a.candidate_id }}">{% trans "Create staff record" %}</a>{% endif %}
     {% if a.unanswered %}<span class="badge danger">{% blocktrans count n=a.unanswered %}Did not pick up {{ n }} time{% plural %}Did not pick up {{ n }} times{% endblocktrans %}</span>{% endif %}
-    {% if a.is_open %}<a class="button secondary sm block" href="{% url 'hiring:application' a.id %}">{% if can.move %}{% trans "Call / move" %} ›{% else %}{% trans "Open" %} ›{% endif %}</a>{% endif %}
+    {% if a.is_open %}<div class="board-actions">
+      {% if can.call and a.stage == "shortlisted" or can.call and a.stage == "called" %}
+        <details><summary class="button ok">{% icon "phone" %}{% trans "Spoke" %}</summary>
+          <form method="post">{% csrf_token %}<input type="hidden" name="action" value="spoke"><input type="hidden" name="application" value="{{ a.id }}">
+            {% if can.move %}<label class="small">{% trans "Interview / demo on (optional)" %}<input type="datetime-local" name="interview_at"></label>{% endif %}
+            <input name="note" maxlength="200" placeholder="{% trans 'Note (optional)' %}" aria-label="{% trans 'Note' %}">
+            <button class="button sm" type="submit">{% trans "Save" %}</button></form></details>
+        <form method="post" style="margin:0">{% csrf_token %}<input type="hidden" name="action" value="no_answer"><input type="hidden" name="application" value="{{ a.id }}"><button class="button quiet" type="submit">{% trans "Did not pick up" %}</button></form>
+      {% endif %}
+      {% if a.invite %}<a class="button wa" href="{{ a.invite }}" target="_blank" rel="noopener">{% icon "message-circle" %}{% trans "WhatsApp invite" %}</a>{% endif %}
+      <a class="button quiet" href="{% url 'hiring:application' a.id %}">{% if can.move %}{% trans "More" %} ›{% else %}{% trans "Open" %} ›{% endif %}</a>
+    </div>{% endif %}
   </div>{% empty %}<span class="muted small">—</span>{% endfor %}
 </div>{% endfor %}</div>
 {% if out %}<p class="small muted">{% trans "Not going ahead" %}: {% for a in out %}<a href="{% url 'hiring:candidate' a.candidate_id %}">{{ a.candidate.full_name }}</a> ({{ a.get_stage_display }}){% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
