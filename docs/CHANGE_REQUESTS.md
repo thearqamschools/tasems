@@ -2573,3 +2573,13 @@ Proposal (mockup: project files tasems/round83-design/clashes-mockup.png):
 Built in installer v71 (apps/academics/clash_fix.py, templates/academics/_clash_cards.html). The days of a fix are
 ticked per day (all ticked by default); the faded "Fixed — …" card with Undo stays for an hour in that sign-in.
 A teacher is offered only when free at that time on every day of the clash, and is checked again on Save.
+
+## Round 85 — Staff app → My classes: remove the "Classes and subjects" section (lead, 19 Dec 2026, screenshot + voice note) — noted only
+Lead: on My classes the top boxes **Class tests** and **Notes** already lead to the whole process (choose class, add a
+note, make a new test). The section under them, **Classes and subjects** (each class with its subjects, "Class
+teacher" chip, and its own **Add note** / **New test** buttons), does the same thing again on the same screen. It is
+extra and duplicate: remove that whole section.
+Proposal: My classes shows only the two boxes Class tests and Notes (as now at the top). Nothing else changes: the
+class and subject are still chosen inside New test (R79-6) and Add note; the Today screen strip (R81) stays.
+(Round 84 is the hiring round in another thread; this is Round 85.)
+Waiting for the lead's OK ("kar do"); built with the next installer.
