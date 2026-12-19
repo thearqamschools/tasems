@@ -2573,3 +2573,46 @@ Proposal (mockup: project files tasems/round83-design/clashes-mockup.png):
 Built in installer v71 (apps/academics/clash_fix.py, templates/academics/_clash_cards.html). The days of a fix are
 ticked per day (all ticked by default); the faded "Fixed — …" card with Undo stays for an hour in that sign-in.
 A teacher is offered only when free at that time on every day of the clash, and is checked again on Save.
+
+## Round 84 — Hiring: TASEMS and Google Drive CV Bank kept the same; whole hiring flow simpler, fewer clicks (lead, 19 Dec 2026, voice note) — NOTED, design only, waiting "kar do"
+Lead: CVs are imported into the branch the office is signed in to (Samanabad Campus / Head Office hiring). "Came By"
+means how the CV arrived: WhatsApp, email, dropped at the office, etc. Many CVs are already in TASEMS with CV numbers;
+check them against the Google Drive CV Bank (242 candidates, codes CV-0001 … CV-0243, made 19 Dec 2026 with Claude),
+put the missing ones on each side, so both hold the same CVs. Then go through the whole hiring process again and make
+it minimal, easy, with the fewest clicks.
+
+Found (19 Dec 2026):
+- The Drive CV Bank already holds the November batches (TASEMS-CVs-1 … 4 ZIPs, imported into TASEMS 13–16 Nov): all
+  20 people checked from batches 3 and 4 are in it (e.g. batch 3 = CV-0073 … CV-0087). Batches 1 and 2 are over the
+  Drive connector's 10 MB download limit and were not checked one by one.
+- So **the 3 new ZIPs (all 242) must not be imported as they are**: for everyone already in TASEMS the importer adds
+  a second CV with a new CV number (it matches by mobile / CNIC), and a person without mobile or CNIC becomes a second
+  record. Import only the people not yet in TASEMS.
+- Two numbering systems: TASEMS CV No. (1, 2, 3 … per branch) and the Drive codes CV-0001 …. Proposal: TASEMS CV No.
+  is the one number; Drive file names follow it after the sync.
+
+Proposal (mockup: project files tasems/round84-design/hiring-flow-mockup.png):
+Sync
+- R84-1. Sync once now: the office downloads the CV bank Excel (Hiring → CV bank → Excel); Claude compares it with the
+  Drive bank and makes (a) an import file of only the Drive CVs not in TASEMS, (b) the list of TASEMS CVs missing in
+  Drive, (c) Drive files renamed with the TASEMS CV No.
+- R84-2. Import is safe to repeat: a row whose person already has a CV with the same received date is **skipped**
+  ("already in TASEMS"), not added again; the check screen shows New / Adds a CV / Already there.
+- R84-3. CV bank → **Download CVs (ZIP)** for the list as filtered: one file per CV named "CV-<No> - Name - Post",
+  plus the Excel, to keep Drive the same as TASEMS (and as a backup).
+- R84-4. Import page: one **Came By for the whole file** (e.g. all WhatsApp), used where a row's Came By is empty.
+  Options stay: In hand at school, WhatsApp, Email, After an advertisement, Online, Referred, Other.
+Simpler flow
+- R84-5. **Hiring home**: four boxes — new CVs not checked, open vacancies, today's interviews / demos, selected
+  waiting to join — each opens its list.
+- R84-6. CV bank: **tabs** New · Relevant · Later · In process · Hired · All (with counts) in place of the eight
+  drop-downs; search always on top; the other filters under "More filters".
+- R84-7. **Check new CVs one by one**: the CV picture / PDF and the main details on one screen; Relevant / Keep for
+  later / Not relevant in one click (keys 1 / 2 / 3), saved and the next CV opens; reason optional. Today: open the
+  CV, pick, Save, back = 4 clicks and 3 page loads per CV.
+- R84-8. Vacancy board: buttons on the card itself — "Spoke" (opens a small box for the interview date and time:
+  call and next step in one save), "Did not pick up", "Marks", "Create staff record"; no separate step page needed.
+- R84-9. **WhatsApp invite** button (free wa.me link): a ready message with date, time, campus and what to bring.
+- R84-10. CV bank: tick several CVs → "Shortlist for a vacancy" (today only from the vacancy page or one by one).
+To confirm with the lead: Came By for the 242 Drive CVs — proposed: paper scans = In hand, WhatsApp files = WhatsApp,
+the rest = Other unless the office knows.
