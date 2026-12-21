@@ -2638,3 +2638,19 @@ Proposal (free, no Google account keys in TASEMS, works with the local school PC
   more to maintain) — only if the PC cannot run Drive for desktop.
 To confirm with the lead: is Google Drive for desktop installed (or may it be installed) on the Samanabad TASEMS PC,
 with the school's Google account?
+
+## Round 87 — Online Teacher Application Form: simpler and minimal (lead, 21 Dec 2026, voice note) — NOTED, waiting for the lead's remaining points and "kar do"
+Lead: make the online hiring form simple and minimal so a person can fill it easily. More points to follow
+("main batata hoon baqi"). Mockup: project files tasems/round87-design/.
+- R87-1. Remove "Post applied for" and "Campus" from the top; the form starts with Personal information.
+  (Post is required in the CV bank, so online CVs are saved as **Teacher** — the form is the Teacher Application Form —
+  and the office can change it on the CV. To confirm with the lead.)
+- R87-2. Personal information, in this order: Name, Father's name, CNIC, Date of birth, Gender, Phone 1, Phone 2,
+  Email address, Marital status, Current address.
+  Removed: Spouse's name (if married), Father's / spouse's phone, Children (number and ages), Permanent address.
+- R87-3. "Academic qualifications" and "Skills and certifications" become one section:
+  **"Qualification, Skills & Certifications"**. Only the **last qualification**, fields in this order:
+  Level (Matric / Intermediate / Bachelor / Master / Other), Institution, Subjects, CGPA / Grade / Marks,
+  Completion year. Below it, in the same section, a separate "Skills & Certifications" box.
+  (Today: five rows, one per degree, each with Institution, Subject, Grade / marks, Year.)
+- Old online answers already saved keep showing on the CV as before.
