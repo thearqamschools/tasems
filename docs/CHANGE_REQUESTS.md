@@ -2689,7 +2689,7 @@ easy. "Add a CV" is fine for now (later).
   boxes, the main actions on top.
 - R88-6. Change details: the **Notes** box full width and taller.
 
-## Round 89 — CV bank list: the "CV" button cut off on the right, rows too tall (lead, 21 Dec 2026, screenshot of v73) — NOTED, waiting "kar do"
+## Round 89 — CV bank list: the "CV" button cut off on the right, rows too tall; Can teach filled from the CV (lead, 21 Dec 2026, screenshot of v73 + voice note) — NOTED, build with the next installer
 Screenshot: the CV bank table is wider than the screen, so the R88 "CV" button (last column) is cut off and needs
 scrolling; the mobile number breaks over two lines; long Qualification / Address make each row very tall.
 Proposal:
@@ -2697,4 +2697,11 @@ Proposal:
   Matching CVs.
 - R89-2. Mobile number on one line (no break).
 - R89-3. Qualification and Address shown short (one or two lines, "…"); the full text shows on hover and in the pop-up.
-- R89-4. Narrower columns so the table fits a laptop screen without sideways scrolling.
+- R89-4. Narrower columns so the table fits a laptop screen without sideways scrolling (lead, voice note: "left se
+  right slide na ho, poora nazar aaye").
+- R89-5 (lead, voice note 21 Dec 2026). "Can teach" is often empty (e.g. a web developer's CV, or no experience
+  listed), but the person looking at the CV can see what they could teach. In the CV pop-up and on the CV's page,
+  **Can teach (subjects) and Level** can be filled right there: tick the subjects / levels and Save, without opening
+  Change details. Once filled, the CV shows in Matching CVs of the vacancies with that subject and level, and can be
+  shortlisted there.
+- Lead: note only; build with the next installer when asked.
