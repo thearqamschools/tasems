@@ -2639,7 +2639,7 @@ Proposal (free, no Google account keys in TASEMS, works with the local school PC
 To confirm with the lead: is Google Drive for desktop installed (or may it be installed) on the Samanabad TASEMS PC,
 with the school's Google account?
 
-## Round 87 — Online Teacher Application Form: simpler and minimal (lead, 21 Dec 2026, voice note) — NOTED, waiting for the lead's remaining points and "kar do"
+## Round 87 — Online Teacher Application Form: simpler and minimal (lead, 21 Dec 2026, two voice notes) — NOTED, waiting for the lead's remaining points and "kar do"
 Lead: make the online hiring form simple and minimal so a person can fill it easily. More points to follow
 ("main batata hoon baqi"). Mockup: project files tasems/round87-design/.
 - R87-1. Remove "Post applied for" and "Campus" from the top; the form starts with Personal information.
@@ -2653,4 +2653,16 @@ Lead: make the online hiring form simple and minimal so a person can fill it eas
   Level (Matric / Intermediate / Bachelor / Master / Other), Institution, Subjects, CGPA / Grade / Marks,
   Completion year. Below it, in the same section, a separate "Skills & Certifications" box.
   (Today: five rows, one per degree, each with Institution, Subject, Grade / marks, Year.)
+- R87-4. Professional experience: no fixed Job 1 / 2 / 3 rows. A button **"+ Add experience"** opens one box
+  (Institution, Position, Duration in years, Subjects taught); "+ Add more" adds another, each with Remove. Nothing
+  shown if the person has no experience.
+- R87-5. Teaching preference stays (tick the subjects you can teach, class levels); neater, even layout (same-size
+  chips in an even grid).
+- R87-6. Remove section 8 "Other questions" (travel, motivation, social media, strengths) and section 9 essay
+  (My Self English + Urdu) completely.
+- R87-7. New: **Attach your CV** — required (PDF or photo of the CV). Saved as the CV's file in the CV bank, like an
+  imported CV.
+- R87-8. At the end: Declaration (kept) and "Send the application".
+- R87-9. Whole form easy, minimal, mobile friendly: one column on a phone, big tap targets, short labels.
+- Not mentioned by the lead, kept for now: Salary (previous / expected) and References (two). To confirm.
 - Old online answers already saved keep showing on the CV as before.
