@@ -2639,7 +2639,7 @@ Proposal (free, no Google account keys in TASEMS, works with the local school PC
 To confirm with the lead: is Google Drive for desktop installed (or may it be installed) on the Samanabad TASEMS PC,
 with the school's Google account?
 
-## Round 87 — Online Teacher Application Form: simpler and minimal (lead, 21 Dec 2026, two voice notes) — NOTED, waiting for the lead's remaining points and "kar do"
+## Round 87 — Online Teacher Application Form: simpler and minimal (lead, 21 Dec 2026, three voice notes) — NOTED, waiting for the lead's remaining points and "kar do"
 Lead: make the online hiring form simple and minimal so a person can fill it easily. More points to follow
 ("main batata hoon baqi"). Mockup: project files tasems/round87-design/.
 - R87-1. Remove "Post applied for" and "Campus" from the top; the form starts with Personal information.
@@ -2653,6 +2653,9 @@ Lead: make the online hiring form simple and minimal so a person can fill it eas
   Level (Matric / Intermediate / Bachelor / Master / Other), Institution, Subjects, CGPA / Grade / Marks,
   Completion year. Below it, in the same section, a separate "Skills & Certifications" box.
   (Today: five rows, one per degree, each with Institution, Subject, Grade / marks, Year.)
+- R87-3a (lead, third voice note): qualifications can be **added more than once**, like experience: one
+  qualification box shown (Level, Institution, Subjects, CGPA / Grade / Marks, Completion year), then
+  "+ Add another qualification" adds more, each with Remove. Skills & Certifications stays one open box.
 - R87-4. Professional experience: no fixed Job 1 / 2 / 3 rows. A button **"+ Add experience"** opens one box
   (Institution, Position, Duration in years, Subjects taught); "+ Add more" adds another, each with Remove. Nothing
   shown if the person has no experience.
