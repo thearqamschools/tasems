@@ -2338,3 +2338,26 @@ tr.note-new td:first-child { box-shadow: inset 4px 0 0 #b3261e; }
 .board-actions details > summary::marker { content: ""; }
 .board-actions details[open] form { margin-block-start: 0.4rem; display: grid; gap: 0.35rem; }
 @media (max-width: 900px) { .review-grid { grid-template-columns: 1fr; } .review-cv iframe { block-size: 60vh; } }
+/* R88 (lead, 21 Dec 2026): a CV in a pop-up from the lists; one-press Relevant / Later / Not relevant / Shortlist */
+.peek-buttons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.peek-buttons .button { justify-content: center; min-block-size: 2.9rem; }
+.peek-buttons .button[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--brand-ring); }
+.peek-shortlist { inline-size: 100%; justify-content: center; min-block-size: 2.9rem; background: var(--accent, #d62839); border-color: var(--accent, #d62839); }
+.peek { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); min-block-size: 100vh; }
+.peek-cv { background: var(--surface-sunk); padding: var(--space-4); overflow: auto; max-block-size: 100vh; }
+.peek-cv iframe { block-size: calc(100vh - 5rem); }
+.peek-side { padding: var(--space-4) var(--space-5); overflow: auto; max-block-size: 100vh; }
+.peek-side h1 { font-size: var(--step-1); margin: 0 3rem 0.3rem 0; }
+.peek-side form { margin-block: var(--space-3); }
+.peek-dialog { border: 0; padding: 0; border-radius: var(--radius-lg); inline-size: min(76rem, calc(100vw - 2rem)); block-size: min(52rem, calc(100vh - 2rem)); max-inline-size: none; max-block-size: none; overflow: hidden; box-shadow: var(--shadow-md); }
+.peek-dialog::backdrop { background: rgba(29, 34, 56, 0.55); }
+.peek-dialog iframe { border: 0; inline-size: 100%; block-size: 100%; display: block; }
+.peek-close { position: absolute; inset-block-start: 0.5rem; inset-inline-end: 0.6rem; z-index: 1; border: 0; background: var(--surface); border-radius: 50%; inline-size: 2.4rem; block-size: 2.4rem; font-size: 1.3rem; cursor: pointer; color: var(--ink-soft); }
+.peek-close:hover { background: var(--brand-soft); color: var(--ink); }
+.section-gap { margin-block-start: var(--space-6, 2rem); }
+@media (max-width: 760px) {
+  .peek { grid-template-columns: 1fr; }
+  .peek-cv, .peek-side { max-block-size: none; }
+  .peek-cv iframe { block-size: 70vh; }
+  .peek-buttons { grid-template-columns: 1fr; }
+}

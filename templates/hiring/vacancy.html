@@ -38,12 +38,13 @@
 <p class="small muted">{% trans "Same post, subject and level (when the vacancy names them), not marked not relevant, not hired; latest CV first." %}</p>
 {% if matching %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="shortlist">
 <div class="table-wrap"><table>
-  <thead><tr>{% if can.move %}<th>{% trans "Shortlist" %}</th>{% endif %}<th class="center">{% trans "CV No." %}</th><th>{% trans "Latest CV" %}</th><th>{% trans "Name" %}</th><th>{% trans "Can teach" %}</th><th>{% trans "Level" %}</th><th>{% trans "Qualification" %}</th><th class="num">{% trans "Experience" %}</th><th>{% trans "Address" %}</th><th>{% trans "Relevant?" %}</th></tr></thead>
-  <tbody>{% for c in matching %}<tr>
+  <thead><tr>{% if can.move %}<th>{% trans "Shortlist" %}</th>{% endif %}<th class="center">{% trans "CV No." %}</th><th>{% trans "Latest CV" %}</th><th>{% trans "Name" %}</th><th>{% trans "Can teach" %}</th><th>{% trans "Level" %}</th><th>{% trans "Qualification" %}</th><th class="num">{% trans "Experience" %}</th><th>{% trans "Address" %}</th><th>{% trans "Relevant?" %}</th><th>{% trans "CV" %}</th></tr></thead>
+  <tbody>{% for c in matching %}<tr data-href="{% url 'hiring:candidate' c.id %}">
     {% if can.move %}<td><input type="checkbox" name="candidate" value="{{ c.id }}" aria-label="{% trans 'Shortlist' %} {{ c.full_name }}"></td>{% endif %}
     <td class="num center">{{ c.cv_no|default:"—" }}</td><td style="white-space:nowrap">{{ c.last_received_on|date:"d M Y" }}</td><td><a href="{% url 'hiring:candidate' c.id %}">{{ c.full_name }}</a></td>
     <td>{{ c.subject_labels|join:", "|default:"—" }}</td><td>{{ c.level_labels|join:", "|default:"—" }}</td><td>{{ c.qualification|default:"—" }}</td>
     <td class="num">{{ c.experience_years|default:"" }}</td><td>{{ c.address|default:"—"|truncatechars:40 }}</td><td>{% include "hiring/_relevance.html" %}{% if c.unanswered %} <span class="badge danger">{% blocktrans count n=c.unanswered %}Did not pick up {{ n }} time{% plural %}Did not pick up {{ n }} times{% endblocktrans %}</span>{% endif %}</td>
+    <td>{% include "hiring/_cv_button.html" with vacancy=v %}</td>
   </tr>{% endfor %}</tbody></table></div>
 {% if can.move %}<button class="button" type="submit">{% trans "Shortlist the ticked CVs" %}</button>{% endif %}</form>
 {% else %}<div class="card empty-state"><p>{% trans "No matching CVs in the CV bank yet." %}</p></div>{% endif %}{% endif %}

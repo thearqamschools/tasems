@@ -15,7 +15,7 @@
   {% include "hiring/_field.html" with f=form.subjects chips=True wide=True %}
   {% include "hiring/_field.html" with f=form.levels chips=True wide=True %}
   {% include "hiring/_field.html" with f=form.relevance chips=True wide=True %}
-  {% include "hiring/_field.html" with f=form.relevance_note %}{% include "hiring/_field.html" with f=form.notes %}
+  {% include "hiring/_field.html" with f=form.relevance_note wide=True %}{% include "hiring/_field.html" with f=form.notes wide=True %}
 </div></section>
 {% trans "Education" as t %}{% trans "Add a row" as a %}{% include "hr/_formset.html" with formset=sets.education title=t add=a %}
 {% trans "Experience" as t %}{% include "hr/_formset.html" with formset=sets.experience title=t add=a %}

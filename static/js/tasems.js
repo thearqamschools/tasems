@@ -292,6 +292,36 @@
     else window.location.href = row.dataset.href;
   });
 
+  // ---------- R88: <a data-peek href="…"> opens a CV in a pop-up on the same page (a new tab without JavaScript) ----------
+  document.addEventListener("click", function (event) {
+    var link = event.target.closest("a[data-peek]");
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || typeof HTMLDialogElement !== "function") return;
+    event.preventDefault();
+    var dialog = document.getElementById("peek-dialog");
+    if (!dialog) {
+      dialog = document.createElement("dialog");
+      dialog.id = "peek-dialog";
+      dialog.className = "peek-dialog";
+      dialog.setAttribute("aria-label", link.getAttribute("aria-label") || "CV");
+      var close = document.createElement("button");
+      close.type = "button";
+      close.className = "peek-close";
+      close.setAttribute("aria-label", "Close");
+      close.textContent = "\u2715";
+      close.addEventListener("click", function () { dialog.close(); });
+      dialog.appendChild(close);
+      dialog.appendChild(document.createElement("iframe"));
+      dialog.addEventListener("click", function (e) { if (e.target === dialog) dialog.close(); }); // the dark area
+      dialog.addEventListener("close", function () { dialog.querySelector("iframe").src = "about:blank"; });
+      document.body.appendChild(dialog);
+    }
+    var url = link.href + (link.href.indexOf("?") === -1 ? "?" : "&") + "popup=1";
+    var frame = dialog.querySelector("iframe");
+    frame.title = link.getAttribute("aria-label") || "CV";
+    frame.src = url;
+    dialog.showModal();
+  });
+
   // ---------- Print: <button data-print>; a full list opened with ?print=1 prints itself ----------
   document.addEventListener("click", function (event) {
     if (event.target.closest("[data-print]")) window.print();

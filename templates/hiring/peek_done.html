@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% load i18n %}
+{% block body %}<p class="muted" style="padding:1rem">{% trans "Saved." %}</p>
+<script>if (window.top !== window) { window.top.location.reload(); } else { window.location.href = "{% url 'hiring:home' %}"; }</script>
+{% endblock %}

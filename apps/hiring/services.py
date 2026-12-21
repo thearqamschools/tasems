@@ -61,6 +61,26 @@ def search(qs, q):
     return qs.filter(match).distinct()
 
 
+def with_cv_files(candidates):
+    """R88: marks which candidates have a CV file (photo or PDF), in one query, for the "CV" button on lists."""
+    from .models import CVFile
+
+    ids = [c.id for c in candidates]
+    have = set(CVFile.objects.filter(cv__candidate_id__in=ids).values_list("cv__candidate_id", flat=True).distinct())
+    for c in candidates:
+        c.has_cv_file = c.id in have
+    return candidates
+
+
+def latest_files(candidate):
+    """R88: the latest CV of a person that has a file, and its files (for the CV shown beside the details)."""
+    cv = (
+        candidate.cvs.filter(files__isnull=False).distinct().select_related("post").prefetch_related("files")
+        .order_by("-received_on", "-id").first()
+    )  # fmt: skip
+    return cv, (list(cv.files.all()) if cv else [])
+
+
 def with_cv_numbers(candidates):
     """Sets each candidate's latest CV No. in one query (for lists)."""
     from .models import CandidateCV

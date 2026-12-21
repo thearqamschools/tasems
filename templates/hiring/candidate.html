@@ -2,16 +2,23 @@
 {% block title %}{{ c.full_name }}{% endblock %}
 {% block content %}
 <p><a href="{% url 'hiring:index' %}">‹ {% trans "CV bank" %}</a></p>
-<h1>{{ c.full_name }}{% if c.cv_no %} <span class="badge" style="font-size:var(--step-0)">{% trans "CV No." %} {{ c.cv_no }}</span>{% endif %}</h1>
-<p class="lede">{{ c.post }}{% if c.campus %} · {{ c.campus }}{% endif %} · {% include "hiring/_relevance.html" %}{% if c.status != "available" %} <span class="badge">{{ c.get_status_display }}</span>{% endif %}{% if c.binned_at %} <span class="badge danger">{% trans "In the Bin" %}</span>{% endif %}{% if unanswered %} <span class="badge danger">{% blocktrans count n=unanswered %}Did not pick up {{ n }} time{% plural %}Did not pick up {{ n }} times{% endblocktrans %}</span>{% endif %}</p>
-<div class="actions">
-  {% if can.edit %}<a class="button" href="{% url 'hiring:edit' c.id %}">{% trans "Change details" %}</a>{% endif %}
+<div class="page-header">
+  <div><h1>{% if c.cv_no %}{% trans "CV No." %} {{ c.cv_no }} · {% endif %}{{ c.full_name }}</h1>
+  <p class="lede">{{ c.post }}{% if c.campus %} · {{ c.campus }}{% endif %} · {% include "hiring/_relevance.html" %}{% if c.status != "available" %} <span class="badge">{{ c.get_status_display }}</span>{% endif %}{% if c.binned_at %} <span class="badge danger">{% trans "In the Bin" %}</span>{% endif %}{% if unanswered %} <span class="badge danger">{% blocktrans count n=unanswered %}Did not pick up {{ n }} time{% plural %}Did not pick up {{ n }} times{% endblocktrans %}</span>{% endif %}</p></div>
+  <div class="actions">
+  {% if can.edit %}<a class="button quiet" href="{% url 'hiring:edit' c.id %}">{% trans "Change details" %}</a>{% endif %}
   {% if can.staff and c.status != "hired" %}<a class="button secondary" href="{% url 'hr:employee_new' %}?candidate={{ c.id }}">{% trans "Create staff record" %}</a>{% endif %}
   {% if c.hired_employee %}<a class="button secondary" href="{% url 'hr:employee' c.hired_employee.id %}">{% trans "Staff record" %}</a>{% endif %}
-  {% if can.bin and c.status != "hired" %}<span class="actions-end"><form method="post" style="margin:0"{% if not c.binned_at %} data-confirm="{% trans 'Move to the Bin? It is deleted after 30 days.' %}"{% endif %}>{% csrf_token %}{% if c.binned_at %}<button class="button quiet" name="action" value="restore">{% trans "Take out of the Bin" %}</button>{% else %}<button class="button danger quiet" name="action" value="bin">{% icon "x" %}{% trans "Move to the Bin" %}</button>{% endif %}</form></span>{% endif %}
+  {% if can.bin and c.status != "hired" %}<form method="post" style="margin:0"{% if not c.binned_at %} data-confirm="{% trans 'Move to the Bin? It is deleted after 30 days.' %}"{% endif %}>{% csrf_token %}{% if c.binned_at %}<button class="button quiet" name="action" value="restore">{% trans "Take out of the Bin" %}</button>{% else %}<button class="button danger quiet" name="action" value="bin">{% icon "x" %}{% trans "Move to the Bin" %}</button>{% endif %}</form>{% endif %}
+  </div>
 </div>
 
-<div class="table-wrap"><table class="details"><tbody>
+{# R88-5 (lead, 21 Dec 2026): the CV on half the page, the details and the decisions on the other half #}
+<div class="review-grid">
+  <section class="card review-cv">{% if shown_cv %}<p class="small muted">{% if shown_cv.number %}{% trans "CV No." %} {{ shown_cv.number }} · {% endif %}{{ shown_cv.received_on|date:"d M Y" }} · {{ shown_cv.get_channel_display }}</p>{% endif %}{% include "hiring/_cv_pane.html" %}</section>
+  <div class="stack">
+  <section class="card">
+  <table class="details"><tbody>
   <tr><th>{% trans "Father / spouse name" %}</th><td>{{ c.father_name|default:"—" }}</td></tr>
   <tr><th>{% trans "Mobile" %}</th><td><span class="num">{{ c.mobile|default:"—" }}</span></td></tr>
   <tr><th>{% trans "CNIC" %}</th><td><span class="num">{{ c.cnic|cnic|default:"—" }}</span></td></tr>
@@ -22,24 +29,25 @@
   <tr><th>{% trans "Can teach" %}</th><td>{% for s in c.subject_labels %}<span class="badge">{{ s }}</span> {% empty %}—{% endfor %}</td></tr>
   <tr><th>{% trans "Level" %}</th><td>{% for s in c.level_labels %}<span class="badge">{{ s }}</span> {% empty %}—{% endfor %}</td></tr>
   {% if c.salary_asked %}<tr><th>{% trans "Salary asked (Rs)" %}</th><td><span class="num">{{ c.salary_asked|rupees }}</span></td></tr>{% endif %}
-  {% if c.relevance_note %}<tr><th>{% trans "Reason" %}</th><td>{{ c.relevance_note }}</td></tr>{% endif %}
   {% if c.notes %}<tr><th>{% trans "Notes" %}</th><td>{{ c.notes|linebreaksbr }}</td></tr>{% endif %}
   <tr><th>{% trans "Kept until" %}</th><td>{% if c.status == "hired" %}{% trans "Hired: kept" %}{% else %}{{ keep_until|date:"d M Y" }} <span class="muted small">({% trans "two years after the latest CV; then the Bin" %})</span>{% endif %}</td></tr>
-</tbody></table></div>
+  </tbody></table></section>
 
-{% if can.edit %}<form method="post" class="card">{% csrf_token %}<input type="hidden" name="action" value="relevance">
+  {% if can.edit %}<form method="post" class="card stack">{% csrf_token %}<input type="hidden" name="action" value="relevance">
   <h2>{% trans "Relevant for us?" %}</h2>
-  <div class="tick-chips">{% for v, l in relevances %}{% if v != "unchecked" %}<label><input type="radio" name="relevance" value="{{ v }}" {% if c.relevance == v %}checked{% endif %}> {{ l }}</label>{% endif %}{% endfor %}</div>
-  <div class="form-grid"><div class="field"><label for="relevance_note">{% trans "Reason" %}</label><input id="relevance_note" name="relevance_note" maxlength="200" value="{{ c.relevance_note }}" placeholder="{% trans 'e.g. lives far away, another city' %}"></div></div>
-  <button class="button quiet" type="submit">{% trans "Save" %}</button>
-</form>{% endif %}
+  <div class="field"><label for="relevance_note">{% trans "Reason (optional)" %}</label><input id="relevance_note" name="relevance_note" maxlength="200" value="{{ c.relevance_note }}" placeholder="{% trans 'e.g. lives far away, another city' %}"></div>
+  <div class="peek-buttons">{% for v, l in relevances %}{% if v != "unchecked" %}<button class="button {% if v == 'relevant' %}ok{% elif v == 'later' %}secondary{% else %}danger-soft{% endif %}" type="submit" name="relevance" value="{{ v }}"{% if c.relevance == v %} aria-pressed="true"{% endif %}>{{ l }}</button>{% endif %}{% endfor %}</div>
+  <p class="small muted">{% trans "One press saves." %}</p>
+  </form>{% endif %}
 
-{% if can.move and open_vacancies %}<form method="post" class="card">{% csrf_token %}<input type="hidden" name="action" value="shortlist">
+  {% if can.move and open_vacancies %}<form method="post" class="card">{% csrf_token %}<input type="hidden" name="action" value="shortlist">
   <h2>{% trans "Shortlist for a vacancy" %}</h2>
   <div class="filter-inline"><select name="vacancy" aria-label="{% trans 'Vacancy' %}">{% for v in open_vacancies %}<option value="{{ v.id }}">{{ v }}{% if v.campus %} · {{ v.campus }}{% endif %}</option>{% endfor %}</select><button class="button" type="submit">{% trans "Shortlist" %}</button></div>
-</form>{% endif %}
+  </form>{% endif %}
+  </div>
+</div>
 
-<h2>{% trans "CVs received" %}</h2>
+<h2 class="section-gap">{% trans "CVs received" %}</h2>
 {% for cv in cvs %}<div class="card">
   <h3>{% if cv.number %}{% trans "CV No." %} {{ cv.number }} · {% endif %}{{ cv.received_on|date:"d M Y" }} · {{ cv.get_channel_display }} · {{ cv.post }}</h3>
   <p class="small muted">{% blocktrans with by=cv.entered_by|who %}Entered by {{ by }}{% endblocktrans %}{% if cv.note %} · {{ cv.note }}{% endif %}</p>

@@ -14,6 +14,7 @@ urlpatterns = [
     path("import/claude-skill.zip", views.import_skill, name="import_skill"),
     path("<int:pk>/", views.candidate, name="candidate"),
     path("<int:pk>/edit/", views.edit, name="edit"),
+    path("<int:pk>/cv/", views.peek, name="peek"),
     path("file/<int:file_id>/", views.cv_file, name="file"),
     path("vacancies/", views.vacancies, name="vacancies"),
     path("vacancies/<int:pk>/", views.vacancy, name="vacancy"),

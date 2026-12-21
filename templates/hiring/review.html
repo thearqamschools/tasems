@@ -10,8 +10,7 @@
 </div>
 <div class="review-grid">
   <section class="card review-cv">
-    {% for f in files %}{% if f.is_image %}<a href="{% url 'hiring:file' f.id %}" target="_blank" rel="noopener"><img src="{% url 'hiring:file' f.id %}" alt="{% trans 'CV page' %} {{ forloop.counter }}"></a>{% else %}<iframe src="{% url 'hiring:file' f.id %}" title="{% trans 'CV' %} {{ forloop.counter }}"></iframe><p class="small"><a href="{% url 'hiring:file' f.id %}" target="_blank" rel="noopener">{% trans "Open the CV in a new tab" %}</a></p>{% endif %}
-    {% empty %}<p class="muted">{% trans "No file attached." %}</p>{% endfor %}
+    {% include "hiring/_cv_pane.html" %}
   </section>
   <section class="card">
     <table class="details"><tbody>

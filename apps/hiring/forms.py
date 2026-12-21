@@ -65,7 +65,7 @@ class CandidateForm(forms.ModelForm):
             "qualification", "experience_years", "subjects", "levels", "salary_asked", "relevance",
             "relevance_note", "notes",
         ]  # fmt: skip
-        widgets = {"notes": forms.Textarea(attrs={"rows": 2}), "relevance": forms.RadioSelect}
+        widgets = {"notes": forms.Textarea(attrs={"rows": 6}), "relevance": forms.RadioSelect}  # R88-6: bigger notes
 
     def __init__(self, *args, branch=None, **kwargs):
         super().__init__(*args, **kwargs)

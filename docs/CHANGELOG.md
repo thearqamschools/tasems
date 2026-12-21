@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.90.0 — 2026-12-21 — Round 87: online Teacher Application Form simple and short (installer v73)
+## 0.90.0 — 2026-12-21 — Rounds 87 and 88: online application form short; CVs seen in a pop-up (installer v73)
 - **No post or campus at the top** (R87-1): the form starts with Personal information; online CVs come in as
   **Teacher** (the office can change the post on the CV).
 - **Personal information** (R87-2): Name, Father's name, CNIC, Date of birth, Gender, Phone 1, Phone 2, Email,
@@ -14,6 +14,11 @@
 - **Teaching preference** (R87-5): same-size buttons in an even grid. **Other questions and the essay** are taken out
   (R87-6). **Attach your CV** is required (PDF or photos, up to 5 files, 8 MB each), saved with the CV (R87-7).
 - Mobile friendly: one column on a phone, larger boxes and buttons. Answers already saved from the old form still show.
+- **CV in a pop-up** (R88-1 to R88-4): Vacancy → Matching CVs and the CV bank have a "CV" button on each row; the CV
+  opens on the same page with the main details and Relevant / Keep for later / Not relevant (and Shortlist for the
+  vacancy) — one press saves and closes. The whole row of Matching CVs opens the CV's page.
+- **A CV's own page** (R88-5): the CV on half the page, the details and one-press Relevant / Later / Not relevant on
+  the other half. **Change details**: the Notes box full width and taller (R88-6).
 
 ## 0.89.0 — 2026-12-19 — Round 84: hiring simpler, CVs imported again safely (installer v72)
 - **Import safe to repeat** (R84-2): a CV already in TASEMS (same person by mobile or CNIC, or the same name and date

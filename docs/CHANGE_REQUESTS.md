@@ -2671,7 +2671,7 @@ Lead: make the online hiring form simple and minimal so a person can fill it eas
   Level list also has M.Phil / PhD. Can be changed if the lead says.
 - Old online answers already saved keep showing on the CV as before.
 
-## Round 88 — Hiring: see the CV quickly, mark it and shortlist it with fewer clicks (lead, 21 Dec 2026, voice note) — NOTED, waiting "kar do"
+## Round 88 — Hiring: see the CV quickly, mark it and shortlist it with fewer clicks (lead, 21 Dec 2026, voice note) — BUILT (lead "Ok kr do", 21 Dec 2026; ships in v73)
 Lead: from Hiring home → a vacancy, the Matching CVs list opens only when the name itself is clicked; the CV cannot be
 seen from the list. A CV's own page still has the old layout; the new "Check new CVs" layout (CV on half the page,
 details on the other half) should be used there. Seeing a CV, marking it relevant or not and shortlisting it should be

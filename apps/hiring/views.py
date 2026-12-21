@@ -149,7 +149,7 @@ def index(request):
             qs = qs.filter(last_received_on__gte=dt.date.fromisoformat(received_from))
         except ValueError:
             pass
-    rows = _natural_sort(request, S.with_cv_numbers(list(qs[:2000])), SORTS)
+    rows = _natural_sort(request, S.with_cv_files(S.with_cv_numbers(list(qs[:2000]))), SORTS)
     if request.GET.get("download") == "zip":
         return _cv_zip(branch, rows)
     if exports.wants_xlsx(request):
@@ -494,11 +494,15 @@ def candidate(request, pk):
             raise PermissionDenied
         return redirect("hiring:candidate", c.pk)
     apps = c.applications.select_related("vacancy__post").prefetch_related("steps")
+    S.with_cv_numbers([c])
+    shown_cv, files = S.latest_files(c)  # R88-5: the CV beside the details
     return render(
         request,
         "hiring/candidate.html",
         {
             "c": c,
+            "shown_cv": shown_cv,
+            "files": files,
             "cvs": c.cvs.select_related("post", "entered_by").prefetch_related("files"),
             "applications": apps,
             "received": received,
@@ -520,6 +524,44 @@ def cv_file(request, file_id):
     branch = _branch(request)
     f = get_object_or_404(CVFile, branch=branch, pk=file_id)
     return FileResponse(f.file.open("rb"), filename=f.original_name or Path(f.file.name).name)
+
+
+@login_required
+@xframe_options_sameorigin  # R88: opened in a pop-up (an iframe) on the CV bank and vacancy pages
+def peek(request, pk):
+    """R88-2/3/4: a CV in a pop-up — the CV on one side, the main details and Relevant / Keep for later / Not relevant
+    (and Shortlist for the vacancy the list belongs to) on the other; one press saves and closes the pop-up. Without
+    JavaScript the same page opens in a new tab."""
+    branch = _branch(request)
+    c = _candidate(branch, pk)
+    can = _can(request, branch)
+    vacancy = None
+    if (request.GET.get("vacancy") or "").isdigit():
+        vacancy = Vacancy.objects.filter(branch=branch, status=Vacancy.Status.OPEN, pk=request.GET["vacancy"]).first()
+    in_vacancy = bool(vacancy and c.applications.filter(vacancy=vacancy).exists())
+    popup = request.GET.get("popup") == "1"
+    if request.method == "POST":
+        value = request.POST.get("relevance", "")
+        if request.POST.get("action") == "shortlist" and can["move"] and vacancy and not in_vacancy:
+            S.shortlist(vacancy, [c], request.user)
+            messages.success(request, _("%(n)s shortlisted for %(v)s.") % {"n": c.full_name, "v": vacancy})
+        elif value in Candidate.Relevance.values and value != Candidate.Relevance.UNCHECKED and can["edit"]:
+            c.relevance, c.relevance_note = value, request.POST.get("relevance_note", "")[:200]
+            c.save(update_fields=["relevance", "relevance_note", "updated_at"])
+            messages.success(request, _("%(n)s: %(r)s.") % {"n": c.full_name, "r": c.get_relevance_display()})
+        else:
+            raise PermissionDenied
+        if popup:  # close the pop-up: the page behind it opens again with the change and the message
+            return render(request, "hiring/peek_done.html")
+        return redirect("hiring:candidate", c.pk)
+    S.with_cv_numbers([c])
+    cv, files = S.latest_files(c)
+    return render(
+        request,
+        "hiring/peek.html",
+        {"c": c, "cv": cv, "files": files, "can": can, "vacancy": vacancy, "in_vacancy": in_vacancy, "popup": popup,
+         "choices": [(v, label) for v, label in Candidate.Relevance.choices if v != Candidate.Relevance.UNCHECKED]},
+    )  # fmt: skip
 
 
 # --- Vacancies ------------------------------------------------------------------------------------------
@@ -616,7 +658,7 @@ def vacancy(request, pk):
             "v": v,
             "board": board,
             "out": out,
-            "matching": S.with_cv_numbers(_with_calls(list(S.matching(v)[:100])))
+            "matching": S.with_cv_files(S.with_cv_numbers(_with_calls(list(S.matching(v)[:100]))))
             if v.status == Vacancy.Status.OPEN
             else [],
             "stages": [(s, label) for s, label in Application.Stage.choices if s != Application.Stage.JOINED],
