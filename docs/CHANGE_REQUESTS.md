@@ -2688,3 +2688,13 @@ easy. "Add a CV" is fine for now (later).
   CVs one by one"; the rest of the page (CVs received, education, experience, vacancies, notes) tidied below, fewer
   boxes, the main actions on top.
 - R88-6. Change details: the **Notes** box full width and taller.
+
+## Round 89 — CV bank list: the "CV" button cut off on the right, rows too tall (lead, 21 Dec 2026, screenshot of v73) — NOTED, waiting "kar do"
+Screenshot: the CV bank table is wider than the screen, so the R88 "CV" button (last column) is cut off and needs
+scrolling; the mobile number breaks over two lines; long Qualification / Address make each row very tall.
+Proposal:
+- R89-1. The "CV" button moves next to the name (before Mobile), so it is always on screen; same on Vacancy →
+  Matching CVs.
+- R89-2. Mobile number on one line (no break).
+- R89-3. Qualification and Address shown short (one or two lines, "…"); the full text shows on hover and in the pop-up.
+- R89-4. Narrower columns so the table fits a laptop screen without sideways scrolling.
