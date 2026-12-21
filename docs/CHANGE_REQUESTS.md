@@ -2704,4 +2704,7 @@ Proposal:
   **Can teach (subjects) and Level** can be filled right there: tick the subjects / levels and Save, without opening
   Change details. Once filled, the CV shows in Matching CVs of the vacancies with that subject and level, and can be
   shortlisted there.
+- R89-6 (lead, screenshot 21 Dec 2026). The PDF CV shown beside the details (CV page, Check new CVs, pop-up) is wider
+  than its box, so a sideways scrollbar shows under it. Open the PDF "fit to width" (#view=FitH / zoom=page-width) and
+  make the box take the full width, so the whole page width shows with no side scroll.
 - Lead: note only; build with the next installer when asked.
