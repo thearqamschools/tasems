@@ -2670,3 +2670,21 @@ Lead: make the online hiring form simple and minimal so a person can fill it eas
 - Not mentioned by the lead, kept: Salary (previous / expected) and References (two). Online CVs saved as Teacher.
   Level list also has M.Phil / PhD. Can be changed if the lead says.
 - Old online answers already saved keep showing on the CV as before.
+
+## Round 88 — Hiring: see the CV quickly, mark it and shortlist it with fewer clicks (lead, 21 Dec 2026, voice note) — NOTED, waiting "kar do"
+Lead: from Hiring home → a vacancy, the Matching CVs list opens only when the name itself is clicked; the CV cannot be
+seen from the list. A CV's own page still has the old layout; the new "Check new CVs" layout (CV on half the page,
+details on the other half) should be used there. Seeing a CV, marking it relevant or not and shortlisting it should be
+easy. "Add a CV" is fine for now (later).
+- R88-1. Vacancy → Matching CVs: the **whole row** opens the CV (today only the name does). Ticking Shortlist still
+  works without opening it.
+- R88-2. Matching CVs: a **"CV" button** on each row (after Relevant?). It opens the CV in a **pop-up** on the same
+  page (a new tab if the CV is a PDF the browser cannot show), so the office can look and then tick Shortlist.
+- R88-3. CV bank list: the same **"CV" button** (shows "No file" when nothing is attached); one click opens the CV in
+  the pop-up.
+- R88-4. The pop-up shows the CV on one side and the main details on the other, with buttons **Relevant / Keep for
+  later / Not relevant** and, on a vacancy page, **Shortlist for this vacancy** — one press saves and closes.
+- R88-5. A CV's own page (opened from any list): **CV on half the page, details on the other half**, like "Check new
+  CVs one by one"; the rest of the page (CVs received, education, experience, vacancies, notes) tidied below, fewer
+  boxes, the main actions on top.
+- R88-6. Change details: the **Notes** box full width and taller.
