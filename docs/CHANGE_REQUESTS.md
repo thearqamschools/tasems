@@ -2639,7 +2639,7 @@ Proposal (free, no Google account keys in TASEMS, works with the local school PC
 To confirm with the lead: is Google Drive for desktop installed (or may it be installed) on the Samanabad TASEMS PC,
 with the school's Google account?
 
-## Round 87 — Online Teacher Application Form: simpler and minimal (lead, 21 Dec 2026, three voice notes) — NOTED, waiting for the lead's remaining points and "kar do"
+## Round 87 — Online Teacher Application Form: simpler and minimal (lead, 21 Dec 2026, three voice notes) — BUILT (v73, lead "kr do", 21 Dec 2026)
 Lead: make the online hiring form simple and minimal so a person can fill it easily. More points to follow
 ("main batata hoon baqi"). Mockup: project files tasems/round87-design/.
 - R87-1. Remove "Post applied for" and "Campus" from the top; the form starts with Personal information.
@@ -2667,5 +2667,6 @@ Lead: make the online hiring form simple and minimal so a person can fill it eas
   imported CV.
 - R87-8. At the end: Declaration (kept) and "Send the application".
 - R87-9. Whole form easy, minimal, mobile friendly: one column on a phone, big tap targets, short labels.
-- Not mentioned by the lead, kept for now: Salary (previous / expected) and References (two). To confirm.
+- Not mentioned by the lead, kept: Salary (previous / expected) and References (two). Online CVs saved as Teacher.
+  Level list also has M.Phil / PhD. Can be changed if the lead says.
 - Old online answers already saved keep showing on the CV as before.

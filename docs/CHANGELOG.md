@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.90.0 — 2026-12-21 — Round 87: online Teacher Application Form simple and short (installer v73)
+- **No post or campus at the top** (R87-1): the form starts with Personal information; online CVs come in as
+  **Teacher** (the office can change the post on the CV).
+- **Personal information** (R87-2): Name, Father's name, CNIC, Date of birth, Gender, Phone 1, Phone 2, Email,
+  Marital status, Current address. Spouse's name, father's / spouse's phone and children are no longer asked.
+- **Qualification, Skills & Certifications** (R87-3): one box per qualification — Level (Matric, Intermediate,
+  Bachelor / BS, Master / MS, M.Phil / PhD, Other), Institution, Subjects, CGPA / Grade / Marks, Completion year;
+  "+ Add another qualification" adds more. The highest one becomes the candidate's qualification. Skills &
+  Certifications is one open box below.
+- **Professional experience** (R87-4): "+ Add experience" opens a box (Institution, Position, Years, Subjects taught),
+  "+ Add more experience" adds more, each with Remove.
+- **Teaching preference** (R87-5): same-size buttons in an even grid. **Other questions and the essay** are taken out
+  (R87-6). **Attach your CV** is required (PDF or photos, up to 5 files, 8 MB each), saved with the CV (R87-7).
+- Mobile friendly: one column on a phone, larger boxes and buttons. Answers already saved from the old form still show.
+
 ## 0.89.0 — 2026-12-19 — Round 84: hiring simpler, CVs imported again safely (installer v72)
 - **Import safe to repeat** (R84-2): a CV already in TASEMS (same person by mobile or CNIC, or the same name and date
   when neither is given; a CV of that date or later already there) is shown as "Already in TASEMS (CV No. …)" and is

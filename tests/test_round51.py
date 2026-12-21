@@ -145,15 +145,22 @@ def test_evaluation_10_criteria_and_rule(hire):
     assert s2.is_legacy and s2.total == 15 and s2.result is None
 
 
-def online_data(post, **extra):
+def cv_pdf(name="cv.pdf"):
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    return SimpleUploadedFile(name, b"%PDF-1.4 test cv", content_type="application/pdf")
+
+
+def online_data(post=None, **extra):
+    """The online form as R87 (21 Dec 2026) left it: no post or campus, boxes for qualifications and jobs, a CV file."""
     data = {
-        "started": O.signing.dumps(time.time() - 120, salt=O.SALT + ".t"), "website": "", "post": post.id,
+        "started": O.signing.dumps(time.time() - 120, salt=O.SALT + ".t"), "website": "",
         "full_name": "Hina Tariq", "father_name": "Tariq Mahmood", "gender": "female", "mobile": "0301-7654321",
         "cnic": "33100-1234567-2", "address": "Samanabad", "subjects": ["english"], "levels": ["primary"],
-        "edu_bachelor_institute": "GCUF", "edu_bachelor_subject": "English", "edu_bachelor_year": "2020",
+        "edu0_level": "bachelor", "edu0_institute": "GCUF", "edu0_subjects": "English", "edu0_year": "2020",
         "exp0_institution": "City School", "exp0_position": "Teacher", "exp0_years": "2", "exp0_subjects": "English",
         "ref0_name": "Ms. Amna", "ref0_contact": "0300-0000000", "expected_salary": "30000",
-        "essay_en": "I love teaching.", "essay_ur": "مجھے پڑھانا پسند ہے۔", "declaration": "on",
+        "skills": "MS Office, B.Ed", "declaration": "on", "cv_files": cv_pdf(),
     }  # fmt: skip
     data.update(extra)
     return data
@@ -164,17 +171,18 @@ def test_online_application_form(hire, client):
     token = O.token_for(branch)
     assert client.get("/apply/nonsense/").status_code == 404
     page = client.get(f"/apply/{token}/").content.decode()
-    assert "Teacher Application Form" in page and "My Self" in page
+    assert "Teacher Application Form" in page and "Attach your CV" in page
     assert "Received" not in client.post(f"/apply/{token}/", online_data(post, declaration="")).content.decode()
     done = client.post(f"/apply/{token}/", online_data(post)).content.decode()
     assert "your application has been received" in done
     c = Candidate.objects.get(full_name="Hina Tariq")
     cv = c.cvs.get()
     assert cv.channel == CandidateCV.Channel.ONLINE and cv.number and c.relevance == "unchecked"
+    assert c.post.name == "Teacher" and cv.post == c.post and cv.files.count() == 1
     assert c.education.get().degree.startswith("Bachelor / BS English") and c.experience.get().years == 2
     assert c.salary_asked == 30000 and cv.entered_by.username == "online-form" and not cv.entered_by.is_active
     o = OnlineApplication.objects.get()
-    assert o.answers["references"][0]["name"] == "Ms. Amna" and o.answers["essay_ur"].startswith("مجھے")
+    assert o.answers["references"][0]["name"] == "Ms. Amna" and o.answers["skills"] == "MS Office, B.Ed"
     # a robot (hidden field filled or too fast) gets the thank-you page but nothing is saved
     client.post(f"/apply/{token}/", online_data(post, website="spam", full_name="Bot"))
     fast = online_data(post, full_name="Fast", mobile="0302-1111111")
@@ -195,7 +203,7 @@ def test_online_application_form(hire, client):
     assert online_form.branch_from(shown) == online_form.branch_from(token)
     assert "<svg" in office_page and "Hina Tariq" in office_page
     answers = hire["client"].get(f"/hiring/{c.id}/").content.decode()
-    assert "Ms. Amna" in answers and "I love teaching." in answers
+    assert "Ms. Amna" in answers and "MS Office, B.Ed" in answers
 
 
 def test_item_issuance_form_pdf(app, client, office, monkeypatch):  # noqa: F811

@@ -958,7 +958,7 @@ def apply_online(request, token):
     if branch is None:
         raise Http404
     with branch_scope([branch.id]):
-        form = O.OnlineForm(request.POST or None, branch=branch)
+        form = O.OnlineForm(request.POST or None, request.FILES or None, branch=branch)
         if request.method == "POST":
             if form.is_robot():
                 return render(request, "hiring/apply_done.html", {"branch": branch})
