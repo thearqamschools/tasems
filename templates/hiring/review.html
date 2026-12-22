@@ -20,7 +20,7 @@
       <tr><th>{% trans "Highest qualification" %}</th><td>{{ c.qualification|default:"—" }}</td></tr>
       <tr><th>{% trans "Experience" %}</th><td>{% if c.experience_years %}{{ c.experience_years }} {% trans "years" %}{% else %}—{% endif %}{% for x in c.experience.all|slice:":3" %}<br><span class="small muted">{{ x.organisation }}{% if x.post %} · {{ x.post }}{% endif %}{% if x.years %} · {{ x.years }}{% endif %}</span>{% endfor %}</td></tr>
       <tr><th>{% trans "Address" %}</th><td>{{ c.address|default:"—" }}</td></tr>
-      <tr><th>{% trans "Mobile" %}</th><td class="num">{{ c.mobile|default:"—" }}</td></tr>
+      <tr><th>{% trans "Mobile" %}</th><td class="num">{% if c.mobile %}{% include "includes_whatsapp.html" with phone=c.mobile %}{% else %}—{% endif %}</td></tr>
       {% if c.salary_asked %}<tr><th>{% trans "Salary asked (Rs)" %}</th><td class="num">{{ c.salary_asked|rupees }}</td></tr>{% endif %}
       {% if cv %}<tr><th>{% trans "Came by" %}</th><td>{{ cv.get_channel_display }} · {{ cv.received_on|date:"d M Y" }}</td></tr>{% endif %}
       {% if c.notes %}<tr><th>{% trans "Notes" %}</th><td class="small">{{ c.notes|truncatechars:300 }}</td></tr>{% endif %}

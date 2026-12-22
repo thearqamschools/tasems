@@ -276,6 +276,12 @@ def save(form):
         candidate.levels = sorted(set(candidate.levels or []) | set(d["levels"]))
         if candidate.experience_years is None:
             candidate.experience_years = years
+        # R93-2 (lead, 22 Dec 2026 "kr do"): a new online CV of a known person goes back to "New (not checked)", so
+        # the office looks at it again; the earlier mark is kept in the reason so nothing is lost.
+        if candidate.relevance != Candidate.Relevance.UNCHECKED:
+            earlier = _("Earlier: %(mark)s") % {"mark": candidate.get_relevance_display()}
+            note = f"{earlier}. {candidate.relevance_note}" if candidate.relevance_note else earlier
+            candidate.relevance, candidate.relevance_note = Candidate.Relevance.UNCHECKED, note[:200]
     candidate.salary_asked = d["expected_salary"] or candidate.salary_asked
     candidate.last_received_on = today
     candidate.save()

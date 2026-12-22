@@ -20,7 +20,7 @@
   <section class="card">
   <table class="details"><tbody>
   <tr><th>{% trans "Father / spouse name" %}</th><td>{{ c.father_name|default:"—" }}</td></tr>
-  <tr><th>{% trans "Mobile" %}</th><td><span class="num">{{ c.mobile|default:"—" }}</span></td></tr>
+  <tr><th>{% trans "Mobile" %}</th><td>{% if c.mobile %}{% include "includes_whatsapp.html" with phone=c.mobile %}{% else %}—{% endif %}</td></tr>
   <tr><th>{% trans "CNIC" %}</th><td><span class="num">{{ c.cnic|cnic|default:"—" }}</span></td></tr>
   {% if c.email %}<tr><th>{% trans "Email" %}</th><td>{{ c.email }}</td></tr>{% endif %}
   <tr><th>{% trans "Address" %}</th><td>{{ c.address|default:"—" }}</td></tr>

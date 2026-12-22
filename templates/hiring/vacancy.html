@@ -10,7 +10,7 @@
 <div class="board">{% for value, label, items in board %}<div class="board-col"><h3>{{ label }} · {{ items|length }}</h3>
   {% for a in items %}<div class="board-card">
     <strong><a href="{% url 'hiring:candidate' a.candidate_id %}">{{ a.candidate.full_name }}</a></strong>{% if a.candidate.cv_no %}<span class="muted">{% trans "CV No." %} {{ a.candidate.cv_no }}</span>{% endif %}
-    <span class="muted">{{ a.candidate.mobile }}</span>
+    {% if a.candidate.mobile %}<span>{% include "includes_whatsapp.html" with phone=a.candidate.mobile %}</span>{% endif %}
     {% if a.interview_at %}<span>{% trans "On" %} {{ a.interview_at|date:"d M, h:i A" }}</span>{% endif %}
     {% if a.demo_class %}<span>{% trans "Demo" %}: {{ a.demo_class }}</span>{% endif %}
     {% if a.sheet_or_none %}<span><a href="{% url 'hiring:sheet' a.id %}">{% trans "Marks" %} {{ a.sheet_or_none.total }}/{{ a.sheet_or_none.OUT_OF }}</a>{% if a.sheet_or_none.result %} · {{ a.sheet_or_none.result_label }}{% endif %} · {{ a.sheet_or_none.get_decision_display }}</span>{% elif can.sheet and a.is_open %}<a href="{% url 'hiring:sheet' a.id %}">{% trans "Interview mark sheet" %}</a>{% endif %}

@@ -45,7 +45,7 @@
     <td class="nowrap">{{ c.last_received_on|date:"d M y" }}</td>
     <td><a href="{% url 'hiring:candidate' c.id %}">{{ c.full_name }}</a>{% if c.status != "available" %} <span class="badge{% if c.status == 'hired' %} muted{% endif %}">{{ c.get_status_display }}</span>{% endif %}</td>
     <td>{% include "hiring/_cv_button.html" %}</td>
-    <td class="num nowrap">{{ c.mobile|default:"—" }}</td><td>{{ c.post }}</td>
+    <td class="num nowrap">{% if c.mobile %}{% include "includes_whatsapp.html" with phone=c.mobile %}{% else %}—{% endif %}</td><td>{{ c.post }}</td>
     <td>{% if c.subject_labels %}{{ c.subject_labels|join:", " }}{% else %}<span class="muted">—</span>{% endif %}{% if c.level_labels %} <span class="muted small">· {{ c.level_labels|join:", " }}</span>{% endif %}</td>
     <td><span class="clip" title="{{ c.qualification }}">{{ c.qualification|default:"—" }}</span></td><td class="num nowrap">{{ c.experience_years|default:"" }}{% if c.experience_years %} {% trans "yrs" %}{% endif %}</td>
     <td><span class="clip" title="{{ c.address }}">{{ c.address|default:"—" }}</span></td>

@@ -7,7 +7,7 @@
   <thead><tr><th>{% trans "When" %}</th><th>{% trans "Name" %}</th><th>{% trans "Mobile" %}</th><th>{% trans "Vacancy" %}</th><th>{% trans "Step" %}</th><th>{% trans "Demo lesson" %}</th></tr></thead>
   <tbody>{% for a in rows %}<tr data-href="{% url 'hiring:vacancy' a.vacancy_id %}">
     <td style="white-space:nowrap">{{ a.interview_at|date:"D d M, h:i A" }}</td><td><a href="{% url 'hiring:candidate' a.candidate_id %}">{{ a.candidate.full_name }}</a></td>
-    <td class="num">{{ a.candidate.mobile|default:"—" }}</td><td><a href="{% url 'hiring:vacancy' a.vacancy_id %}">{{ a.vacancy }}</a></td><td>{{ a.get_stage_display }}</td><td>{{ a.demo_class|default:"—" }}</td>
+    <td class="num">{% if a.candidate.mobile %}{% include "includes_whatsapp.html" with phone=a.candidate.mobile %}{% else %}—{% endif %}</td><td><a href="{% url 'hiring:vacancy' a.vacancy_id %}">{{ a.vacancy }}</a></td><td>{{ a.get_stage_display }}</td><td>{{ a.demo_class|default:"—" }}</td>
   </tr>{% endfor %}</tbody></table></div>
 {% else %}<div class="card empty-state">{% icon "calendar-check" %}<p>{% trans "No interviews set from today." %}</p></div>{% endif %}
 {% endblock %}

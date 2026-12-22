@@ -2789,3 +2789,40 @@ Proposal (mockups in project files tasems/round92-design/, demo data):
    "By class"; link "Open full register list" to Take registers. The 14-day attendance chart then takes the full width.
    Mockups: tasems/round92-design/3-dashboard-before.png and 4-dashboard-after.png (24 demo classes).
 Not built. No installer asked for.
+
+## Round 93 — Hiring made simpler: CV Bank, CV pop-up, Can teach / Level, Vacancies, Add / Import (lead, 22 Dec 2026, voice notes while using v74) — R93-1 and R93-2 BUILT; the rest NOTED, waiting "kar do"
+Lead (voice notes): the hiring procedure (Hiring home → Vacancies → CV bank → choose a CV) is still complicated; in CV
+bank Excel and Print are at the top and "Download" on another line; opening a CV shows three scroll bars (the page
+behind, and two in the pop-up) and "Add Can teach / Level" makes it longer; Can teach / Level, the saved state and the
+CV column should look better; soft transitions when changing tabs; pick CVs by the subject they can teach; add
+"Pre-school" and "Helping teacher"; Add a CV and Import CVs in one tab; Vacancies look and flow; a Relevant CV with the
+subject should show in a new vacancy of that subject, with its earlier interview; where does an online CV arrive.
+A hand cursor to drag the CV was discussed and left out (lead: fine without it).
+- R93-1 (lead "bana dein") BUILT: on the hiring screens (CV bank, CV pop-up, CV page, Check new CVs, application,
+  interviews, vacancy board) a Pakistani mobile number opens a WhatsApp chat with that person (03xx → wa.me/923xx, new
+  tab); other numbers stay a phone link. Uses the existing includes_whatsapp.html / wa_link.
+- R93-2 (lead "kr do") BUILT: an online CV arrives in CV bank "New (not checked)" and Hiring home "New CVs not checked
+  yet" (already so for a new person). Now also when the same person (same mobile / CNIC) sends a new online CV: the CV
+  goes back to Not checked yet, and the earlier mark is kept in the Reason ("Earlier: Keep for later. …").
+Proposal (mockups in project files tasems/round93-design/, demo data):
+- R93-3. Soft transitions: pages fade in (about 0.15 s, browser view transition), the tab underline slides, the CV
+  pop-up fades and grows in; switched off when Windows "reduce motion" is on.
+- R93-4. Hiring tabs from 8 to 5 + More: Hiring Home · CV Bank · Vacancies · Interviews · Add / Import CVs · More ▾
+  (Hiring Report, Bin, Online form, Posts). Same items in the side menu.
+- R93-5. One tab "Add / Import CVs": import (upload the file from Claude) at the top, "How to get the file from
+  Claude" folded, the Add a CV form below it. Old addresses keep working.
+- R93-6. CV bank: one search row = search box + **Can teach** + **Level** (no need to open More filters) + Search;
+  "Can teach · Level" column can be sorted; "Check new CVs one by one" with the count; Excel · Print · CVs (ZIP) as one
+  group on the right of the same line; the Shortlist box shows only after CVs are ticked (a bar at the bottom).
+- R93-7. Two new Can teach choices: **Pre-school** and **Helping teacher** (not in the list today; Early Years stays a Level).
+- R93-8. CV pop-up: the page behind does not scroll; inside, only the CV side scrolls; the right side fits a laptop
+  screen: short details (WhatsApp mobile), Can teach / Level as small coloured chips with "Change"; changing = tap chips
+  (ticked = filled), Save / Cancel; after Save a green line "Saved. This CV is now in Matching CVs of: …"; Relevant /
+  Keep for later / Not relevant and Reason fixed at the bottom. The DEMO strip is not repeated inside the pop-up.
+- R93-9. CV column: a "CV" button with a file icon (same in Matching CVs).
+- R93-10. Vacancies: a card for each open vacancy with Matching CVs · Shortlisted · Interview / demo · Selected counts
+  and Open ›; "Open a vacancy" as a button; closed and filled vacancies folded below.
+- R93-11. A vacancy: steps strip (Matching → Shortlisted → Called → Interview / demo → Selected). Matching CVs: Relevant
+  first, then Not checked / Keep for later. Today a CV that has the subject but no Level is left out when the vacancy
+  names a level: it will show with a "Level not filled" tag. New column "Earlier interview": an interview or demo of
+  this person for another vacancy (date, vacancy, marks, decision, link to the sheet). Not relevant and hired CVs stay out.

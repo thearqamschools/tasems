@@ -12,7 +12,7 @@
       <tr><th>{% trans "Can teach" %}</th><td>{{ c.subject_labels|join:", "|default:"—" }}{% if c.level_labels %} · {{ c.level_labels|join:", " }}{% endif %}</td></tr>
       <tr><th>{% trans "Qualification" %}</th><td>{{ c.qualification|default:"—" }}</td></tr>
       <tr><th>{% trans "Experience" %}</th><td>{% if c.experience_years %}{{ c.experience_years }} {% trans "years" %}{% else %}—{% endif %}{% for x in c.experience.all|slice:":2" %}<br><span class="small muted">{{ x.organisation }}{% if x.post %} · {{ x.post }}{% endif %}</span>{% endfor %}</td></tr>
-      <tr><th>{% trans "Mobile" %}</th><td class="num nowrap">{{ c.mobile|default:"—" }}</td></tr>
+      <tr><th>{% trans "Mobile" %}</th><td class="num nowrap">{% if c.mobile %}{% include "includes_whatsapp.html" with phone=c.mobile %}{% else %}—{% endif %}</td></tr>
       <tr><th>{% trans "Address" %}</th><td>{{ c.address|default:"—" }}</td></tr>
       {% if c.salary_asked %}<tr><th>{% trans "Salary asked (Rs)" %}</th><td class="num">{{ c.salary_asked|rupees }}</td></tr>{% endif %}
       {% if c.relevance_note %}<tr><th>{% trans "Reason" %}</th><td>{{ c.relevance_note }}</td></tr>{% endif %}
