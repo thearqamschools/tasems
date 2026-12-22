@@ -19713,15 +19713,15 @@ msgstr "%(p)s/%(s)s حاضر · %(a)s غیر حاضر"
 #: templates/dashboards/_students_today.html
 #, python-format
 msgid ""
-"Present %(p)s + Absent %(a)s + On leave %(l)s = %(m)s marked out of %(all)s. "
-"The other %(w)s students are in registers not taken yet, so they are not "
+"Present %(p)s + Absent %(a)s + On leave %(l)s = %(m)s marked out of %(all)s."
+" The other %(w)s students are in registers not taken yet, so they are not "
 "counted as present or absent until those registers are saved. Attendance %% "
 "is worked out from the marked students only."
 msgstr ""
 "حاضر %(p)s + غیر حاضر %(a)s + چھٹی %(l)s = کل %(all)s میں سے %(m)s کی حاضری "
-"لگ گئی۔ باقی %(w)s طلبہ اُن جماعتوں میں ہیں جن کی حاضری ابھی نہیں لگی، اس لیے"
-" حاضری محفوظ ہونے تک وہ نہ حاضر گنے جائیں گے نہ غیر حاضر۔ حاضری کا %% صرف لگی"
-" ہوئی حاضری پر نکالا جاتا ہے۔"
+"لگ گئی۔ باقی %(w)s طلبہ اُن جماعتوں میں ہیں جن کی حاضری ابھی نہیں لگی، اس "
+"لیے حاضری محفوظ ہونے تک وہ نہ حاضر گنے جائیں گے نہ غیر حاضر۔ حاضری کا %% صرف"
+" لگی ہوئی حاضری پر نکالا جاتا ہے۔"
 
 #: templates/dashboards/_classes_today.html
 #, python-format
@@ -19737,3 +19737,25 @@ msgid_plural "%(n)s classes"
 msgstr[0] "%(n)s جماعت"
 msgstr[1] "%(n)s جماعتیں"
 
+# R94: Staff attendance day page
+msgid "Not marked"
+msgstr "درج نہیں"
+
+msgid "All staff"
+msgstr "تمام عملہ"
+
+msgid "Last read from the machine"
+msgstr "مشین سے آخری بار پڑھا"
+
+msgid "Show by status"
+msgstr "حالت کے حساب سے دکھائیں"
+
+msgid "Reads every attendance machine in use, then works this day out again."
+msgstr "استعمال میں ہر حاضری مشین پڑھتا ہے، پھر اس دن کا دوبارہ حساب کرتا ہے۔"
+
+msgid ""
+"Works this day out again from the punches already in TASEMS. Corrections are"
+" kept."
+msgstr ""
+"TASEMS میں موجود پنچوں سے اس دن کا دوبارہ حساب کرتا ہے۔ درستیاں برقرار رہتی "
+"ہیں۔"

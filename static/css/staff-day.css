@@ -1,0 +1,40 @@
+/* R94 (project lead, 22 Dec 2026): Staff → Staff attendance (the day) and the Monthly sheet's filter row.
+   Colours by the day's status; the figures are buttons that filter the table; filters in one slim row. */
+.sd-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; margin: var(--space-4) 0 var(--space-3); }
+.sd-top .sd-dates { margin: 0; }
+.sd-read { display: flex; align-items: center; gap: var(--space-3); margin: 0; }
+.sd-read .small { text-align: end; line-height: 1.3; }
+.sd-read .small b { color: var(--ink); }
+.sd-read-button { font-size: var(--step-0, 1rem); padding-inline: 1.25rem; }
+
+/* status colours: text / soft background */
+.sd-present { --sd: var(--ok); --sd-soft: var(--ok-soft); }
+.sd-late { --sd: var(--attention); --sd-soft: var(--attention-soft); }
+.sd-absent { --sd: var(--danger); --sd-soft: var(--danger-soft); }
+.sd-leave { --sd: #1d4f91; --sd-soft: #e5eefb; }
+.sd-off, .sd-none { --sd: var(--ink-soft); --sd-soft: #eef0f5; }
+.sd-all { --sd: var(--brand); --sd-soft: var(--brand-soft); }
+
+.sd-status { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-end: var(--space-3); }
+.sd-chip { display: inline-flex; align-items: center; gap: 0.5rem; min-height: var(--control-h); padding: 0.35rem 0.9rem; border: 2px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); color: var(--ink); text-decoration: none; font-size: var(--step--1); }
+.sd-chip:hover { border-color: var(--sd); color: var(--ink); }
+.sd-chip.chosen { border-color: var(--sd); background: var(--sd-soft); font-weight: 600; }
+.sd-chip:focus-visible { outline: 3px solid var(--brand-ring); outline-offset: 2px; }
+.sd-dot { inline-size: 0.65rem; block-size: 0.65rem; border-radius: 50%; background: var(--sd); flex: none; }
+.sd-n { font-size: 1.35rem; font-weight: 800; color: var(--sd); font-variant-numeric: tabular-nums; }
+
+.sd-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-2); margin-block-end: var(--space-3); background: var(--surface-sunk); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.sd-filters select { inline-size: auto; max-inline-size: 100%; min-height: 2.4rem; }
+.sd-search { position: relative; flex: 1 1 14rem; display: flex; align-items: center; }
+.sd-search svg { position: absolute; inset-inline-start: 0.6rem; inline-size: 1rem; block-size: 1rem; color: var(--ink-soft); pointer-events: none; }
+.sd-search input { inline-size: 100%; min-height: 2.4rem; padding-inline-start: 2rem; }
+
+/* rows: a coloured bar at the start; absent / not marked rows lightly tinted */
+tr.sd-row > td:first-child { box-shadow: inset 4px 0 0 var(--sd); }
+html[dir="rtl"] tr.sd-row > td:first-child { box-shadow: inset -4px 0 0 var(--sd); }
+tr.sd-absent > td, tr.sd-none > td { background: var(--sd-soft); }
+tr.sd-row .sd-badge { background: var(--sd-soft); color: var(--sd); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sd) 30%, transparent); font-weight: 700; }
+tr.sd-row .sd-tag { background: var(--surface); color: var(--attention); box-shadow: inset 0 0 0 1px var(--attention-bar); }
+.sd-hours { font-weight: 600; white-space: nowrap; }
+
+@media print { .sd-status, .sd-filters, .sd-read { display: none !important; } tr.sd-row > td { background: none !important; box-shadow: none !important; } }

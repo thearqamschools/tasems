@@ -4,6 +4,7 @@ What is shown on the page is what goes into Excel, PDF and Print, with the chose
 """
 
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 
 from .models import Employee, StaffDay
 
@@ -85,3 +86,28 @@ def counts_for(rows):
         counts[d.status if d else NOTHING] += 1
     counts["in"] = counts["present"] + counts["late"] + counts["half_day"]
     return dict(counts)
+
+
+# R94 (project lead, 22 Dec 2026): the day's figures are buttons that filter the table by status.
+BUTTONS = [
+    ("", gettext_lazy("All staff"), "all"),
+    ("present", gettext_lazy("Present"), "present"),
+    ("late", gettext_lazy("Late"), "late"),
+    ("half_day", gettext_lazy("Half day"), "late"),
+    ("absent", gettext_lazy("Absent"), "absent"),
+    ("leave", gettext_lazy("On leave"), "leave"),
+    ("holiday", gettext_lazy("Holiday"), "off"),
+    ("off", gettext_lazy("Off day"), "off"),
+    (NOTHING, gettext_lazy("Not marked"), "none"),
+]
+ALWAYS = {"", "present", "late", "absent", "leave", NOTHING}  # the others only when someone has that status
+
+
+def status_buttons(counts, f, total):
+    """Buttons above the table: (value, label, count, colour, chosen). Half day / Holiday / Off day only when used."""
+    out = []
+    for value, label, colour in BUTTONS:
+        n = total if value == "" else counts.get(value, 0)
+        if value in ALWAYS or n or f["status"] == value:
+            out.append({"value": value, "label": label, "count": n, "colour": colour, "chosen": f["status"] == value})
+    return out

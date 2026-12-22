@@ -39,7 +39,7 @@ def test_day_page_filters_and_reports_follow_them(staff, login_as):
     client = login_as(staff["principal"])
     url = f"/staff/attendance/?date={DAY:%Y-%m-%d}"
     page = client.get(url).content.decode()
-    assert "Amna Teacher" in page and "Bilal Guard" in page and "Designation" in page and "Status of the day" in page
+    assert "Amna Teacher" in page and "Bilal Guard" in page and "Designation" in page and "Show by status" in page
     page = client.get(url + "&designation=Teacher").content.decode()
     assert "Amna Teacher" in page and "Bilal Guard" not in page and "Showing only: Designation: Teacher" in page
     page = client.get(url + "&status=absent").content.decode()

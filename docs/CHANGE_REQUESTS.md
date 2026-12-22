@@ -2795,3 +2795,28 @@ Proposal (mockups in project files tasems/round92-design/, demo data):
   templates/dashboards/_classes_today.html as the last panel (tiles, 19rem box with its own scroll, order buttons in
   tasems.js; tiles open Take registers); 14-day chart full width. Urdu strings added. Tests: tests/test_round92.py.
   No database change, no new APK. CHANGELOG entry to be written with the next installer.
+
+## Round 94 — Staff → Staff attendance (the day page): colours, smaller and smarter filters, "Get attendance now" at the top (lead, 22 Dec 2026, voice note) — BUILT (lead "kr do", 22 Dec 2026; ships with the next installer)
+Lead's voice note was garbled; this is Claude's reading, to be confirmed with the mockup. Points marked (guess) are
+not certain. Mockups (demo data): project files tasems/round94-design/ (1-before.png, 2-after.png, before-after).
+1. Rows easier to read, with colour: status badges in their own colour (Present green, Late amber, Absent red,
+   On leave blue, Nothing recorded grey); a coloured bar at the start of each row; Absent / Nothing recorded rows
+   lightly tinted; "Early left" and "No Out punch" as small outlined tags next to the status.
+2. Smarter filters (R38-1 rechecked): the five figure boxes become clickable status buttons (All staff · Present ·
+   Late · Absent · On leave · Not marked) that filter the table, replacing the "Status of the day" drop-down; the
+   other filters (search, Designation, Staff type, Campus when more than one) in one slim row, apply at once (no
+   Show button), "Clear" when any is chosen. Counts: "Present" shown on its own (today's "In" box counts present +
+   late together, which is confusing).
+3. "Get attendance now" moved up to the right of the date bar, bigger, with "Last read from the machine: <time>".
+4. New "Hours" column (Out − In, e.g. 6h 10m; "—" when a punch is missing). (guess: the end of the voice note may
+   have been about "work hours")
+5. "Work out again" (guess: the end of the voice note may have meant this button): remove it from the date bar;
+   "Get attendance now" works the day out again after reading. People without machine rights keep a small
+   "Work out again" link. Corrections stay as they are.
+6. "Correct" as a small button in the last column (same form as now). Excel / PDF / Print unchanged and still follow
+   the filters (R38-2). Same changes on the "Entered by hand" table (colours, Hours).
+Built as above, with these details: the status buttons count the staff left by the other filters (so each says how
+many it will show); Half day / Holiday / Off day buttons appear only when someone has that status; the Monthly sheet
+uses the same slim filter row; "Last read from the machine" shows once a machine has been read; staff without the
+machine right (or with no machine) keep a small "Work out again" button. Styles in static/css/staff-day.css.
+Urdu for the new labels. Tests: tests/test_round94.py. No installer asked for yet.
