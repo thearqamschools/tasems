@@ -19540,3 +19540,43 @@ msgstr "بات ہوئی"
 
 msgid "Interview / demo on (optional)"
 msgstr "انٹرویو / ڈیمو کب (اختیاری)"
+
+#: R91 staff app Payroll
+msgid "Each month's salary, after the office finalises the payroll. Salary is paid on the 16th of the next month."
+msgstr "ہر مہینے کی تنخواہ، دفتر کے پے رول فائنل کرنے کے بعد۔ تنخواہ اگلے مہینے کی 16 تاریخ کو ادا کی جاتی ہے۔"
+
+msgid "Absent / leave %(a)s · half days %(h)s"
+msgstr "غیر حاضری / چھٹی %(a)s · آدھے دن %(h)s"
+
+msgid "Full month · no absence"
+msgstr "پورا مہینہ · کوئی غیر حاضری نہیں"
+
+msgid "Paid %(d)s"
+msgstr "ادا %(d)s"
+
+msgid "Pay on %(d)s"
+msgstr "ادائیگی %(d)s"
+
+msgid "Paid on %(d)s"
+msgstr "%(d)s کو ادا ہوئی"
+
+msgid "To be paid on %(d)s"
+msgstr "%(d)s کو ادا ہوگی"
+
+msgid "Days on the staff"
+msgstr "ملازمت کے دن"
+
+msgid "Days worked"
+msgstr "کام کے دن"
+
+msgid "Absent / unpaid leave"
+msgstr "غیر حاضری / بغیر تنخواہ چھٹی"
+
+msgid "Attendance bonus days"
+msgstr "حاضری بونس کے دن"
+
+msgid "Payment"
+msgstr "ادائیگی"
+
+msgid "Addition"
+msgstr "اضافہ"

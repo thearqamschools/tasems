@@ -2730,3 +2730,32 @@ Then: two buttons instead of three — **Share absent & leave** first, then **Sh
   present, absent, leave and the names (computer code – name) of only the absent and leave students; **Share
   attendance** = the picture. No PDF button on this screen (the class test result keeps its PDF).
 Not checked on a real phone yet.
+
+## Round 91 — Staff app: Payroll button in Me, month-by-month payslip, "salary final" notification (lead, 22 Dec 2026, voice note) — BUILT (lead "ok sab kr do", 22 Dec 2026; ships with the next installer)
+
+Lead: no new tab. In the **Me** tab put a **Payroll** button; take the monthly salary line off the Me screen. Payroll
+lists each month and the salary made. Salary is paid on the **16th**; when a month's salary is finalised (1st–2nd of the
+next month) the staff member gets a notification that it is final, how much, with details (leaves, cuts).
+Today: R49 "My salary" page (net + received only, from Me → At school and the ⋮ menu); payroll month = calendar month;
+finalise makes locked payslips; R74 notices reach the phone through the app's 15-minute check (tap opens Today).
+Proposal (mockups: project files tasems/payroll-design/):
+1. Me → At school: remove "Monthly salary" row and the "My salary" button; one **Payroll** button. ⋮ menu: "Payroll".
+2. Payroll page: monthly salary at the top; one row per finalised month, newest first: net salary, absent/leave and half
+   days, badge "Paid 16 Dec" or "Pay on 16 Jan". Only finalised months, only the person's own.
+3. Tap a month → payslip: days (in month, worked, absent / unpaid leave, half days) and salary lines (monthly salary,
+   absence cut, bonus, GP Fund, EOBI, advance, security, other deduction / addition with reason, net), only lines that
+   apply; payment (amount, date, Cash / Bank / Online, reference) once recorded. This reverses the 8 Dec R49 answer
+   (net + received only) because the lead now asks for the detail.
+4. On Finalise, TASEMS makes a StaffNotice (kind "salary") for each payslip: "December salary final: Rs …" with absent /
+   leave, half days, cuts and "Payment on 16 Jan". Banner on Today with "Details" → that month. No new APK.
+5. Optional: when the office records the payment, a second notice "December salary paid: Rs … by Bank transfer".
+Open questions for the lead: "16" = pay day on the 16th (payroll month stays 1st–last day)? Send the "paid" notice too?
+- Lead "ok sab kr do" (22 Dec 2026, after the mockups): read as pay day = 16th of the next month (payroll month stays
+  the 1st to the last day) and the "salary paid" notice included.
+- Built: Me → At school without the Monthly salary row, one **Payroll** button (⋮ menu "Payroll"); Payroll page
+  (monthly salary at the top, months with net, absent / leave and half days, "Paid 16 Dec" or "Pay on 16 Jan");
+  month payslip page (about/salary/<id>/: days, salary with each addition and cut, net, payment). Finalise →
+  StaffNotice kind "salary_final" for each payslip (shown until the pay day); recording a payment → "salary_paid"
+  (shown a week); reopening a month puts its unseen "final" notices away. StaffNotice.link (hr 0023) gives the Today
+  banner a **Details** button; opening the month marks its notices seen. Code: apps/payroll/notices.py (PAY_DAY = 16).
+  No new APK (the 15-minute check and Today banner from R74). Not checked on a real phone yet.

@@ -2380,3 +2380,15 @@ table.cv-bank .button.sm { padding: 0.25rem 0.5rem; }
 .teach-edit fieldset { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 0.4rem 0.6rem; margin: 0.4rem 0 0; }
 .teach-ticks { display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem; }
 .teach-ticks label { display: inline-flex; gap: 0.3rem; align-items: center; font-weight: 400; white-space: nowrap; }
+/* R91: staff app Payroll — month list and one month's payslip */
+.sa-pay-monthly { display: flex; justify-content: space-between; align-items: baseline; background: var(--blue-tint, #eef0f9); border-radius: 0.6rem; padding: 0.55rem 0.8rem; margin-block: 0 0.7rem; font-size: 0.88rem; }
+.sa-pay-monthly strong { color: var(--brand); }
+.sa-payroll .sa-datebox { inline-size: 3rem; font-size: 0.9rem; text-transform: uppercase; }
+.sa-payroll .sa-recent-main strong { font-size: 1rem; }
+.sa-pay-net { text-align: center; }
+.sa-pay-net p { margin: 0; }
+.sa-pay-big { font-size: 2rem; font-weight: 700; color: var(--brand); margin-block: 0.1rem 0.4rem !important; }
+.sa-rows li > span.sa-pay-cut { color: #d62839; }
+.sa-rows li > span.sa-pay-add { color: var(--ok, #1f7a3a); }
+.sa-rows li.sa-pay-total > span { font-weight: 700; font-size: 0.95rem; color: var(--ink); }
+.sa-payroll .sa-recent-main small { white-space: normal; }

@@ -114,11 +114,11 @@ def test_my_salary_in_the_staff_app(app, client):  # noqa: F811
     _slip(cancelled, teacher, 99999)
     _slip(nov_run, other, 77777)
     sign_in(client)
-    assert "My salary" in client.get("/staff-app/about/").content.decode()
+    assert "Payroll" in client.get("/staff-app/about/").content.decode()  # R91: "My salary" became "Payroll"
     page = client.get("/staff-app/about/salary/").content.decode()
-    assert "November 2026" in page and "October 2026" in page and page.index("November") < page.index("October")
-    assert "42,000" in page and "41,500" in page and "05 Nov 2026" in page and "Bank transfer" in page
-    assert "Not paid yet" in page
+    assert "Nov" in page and "Oct" in page and page.index("Nov") < page.index("Oct")
+    assert "42,000" in page and "41,500" in page and "Paid 5 Nov" in page
+    assert "Pay on 16 Dec" in page  # R91: not paid yet → the pay day
     assert "99,999" not in page and "77,777" not in page  # a cancelled month, and someone else's salary
 
 

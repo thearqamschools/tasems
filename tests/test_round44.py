@@ -20,12 +20,14 @@ def test_code_biometric_id_and_salary(app, client):  # noqa: F811
     sign_in(client)
     html = client.get("/staff-app/about/").content.decode()
     assert 'Emp. Code: <span class="num">T1</span>' in html and "Emp. C:" not in html
-    assert "Biometric ID" in html and "Monthly salary" in html and html.count("Not set") == 2
+    # R91 (lead, 22 Dec 2026): the monthly salary moved from Me to Payroll.
+    assert "Biometric ID" in html and "Monthly salary" not in html and html.count("Not set") == 1
     teacher.machine_id = "107"
     teacher.save()
     EmployeePay.objects.create(branch=teacher.branch, employee=teacher, monthly_salary=Decimal("45000"))
     html = client.get("/staff-app/about/").content.decode()
-    assert "<span>107</span>" in html and "Rs 45,000" in html
+    assert "<span>107</span>" in html and "Rs 45,000" not in html
+    assert "Rs 45,000" in client.get("/staff-app/about/salary/").content.decode()
 
 
 def test_notes_on_education_and_experience(app, client, login_as):  # noqa: F811

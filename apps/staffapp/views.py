@@ -373,8 +373,7 @@ def about(request):
         (_("Designation"), e.designation),
         (_("Staff type"), e.get_staff_type_display()),
         (_("Joining date"), e.joined_on.strftime("%d %b %Y") if e.joined_on else ""),
-        (_("Monthly salary"), _salary_of(e)),
-    ]  # fmt: skip  R44: Biometric ID and salary
+    ]  # fmt: skip  R44: Biometric ID; R91: the monthly salary moved to Payroll
     asked = e.profile_changes.order_by("-created_at").first()
     from django.db.models import Count
 
@@ -872,20 +871,61 @@ def offline(request):
     return render(request, "staffapp/offline.html")
 
 
-# R49 (project lead, 8 Dec 2026): my salary history — for each finalised month the net salary, and what was received,
-# when and how, or "Not paid yet". Every staff member sees only their own; no cuts line by line (lead's answer).
-@staff_only
-def salary(request):
+# R49 (project lead, 8 Dec 2026): my salary history. R91 (lead, 22 Dec 2026): it becomes "Payroll" — each finalised
+# month with net salary, absent / leave and half days, paid or the pay day; tap a month for its payslip with the cuts.
+# Every staff member sees only their own months; a month being worked on or cancelled is not shown.
+def _my_slips(employee):
     from apps.payroll.models import PayrollRun, Payslip
 
-    e = request.employee
-    slips = (
-        Payslip.objects.filter(employee=e, run__status=PayrollRun.Status.FINAL)
+    return (
+        Payslip.objects.filter(employee=employee, run__status=PayrollRun.Status.FINAL)
         .select_related("run", "payment")
         .order_by("-run__month")
     )
-    months = []
-    for p in slips[:36]:
-        paid = getattr(p, "payment", None)
-        months.append({"month": p.run.month, "net": p.net_pay, "paid": paid})
-    return render(request, "staffapp/salary.html", {"tab": "about", "e": e, "months": months})
+
+
+def _slip_view(p):
+    from apps.payroll import notices as PN
+
+    return {
+        "id": p.pk, "month": p.run.month, "net": p.net_pay, "paid": getattr(p, "payment", None),
+        "pay_day": PN.pay_day(p.run.month), "unpaid": p.absent_days + p.leave_days, "half": p.half_days,
+    }  # fmt: skip
+
+
+@staff_only
+def salary(request):
+    e = request.employee
+    months = [_slip_view(p) for p in _my_slips(e)[:36]]
+    return render(request, "staffapp/salary.html", {"tab": "about", "e": e, "months": months, "monthly": _salary_of(e)})
+
+
+@staff_only
+def salary_month(request, slip_id):
+    """R91: one month's payslip: days, salary and each cut or addition, net salary, and the payment."""
+    from apps.hr.models import StaffNotice
+    from apps.payroll import notices as PN
+
+    e = request.employee
+    p = _my_slips(e).filter(pk=slip_id).first()
+    if p is None:
+        raise Http404
+    # Opening the month counts as seeing its salary notices.
+    now = timezone.now()
+    StaffNotice.objects.filter(employee=e, link=PN.payslip_link(p), seen_at__isnull=True).update(
+        seen_at=now, delivered_at=now
+    )
+    from django.utils.translation import get_language
+
+    ur = get_language() == "ur"
+    cuts = [(label_ur if ur else label, amount) for label, label_ur, amount in PN.cuts(p)]
+    additions = []
+    if p.bonus:
+        additions.append((_("Attendance bonus"), p.bonus))
+    if p.other_addition:
+        additions.append((p.other_addition_reason or _("Addition"), p.other_addition))
+    return render(
+        request,
+        "staffapp/salary_month.html",
+        {"tab": "about", "e": e, "p": p, "m": _slip_view(p), "cuts": cuts, "additions": additions},
+    )
