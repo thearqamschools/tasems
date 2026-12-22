@@ -263,6 +263,14 @@ def _absent_text(section, date, data, teacher):
     return "\n".join(head + body + foot)
 
 
+def _absent_text_en(*args):
+    """The message is always in English, like the attendance picture."""
+    from django.utils import translation
+
+    with translation.override("en"):
+        return _absent_text(*args)
+
+
 @staff_only
 def register_done(request, section_id):
     """After the register is saved: the day's counts, Share absent & leave (a message) and Share attendance (the
@@ -282,7 +290,7 @@ def register_done(request, section_id):
         "away": [line for line in data["lines"] if line["status"] in ("absent", "leave")],
         "jpg": reverse("staffapp:register_sheet", args=[section.id, "jpg"]) + "?download=1",
         "share_text": text, "share_name": "attendance",  # R90-3: no PDF button here
-        "absent_wa": "https://wa.me/?text=" + quote(_absent_text(section, today, data, request.employee)),
+        "absent_wa": "https://wa.me/?text=" + quote(_absent_text_en(section, today, data, request.employee)),
         "wa": _att_whatsapp_link(request, section, today, request.employee, text),
     })  # fmt: skip
 

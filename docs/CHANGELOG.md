@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.91.0 — 2026-12-22 — Rounds 89, 90 and 91: CV lists fit the screen; attendance sharing; Payroll in the staff app (installer v74)
+- **CV bank and Matching CVs fit the screen** (R89-1 to R89-4): the "CV" button next to the name, mobile on one line,
+  "Can teach · Level" in one column, long Qualification and Address cut to two lines (full text on hover); no
+  sideways scrolling on a laptop.
+- **Can teach and Level from the CV** (R89-5): on the CV's page and in the CV pop-up, "Add / Change Can teach /
+  Level" — tick and Save; the message names the open vacancies the CV now matches, and it can be shortlisted there.
+- **PDF CVs fit their box** (R89-6): no sideways scrollbar under the PDF.
+- **Attendance picture** (R90-1): long names on one line (smaller type for long ones); "Total · Present · Absent ·
+  Leave" at the top and the totals row at the end always shows.
+- **Two share buttons after saving attendance** (R90-3): **Share absent & leave** (a WhatsApp message: class, date,
+  totals and only the absent and leave students) and **Share attendance** (the picture). No PDF button there.
+- **The picture, not a link** (R90-2): in a phone browser the phone's share menu gets the picture; on a computer the
+  picture is copied and saved, and "Open WhatsApp" opens WhatsApp to paste it. Staff app 1.1 / 1.2 as before; the
+  old app 1.0 says to download the new app.
+- **Payroll in the staff app** (R91): Me → **Payroll** (monthly salary, each finalised month with net, absences and
+  "Paid 16 Dec" / "Pay on 16 Jan"), a payslip page per month, and notices "salary final" on Finalise and "salary paid"
+  when the payment is recorded, with a Details button on Today. Database change: hr 0023 (runs by itself).
+
 ## 0.90.0 — 2026-12-21 — Rounds 87 and 88: online application form short; CVs seen in a pop-up (installer v73)
 - **No post or campus at the top** (R87-1): the form starts with Personal information; online CVs come in as
   **Teacher** (the office can change the post on the CV).

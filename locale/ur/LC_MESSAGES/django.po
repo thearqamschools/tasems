@@ -19542,8 +19542,12 @@ msgid "Interview / demo on (optional)"
 msgstr "انٹرویو / ڈیمو کب (اختیاری)"
 
 #: R91 staff app Payroll
-msgid "Each month's salary, after the office finalises the payroll. Salary is paid on the 16th of the next month."
-msgstr "ہر مہینے کی تنخواہ، دفتر کے پے رول فائنل کرنے کے بعد۔ تنخواہ اگلے مہینے کی 16 تاریخ کو ادا کی جاتی ہے۔"
+msgid ""
+"Each month's salary, after the office finalises the payroll. Salary is paid "
+"on the 16th of the next month."
+msgstr ""
+"ہر مہینے کی تنخواہ، دفتر کے پے رول فائنل کرنے کے بعد۔ تنخواہ اگلے مہینے کی "
+"16 تاریخ کو ادا کی جاتی ہے۔"
 
 msgid "Absent / leave %(a)s · half days %(h)s"
 msgstr "غیر حاضری / چھٹی %(a)s · آدھے دن %(h)s"
@@ -19580,3 +19584,70 @@ msgstr "ادائیگی"
 
 msgid "Addition"
 msgstr "اضافہ"
+
+msgid "Add Can teach / Level"
+msgstr "کیا پڑھا سکتا ہے / درجہ شامل کریں"
+
+msgid "Change Can teach / Level"
+msgstr "کیا پڑھا سکتا ہے / درجہ تبدیل کریں"
+
+msgid "Can teach · Level"
+msgstr "کیا پڑھا سکتا ہے · درجہ"
+
+msgid "Exp."
+msgstr "تجربہ"
+
+msgid "Can teach saved. No open vacancy matches it yet."
+msgstr "محفوظ ہو گیا۔ ابھی کوئی کھلی آسامی اس سے نہیں ملتی۔"
+
+msgid "Can teach saved. Now in Matching CVs of: %(v)s."
+msgstr ""
+"محفوظ ہو گیا۔ اب یہ سی وی ان آسامیوں کی ملتی جلتی سی ویز میں ہے: %(v)s۔"
+
+msgid ""
+"Not in this vacancy's Matching CVs yet: its subject or level is not in Can "
+"teach."
+msgstr ""
+"یہ سی وی ابھی اس آسامی کی ملتی جلتی سی ویز میں نہیں: اس کا مضمون یا درجہ "
+"\"کیا پڑھا سکتا ہے\" میں نہیں۔"
+
+msgid "Open WhatsApp"
+msgstr "واٹس ایپ کھولیں"
+
+msgid ""
+"Open WhatsApp, choose the class group and press Ctrl+V to paste the picture "
+"(or attach the saved file), then Send."
+msgstr ""
+"واٹس ایپ کھولیں، کلاس کا گروپ چنیں اور تصویر لگانے کے لیے Ctrl+V دبائیں (یا "
+"محفوظ فائل لگائیں)، پھر Send کریں۔"
+
+msgid "Other apps"
+msgstr "دوسری ایپس"
+
+msgid ""
+"Share absent & leave sends a short message with the totals and the absent "
+"and leave students. Share attendance sends the picture of the whole class. "
+"Send them to the class's WhatsApp group."
+msgstr ""
+"\"غیر حاضر اور چھٹی شیئر کریں\" ایک مختصر پیغام بھیجتا ہے جس میں کل تعداد "
+"اور غیر حاضر اور چھٹی والے طلبہ ہوتے ہیں۔ \"حاضری شیئر کریں\" پوری کلاس کی "
+"تصویر بھیجتا ہے۔ انہیں کلاس کے واٹس ایپ گروپ میں بھیجیں۔"
+
+msgid "Share absent & leave"
+msgstr "غیر حاضر اور چھٹی شیئر کریں"
+
+msgid "Share attendance"
+msgstr "حاضری شیئر کریں"
+
+msgid "The picture is copied and saved."
+msgstr "تصویر کاپی اور محفوظ ہو گئی۔"
+
+msgid "The picture is saved in Downloads."
+msgstr "تصویر Downloads میں محفوظ ہو گئی۔"
+
+msgid ""
+"This app is old and can only send a link. Please download the new staff app "
+"from the TASEMS staff page to send the picture."
+msgstr ""
+"یہ ایپ پرانی ہے اور صرف لنک بھیج سکتی ہے۔ تصویر بھیجنے کے لیے TASEMS اسٹاف "
+"صفحے سے نئی اسٹاف ایپ ڈاؤن لوڈ کریں۔"
