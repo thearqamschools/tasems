@@ -1,8 +1,12 @@
 {% extends "base.html" %}{% load i18n tasems_tags %}
-{% block title %}{% trans "Add a CV" %}{% endblock %}
+{% block title %}{% if with_import %}{% trans "Add / Import CVs" %}{% else %}{% trans "Add a CV" %}{% endif %}{% endblock %}
 {% block content %}
-<p><a href="{% url 'hiring:index' %}">‹ {% trans "CV bank" %}</a></p>
-<h1>{% trans "Add a CV" %}</h1>
+{% if with_import %}<h1>{% trans "Add / Import CVs" %}</h1>
+<p class="lede">{% trans "Many CVs: import the file from Claude. One CV: type it in below." %}</p>
+{% include "hiring/_import_upload.html" %}
+<h2 id="add-one">{% trans "One CV: type it in" %}</h2>
+{% else %}<p><a href="{% url 'hiring:index' %}">‹ {% trans "CV bank" %}</a></p>
+<h1>{% trans "Add a CV" %}</h1>{% endif %}
 <p class="lede">{% trans "Write what is on the CV; leave empty what is not there. Subjects, levels and relevant or not are taps." %}</p>
 <form method="post" enctype="multipart/form-data" data-busy>{% csrf_token %}
 {% if pending %}<input type="hidden" name="pending" value="{{ pending }}">{% endif %}

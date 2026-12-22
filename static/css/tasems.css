@@ -2424,3 +2424,120 @@ table.cv-bank .button.sm { padding: 0.25rem 0.5rem; }
   .students-today .figures { grid-template-columns: 1fr 1fr; gap: 0.5rem; }
   .class-tiles { max-block-size: 22rem; }
 }
+/* ---------- Round 93 (lead, 22 Dec 2026): hiring made simpler ---------- */
+/* R93-3: soft page changes and pop-up; off when the computer asks for less motion */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.16s; animation-timing-function: ease-out; }
+.section-tabs a, .tabs a { transition: color 0.15s ease, border-color 0.2s ease, background-color 0.15s ease; }
+.peek-dialog[open] { animation: peek-in 0.18s ease-out; }
+.peek-dialog[open]::backdrop { animation: peek-fade 0.18s ease-out; }
+@keyframes peek-in { from { opacity: 0; transform: translateY(8px) scale(0.985); } to { opacity: 1; transform: none; } }
+@keyframes peek-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  .peek-dialog[open], .peek-dialog[open]::backdrop { animation: none; }
+}
+/* R93-4: More ▾ at the end of the tabs */
+.section-tabs:has(.tabs-more) { overflow: visible; flex-wrap: wrap; }
+.section-tabs .tabs-more { margin-inline-start: auto; }
+.section-tabs .tabs-more > summary { display: inline-flex; align-items: center; padding: 0.6rem 0.85rem; color: var(--ink-soft); font-weight: 600; font-size: var(--step--1); border-block-end: 3px solid transparent; }
+.section-tabs .tabs-more > summary[aria-current="page"] { color: var(--brand); border-color: var(--brand); }
+.section-tabs .tabs-more .more-panel a { border: 0; padding: 0.55rem 0.7rem; }
+/* R93-5: Add / Import CVs */
+details.import-how > summary { cursor: pointer; }
+details.import-how[open] > summary { margin-block-end: var(--space-3); }
+/* R93-6: CV bank search row, tools on one line, Shortlist bar */
+.bank-search-row { display: flex; gap: 0.6rem; align-items: center; }
+.bank-search-row input[type="search"] { flex: 1 1 14rem; min-inline-size: 0; }
+.bank-search-row select { flex: 0 1 13rem; min-inline-size: 0; }
+.bank-search-row .button { flex: 0 0 auto; }
+.bank-search details { margin-block-start: 0.5rem; }
+@media (max-width: 760px) { .bank-search-row { flex-wrap: wrap; } .bank-search-row select { flex: 1 1 45%; } }
+.bank-tools { display: flex; flex-wrap: wrap; gap: 0.6rem 0.9rem; align-items: center; margin: 0 0 var(--space-3); }
+.bank-tools .count-dot { background: var(--accent); color: #fff; border-radius: 999px; padding: 0 0.45rem; font-size: 0.78rem; line-height: 1.5; }
+.button-group { margin-inline-start: auto; display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface); }
+.button-group > a, .button-group > button { display: inline-flex; gap: 0.35rem; align-items: center; padding: 0.42rem 0.8rem; font: inherit; font-size: var(--step--1); color: var(--ink); text-decoration: none; background: none; border: 0; border-inline-start: 1px solid var(--line); cursor: pointer; }
+.button-group > :first-child { border-inline-start: 0; }
+.button-group > a:hover, .button-group > button:hover { background: var(--brand-soft); }
+.button-group .icon { width: 1rem; height: 1rem; }
+.shortlist-bar { position: fixed; z-index: 45; inset-block-end: 1rem; inset-inline-start: 50%; transform: translateX(-50%); display: flex; gap: 0.6rem; align-items: center; padding: 0.55rem 0.7rem 0.55rem 1rem; background: #1b1d45; color: #fff; border-radius: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); max-inline-size: calc(100vw - 2rem); }
+.shortlist-bar[hidden] { display: none; }
+.shortlist-bar select { min-inline-size: 0; max-inline-size: 26rem; }
+.shortlist-bar .button.quiet { color: #fff; }
+/* R93-6/8: Can teach (blue) and Level (red) chips; R93-9: CV button with an icon */
+.teach-chips { display: inline-flex; flex-wrap: wrap; gap: 0.2rem; }
+.chip { display: inline-block; padding: 0.08rem 0.5rem; border-radius: 999px; background: var(--brand-soft); color: #2b3990; font-size: 0.78rem; font-weight: 600; white-space: nowrap; }
+.chip.lv { background: var(--accent-soft); color: var(--accent-ink); }
+.chip.warn { background: #fff4d6; color: #7a4d00; }
+.cv-pill { display: inline-flex; align-items: center; gap: 0.15rem; padding: 0.2rem 0.45rem; border-radius: 999px; background: var(--brand-soft); color: var(--brand); border: 1px solid #d6d9f0; font-weight: 700; font-size: 0.8rem; text-decoration: none; white-space: nowrap; }
+.cv-pill:hover { background: var(--brand); color: #fff; }
+.cv-pill .icon { width: 0.9rem; height: 0.9rem; }
+/* R93-8: the CV pop-up fits the screen: the page behind stays still, only the CV side scrolls */
+html.peek-open, html.peek-open body { overflow: hidden; }
+html:has(.peek.in-popup) .demo-banner { display: none; }
+html:has(.peek.in-popup), html:has(.peek.in-popup) body { overflow: hidden; }
+.peek.in-popup { block-size: 100vh; min-block-size: 0; }
+.peek.in-popup .peek-cv { max-block-size: 100vh; }
+.peek-side { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.peek-head { padding: var(--space-3) var(--space-5) var(--space-2); border-block-end: 1px solid var(--line); }
+.peek-head h1 { font-size: var(--step-1); margin: 0 3rem 0.3rem 0; }
+.peek-head p { margin: 0; }
+.peek-body { flex: 1 1 auto; min-block-size: 0; overflow: auto; padding: var(--space-3) var(--space-5); }
+.peek-foot { margin: 0; padding: var(--space-3) var(--space-5); border-block-start: 1px solid var(--line); background: var(--surface); display: grid; gap: 0.5rem; }
+.peek-reason { display: flex; gap: 0.6rem; align-items: center; }
+.peek-reason input { flex: 1; min-inline-size: 0; }
+.peek-reason a { white-space: nowrap; }
+.peek-facts { inline-size: 100%; border-collapse: collapse; font-size: var(--step--1); margin-block-end: var(--space-3); }
+.peek-facts th { text-align: start; color: var(--ink-soft); font-weight: 600; padding: 0.22rem 0.7rem 0.22rem 0; white-space: nowrap; vertical-align: top; background: none; border: 0; text-transform: none; letter-spacing: 0; font-size: var(--step--1); }
+.peek-facts td { padding: 0.22rem 0.9rem 0.22rem 0; border: 0; vertical-align: top; }
+.teach-box { border: 1px solid var(--line); border-radius: 12px; padding: 0.6rem 0.8rem; background: var(--surface); margin-block: var(--space-2); }
+.teach-head { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-soft); margin-block-end: 0.35rem; }
+.teach-now { margin-block-end: 0.3rem; }
+.teach-box .teach-edit { margin: 0; }
+.teach-box .teach-edit > summary { font-size: var(--step--1); }
+.teach-box fieldset { border: 0; padding: 0; margin: 0.45rem 0 0; }
+.teach-box legend { font-size: 0.78rem; font-weight: 700; color: var(--ink-soft); margin-block-end: 0.25rem; padding: 0; }
+.teach-ticks { gap: 0.3rem; }
+label.pick { position: relative; display: inline-flex; cursor: pointer; }
+label.pick input { position: absolute; opacity: 0; inline-size: 1px; block-size: 1px; }
+label.pick span { border: 1px solid #cfd2ea; background: var(--surface); border-radius: 999px; padding: 0.16rem 0.6rem; font-size: 0.8rem; color: var(--ink); transition: background-color 0.12s ease, color 0.12s ease; }
+label.pick input:checked + span { background: var(--brand); border-color: var(--brand); color: #fff; }
+label.pick input:checked + span::before { content: "\2713\00a0"; }
+label.pick.lv input:checked + span { background: #d62839; border-color: #d62839; }
+label.pick input:focus-visible + span { outline: 3px solid var(--brand-ring, #9ea2e0); outline-offset: 1px; }
+.teach-save { display: flex; gap: 0.6rem; align-items: center; margin: 0.6rem 0 0; }
+/* R93-10/11: vacancy cards, steps and Matching CVs */
+.vacancy-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); gap: var(--space-4); margin-block-end: var(--space-4); }
+.vacancy-card { display: grid; gap: 0.35rem; padding: var(--space-4); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; color: var(--ink); text-decoration: none; transition: box-shadow 0.15s ease, border-color 0.15s ease; }
+.vacancy-card:hover { border-color: var(--brand); box-shadow: var(--shadow-md); }
+.vc-title { font-size: var(--step-1); }
+.vc-meta { color: var(--ink-soft); font-size: var(--step--1); }
+.vc-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; margin-block: 0.4rem; }
+.vc-step { background: var(--brand-soft); border-radius: 10px; padding: 0.4rem; text-align: center; font-size: 0.74rem; color: var(--ink-soft); }
+.vc-step b { display: block; font-size: 1.25rem; color: #2b3990; }
+.vc-step.hot { background: var(--accent-soft); }
+.vc-step.hot b { color: var(--accent-ink); }
+.vc-foot { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.other-vacancies > summary { cursor: pointer; color: var(--ink-soft); margin-block: var(--space-2); }
+.vacancy-steps { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0; margin: 0 0 var(--space-4); }
+.vacancy-steps li { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.8rem 0.3rem 0.35rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: var(--step--1); font-weight: 600; }
+.vacancy-steps li > span { inline-size: 1.4rem; block-size: 1.4rem; border-radius: 50%; display: inline-grid; place-items: center; background: var(--brand-soft); color: var(--brand); font-size: 0.75rem; }
+.vacancy-steps li.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+.vacancy-steps li.on > span { background: #fff; }
+.cv-bank tr.group-row td { background: var(--surface-sunk, #f6f7fc); color: var(--ink-soft); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+.earlier { display: inline-block; font-size: 0.78rem; background: #fff4d6; color: #5f3e00; border-radius: 8px; padding: 0.15rem 0.45rem; }
+.cv-bank .wa-link { gap: 0.15rem; }
+.cv-bank .wa-link .icon { width: 0.8rem; height: 0.8rem; }
+.cv-bank .teach-chips { max-inline-size: 9.5rem; }
+main.peek { padding: 0; max-inline-size: none; }
+main.peek > section { margin: 0; }
+.peek.in-popup .peek-cv { block-size: 100vh; }
+.peek-side .messages { margin-block: 0 var(--space-2); }
+.teach-box .teach-ticks { gap: 0.25rem; }
+label.pick span { padding: 0.1rem 0.5rem; font-size: 0.78rem; }
+.cv-bank th.wrap, .cv-bank th.wrap a { white-space: normal; }
+.shortlist-bar > span { white-space: nowrap; font-weight: 600; }
+.shortlist-bar .button.quiet { background: transparent; border: 1px solid rgba(255, 255, 255, 0.45); color: #fff; }
+.shortlist-bar .button.quiet:hover { background: rgba(255, 255, 255, 0.12); }
+details.open-only:not([open]) { display: none; }
+.peek-body { padding-block: 0.6rem; }

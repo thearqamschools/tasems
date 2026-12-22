@@ -4,7 +4,7 @@ vacancy, the Bin (two years from the latest CV, then 30 days), and making the st
 import datetime as dt
 
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Case, F, Q, Value, When
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
@@ -115,7 +115,9 @@ def filter_bank(qs, post="", subject="", level="", campus="", relevance="", stat
 
 def matching(vacancy):
     """CVs that fit a vacancy: same post, the subject and level when the vacancy names them, not marked not
-    relevant, not hired, not in the Bin and not already in this vacancy; latest CV first."""
+    relevant, not hired, not in the Bin and not already in this vacancy; Relevant first, then latest CV first.
+    R93-11 (lead, 22 Dec 2026): a CV with the subject but no Level filled in is listed too (marked "Level not
+    filled"), so a Relevant CV with that subject is not missed."""
     qs = Candidate.objects.filter(branch=vacancy.branch, post=vacancy.post, binned_at__isnull=True).exclude(
         relevance=Candidate.Relevance.NOT_RELEVANT
     )
@@ -123,10 +125,31 @@ def matching(vacancy):
     if vacancy.subject:
         qs = qs.filter(subjects__contains=[vacancy.subject])
     if vacancy.level:
-        qs = qs.filter(levels__contains=[vacancy.level])
+        no_level = Q(levels=[]) & ~Q(subjects=[]) if vacancy.subject else Q(levels=[])
+        qs = qs.filter(Q(levels__contains=[vacancy.level]) | no_level)
     if vacancy.campus_id:
         qs = qs.filter(Q(campus_id=vacancy.campus_id) | Q(campus__isnull=True))
-    return qs.order_by("-last_received_on", "-id")
+    relevant_first = Case(When(relevance=Candidate.Relevance.RELEVANT, then=Value(0)), default=Value(1))
+    return qs.order_by(relevant_first, "-last_received_on", "-id")
+
+
+def earlier_interviews(candidates, vacancy):
+    """R93-11: for each candidate, the latest interview or demo for another vacancy (with its mark sheet when there
+    is one), so the office sees it already happened. Sets c.earlier (an Application or None)."""
+    ids = [c.id for c in candidates]
+    seen = {}
+    apps = (
+        Application.objects.filter(candidate_id__in=ids)
+        .exclude(vacancy=vacancy)
+        .filter(Q(interview_at__isnull=False) | Q(sheet__isnull=False))
+        .select_related("vacancy__post", "sheet")
+        .order_by("candidate_id", F("interview_at").desc(nulls_last=True), "-id")
+    )
+    for a in apps:
+        seen.setdefault(a.candidate_id, a)
+    for c in candidates:
+        c.earlier = seen.get(c.id)
+    return candidates
 
 
 def save_teaching(candidate, subjects, levels):

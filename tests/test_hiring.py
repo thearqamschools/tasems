@@ -252,7 +252,7 @@ def test_template_and_claude_skill_downloads(hiring, login_as):
     skill = zipfile.ZipFile(io.BytesIO(client.get("/hiring/import/claude-skill.zip").content))
     assert {"tasems-cv-reader/SKILL.md", "tasems-cv-reader/CV-template.xlsx"} <= set(skill.namelist())
     assert skill.read("tasems-cv-reader/SKILL.md").startswith(b"---\nname: tasems-cv-reader")
-    page = client.get("/hiring/import/").content.decode()
+    page = client.get("/hiring/add/").content.decode()  # R93-5: the import part is on Add / Import CVs
     assert "Download Claude skill" in page and "ONE ROW PER CV" in page
 
 

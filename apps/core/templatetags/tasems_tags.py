@@ -251,6 +251,12 @@ def keep_dash(value):
 
 
 @register.filter
+def more_tabs(tabs):
+    """R93-4: the section tabs that sit under "More" (the rest show as tabs)."""
+    return [t for t in tabs or [] if t.get("more")]
+
+
+@register.filter
 def wa_link(phone):
     """R58: a WhatsApp chat link for a Pakistani mobile (03001234567 → https://wa.me/923001234567); "" if not one."""
     digits = "".join(ch for ch in str(phone or "") if ch.isdigit())

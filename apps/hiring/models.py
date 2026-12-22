@@ -41,6 +41,9 @@ SUBJECTS = [
     ("general_knowledge", _("General Knowledge")),
     ("arabic", _("Arabic")),
     ("art", _("Drawing / Art")),
+    # R93-7 (lead, 22 Dec 2026)
+    ("pre_school", _("Pre-school")),
+    ("helping_teacher", _("Helping teacher")),
 ]
 KEEP_DAYS = 730  # two years from the latest CV entered
 BIN_DAYS = 30

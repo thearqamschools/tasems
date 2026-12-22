@@ -5,12 +5,14 @@
 <h1>{{ v }}</h1>
 <p class="lede">{% if v.campus %}{{ v.campus }} · {% endif %}{% blocktrans count n=v.openings %}{{ n }} person needed{% plural %}{{ n }} people needed{% endblocktrans %}{% if v.needed_by %} · {% trans "needed by" %} {{ v.needed_by|date:"d M Y" }}{% endif %} · {{ v.get_status_display }}{% if v.notes %} · {{ v.notes }}{% endif %}</p>
 {% if can.vacancy %}<form method="post" class="actions">{% csrf_token %}{% if v.status == "open" %}<button class="button quiet" name="action" value="close">{% trans "Close vacancy" %}</button>{% else %}<button class="button quiet" name="action" value="reopen">{% trans "Open again" %}</button>{% endif %}</form>{% endif %}
+{# R93-11 (lead, 22 Dec 2026): where the vacancy stands, step by step #}
+<ol class="vacancy-steps">{% for label, n in steps %}<li{% if forloop.first and v.status == "open" %} class="on"{% endif %}><span>{{ forloop.counter }}</span>{{ label }} <b>{{ n }}</b></li>{% endfor %}</ol>
 
 <h2>{% trans "Candidates" %}</h2>
 <div class="board">{% for value, label, items in board %}<div class="board-col"><h3>{{ label }} · {{ items|length }}</h3>
   {% for a in items %}<div class="board-card">
     <strong><a href="{% url 'hiring:candidate' a.candidate_id %}">{{ a.candidate.full_name }}</a></strong>{% if a.candidate.cv_no %}<span class="muted">{% trans "CV No." %} {{ a.candidate.cv_no }}</span>{% endif %}
-    <span class="muted">{{ a.candidate.mobile }}</span>
+    {% if a.candidate.mobile %}<span>{% include "includes_whatsapp.html" with phone=a.candidate.mobile %}</span>{% endif %}
     {% if a.interview_at %}<span>{% trans "On" %} {{ a.interview_at|date:"d M, h:i A" }}</span>{% endif %}
     {% if a.demo_class %}<span>{% trans "Demo" %}: {{ a.demo_class }}</span>{% endif %}
     {% if a.sheet_or_none %}<span><a href="{% url 'hiring:sheet' a.id %}">{% trans "Marks" %} {{ a.sheet_or_none.total }}/{{ a.sheet_or_none.OUT_OF }}</a>{% if a.sheet_or_none.result %} · {{ a.sheet_or_none.result_label }}{% endif %} · {{ a.sheet_or_none.get_decision_display }}</span>{% elif can.sheet and a.is_open %}<a href="{% url 'hiring:sheet' a.id %}">{% trans "Interview mark sheet" %}</a>{% endif %}
@@ -34,17 +36,22 @@
 </div>{% endfor %}</div>
 {% if out %}<p class="small muted">{% trans "Not going ahead" %}: {% for a in out %}<a href="{% url 'hiring:candidate' a.candidate_id %}">{{ a.candidate.full_name }}</a> ({{ a.get_stage_display }}){% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
 
-{% if v.status == "open" %}<h2>{% trans "Matching CVs" %} <span class="muted small">({{ matching|length }})</span></h2>
-<p class="small muted">{% trans "Same post, subject and level (when the vacancy names them), not marked not relevant, not hired; latest CV first." %}</p>
+{% if v.status == "open" %}<h2 id="matching">{% trans "Matching CVs" %} <span class="muted small">({{ matching|length }})</span></h2>
+<p class="small muted">{% trans "Same post, subject and level (when the vacancy names them); a CV with the subject but no level filled in is listed too. Relevant first; not marked not relevant, not hired." %}</p>
 {% if matching %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="shortlist">
-<div class="table-wrap"><table class="cv-bank">{# R89-1..4: as the CV bank list — CV button next to the name, fits the screen #}
-  <thead><tr>{% if can.move %}<th>{% trans "Shortlist" %}</th>{% endif %}<th class="center">{% trans "CV No." %}</th><th>{% trans "Latest CV" %}</th><th>{% trans "Name" %}</th><th><span class="visually-hidden">{% trans "CV" %}</span></th><th>{% trans "Can teach · Level" %}</th><th>{% trans "Qualification" %}</th><th class="num">{% trans "Exp." %}</th><th>{% trans "Address" %}</th><th>{% trans "Relevant?" %}</th></tr></thead>
-  <tbody>{% for c in matching %}<tr data-href="{% url 'hiring:candidate' c.id %}">
+<div class="table-wrap"><table class="cv-bank">{# R89-1..4: as the CV bank list; R93-11: Relevant first, WhatsApp mobile, Earlier interview #}
+  <thead><tr>{% if can.move %}<th><span class="visually-hidden">{% trans "Shortlist" %}</span></th>{% endif %}<th class="center">{% trans "CV No." %}</th><th>{% trans "Latest CV" %}</th><th>{% trans "Name" %}</th><th><span class="visually-hidden">{% trans "CV" %}</span></th><th>{% trans "Mobile" %}</th><th class="wrap">{% trans "Can teach · Level" %}</th><th>{% trans "Qualification" %}</th><th class="num">{% trans "Exp." %}</th><th>{% trans "Relevant?" %}</th><th>{% trans "Earlier interview" %}</th></tr></thead>
+  <tbody>{% for c in matching %}
+    {% if forloop.first and relevant_count %}<tr class="group-row"><td colspan="11">{% blocktrans count n=relevant_count %}Relevant ({{ n }}){% plural %}Relevant ({{ n }}){% endblocktrans %}</td></tr>{% endif %}
+    {% if forloop.counter0 == relevant_count %}<tr class="group-row"><td colspan="11">{% trans "Not checked yet / Keep for later" %}</td></tr>{% endif %}
+    <tr data-href="{% url 'hiring:candidate' c.id %}">
     {% if can.move %}<td><input type="checkbox" name="candidate" value="{{ c.id }}" aria-label="{% trans 'Shortlist' %} {{ c.full_name }}"></td>{% endif %}
-    <td class="num center">{{ c.cv_no|default:"—" }}</td><td class="nowrap">{{ c.last_received_on|date:"d M y" }}</td><td><a href="{% url 'hiring:candidate' c.id %}">{{ c.full_name }}</a></td>
+    <td class="num center"><strong>{{ c.cv_no|default:"—" }}</strong></td><td class="nowrap">{{ c.last_received_on|date:"d M y" }}</td><td><a href="{% url 'hiring:candidate' c.id %}">{{ c.full_name }}</a></td>
     <td>{% include "hiring/_cv_button.html" with vacancy=v %}</td>
-    <td>{{ c.subject_labels|join:", "|default:"—" }}{% if c.level_labels %} <span class="muted small">· {{ c.level_labels|join:", " }}</span>{% endif %}</td><td><span class="clip" title="{{ c.qualification }}">{{ c.qualification|default:"—" }}</span></td>
-    <td class="num nowrap">{{ c.experience_years|default:"" }}</td><td><span class="clip" title="{{ c.address }}">{{ c.address|default:"—" }}</span></td><td>{% include "hiring/_relevance.html" %}{% if c.unanswered %} <span class="badge danger">{% blocktrans count n=c.unanswered %}Did not pick up {{ n }} time{% plural %}Did not pick up {{ n }} times{% endblocktrans %}</span>{% endif %}</td>
+    <td class="num nowrap">{% if c.mobile %}{% include "includes_whatsapp.html" with phone=c.mobile %}{% else %}—{% endif %}</td>
+    <td>{% include "hiring/_teach_chips.html" with level_check=v.level %}</td><td><span class="clip" title="{{ c.qualification }}">{{ c.qualification|default:"—" }}</span></td>
+    <td class="num nowrap">{{ c.experience_years|default:"" }}</td><td>{% include "hiring/_relevance.html" %}{% if c.unanswered %} <span class="badge danger">{% blocktrans count n=c.unanswered %}Did not pick up {{ n }} time{% plural %}Did not pick up {{ n }} times{% endblocktrans %}</span>{% endif %}</td>
+    <td>{% with e=c.earlier %}{% if e %}<span class="earlier">{% if e.interview_at %}{% trans "Interview" %} {{ e.interview_at|date:"d M Y" }}{% else %}{% trans "Interviewed" %}{% endif %} · {{ e.vacancy }}{% if e.sheet and can.sheet_view %}<br>{% trans "Marks" %} {{ e.sheet.total }}/{{ e.sheet.OUT_OF }}{% if e.sheet.result %} · {{ e.sheet.result_label }}{% endif %} · <a href="{% url 'hiring:sheet' e.id %}">{% trans "sheet" %}</a>{% endif %}<br>{{ e.get_stage_display }}</span>{% else %}<span class="muted small">—</span>{% endif %}{% endwith %}</td>
   </tr>{% endfor %}</tbody></table></div>
 {% if can.move %}<button class="button" type="submit">{% trans "Shortlist the ticked CVs" %}</button>{% endif %}</form>
 {% else %}<div class="card empty-state"><p>{% trans "No matching CVs in the CV bank yet." %}</p></div>{% endif %}{% endif %}

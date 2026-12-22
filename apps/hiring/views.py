@@ -13,7 +13,7 @@ from django.core.exceptions import PermissionDenied
 from django.core.files.base import File
 from django.core.files.storage import default_storage
 from django.db import transaction
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -101,6 +101,8 @@ SORTS = {
     "qualification": lambda c: (c.qualification or "").lower(),
     "experience": lambda c: c.experience_years or 0,
     "relevance": lambda c: c.relevance,
+    # R93-6: sort by what the person can teach (first subject, then level); empty Can teach last
+    "teach": lambda c: (not c.subjects, [x.lower() for x in c.subject_labels()], [x.lower() for x in c.level_labels()]),
 }
 
 
@@ -173,7 +175,8 @@ def index(request):
             "tab": tab if where is not None else "all",
             "tabs": tabs,
             "tab_query": tab_params.urlencode(),
-            "more_filters": any(f.values()) or bool(received_from),
+            "more_filters": any(v for k, v in f.items() if k not in ("subject", "level")) or bool(received_from),
+            "new_count": tabs[0]["count"],
             "received_from": received_from,
             "posts": Post.objects.filter(is_active=True),
             "subjects": SUBJECTS,
@@ -433,7 +436,11 @@ def add(request):
 
 
 def _add_context(request, branch, form, received, sets, same, token):
-    return {"form": form, "received": received, "sets": sets, "same": same, "pending": token, "branch": branch}
+    context = {"form": form, "received": received, "sets": sets, "same": same, "pending": token, "branch": branch}
+    if not form.is_bound:  # R93-5: Add / Import CVs is one page; the import part sits on top of the empty form
+        context.update(_import_context(branch))
+        context["with_import"] = True
+    return context
 
 
 @login_required
@@ -607,13 +614,24 @@ def vacancies(request):
             v.save()
             messages.success(request, _("Vacancy opened. Matching CVs are listed below."))
             return redirect("hiring:vacancy", v.pk)
-    rows = (
+    rows = list(
         Vacancy.objects.filter(branch=branch)
         .select_related("post", "campus")
-        .annotate(people=Count("applications"))
+        .annotate(
+            people=Count("applications"),
+            # R93-10 (lead, 22 Dec 2026): a card for each open vacancy with how far its people have got
+            n_short=Count("applications", filter=Q(applications__stage__in=["shortlisted", "called"])),
+            n_interview=Count("applications", filter=Q(applications__stage__in=["interview", "demo"])),
+            n_selected=Count("applications", filter=Q(applications__stage__in=["selected", "joined"])),
+        )
         .order_by("status", "-created_at")
     )
-    return render(request, "hiring/vacancies.html", {"rows": rows, "form": form, "can": can})
+    open_rows = [v for v in rows if v.status == Vacancy.Status.OPEN]
+    for v in open_rows:
+        v.n_matching = S.matching(v).count()
+    other = [v for v in rows if v.status != Vacancy.Status.OPEN]
+    context = {"rows": rows, "open_rows": open_rows, "other": other, "form": form, "can": can}
+    return render(request, "hiring/vacancies.html", context)
 
 
 @login_required
@@ -677,6 +695,10 @@ def vacancy(request, pk):
     board = [(value, label, [a for a in apps if a.stage == value]) for value, label in Application.Stage.choices
              if value in Application.BOARD]  # fmt: skip
     out = [a for a in apps if a.stage not in Application.BOARD]
+    matching = []
+    if v.status == Vacancy.Status.OPEN:
+        matching = S.with_cv_files(S.with_cv_numbers(_with_calls(list(S.matching(v)[:100]))))
+        S.earlier_interviews(matching, v)  # R93-11: an interview or demo already held for another vacancy
     return render(
         request,
         "hiring/vacancy.html",
@@ -684,9 +706,14 @@ def vacancy(request, pk):
             "v": v,
             "board": board,
             "out": out,
-            "matching": S.with_cv_files(S.with_cv_numbers(_with_calls(list(S.matching(v)[:100]))))
-            if v.status == Vacancy.Status.OPEN
-            else [],
+            "matching": matching,
+            "relevant_count": sum(1 for c in matching if c.relevance == Candidate.Relevance.RELEVANT),
+            "steps": [
+                (_("Matching CVs"), len(matching)),
+                (_("Shortlisted"), sum(1 for a in apps if a.stage in ("shortlisted", "called"))),
+                (_("Interview / demo"), sum(1 for a in apps if a.stage in ("interview", "demo"))),
+                (_("Selected"), sum(1 for a in apps if a.stage in ("selected", "joined"))),
+            ],
             "stages": [(s, label) for s, label in Application.Stage.choices if s != Application.Stage.JOINED],
             "can": can,
         },
@@ -975,6 +1002,8 @@ def import_cvs(request):
         pending[token] = {"path": path, "name": upload.name, "channel": channel}
         request.session[IMPORT_KEY] = pending
         context.update(result=result, token=token, filename=upload.name, file_count=len(files), channel=channel)
+    else:  # R93-5: nothing to check yet: the upload sits at the top of Add / Import CVs
+        return redirect("hiring:add")
     return render(request, "hiring/import.html", context)
 
 
