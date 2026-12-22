@@ -2782,4 +2782,10 @@ Proposal (mockups in project files tasems/round92-design/, demo data):
 5. One bar under the figures: green present, red absent, blue leave, amber not marked yet. Each figure links to the
    Take registers / Absentees pages as now.
 6. Network table (per branch): add "Present" and "Absent" columns next to "Attendance today". English + Urdu labels.
+7. (Lead, 22 Dec, second voice note) "Classes today" is very long while the space beside it is empty, so everything
+   below is pushed far down. Proposal: move "Classes today" to the END of the dashboard (after Admissions and Student
+   records) and make it compact: small tiles in a grid (class, "28/30 present · 2 absent · 93%" or "Not taken" in amber),
+   inside a box about 300 px high that scrolls on its own; order buttons "Not taken first" (default) / "Lowest % first" /
+   "By class"; link "Open full register list" to Take registers. The 14-day attendance chart then takes the full width.
+   Mockups: tasems/round92-design/3-dashboard-before.png and 4-dashboard-after.png (24 demo classes).
 Not built. No installer asked for.
