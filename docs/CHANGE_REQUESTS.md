@@ -2730,6 +2730,9 @@ Then: two buttons instead of three — **Share absent & leave** first, then **Sh
   present, absent, leave and the names (computer code – name) of only the absent and leave students; **Share
   attendance** = the picture. No PDF button on this screen (the class test result keeps its PDF).
 Not checked on a real phone yet.
+- R90-4 (lead, 22 Dec 2026, after using v74): take the lines Total students / Present / Absent / Leave out of the
+  "Share absent & leave" message; the rest stays (class, date, Absent (n) and Leave (n) lists, class teacher). Built
+  after v74; ships with the next installer.
 
 ## Round 91 — Staff app: Payroll button in Me, month-by-month payslip, "salary final" notification (lead, 22 Dec 2026, voice note) — BUILT (lead "ok sab kr do", 22 Dec 2026; ships with the next installer)
 

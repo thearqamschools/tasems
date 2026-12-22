@@ -9,7 +9,7 @@
   <span><b>{{ d.late }}</b>{% trans "late" %}</span><span><b>{{ d.absent }}</b>{% trans "absent" %}</span><span><b>{{ d.leave }}</b>{% trans "leave" %}</span>
 </div>
 {% include "staffapp/_share_buttons.html" %}
-<p class="sa-hint small">{% trans "Share absent & leave sends a short message with the totals and the absent and leave students. Share attendance sends the picture of the whole class. Send them to the class's WhatsApp group." %}</p>
+<p class="sa-hint small">{% trans "Share absent & leave sends a short message with the absent and leave students. Share attendance sends the picture of the whole class. Send them to the class's WhatsApp group." %}</p>
 <section class="card sa-card"><h2>{% trans "Absent and on leave" %}</h2>
   {% if away %}<ul class="sa-list plain sa-stu-list">{% for l in away %}<li class="sa-stu-row"><span class="sa-code num" dir="ltr">{{ l.student.admission_no|default:"—" }}</span><span class="sa-stu-name"><strong>{{ l.student.full_name }}</strong></span><span class="sa-flag {% if l.status == 'absent' %}bad{% else %}leave{% endif %}">{{ l.label }}</span></li>{% endfor %}</ul>
   {% else %}<p class="muted">{% trans "Everyone came today." %}</p>{% endif %}

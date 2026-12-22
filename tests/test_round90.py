@@ -48,7 +48,8 @@ def test_attendance_done_has_absent_message_and_picture_no_pdf(app, client):  # 
     from apps.staffapp.views_r77 import _absent_text
 
     msg = _absent_text(section, TUESDAY, data, app["teacher"])
-    assert f"Total students: {data['total']}" in msg and "Absent: 1" in msg and "Leave: 1" in msg
+    assert "Total students" not in msg and "Present:" not in msg  # R90-4: no count lines
+    assert "*Absent (1)*" in msg and "*Leave (1)*" in msg
     assert kids[0].full_name in msg and kids[1].full_name in msg
     assert all(k.full_name not in msg for k in kids[2:])
     assert unquote(page.split('href="https://wa.me/?text=')[1].split('"')[0]).startswith("*")

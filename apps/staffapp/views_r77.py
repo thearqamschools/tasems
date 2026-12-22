@@ -237,8 +237,8 @@ def _att_whatsapp_link(request, section, date, teacher, text):
 
 
 def _absent_text(section, date, data, teacher):
-    """R90-3 (lead, 22 Dec 2026): "Share absent & leave" — a short WhatsApp message with the class's totals and only
-    the students who are absent or on leave (computer code and name)."""
+    """R90-3 (lead, 22 Dec 2026): "Share absent & leave" — a short WhatsApp message with only the students who
+    are absent or on leave (computer code and name); R90-4: without the count lines."""
 
     def names(status):
         rows = [line["student"] for line in data["lines"] if line["status"] == status]
@@ -246,17 +246,8 @@ def _absent_text(section, date, data, teacher):
             return [_("None")]
         return [f"{i}. {s.admission_no or '—'} – {s.full_name}" for i, s in enumerate(rows, 1)]
 
-    head = [
-        f"*{section.class_level} · {section.name} — " + _("Attendance") + "*",
-        date.strftime("%a, %d %b %Y"),
-        "",
-        _("Total students: %(n)s") % {"n": data["total"]},
-        _("Present: %(n)s") % {"n": data["came"]},
-        _("Absent: %(n)s") % {"n": data["absent"]},
-        _("Leave: %(n)s") % {"n": data["leave"]},
-    ]
-    if data["late"]:
-        head.append(_("Late (counted present): %(n)s") % {"n": data["late"]})
+    # R90-4 (lead, 22 Dec 2026): no count lines (Total students / Present / Absent / Leave)
+    head = [f"*{section.class_level} · {section.name} — " + _("Attendance") + "*", date.strftime("%a, %d %b %Y")]
     body = ["", "*" + _("Absent") + f" ({data['absent']})*", *names("absent")]
     body += ["", "*" + _("Leave") + f" ({data['leave']})*", *names("leave")]
     foot = [""] + ([_("Class teacher: %(n)s") % {"n": teacher.full_name}] if teacher else []) + ["The Arqam Schools"]
