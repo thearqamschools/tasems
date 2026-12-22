@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% load i18n tasems_tags %}
 {% block title %}{% trans "Import CVs" %}{% endblock %}
 {% block content %}
-<p><a href="{% url 'hiring:index' %}">‹ {% trans "CV bank" %}</a></p>
+<p><a href="{% url 'hiring:add' %}">‹ {% trans "Add / Import CVs" %}</a></p>
 <h1>{% trans "Import CVs" %}</h1>
 <p class="lede">{% trans "Instead of typing each CV: give the scanned CVs and TASEMS's template to Claude, which fills one row per CV. Upload what Claude gives back here; TASEMS shows what it found, and saves only when you press Import." %}</p>
 
@@ -28,32 +28,7 @@
 </section>
 {% endif %}
 
-<section class="card">
-  <h2>{% trans "Upload the file from Claude" %}</h2>
-  <form method="post" enctype="multipart/form-data" class="filter-inline" data-busy>{% csrf_token %}
-    <input type="file" name="file" accept=".xlsx,.zip" required aria-label="{% trans 'Filled template or ZIP' %}">
-    <label class="field" style="margin:0"><span class="small muted">{% trans "Came by (where the file leaves it empty)" %}</span>
-      <select name="channel"><option value="">{% trans "As written in the file" %}</option>{% for v, l in channels %}<option value="{{ v }}" {% if channel == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
-    <button class="button" type="submit">{% trans "Check file" %}</button>
-  </form>
-  <p class="small muted">{% trans "The filled template (.xlsx), or a ZIP with the filled template and the CV files: each CV file is attached to its row by the CV File column. A mobile number or CNIC already in the CV bank adds the CV to that person. A CV already in TASEMS (same person, same date or older) is skipped, so a file can be uploaded again safely." %}</p>
-</section>
-
-<section class="card">
-  <h2>{% trans "How to get the file from Claude" %}</h2>
-  <ol class="stack">
-    <li><strong>{% trans "Once: add the TASEMS skill to Claude." %}</strong> {% trans "Download it below, then in Claude: Settings → Capabilities → Skills → Upload skill, and choose the ZIP. (Code execution / file creation must be on.)" %}
-      <div class="actions" style="margin:.5rem 0 0"><a class="button secondary" href="{% url 'hiring:import_skill' %}">{% icon "file-text" %}{% trans "Download Claude skill" %}</a><a class="button quiet" href="{% url 'hiring:import_template' %}">{% icon "file-spreadsheet" %}{% trans "Download CV template" %}</a></div></li>
-    <li><strong>{% trans "Each time: start a new chat in Claude" %}</strong>, {% trans "upload the CV photos or PDFs (about 20 at a time works best) and write: “Put these CVs into TASEMS. They came by WhatsApp on 13/11/2026.”" %}</li>
-    <li>{% trans "Download the ZIP (or Excel) Claude gives back and upload it above. Check the list, then press Import." %}</li>
-  </ol>
-  <details><summary>{% trans "Without the skill: the instructions to paste in Claude" %}</summary>
-    <p class="small muted">{% trans "Upload the CV template and the CVs in the same Claude chat, then paste this:" %}</p>
-    <textarea id="claude-prompt" rows="14" readonly style="width:100%;font-family:inherit;font-size:var(--step--1)">{{ prompt }}</textarea>
-    <button class="button quiet sm" type="button" data-copy="#claude-prompt">{% trans "Copy instructions" %}</button>
-  </details>
-  <p class="callout attention small">{% trans "The CVs you give to Claude are sent to Anthropic through your own Claude account. Use the school's account, and only for CVs sent to the school for a job. TASEMS itself sends nothing anywhere." %}</p>
-</section>
+{% include "hiring/_import_upload.html" %}
 <script>
 document.querySelectorAll("[data-copy]").forEach(function (button) {
   button.addEventListener("click", function () {

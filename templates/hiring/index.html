@@ -3,23 +3,24 @@
 {% block content %}
 <div class="page-header">
   <div><h1>{% trans "CV bank" %}</h1>
-  <p class="lede">{% blocktrans count n=total %}{{ n }} candidate{% plural %}{{ n }} candidates{% endblocktrans %} · {% trans "Latest CV first. CVs of people not hired go to the Bin two years after their latest CV." %}</p></div>
-  <div class="actions">{% if can.add %}<a class="button" href="{% url 'hiring:add' %}">{% icon "user-plus" %}{% trans "Add a CV" %}</a><a class="button secondary" href="{% url 'hiring:online_form' %}">{% icon "send" %}{% trans "Online form" %}</a>{% endif %}
+  <p class="lede">{% blocktrans count n=total %}{{ n }} candidate{% plural %}{{ n }} candidates{% endblocktrans %} · {% trans "latest CV first" %}</p></div>
+  <div class="actions">{% if can.add %}<a class="button" href="{% url 'hiring:add' %}">{% icon "user-plus" %}{% trans "Add / Import CVs" %}</a>{% endif %}
   {% if binned %}<a class="button quiet" href="{% url 'hiring:bin' %}">{% trans "Bin" %} ({{ binned }})</a>{% endif %}</div>
 </div>
 <nav class="tabs" aria-label="{% trans 'CV lists' %}">{% for t in tabs %}<a href="?{% if tab_query %}{{ tab_query }}&{% endif %}tab={{ t.value }}"{% if tab == t.value %} aria-current="page"{% endif %}>{{ t.label }} <span class="muted small">({{ t.count }})</span></a>{% endfor %}</nav>
-<form method="get" class="card">
+{# R93-6 (lead, 22 Dec 2026): Can teach and Level next to the search; the other filters under More filters #}
+<form method="get" class="card bank-search">
   {% if tab %}<input type="hidden" name="tab" value="{{ tab }}">{% endif %}
-  <div class="filter-inline">
-    <input type="search" id="q" name="q" value="{{ q }}" aria-label="{% trans 'Search' %}" placeholder="{% trans 'CV No., name, mobile, CNIC, degree, institute, address' %}" style="flex:1;min-width:14rem">
+  {% if request.GET.sort %}<input type="hidden" name="sort" value="{{ request.GET.sort }}">{% endif %}
+  <div class="bank-search-row">
+    <input type="search" id="q" name="q" value="{{ q }}" aria-label="{% trans 'Search' %}" placeholder="{% trans 'Name, CV No., mobile, CNIC, degree, address' %}">
+    <select id="subject" name="subject" aria-label="{% trans 'Can teach' %}"><option value="">{% trans "Can teach: any" %}</option>{% for v, l in subjects %}<option value="{{ v }}" {% if f.subject == v %}selected{% endif %}>{% trans "Can teach" %}: {{ l }}</option>{% endfor %}</select>
+    <select id="level" name="level" aria-label="{% trans 'Level' %}"><option value="">{% trans "Level: any" %}</option>{% for v, l in levels %}<option value="{{ v }}" {% if f.level == v %}selected{% endif %}>{% trans "Level" %}: {{ l }}</option>{% endfor %}</select>
     <button class="button" type="submit">{% icon "search" %}{% trans "Search" %}</button>
-    {% if tabs.0.count and can.edit %}<a class="button secondary" href="{% url 'hiring:review' %}">{% icon "list-checks" %}{% trans "Check new CVs one by one" %}</a>{% endif %}
   </div>
   <details{% if more_filters %} open{% endif %}><summary>{% trans "More filters" %}</summary>
   <div class="form-grid">
     <div class="field"><label for="post">{% trans "Applied for" %}</label><select id="post" name="post"><option value="">{% trans "All posts" %}</option>{% for p in posts %}<option value="{{ p.id }}" {% if f.post == p.id|stringformat:"s" %}selected{% endif %}>{{ p }}</option>{% endfor %}</select></div>
-    <div class="field"><label for="subject">{% trans "Can teach" %}</label><select id="subject" name="subject"><option value="">{% trans "Any subject" %}</option>{% for v, l in subjects %}<option value="{{ v }}" {% if f.subject == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
-    <div class="field"><label for="level">{% trans "Level" %}</label><select id="level" name="level"><option value="">{% trans "Any level" %}</option>{% for v, l in levels %}<option value="{{ v }}" {% if f.level == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
     <div class="field"><label for="campus">{% trans "Campus" %}</label><select id="campus" name="campus"><option value="">{% trans "All campuses" %}</option>{% for c in campuses %}<option value="{{ c.id }}" {% if f.campus == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
     <div class="field"><label for="relevance">{% trans "Relevant?" %}</label><select id="relevance" name="relevance"><option value="">{% trans "All" %}</option>{% for v, l in relevances %}<option value="{{ v }}" {% if f.relevance == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
     <div class="field"><label for="status">{% trans "Status" %}</label><select id="status" name="status"><option value="">{% trans "All" %}</option>{% for v, l in statuses %}<option value="{{ v }}" {% if f.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
@@ -28,17 +29,25 @@
   <button class="button quiet" type="submit">{% trans "Show CVs" %}</button>
   </details>
 </form>
+<div class="bank-tools no-print">
+  {% if new_count and can.edit %}<a class="button secondary sm" href="{% url 'hiring:review' %}">{% icon "list-checks" %}{% trans "Check new CVs one by one" %} <span class="count-dot">{{ new_count }}</span></a>{% endif %}
+  {% if f.subject or f.level %}<span class="small muted">{% blocktrans count n=total %}{{ n }} CV found{% plural %}{{ n }} CVs found{% endblocktrans %}</span>{% endif %}
+  {% if page.object_list %}<div class="button-group">
+    <a href="{% list_url format='xlsx' %}">{% icon "file-spreadsheet" %}{% trans "Excel" %}</a>
+    {% if page.has_other_pages %}<a href="{% list_url print='1' %}">{% icon "printer" %}{% trans "Print" %}</a>{% else %}<button type="button" data-print>{% icon "printer" %}{% trans "Print" %}</button>{% endif %}
+    <a href="?{% if querystring %}{{ querystring }}&{% endif %}download=zip">{% icon "download" %}{% trans "CVs (ZIP)" %}</a>
+  </div>{% endif %}
+</div>
 {% if page.object_list %}
-{% include "includes_list_tools.html" %}
-<p class="actions"><a class="button quiet sm" href="?{% if querystring %}{{ querystring }}&{% endif %}download=zip">{% icon "download" %}{% trans "Download CVs (ZIP)" %}</a></p>
-{% if open_vacancies %}<form method="post" id="bulk-shortlist" class="filter-inline card" style="padding:.6rem .8rem">{% csrf_token %}<input type="hidden" name="action" value="shortlist">
-  <span class="small">{% trans "Ticked CVs:" %}</span>
-  <select name="vacancy" aria-label="{% trans 'Vacancy' %}">{% for v in open_vacancies %}<option value="{{ v.id }}">{{ v }}{% if v.campus %} · {{ v.campus }}{% endif %}</option>{% endfor %}</select>
+{% if open_vacancies %}<form method="post" id="bulk-shortlist" class="shortlist-bar" data-tick-bar hidden>{% csrf_token %}<input type="hidden" name="action" value="shortlist">
+  <span data-tick-count data-one="{% trans '1 CV ticked' %}" data-many="{% trans 'CVs ticked' %}">{% trans "Ticked CVs:" %}</span>
+  <select name="vacancy" aria-label="{% trans 'Vacancy' %}">{% for v in open_vacancies %}<option value="{{ v.id }}">{% trans "Shortlist for" %}: {{ v }}{% if v.campus %} · {{ v.campus }}{% endif %}</option>{% endfor %}</select>
   <button class="button sm" type="submit">{% trans "Shortlist" %}</button>
+  <button class="button quiet sm" type="button" data-tick-clear>{% trans "Clear" %}</button>
 </form>{% endif %}
 {# R89-1..4 (lead, 21 Dec 2026): fits the screen, no sideways scrolling — CV button next to the name, mobile on one line, Can teach and Level in one column, long text cut short (full text on hover and in the pop-up) #}
 <div class="table-wrap"><table class="cv-bank">
-  <thead><tr>{% if open_vacancies %}<th><span class="visually-hidden">{% trans "Tick" %}</span></th>{% endif %}{% trans "CV No." as h %}{% sort_th "cvno" h "center" %}{% trans "Latest CV" as h %}{% sort_th "received" h %}{% trans "Name" as h %}{% sort_th "name" h %}<th><span class="visually-hidden">{% trans "CV" %}</span></th><th>{% trans "Mobile" %}</th>{% trans "Applied for" as h %}{% sort_th "post" h %}<th>{% trans "Can teach · Level" %}</th>{% trans "Qualification" as h %}{% sort_th "qualification" h %}{% trans "Exp." as h %}{% sort_th "experience" h "num" %}<th>{% trans "Address" %}</th>{% trans "Relevant?" as h %}{% sort_th "relevance" h %}</tr></thead>
+  <thead><tr>{% if open_vacancies %}<th><span class="visually-hidden">{% trans "Tick" %}</span></th>{% endif %}{% trans "CV No." as h %}{% sort_th "cvno" h "center" %}{% trans "Latest CV" as h %}{% sort_th "received" h %}{% trans "Name" as h %}{% sort_th "name" h %}<th><span class="visually-hidden">{% trans "CV" %}</span></th><th>{% trans "Mobile" %}</th>{% trans "Applied for" as h %}{% sort_th "post" h %}{% trans "Can teach · Level" as h %}{% sort_th "teach" h "wrap" %}{% trans "Qualification" as h %}{% sort_th "qualification" h %}{% trans "Exp." as h %}{% sort_th "experience" h "num" %}<th>{% trans "Address" %}</th>{% trans "Relevant?" as h %}{% sort_th "relevance" h %}</tr></thead>
   <tbody>{% for c in page.object_list %}<tr data-href="{% url 'hiring:candidate' c.id %}">
     {% if open_vacancies %}<td>{% if c.status != "hired" %}<input type="checkbox" name="candidate" value="{{ c.id }}" form="bulk-shortlist" aria-label="{% trans 'Tick' %} {{ c.full_name }}">{% endif %}</td>{% endif %}
     <td class="num center"><strong>{{ c.cv_no|default:"—" }}</strong></td>
@@ -46,7 +55,7 @@
     <td><a href="{% url 'hiring:candidate' c.id %}">{{ c.full_name }}</a>{% if c.status != "available" %} <span class="badge{% if c.status == 'hired' %} muted{% endif %}">{{ c.get_status_display }}</span>{% endif %}</td>
     <td>{% include "hiring/_cv_button.html" %}</td>
     <td class="num nowrap">{% if c.mobile %}{% include "includes_whatsapp.html" with phone=c.mobile %}{% else %}—{% endif %}</td><td>{{ c.post }}</td>
-    <td>{% if c.subject_labels %}{{ c.subject_labels|join:", " }}{% else %}<span class="muted">—</span>{% endif %}{% if c.level_labels %} <span class="muted small">· {{ c.level_labels|join:", " }}</span>{% endif %}</td>
+    <td>{% include "hiring/_teach_chips.html" %}</td>
     <td><span class="clip" title="{{ c.qualification }}">{{ c.qualification|default:"—" }}</span></td><td class="num nowrap">{{ c.experience_years|default:"" }}{% if c.experience_years %} {% trans "yrs" %}{% endif %}</td>
     <td><span class="clip" title="{{ c.address }}">{{ c.address|default:"—" }}</span></td>
     <td>{% include "hiring/_relevance.html" %}</td>

@@ -2,21 +2,34 @@
 {% block title %}{% trans "Vacancies" %}{% endblock %}
 {% block content %}
 <div class="page-header"><div><h1>{% trans "Vacancies" %}</h1>
-<p class="lede">{% trans "When a post falls vacant, open a vacancy: TASEMS lists the matching CVs from the CV bank, latest first." %}</p></div></div>
-{% if can.vacancy %}<details class="card"{% if not rows or form.errors %} open{% endif %}><summary>{% trans "Open a vacancy" %}</summary>
+<p class="lede">{% blocktrans count n=open_rows|length %}{{ n }} open{% plural %}{{ n }} open{% endblocktrans %} · {% trans "matching CVs come in by themselves from the CV bank" %}</p></div>
+{% if can.vacancy and rows %}<div class="actions"><a class="button" href="#open-vacancy" data-open-details="open-vacancy">{% icon "plus" %}{% trans "Open a vacancy" %}</a></div>{% endif %}</div>
+{% if can.vacancy %}<details class="card{% if rows %} open-only{% endif %}" id="open-vacancy"{% if not rows or form.errors %} open{% endif %}><summary>{% trans "Open a vacancy" %}</summary>
 <form method="post" data-busy>{% csrf_token %}<div class="form-grid">
   {% include "hiring/_field.html" with f=form.post %}{% include "hiring/_field.html" with f=form.subject %}
   {% include "hiring/_field.html" with f=form.level %}{% include "hiring/_field.html" with f=form.campus %}
   {% include "hiring/_field.html" with f=form.openings %}{% include "hiring/_field.html" with f=form.needed_by %}
   {% include "hiring/_field.html" with f=form.notes wide=True %}
 </div><button class="button" type="submit">{% trans "Open vacancy" %}</button></form></details>{% endif %}
-{% if rows %}<div class="table-wrap"><table>
-  <thead><tr><th>{% trans "Post" %}</th><th>{% trans "Campus" %}</th><th class="num">{% trans "People needed" %}</th><th>{% trans "Needed by" %}</th><th class="num">{% trans "Candidates" %}</th><th>{% trans "Status" %}</th><th>{% trans "Opened" %}</th></tr></thead>
-  <tbody>{% for v in rows %}<tr data-href="{% url 'hiring:vacancy' v.id %}">
-    <td><a href="{% url 'hiring:vacancy' v.id %}">{{ v }}</a>{% if v.notes %}<br><span class="small muted">{{ v.notes }}</span>{% endif %}</td>
-    <td>{{ v.campus|default:"—" }}</td><td class="num">{{ v.openings }}</td><td>{{ v.needed_by|date:"d M Y"|default:"—" }}</td>
-    <td class="num">{{ v.people }}</td><td>{% if v.status == "open" %}<span class="badge attention">{{ v.get_status_display }}</span>{% elif v.status == "filled" %}<span class="badge ok">{{ v.get_status_display }}</span>{% else %}<span class="badge muted">{{ v.get_status_display }}</span>{% endif %}</td>
-    <td>{{ v.created_at|date:"d M Y" }}</td>
-  </tr>{% endfor %}</tbody></table></div>
-{% else %}<div class="card empty-state">{% icon "briefcase" %}<p>{% trans "No vacancies yet." %}</p></div>{% endif %}
+{# R93-10 (lead, 22 Dec 2026): a card for each open vacancy, with how far its people have got #}
+{% if open_rows %}<div class="vacancy-cards">{% for v in open_rows %}<a class="vacancy-card" href="{% url 'hiring:vacancy' v.id %}">
+  <strong class="vc-title">{{ v }}</strong>
+  <span class="vc-meta">{% if v.campus %}{{ v.campus }} · {% endif %}{% blocktrans count n=v.openings %}{{ n }} person needed{% plural %}{{ n }} people needed{% endblocktrans %}{% if v.notes %} · {{ v.notes }}{% endif %}</span>
+  <span class="vc-steps">
+    <span class="vc-step{% if v.n_matching and not v.people %} hot{% endif %}"><b>{{ v.n_matching }}</b>{% trans "Matching CVs" %}</span>
+    <span class="vc-step"><b>{{ v.n_short }}</b>{% trans "Shortlisted" %}</span>
+    <span class="vc-step"><b>{{ v.n_interview }}</b>{% trans "Interview / demo" %}</span>
+    <span class="vc-step"><b>{{ v.n_selected }}</b>{% trans "Selected" %}</span>
+  </span>
+  <span class="vc-foot"><span class="small muted">{% trans "Opened" %} {{ v.created_at|date:"d M Y" }}{% if v.needed_by %} · {% trans "needed by" %} {{ v.needed_by|date:"d M Y" }}{% endif %}</span><span class="button sm">{% trans "Open" %} ›</span></span>
+</a>{% endfor %}</div>
+{% elif rows %}<div class="card empty-state">{% icon "briefcase" %}<p>{% trans "No open vacancies." %}</p></div>{% endif %}
+{% if other %}<details class="other-vacancies"><summary>{% blocktrans count n=other|length %}Closed and filled vacancies ({{ n }}){% plural %}Closed and filled vacancies ({{ n }}){% endblocktrans %}</summary>
+<div class="table-wrap"><table>
+  <thead><tr><th>{% trans "Post" %}</th><th>{% trans "Campus" %}</th><th class="num">{% trans "People needed" %}</th><th class="num">{% trans "Candidates" %}</th><th>{% trans "Status" %}</th><th>{% trans "Opened" %}</th></tr></thead>
+  <tbody>{% for v in other %}<tr data-href="{% url 'hiring:vacancy' v.id %}">
+    <td><a href="{% url 'hiring:vacancy' v.id %}">{{ v }}</a></td><td>{{ v.campus|default:"—" }}</td><td class="num">{{ v.openings }}</td><td class="num">{{ v.people }}</td>
+    <td>{% if v.status == "filled" %}<span class="badge ok">{{ v.get_status_display }}</span>{% else %}<span class="badge muted">{{ v.get_status_display }}</span>{% endif %}</td><td>{{ v.created_at|date:"d M Y" }}</td>
+  </tr>{% endfor %}</tbody></table></div></details>{% endif %}
+{% if not rows %}<div class="card empty-state">{% icon "briefcase" %}<p>{% trans "No vacancies yet." %}</p></div>{% endif %}
 {% endblock %}

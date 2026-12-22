@@ -4,7 +4,7 @@
 <div class="page-header">
   <div><h1>{% trans "Hiring home" %}</h1>
   <p class="lede">{% blocktrans count n=bank %}{{ n }} candidate in the CV bank{% plural %}{{ n }} candidates in the CV bank{% endblocktrans %}</p></div>
-  <div class="actions">{% if can.add %}<a class="button" href="{% url 'hiring:add' %}">{% icon "user-plus" %}{% trans "Add a CV" %}</a><a class="button secondary" href="{% url 'hiring:import' %}">{% icon "file-spreadsheet" %}{% trans "Import CVs" %}</a><a class="button quiet" href="{% url 'hiring:online_form' %}">{% icon "send" %}{% trans "Online form" %}</a>{% endif %}</div>
+  <div class="actions">{% if can.add %}<a class="button" href="{% url 'hiring:add' %}">{% icon "user-plus" %}{% trans "Add / Import CVs" %}</a><a class="button quiet" href="{% url 'hiring:online_form' %}">{% icon "send" %}{% trans "Online form" %}</a>{% endif %}</div>
 </div>
 <div class="figures">
   <a class="figure {% if new %}danger{% endif %}" href="{% if new and can.edit %}{% url 'hiring:review' %}{% else %}{% url 'hiring:index' %}?tab=new{% endif %}"><div class="value">{{ new }}</div><div class="label">{% trans "New CVs not checked yet" %}{% if new and can.edit %} · <strong>{% trans "Check them" %} ›</strong>{% endif %}</div></a>

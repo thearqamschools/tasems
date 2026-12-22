@@ -19661,3 +19661,110 @@ msgid ""
 msgstr ""
 "یہ ایپ پرانی ہے اور تصویر نہیں بھیج سکتی۔ TASEMS اسٹاف صفحے سے نئی اسٹاف ایپ"
 " ڈاؤن لوڈ کریں۔"
+
+msgid "Add / Import CVs"
+msgstr "سی وی شامل / امپورٹ کریں"
+
+msgid "Many CVs at once: upload the file from Claude"
+msgstr "ایک ساتھ کئی سی ویز: Claude والی فائل اپ لوڈ کریں"
+
+msgid "(skill, template, steps)"
+msgstr "(اسکل، ٹیمپلیٹ، طریقہ)"
+
+msgid "Many CVs: import the file from Claude. One CV: type it in below."
+msgstr "کئی سی ویز: Claude والی فائل امپورٹ کریں۔ ایک سی وی: نیچے لکھ دیں۔"
+
+msgid "One CV: type it in"
+msgstr "ایک سی وی: لکھ کر شامل کریں"
+
+msgid "latest CV first"
+msgstr "تازہ سی وی پہلے"
+
+msgid "Name, CV No., mobile, CNIC, degree, address"
+msgstr "نام، سی وی نمبر، موبائل، شناختی کارڈ، ڈگری، پتہ"
+
+msgid "Can teach: any"
+msgstr "کیا پڑھا سکتا ہے: کوئی بھی"
+
+msgid "Level: any"
+msgstr "درجہ: کوئی بھی"
+
+msgid "CVs (ZIP)"
+msgstr "سی ویز (ZIP)"
+
+msgid "1 CV ticked"
+msgstr "1 سی وی منتخب"
+
+msgid "CVs ticked"
+msgstr "سی ویز منتخب"
+
+msgid "Shortlist for"
+msgstr "شارٹ لسٹ برائے"
+
+msgid "Level not filled"
+msgstr "درجہ نہیں بھرا"
+
+msgid "Last job"
+msgstr "آخری ملازمت"
+
+msgid "Reason (optional), e.g. lives far away"
+msgstr "وجہ (اختیاری)، مثلاً دور رہتی ہیں"
+
+msgid "Tap to tick or untick"
+msgstr "منتخب کرنے یا ہٹانے کے لیے دبائیں"
+
+msgid "Pre-school"
+msgstr "پری اسکول"
+
+msgid "Helping teacher"
+msgstr "معاون ٹیچر"
+
+msgid "Earlier: %(mark)s"
+msgstr "پہلے: %(mark)s"
+
+msgid "matching CVs come in by themselves from the CV bank"
+msgstr "ملتی جلتی سی ویز سی وی بینک سے خود آ جاتی ہیں"
+
+msgid "Interview / demo"
+msgstr "انٹرویو / ڈیمو"
+
+msgid "No open vacancies."
+msgstr "کوئی کھلی آسامی نہیں۔"
+
+msgid "Same post, subject and level (when the vacancy names them); a CV with the subject but no level filled in is listed too. Relevant first; not marked not relevant, not hired."
+msgstr "وہی عہدہ، مضمون اور درجہ (اگر آسامی میں لکھا ہو)؛ جس سی وی میں مضمون ہو مگر درجہ نہ بھرا ہو وہ بھی دکھائی جاتی ہے۔ متعلقہ پہلے؛ غیر متعلقہ اور بھرتی شدہ شامل نہیں۔"
+
+msgid "Not checked yet / Keep for later"
+msgstr "ابھی چیک نہیں ہوئی / بعد کے لیے"
+
+msgid "Earlier interview"
+msgstr "پہلے ہوا انٹرویو"
+
+msgid "Interviewed"
+msgstr "انٹرویو ہو چکا"
+
+msgid "sheet"
+msgstr "شیٹ"
+
+msgid "Full page"
+msgstr "پورا صفحہ"
+
+msgid "%(n)s CV found"
+msgid_plural "%(n)s CVs found"
+msgstr[0] "%(n)s سی وی ملی"
+msgstr[1] "%(n)s سی ویز ملیں"
+
+msgid "%(n)s open"
+msgid_plural "%(n)s open"
+msgstr[0] "%(n)s کھلی"
+msgstr[1] "%(n)s کھلی"
+
+msgid "Closed and filled vacancies (%(n)s)"
+msgid_plural "Closed and filled vacancies (%(n)s)"
+msgstr[0] "بند اور پُر آسامیاں (%(n)s)"
+msgstr[1] "بند اور پُر آسامیاں (%(n)s)"
+
+msgid "Relevant (%(n)s)"
+msgid_plural "Relevant (%(n)s)"
+msgstr[0] "متعلقہ (%(n)s)"
+msgstr[1] "متعلقہ (%(n)s)"

@@ -2790,7 +2790,7 @@ Proposal (mockups in project files tasems/round92-design/, demo data):
    Mockups: tasems/round92-design/3-dashboard-before.png and 4-dashboard-after.png (24 demo classes).
 Not built. No installer asked for.
 
-## Round 93 — Hiring made simpler: CV Bank, CV pop-up, Can teach / Level, Vacancies, Add / Import (lead, 22 Dec 2026, voice notes while using v74) — R93-1 and R93-2 BUILT; the rest NOTED, waiting "kar do"
+## Round 93 — Hiring made simpler: CV Bank, CV pop-up, Can teach / Level, Vacancies, Add / Import (lead, 22 Dec 2026, voice notes while using v74) — BUILT (R93-1 "bana dein", R93-2 "kr do", R93-3..11 lead "kr do" 22 Dec 2026; ships with the next installer)
 Lead (voice notes): the hiring procedure (Hiring home → Vacancies → CV bank → choose a CV) is still complicated; in CV
 bank Excel and Print are at the top and "Download" on another line; opening a CV shows three scroll bars (the page
 behind, and two in the pop-up) and "Add Can teach / Level" makes it longer; Can teach / Level, the saved state and the
@@ -2826,3 +2826,12 @@ Proposal (mockups in project files tasems/round93-design/, demo data):
   first, then Not checked / Keep for later. Today a CV that has the subject but no Level is left out when the vacancy
   names a level: it will show with a "Level not filled" tag. New column "Earlier interview": an interview or demo of
   this person for another vacancy (date, vacancy, marks, decision, link to the sheet). Not relevant and hired CVs stay out.
+
+Built (22 Dec 2026): R93-3..11 as proposed. Section tabs: an item can sit under "More ▾" (context processor flag
+`more`; filter `more_tabs`); /hiring/import/ without a file to check opens Add / Import CVs (the check-the-file
+result page stays at /hiring/import/). CV bank: sort key `teach`; Shortlist bar = fixed bar shown by JS while boxes
+are ticked. New subjects pre_school, helping_teacher (migration hiring 0009, choices only). services.matching():
+Relevant first; with a vacancy level, CVs with the subject but no level are included; services.earlier_interviews().
+Pop-up: html.peek-open locks the page behind; inside, only the CV side scrolls (head / body / foot layout).
+Transitions: CSS view transitions (page change ~0.16 s), pop-up fade, off with reduce-motion. Urdu added for the new
+words. Tests: tests/test_round93.py. Screens: project files tasems/round93-built/.

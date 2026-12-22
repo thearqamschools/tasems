@@ -312,15 +312,47 @@
       dialog.appendChild(close);
       dialog.appendChild(document.createElement("iframe"));
       dialog.addEventListener("click", function (e) { if (e.target === dialog) dialog.close(); }); // the dark area
-      dialog.addEventListener("close", function () { dialog.querySelector("iframe").src = "about:blank"; });
+      dialog.addEventListener("close", function () {
+        dialog.querySelector("iframe").src = "about:blank";
+        document.documentElement.classList.remove("peek-open"); // R93-8: the page behind scrolls again
+      });
       document.body.appendChild(dialog);
     }
     var url = link.href + (link.href.indexOf("?") === -1 ? "?" : "&") + "popup=1";
     var frame = dialog.querySelector("iframe");
     frame.title = link.getAttribute("aria-label") || "CV";
     frame.src = url;
+    document.documentElement.classList.add("peek-open"); // R93-8: the page behind does not scroll under the pop-up
     dialog.showModal();
   });
+
+  // ---------- R93-6: the Shortlist bar of the CV bank shows only while CVs are ticked ----------
+  function tickBars() {
+    document.querySelectorAll("form[data-tick-bar]").forEach(function (bar) {
+      var boxes = document.querySelectorAll('input[type="checkbox"][form="' + bar.id + '"]');
+      var n = Array.prototype.filter.call(boxes, function (b) { return b.checked; }).length;
+      bar.hidden = n === 0;
+      var label = bar.querySelector("[data-tick-count]");
+      if (label) label.textContent = n === 1 ? label.dataset.one : n + " " + label.dataset.many;
+    });
+  }
+  document.addEventListener("change", function (event) {
+    if (event.target.matches && event.target.matches('input[type="checkbox"][form]')) tickBars();
+  });
+  document.addEventListener("click", function (event) {
+    var clear = event.target.closest("[data-tick-clear]");
+    if (clear) {
+      var bar = clear.closest("form");
+      document.querySelectorAll('input[type="checkbox"][form="' + bar.id + '"]').forEach(function (b) { b.checked = false; });
+      tickBars();
+    }
+    var opener = event.target.closest("[data-open-details]"); // R93-10: "Open a vacancy" opens its form
+    if (opener) {
+      var box = document.getElementById(opener.dataset.openDetails);
+      if (box) { event.preventDefault(); box.open = true; box.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    }
+  });
+  tickBars();
 
   // ---------- Print: <button data-print>; a full list opened with ?print=1 prints itself ----------
   document.addEventListener("click", function (event) {

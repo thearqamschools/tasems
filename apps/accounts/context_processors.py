@@ -149,10 +149,11 @@ def _menu(user, branch):
         [
             hiring and (reverse("hiring:home"), _("Hiring home"), "layout-dashboard"),
             hiring and (reverse("hiring:index"), _("CV bank"), "file-text"),
-            perm("hiring.add_candidate") and (reverse("hiring:add"), _("Add a CV"), "user-plus"),
-            perm("hiring.add_candidate") and (reverse("hiring:import"), _("Import CVs"), "file-spreadsheet"),
+            # R93-4/5 (lead, 22 Dec 2026): five tabs + More; Add a CV and Import CVs are one page
             perm("hiring.view_vacancy") and (reverse("hiring:vacancies"), _("Vacancies"), "briefcase"),
             perm("hiring.view_application") and (reverse("hiring:interviews"), _("Interviews"), "calendar-check"),
+            perm("hiring.add_candidate") and (reverse("hiring:add"), _("Add / Import CVs"), "user-plus"),
+            perm("hiring.add_candidate") and (reverse("hiring:online_form"), _("Online form"), "send"),
             hiring and (reverse("hiring:report"), _("Hiring report"), "file-spreadsheet"),
             hiring and (reverse("hiring:bin"), _("Bin"), "x"),
         ],
@@ -280,12 +281,25 @@ def navigation(request):
     home = reverse("home")
     matches = [u for u in urls if (path == u if u == home else path.startswith(u))]
     active = max(matches, key=len) if matches else None
+    # R93-5: the import page (and its check-the-file result) belongs to the "Add / Import CVs" tab.
+    if path.startswith(reverse("hiring:import")) and reverse("hiring:add") in urls:
+        active = reverse("hiring:add")
+        path = active
+    # R93-4: pages that sit under "More" in the tabs at the top (they stay in the side menu).
+    more = {reverse("hiring:online_form"), reverse("hiring:report"), reverse("hiring:bin")}
 
     counts, waiting = _waiting(user, branch)
     nav_groups = []
     for label, items in groups:
         entries = [
-            {"url": u, "label": title_case(text), "icon": ic, "active": u == active, "count": counts.get(u, 0)}
+            {
+                "url": u,
+                "label": title_case(text),
+                "icon": ic,
+                "active": u == active,
+                "count": counts.get(u, 0),
+                "more": u in more,
+            }  # fmt: skip
             for u, text, ic in items
         ]
         nav_groups.append(
