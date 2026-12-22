@@ -1,0 +1,24 @@
+{% load i18n %}{% comment %}Round 92: total, present, absent, leave and not-marked students today, with registers and %.
+Expects `t` (metrics.branch_today or the network totals) and `links` (true on a branch dashboard).{% endcomment %}
+<div class="card students-today">
+  <p class="card-title">{% trans "Students today" %}</p>
+  <div class="figures">
+    <{% if links %}a href="{% url 'attendance:today' %}"{% else %}div{% endif %} class="figure"><div class="value">{{ t.students_today }}</div><div class="label">{% trans "Total students" %}</div><div class="sub">{% trans "in classes that have school today" %}</div></{% if links %}a{% else %}div{% endif %}>
+    <div class="figure ok"><div class="value present">{{ t.attended }}</div><div class="label">{% trans "Present" %}</div><div class="sub">{% trans "late counted as present" %}</div></div>
+    <{% if links %}a href="{% url 'attendance:absentees' %}"{% else %}div{% endif %} class="figure {% if t.absent %}danger{% endif %}"><div class="value">{{ t.absent }}</div><div class="label">{% trans "Absent" %}</div></{% if links %}a{% else %}div{% endif %}>
+    <{% if links %}a href="{% url 'attendance:absentees' %}"{% else %}div{% endif %} class="figure"><div class="value">{{ t.leave }}</div><div class="label">{% trans "On leave" %}</div></{% if links %}a{% else %}div{% endif %}>
+    <{% if links %}a href="{% url 'attendance:today' %}"{% else %}div{% endif %} class="figure {% if t.not_marked %}attention{% endif %}"><div class="value">{{ t.not_marked }}</div><div class="label">{% trans "Not marked yet" %}</div><div class="sub">{% blocktrans count n=t.open_registers %}{{ n }} register not taken{% plural %}{{ n }} registers not taken{% endblocktrans %}</div></{% if links %}a{% else %}div{% endif %}>
+    <{% if links %}a href="{% url 'attendance:today' %}"{% else %}div{% endif %} class="figure {% if t.registers < t.due %}attention{% endif %}"><div class="value">{{ t.registers }}/{{ t.due }}</div><div class="label">{% trans "Registers taken" %}</div></{% if links %}a{% else %}div{% endif %}>
+    <div class="figure"><div class="value">{% if t.rate is not None %}{{ t.rate }}%{% else %}—{% endif %}</div><div class="label">{% trans "Attendance today" %}</div>{% if t.total %}<div class="sub">{% blocktrans with p=t.attended m=t.total %}{{ p }} of {{ m }} marked{% endblocktrans %}</div>{% endif %}</div>
+  </div>
+  {% if t.students_today %}
+  <div class="mix-bar" aria-hidden="true">{% for key, width in t.bar %}{% if width %}<span class="mix-{{ key }}" style="inline-size:{{ width|stringformat:'.2f' }}%"></span>{% endif %}{% endfor %}</div>
+  <ul class="mix-legend" aria-hidden="true">
+    <li><i class="mix-present"></i>{% trans "Present" %} {{ t.attended }}</li>
+    <li><i class="mix-absent"></i>{% trans "Absent" %} {{ t.absent }}</li>
+    <li><i class="mix-leave"></i>{% trans "On leave" %} {{ t.leave }}</li>
+    <li><i class="mix-waiting"></i>{% trans "Not marked yet" %} {{ t.not_marked }}</li>
+  </ul>
+  <p class="mix-note">{% if t.not_marked %}{% blocktrans with p=t.attended a=t.absent l=t.leave m=t.total all=t.students_today w=t.not_marked %}Present {{ p }} + Absent {{ a }} + On leave {{ l }} = {{ m }} marked out of {{ all }}. The other {{ w }} students are in registers not taken yet, so they are not counted as present or absent until those registers are saved. Attendance % is worked out from the marked students only.{% endblocktrans %}{% else %}{% trans "All registers taken: Present + Absent + On leave = Total students." %}{% endif %}</p>
+  {% endif %}
+</div>

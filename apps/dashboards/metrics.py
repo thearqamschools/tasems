@@ -70,23 +70,69 @@ def classes_today(branch, session, today):
     )
     registers = {r.section_id: r for r in SectionAttendance.objects.filter(branch=branch, date=today)}
     rows = []
-    for s in sections:
+    for i, s in enumerate(sections):
         r = registers.get(s.id)
         rows.append(
             {
+                "order": i,
                 "section": s,
                 "strength": s.strength,
                 "register": r,
                 "rate": percent(r.attended, r.total) if r else None,
             }
         )
+    # Registers still to take first (Round 92); the sort is stable, so each group stays in class order.
+    rows.sort(key=lambda row: row["register"] is not None)
     return rows
+
+
+def not_marked_today(sections, today):
+    """Sections in school today whose register is not saved yet, and their active students, per branch.
+
+    Returns {branch_id: (registers, students)}. These students are neither present nor absent until the
+    register is saved, so the dashboard shows them as "Not marked yet" (Round 92).
+    """
+    open_sections = in_school(sections, today).exclude(
+        id__in=SectionAttendance.objects.filter(date=today).values("section_id")
+    )
+    registers = dict(open_sections.order_by().values_list("branch_id").annotate(n=Count("id")))
+    students = dict(
+        Enrolment.objects.filter(section__in=open_sections, student__status=Student.Status.ACTIVE)
+        .order_by()
+        .values_list("section__branch_id")
+        .annotate(n=Count("id"))
+    )
+    return {b: (n, students.get(b, 0)) for b, n in registers.items()}
+
+
+def students_today(d):
+    """Adds the "Students today" figures to register totals `d` (attended, absent, leave, total = marked,
+    not_marked): students_today = marked + not marked, and the widths of the four parts of the bar."""
+    d["students_today"] = d["total"] + d["not_marked"]
+    whole = d["students_today"] or 1
+    d["bar"] = [
+        ("present", d["attended"] * 100 / whole),
+        ("absent", d["absent"] * 100 / whole),
+        ("leave", d["leave"] * 100 / whole),
+        ("waiting", d["not_marked"] * 100 / whole),
+    ]
+    return d
 
 
 def branch_today(branch, session, today):
     totals = _register_totals(SectionAttendance.objects.filter(branch=branch, date=today))
-    due = in_school(Section.objects.filter(branch=branch, session=session, is_active=True), today).count()
-    return {**totals, "due": due, "rate": percent(totals["attended"], totals["total"])}
+    sections = Section.objects.filter(branch=branch, session=session, is_active=True)
+    due = in_school(sections, today).count()
+    open_registers, not_marked = not_marked_today(sections, today).get(branch.id, (0, 0))
+    return students_today(
+        {
+            **totals,
+            "due": due,
+            "rate": percent(totals["attended"], totals["total"]),
+            "open_registers": open_registers,
+            "not_marked": not_marked,
+        }
+    )
 
 
 # ---------- Fees ----------
@@ -152,8 +198,9 @@ def network(branches, session, today, fee_branch_ids):
         .values("branch_id")
         .annotate(n=Count("id"), p=Sum("present"), late=Sum("late"), a=Sum("absent"), lv=Sum("leave"))
     }
-    due, diaries = {}, {}
+    due, diaries, waiting = {}, {}, {}
     if session:
+        waiting = not_marked_today(Section.objects.filter(branch_id__in=ids, session=session, is_active=True), today)
         due = dict(
             in_school(Section.objects.filter(branch_id__in=ids, session=session, is_active=True), today)
             .values_list("branch_id")
@@ -179,7 +226,11 @@ def network(branches, session, today, fee_branch_ids):
                 "registers": a["n"] if a else 0,
                 "sections": due.get(b.id, 0),
                 "attended": attended,
+                "absent": a["a"] if a else 0,
+                "leave": a["lv"] if a else 0,
                 "total": total,
+                "not_marked": waiting.get(b.id, (0, 0))[1],
+                "open_registers": waiting.get(b.id, (0, 0))[0],
                 "rate": percent(attended, total),
                 "diaries": diaries.get(b.id, 0),
                 "has_fees": has_fees,
@@ -194,13 +245,19 @@ def network(branches, session, today, fee_branch_ids):
         "registers": sum(r["registers"] for r in rows),
         "sections": sum(r["sections"] for r in rows),
         "attended": sum(r["attended"] for r in rows),
+        "absent": sum(r["absent"] for r in rows),
+        "leave": sum(r["leave"] for r in rows),
         "total": sum(r["total"] for r in rows),
+        "not_marked": sum(r["not_marked"] for r in rows),
+        "open_registers": sum(r["open_registers"] for r in rows),
         "diaries": sum(r["diaries"] for r in rows),
         "has_fees": bool(fee_ids),
         "billed": sum((r["billed"] or ZERO for r in rows), ZERO),
         "received": sum((r["received"] or ZERO for r in rows), ZERO),
     }
     totals["rate"] = percent(totals["attended"], totals["total"])
+    totals["due"] = totals["sections"]
+    students_today(totals)
     totals["collection"] = percent(totals["received"], totals["billed"])
     totals["received_today"] = (
         Payment.objects.filter(branch_id__in=fee_ids, is_reversed=False, paid_on=today).aggregate(t=Sum("amount"))["t"]

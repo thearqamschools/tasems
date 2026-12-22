@@ -199,7 +199,7 @@ def test_health_check_needs_no_login(client):
 
 def test_head_office_sees_todays_registers_per_branch(org, students, make_user, login_as):
     body = login_as(make_user("head_office_admin", Scope.HEAD_OFFICE, org["fsd"])).get("/").content.decode()
-    assert "Registers taken today" in body and "Diaries published today" in body
+    assert "Registers taken" in body and "Students today" in body and "Diaries published today" in body
 
 
 def test_subject_group_only_for_pre9_to_10(org, make_user, login_as):

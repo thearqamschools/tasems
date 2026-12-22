@@ -1189,3 +1189,29 @@
     });
   });
 })();
+
+/* Round 92: order the dashboard's "Classes today" tiles (registers still to take / lowest % / by class). */
+(function () {
+  var list = document.querySelector("[data-tiles]");
+  if (!list) return;
+  var buttons = document.querySelectorAll("[data-tile-sort]");
+  function num(el, key) { return parseFloat(el.getAttribute("data-" + key)) || 0; }
+  var keys = {
+    waiting: function (a, b) { return (num(a, "rate") >= 0) - (num(b, "rate") >= 0) || num(a, "order") - num(b, "order"); },
+    rate: function (a, b) {
+      var ra = num(a, "rate"), rb = num(b, "rate");
+      if ((ra < 0) !== (rb < 0)) return ra < 0 ? 1 : -1;  // registers not taken go last here
+      return ra - rb || num(a, "order") - num(b, "order");
+    },
+    "class": function (a, b) { return num(a, "order") - num(b, "order"); }
+  };
+  Array.prototype.forEach.call(buttons, function (button) {
+    button.addEventListener("click", function () {
+      var tiles = Array.prototype.slice.call(list.children);
+      tiles.sort(keys[button.getAttribute("data-tile-sort")]);
+      tiles.forEach(function (t) { list.appendChild(t); });
+      list.scrollTop = 0;
+      Array.prototype.forEach.call(buttons, function (b) { b.setAttribute("aria-pressed", b === button ? "true" : "false"); });
+    });
+  });
+})();

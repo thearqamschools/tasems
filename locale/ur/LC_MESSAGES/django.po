@@ -19661,3 +19661,79 @@ msgid ""
 msgstr ""
 "یہ ایپ پرانی ہے اور تصویر نہیں بھیج سکتی۔ TASEMS اسٹاف صفحے سے نئی اسٹاف ایپ"
 " ڈاؤن لوڈ کریں۔"
+
+# Round 92: dashboard "Students today" card and "Classes today" tiles
+#: templates/dashboards/_students_today.html
+msgid "Students today"
+msgstr "آج کے طلبہ"
+
+#: templates/dashboards/_students_today.html
+msgid "Total students"
+msgstr "کل طلبہ"
+
+#: templates/dashboards/_students_today.html
+msgid "in classes that have school today"
+msgstr "اُن جماعتوں میں جن کی آج چھٹی نہیں"
+
+#: templates/dashboards/_students_today.html
+msgid "late counted as present"
+msgstr "دیر سے آنے والے حاضر میں شامل"
+
+#: templates/dashboards/_students_today.html
+msgid "Not marked yet"
+msgstr "ابھی حاضری نہیں لگی"
+
+#: templates/dashboards/_students_today.html
+msgid "Not taken first"
+msgstr "پہلے وہ جن کی حاضری نہیں لگی"
+
+#: templates/dashboards/_students_today.html
+#, python-format
+msgid "Lowest %% first"
+msgstr "سب سے کم %% پہلے"
+
+#: templates/dashboards/_students_today.html
+msgid "Open full register list"
+msgstr "حاضری کی پوری فہرست کھولیں"
+
+#: templates/dashboards/_students_today.html
+msgid "All registers taken: Present + Absent + On leave = Total students."
+msgstr "سب حاضریاں لگ گئیں: حاضر + غیر حاضر + چھٹی = کل طلبہ۔"
+
+#: templates/dashboards/_students_today.html
+#, python-format
+msgid "%(p)s of %(m)s marked"
+msgstr "%(m)s میں سے %(p)s حاضر"
+
+#: templates/dashboards/_students_today.html
+#, python-format
+msgid "%(p)s/%(s)s present · %(a)s absent"
+msgstr "%(p)s/%(s)s حاضر · %(a)s غیر حاضر"
+
+#: templates/dashboards/_students_today.html
+#, python-format
+msgid ""
+"Present %(p)s + Absent %(a)s + On leave %(l)s = %(m)s marked out of %(all)s. "
+"The other %(w)s students are in registers not taken yet, so they are not "
+"counted as present or absent until those registers are saved. Attendance %% "
+"is worked out from the marked students only."
+msgstr ""
+"حاضر %(p)s + غیر حاضر %(a)s + چھٹی %(l)s = کل %(all)s میں سے %(m)s کی حاضری "
+"لگ گئی۔ باقی %(w)s طلبہ اُن جماعتوں میں ہیں جن کی حاضری ابھی نہیں لگی، اس لیے"
+" حاضری محفوظ ہونے تک وہ نہ حاضر گنے جائیں گے نہ غیر حاضر۔ حاضری کا %% صرف لگی"
+" ہوئی حاضری پر نکالا جاتا ہے۔"
+
+#: templates/dashboards/_classes_today.html
+#, python-format
+msgid "%(n)s register not taken"
+msgid_plural "%(n)s registers not taken"
+msgstr[0] "%(n)s حاضری نہیں لگی"
+msgstr[1] "%(n)s حاضریاں نہیں لگیں"
+
+#: templates/dashboards/_classes_today.html
+#, python-format
+msgid "%(n)s class"
+msgid_plural "%(n)s classes"
+msgstr[0] "%(n)s جماعت"
+msgstr[1] "%(n)s جماعتیں"
+

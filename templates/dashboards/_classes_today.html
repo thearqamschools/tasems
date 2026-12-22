@@ -1,0 +1,23 @@
+{% load i18n tasems_tags %}{% comment %}Round 92: every section in school today as a small tile, registers still to take first,
+in a box that scrolls on its own so the dashboard stays short.{% endcomment %}
+<section aria-labelledby="h-classes">
+  <h2 id="h-classes">{% trans "Classes today" %}</h2>
+  <div class="class-tools">
+    <div class="segmented" role="group" aria-label="{% trans 'Order' %}">
+      <button type="button" class="chip" data-tile-sort="waiting" aria-pressed="true">{% trans "Not taken first" %}</button>
+      <button type="button" class="chip" data-tile-sort="rate" aria-pressed="false">{% trans "Lowest % first" %}</button>
+      <button type="button" class="chip" data-tile-sort="class" aria-pressed="false">{% trans "By class" %}</button>
+    </div>
+    <span class="muted small">{% blocktrans count n=classes|length %}{{ n }} class{% plural %}{{ n }} classes{% endblocktrans %}</span>
+    <a class="push-end small" href="{% url 'attendance:today' %}">{% trans "Open full register list" %} →</a>
+  </div>
+  <ul class="class-tiles" data-tiles tabindex="0" aria-label="{% trans 'Classes today' %}">
+    {% for c in classes %}
+    <li class="class-tile{% if not c.register %} waiting{% endif %}" data-order="{{ c.order }}" data-rate="{% if c.register %}{{ c.rate|default:0 }}{% else %}-1{% endif %}">
+      <a href="{% url 'attendance:today' %}"><b>{{ c.section }}</b>
+      {% if c.register %}<span>{% blocktrans with p=c.register.attended s=c.strength a=c.register.absent %}{{ p }}/{{ s }} present · {{ a }} absent{% endblocktrans %}</span> <strong class="num">{{ c.rate|default:"—" }}%</strong>
+      {% else %}<span>{% blocktrans count n=c.strength %}{{ n }} student{% plural %}{{ n }} students{% endblocktrans %} · <strong>{% trans "Not taken" %}</strong></span>{% endif %}</a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>

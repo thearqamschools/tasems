@@ -62,10 +62,9 @@
     </select></label>
     <button class="button quiet sm" type="submit">{% trans "Show" %}</button>
   </form>
+  {% include "dashboards/_students_today.html" with t=network_totals links=False %}
   <div class="figures">
     <div class="figure"><div class="value">{{ network_totals.students }}</div><div class="label">{% trans "Active students" %}</div></div>
-    <div class="figure {% if network_totals.registers < network_totals.sections %}attention{% endif %}"><div class="value">{{ network_totals.registers }}/{{ network_totals.sections }}</div><div class="label">{% trans "Registers taken today" %}</div></div>
-    <div class="figure"><div class="value">{% if network_totals.rate is not None %}{{ network_totals.rate }}%{% else %}—{% endif %}</div><div class="label">{% trans "Attendance today" %}</div></div>
     <div class="figure"><div class="value">{{ network_totals.diaries }}</div><div class="label">{% trans "Diaries published today" %}</div></div>
     {% if network_totals.has_fees %}
     <div class="figure"><div class="value money">{{ network_totals.received|rupees }}</div><div class="label">{% blocktrans with b=network_totals.billed|rupees %}Fees received this month (Rs) of {{ b }} billed{% endblocktrans %}</div></div>
@@ -77,12 +76,14 @@
   {% if network_trend %}<div class="card"><p class="card-title">{% trans "Attendance, last 14 school days (%)" %}</p>{% include "dashboards/_columns.html" with chart=network_trend title=_("Attendance (%)") %}</div>{% endif %}
   <p class="muted" style="margin-top:1rem">{% trans "Choose a branch in the top bar to work in it." %}</p>
   <div class="table-wrap"><table>
-    <thead><tr><th>{% trans "Branch" %}</th><th>{% trans "Head office" %}</th><th>{% trans "Region" %}</th><th class="num">{% trans "Active students" %}</th><th class="num">{% trans "Registers today" %}</th><th>{% trans "Attendance today" %}</th><th class="num">{% trans "Diaries today" %}</th>{% if network_totals.has_fees %}<th>{% trans "Fee collection this month" %}</th>{% endif %}</tr></thead>
+    <thead><tr><th>{% trans "Branch" %}</th><th>{% trans "Head office" %}</th><th>{% trans "Region" %}</th><th class="num">{% trans "Active students" %}</th><th class="num">{% trans "Registers today" %}</th><th>{% trans "Attendance today" %}</th><th class="num">{% trans "Present" %}</th><th class="num">{% trans "Absent" %}</th><th class="num">{% trans "Diaries today" %}</th>{% if network_totals.has_fees %}<th>{% trans "Fee collection this month" %}</th>{% endif %}</tr></thead>
     <tbody>{% for r in network %}<tr>
       <td>{{ r.branch.name }}</td><td>{{ r.branch.head_office.city }}</td><td>{{ r.branch.region.name|default:"—" }}</td>
       <td class="num">{{ r.students }}</td>
       <td class="num">{% if r.sections and r.registers < r.sections %}<span class="badge attention">{{ r.registers }}/{{ r.sections }}</span>{% else %}{{ r.registers }}/{{ r.sections }}{% endif %}</td>
       <td>{% if r.rate is not None %}<span class="meter" title="{{ r.attended }}/{{ r.total }}"><span style="inline-size:{{ r.rate }}%"></span></span> <span class="num">{{ r.rate }}%</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+      <td class="num">{% if r.registers %}{{ r.attended }}{% else %}<span class="muted">—</span>{% endif %}</td>
+      <td class="num">{% if r.registers %}{{ r.absent }}{% else %}<span class="muted">—</span>{% endif %}</td>
       <td class="num">{{ r.diaries }}</td>
       {% if network_totals.has_fees %}<td>{% if r.collection is not None %}<span class="meter"><span style="inline-size:{{ r.collection }}%"></span></span> <span class="num">{{ r.collection }}%</span>{% elif r.has_fees %}<span class="muted">{% trans "Nothing billed" %}</span>{% else %}<span class="muted">—</span>{% endif %}</td>{% endif %}
     </tr>{% endfor %}</tbody>
@@ -94,31 +95,13 @@
 {% if attendance %}
 <section aria-labelledby="h-today">
   <h2 id="h-today">{% blocktrans with b=branch.name %}Today at {{ b }}{% endblocktrans %}</h2>
-  <div class="figures">
-    <a class="figure {% if attendance.registers < attendance.due %}attention{% endif %}" href="{% url 'attendance:today' %}"><div class="value">{{ attendance.registers }}/{{ attendance.due }}</div><div class="label">{% trans "Registers taken today" %}</div></a>
-    <a class="figure" href="{% url 'attendance:today' %}"><div class="value">{% if attendance.rate is not None %}{{ attendance.rate }}%{% else %}—{% endif %}</div><div class="label">{% trans "Attendance today" %}</div></a>
-    <a class="figure {% if attendance.absent %}danger{% endif %}" href="{% url 'attendance:absentees' %}"><div class="value">{{ attendance.absent }}</div><div class="label">{% trans "Absent students" %}</div></a>
-    <a class="figure" href="{% url 'attendance:absentees' %}"><div class="value">{{ attendance.leave }}</div><div class="label">{% trans "On leave" %}</div></a>
-    {% if staff %}<a class="figure {% if staff.absent or staff.none %}attention{% endif %}" href="{% url 'hr:day' %}"><div class="value">{{ staff.in }}/{{ staff.total }}</div><div class="label">{% trans "Staff in today" %}</div></a>{% endif %}
-  </div>
-  <div class="panel-grid">
-    <div class="card">
-      <p class="card-title">{% trans "Attendance, last 14 school days (%)" %}</p>
-      {% if attendance_trend %}{% include "dashboards/_columns.html" with chart=attendance_trend title=_("Attendance (%)") %}{% else %}<div class="empty-state">{% icon "calendar-check" %}<p>{% trans "No registers taken yet." %}</p></div>{% endif %}
-    </div>
-    <div class="card">
-      <p class="card-title">{% trans "Classes today" %}</p>
-      {% if classes %}
-      <div class="table-wrap flush"><table>
-        <thead><tr><th>{% trans "Class" %}</th><th class="num">{% trans "Strength" %}</th><th class="num">{% trans "Present" %}</th><th class="num">{% trans "Absent" %}</th><th>%</th></tr></thead>
-        <tbody>{% for c in classes %}<tr data-href="{% url 'attendance:today' %}">
-          <td>{{ c.section }}</td><td class="num">{{ c.strength }}</td>
-          {% if c.register %}<td class="num">{{ c.register.attended }}</td><td class="num">{{ c.register.absent }}</td><td><span class="meter"><span style="inline-size:{{ c.rate|default:0 }}%"></span></span> <span class="num">{{ c.rate|default:"—" }}%</span></td>
-          {% else %}<td colspan="3"><span class="badge attention">{% trans "Not taken" %}</span></td>{% endif %}
-        </tr>{% endfor %}</tbody>
-      </table></div>
-      {% else %}<div class="empty-state">{% icon "calendar-check" %}<p>{% trans "No classes attend today." %}</p></div>{% endif %}
-    </div>
+  {% include "dashboards/_students_today.html" with t=attendance links=True %}
+  {% if staff %}<div class="figures fill">
+    <a class="figure {% if staff.absent or staff.none %}attention{% endif %}" href="{% url 'hr:day' %}"><div class="value">{{ staff.in }}/{{ staff.total }}</div><div class="label">{% trans "Staff in today" %}</div></a>
+  </div>{% endif %}
+  <div class="card">
+    <p class="card-title">{% trans "Attendance, last 14 school days (%)" %}</p>
+    {% if attendance_trend %}{% include "dashboards/_columns.html" with chart=attendance_trend title=_("Attendance (%)") %}{% else %}<div class="empty-state">{% icon "calendar-check" %}<p>{% trans "No registers taken yet." %}</p></div>{% endif %}
   </div>
 </section>
 {% elif staff %}
@@ -194,4 +177,6 @@
   </div>
 </section>
 {% endif %}
+
+{% if attendance and classes %}{% include "dashboards/_classes_today.html" %}{% endif %}
 {% endblock %}

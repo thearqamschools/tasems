@@ -2766,7 +2766,7 @@ Open questions for the lead: "16" = pay day on the 16th (payroll month stays 1st
   banner a **Details** button; opening the month marks its notices seen. Code: apps/payroll/notices.py (PAY_DAY = 16).
   No new APK (the 15-minute check and Today banner from R74). Not checked on a real phone yet.
 
-## Round 92 — Dashboard: total students, present, absent and leave today, not only the % (lead, 22 Dec 2026, voice note) — NOTED, waiting "kar do"
+## Round 92 — Dashboard: total students, present, absent and leave today, not only the % (lead, 22 Dec 2026, voice notes) — BUILT (lead "kr do", 22 Dec 2026; ships with the next installer)
 Lead: the dashboard shows registers by section today and "Attendance 71%", but not the student numbers. It should show
 how many students in total, how many present, how many absent, and the registers.
 Proposal (mockups in project files tasems/round92-design/, demo data):
@@ -2788,4 +2788,10 @@ Proposal (mockups in project files tasems/round92-design/, demo data):
    inside a box about 300 px high that scrolls on its own; order buttons "Not taken first" (default) / "Lowest % first" /
    "By class"; link "Open full register list" to Take registers. The 14-day attendance chart then takes the full width.
    Mockups: tasems/round92-design/3-dashboard-before.png and 4-dashboard-after.png (24 demo classes).
-Not built. No installer asked for.
+- Lead "kr do" (22 Dec 2026, after the before/after dashboard mockup); % stays on marked students only.
+- Built: templates/dashboards/_students_today.html (branch "Today at" and network "Across your branches"),
+  metrics.not_marked_today / students_today (not marked = active students in sections in school today with no saved
+  register; Total = marked + not marked, so the figures always add up); network table Present / Absent columns;
+  templates/dashboards/_classes_today.html as the last panel (tiles, 19rem box with its own scroll, order buttons in
+  tasems.js; tiles open Take registers); 14-day chart full width. Urdu strings added. Tests: tests/test_round92.py.
+  No database change, no new APK. CHANGELOG entry to be written with the next installer.
