@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.92.0 — 2026-12-22 — Rounds 90 (more), 92, 93 and 94: dashboard, hiring simpler, staff attendance (installer v75)
+- **Attendance and class test sharing** (R90-4 to R90-6): the "Share absent & leave" message has no Total / Present /
+  Absent / Leave lines; "Send a link instead" is gone from attendance and class test results (only the picture or
+  PDF is sent; the old app 1.0 is asked to get the new staff app).
+- **Dashboard** (R92): "Students today" card (total, present, absent, on leave, not marked yet, registers) for the
+  branch and the network; Present / Absent in the network table; "Classes today" as small tiles at the end.
+- **Hiring simpler** (R93): mobile numbers open WhatsApp; a repeat online CV goes back to New; 5 hiring tabs + More;
+  Add a CV and Import CVs in one tab; CV bank search row with Can teach and Level; a cleaner CV pop-up with one
+  scroll; vacancy cards and steps; Matching CVs show Relevant first, "Level not filled" and Earlier interview; new
+  subjects Pre-school and Helping teacher (migration hiring 0009); soft page transitions.
+- **Staff attendance day page** (R94): colours by status, the figure boxes filter the table, a slim filter row,
+  "Get attendance now" at the top right, an Hours column.
+
 ## 0.91.0 — 2026-12-22 — Rounds 89, 90 and 91: CV lists fit the screen; attendance sharing; Payroll in the staff app (installer v74)
 - **CV bank and Matching CVs fit the screen** (R89-1 to R89-4): the "CV" button next to the name, mobile on one line,
   "Can teach · Level" in one column, long Qualification and Address cut to two lines (full text on hover); no
