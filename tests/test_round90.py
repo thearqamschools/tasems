@@ -42,7 +42,7 @@ def test_attendance_done_has_absent_message_and_picture_no_pdf(app, client):  # 
     client.post(f"/staff-app/register/{section.id}/", {f"s{kids[0].id}": "absent", f"s{kids[1].id}": "leave"})
     page = client.get(f"/staff-app/register/{section.id}/done/").content.decode()
     assert "Share absent & leave</a>" in page and "Share attendance</a>" in page
-    assert "sheet.pdf" not in page
+    assert "sheet.pdf" not in page and "Send a link instead" not in page and "sheet.jpg?t=" not in page  # R90-5
     assert page.index("Share absent") < page.index("Share attendance</a>")
     data = DS.day(section, TUESDAY)
     from apps.staffapp.views_r77 import _absent_text

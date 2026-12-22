@@ -2733,6 +2733,9 @@ Not checked on a real phone yet.
 - R90-4 (lead, 22 Dec 2026, after using v74): take the lines Total students / Present / Absent / Leave out of the
   "Share absent & leave" message; the rest stays (class, date, Absent (n) and Leave (n) lists, class teacher). Built
   after v74; ships with the next installer.
+- R90-5 (lead, 22 Dec 2026): take out "Send a link instead" on the attendance screen; the attendance share never sends
+  a link (the class test result keeps it). Old app 1.0, which cannot send a picture, shows "download the new staff
+  app" instead. Links sent earlier still open for their 3 days.
 
 ## Round 91 — Staff app: Payroll button in Me, month-by-month payslip, "salary final" notification (lead, 22 Dec 2026, voice note) — BUILT (lead "ok sab kr do", 22 Dec 2026; ships with the next installer)
 

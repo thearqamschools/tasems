@@ -1,7 +1,7 @@
 {% load i18n tasems_tags %}{# R77/R79/R80/R90: Share picture (and PDF) — in the app the file goes to the share menu; in a phone browser the phone's own share menu gets the picture; on a computer the picture is copied and saved for WhatsApp; very old app: WhatsApp with a link. R90-3: attendance has "Share absent & leave" (a WhatsApp message) first, and no PDF. #}
 <div class="sa-ct-share{% if absent_wa %} sa-att-share{% endif %}">
   {% if absent_wa %}<a class="button sa-ct-wa sa-ct-text" href="{{ absent_wa }}" target="_blank" rel="noopener">{% icon "users" %}{% trans "Share absent & leave" %}</a>{% endif %}
-  <a class="button sa-ct-wa" href="{{ jpg }}" data-app-share data-mime="image/jpeg" data-name="{{ share_name|default:'result' }}.jpg" data-text="{{ share_text }}" data-wa="{{ wa }}">{% icon "send" %}{% if absent_wa %}{% trans "Share attendance" %}{% else %}{% trans "Share picture" %}{% endif %}</a>
+  <a class="button sa-ct-wa" href="{{ jpg }}" data-app-share data-mime="image/jpeg" data-name="{{ share_name|default:'result' }}.jpg" data-text="{{ share_text }}"{% if not absent_wa %} data-wa="{{ wa }}"{% endif %}>{% icon "send" %}{% if absent_wa %}{% trans "Share attendance" %}{% else %}{% trans "Share picture" %}{% endif %}</a>
   {% if pdf %}<a class="button quiet" href="{{ pdf }}" data-app-share data-mime="application/pdf" data-name="{{ share_name|default:'result' }}.pdf" data-text="{{ share_text }}">{% icon "file-text" %}{% trans "PDF" %}</a>{% endif %}
 </div>
 <div class="sa-share-pc card" role="status" hidden>
@@ -10,9 +10,11 @@
   <p class="sa-ct-share"><a class="button sa-ct-wa" href="https://web.whatsapp.com/" target="_blank" rel="noopener">{% icon "message-circle" %}{% trans "Open WhatsApp" %}</a>
   <button type="button" class="button quiet" data-pc-more hidden>{% icon "send" %}{% trans "Other apps" %}</button></p>
 </div>
-<p class="sa-share-old small" role="alert" hidden>{% trans "This app is old and can only send a link. Please download the new staff app from the TASEMS staff page to send the picture." %}</p>
-<p class="sa-share-link small"><a href="{{ wa }}" data-wa-link>{% icon "link" %}{% trans "Send a link instead" %}</a></p>
-<p class="sa-share-error small" role="alert" hidden>{% trans "The file could not be made. Check the internet and try again, or use “Send a link instead”." %}</p>
+<p class="sa-share-old small" role="alert" hidden>{% if absent_wa %}{% trans "This app is old and cannot send the picture. Please download the new staff app from the TASEMS staff page." %}{% else %}{% trans "This app is old and can only send a link. Please download the new staff app from the TASEMS staff page to send the picture." %}{% endif %}</p>
+{% if absent_wa %}{# R90-5 (lead, 22 Dec 2026): attendance has no "Send a link instead"; only the picture is sent #}
+<p class="sa-share-error small" role="alert" hidden>{% trans "The picture could not be made. Check the internet and try again." %}</p>
+{% else %}<p class="sa-share-link small"><a href="{{ wa }}" data-wa-link>{% icon "link" %}{% trans "Send a link instead" %}</a></p>
+<p class="sa-share-error small" role="alert" hidden>{% trans "The file could not be made. Check the internet and try again, or use “Send a link instead”." %}</p>{% endif %}
 <script>
 (function () {
   // R80 (app 1.2): the page fetches the file itself (same sign-in as the screen), checks it is really a picture or a
@@ -103,7 +105,10 @@
         e.preventDefault();
         bridge.shareFile(a.href, a.dataset.mime, a.dataset.name, a.dataset.text || "");
       } else if (oldApp) {
-        if (a.dataset.wa) { e.preventDefault(); window.location.href = a.dataset.wa; }
+        e.preventDefault();  // R90-5: attendance sends no link; the note says to get the new app
+        if (a.dataset.wa) { window.location.href = a.dataset.wa; return; }
+        var note = document.querySelector(".sa-share-old");
+        if (note) { note.hidden = false; note.scrollIntoView({ block: "nearest" }); }
       } else if (window.fetch && window.File) {
         if (!phone && a.dataset.mime !== "image/jpeg") return;  // PDF on a computer: the normal download
         e.preventDefault();

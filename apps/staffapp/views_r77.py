@@ -223,19 +223,6 @@ def _my_class(request, section_id):
     return section
 
 
-def _att_whatsapp_link(request, section, date, teacher, text):
-    from urllib.parse import quote
-
-    from django.conf import settings
-
-    from apps.attendance import day_sheet as DS
-
-    path = reverse("staffapp:register_sheet", args=[section.id, "jpg"]) + f"?t={DS.share_token(section, date, teacher)}"
-    base = getattr(settings, "PUBLIC_URL", "")
-    link = base + path if base else request.build_absolute_uri(path)
-    return "https://wa.me/?text=" + quote(f"{text}\n{link}")
-
-
 def _absent_text(section, date, data, teacher):
     """R90-3 (lead, 22 Dec 2026): "Share absent & leave" — a short WhatsApp message with only the students who
     are absent or on leave (computer code and name); R90-4: without the count lines."""
@@ -282,7 +269,7 @@ def register_done(request, section_id):
         "jpg": reverse("staffapp:register_sheet", args=[section.id, "jpg"]) + "?download=1",
         "share_text": text, "share_name": "attendance",  # R90-3: no PDF button here
         "absent_wa": "https://wa.me/?text=" + quote(_absent_text_en(section, today, data, request.employee)),
-        "wa": _att_whatsapp_link(request, section, today, request.employee, text),
+        # R90-5 (lead, 22 Dec 2026): no "Send a link instead" for attendance
     })  # fmt: skip
 
 
