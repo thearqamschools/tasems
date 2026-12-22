@@ -2708,3 +2708,19 @@ Proposal:
   than its box, so a sideways scrollbar shows under it. Open the PDF "fit to width" (#view=FitH / zoom=page-width) and
   make the box take the full width, so the whole page width shows with no side scroll.
 - Lead: note only; build with the next installer when asked.
+
+## Round 90 — Staff app: the day's attendance picture and sharing it on WhatsApp (lead, 22 Dec 2026, screenshots + voice notes) — BUILT (lead "theek kar dein", 22 Dec 2026; ships with the next installer)
+Lead (screenshot of One · Pansy picture, and of WhatsApp): long names go onto two lines; the totals (how many
+students, how many came, how many did not) do not show; "Share picture" sends a link on WhatsApp, not the picture.
+Then: two buttons instead of three — **Share absent & leave** first, then **Share attendance**; no PDF.
+- R90-1: the picture (phone page, R82): names stay on one line (longer names in smaller type; narrower SR, code and
+  status columns); "Total · Present · Absent · Leave" under the date at the top; the page is tall enough for the
+  totals row at the end (it was cut off when names took two lines). Present counts late students too.
+- R90-2: "Share attendance" sends the picture itself when the page is not in the staff app 1.1/1.2 (which keep their
+  own way): in a phone browser the phone's share menu gets the picture (WhatsApp sends it as a photo); on a computer
+  the picture is copied (Ctrl+V in WhatsApp) and saved to Downloads, with an "Open WhatsApp" button. The very old
+  app 1.0 can only send a link and now says to download the new staff app. "Send a link instead" stays.
+- R90-3: after saving attendance: **Share absent & leave** = a WhatsApp message with class, date, total students,
+  present, absent, leave and the names (computer code – name) of only the absent and leave students; **Share
+  attendance** = the picture. No PDF button on this screen (the class test result keeps its PDF).
+Not checked on a real phone yet.

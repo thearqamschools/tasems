@@ -60,7 +60,21 @@
   table.g tr.late td.st { color: #2b3990; }
   table.g td.st.present { color: #1f7a3a; }
   .bar .ct { font-size: 8pt; font-weight: 500; color: #545675; margin-top: .8mm; }
-</style>{% if phone %}{% include "includes/phone_sheet_style.html" %}{% endif %}</head>
+  /* R90-1 (lead, 22 Dec 2026): names on one line (long names smaller), and the totals at the top too */
+  th.sr { width: 9mm; } th.cc { width: 24mm; } th.st { width: 34mm; }
+  table.g { table-layout: fixed; }
+  table.g td.nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  table.g td.nm.s1 { font-size: .86em; } table.g td.nm.s2 { font-size: .74em; }
+  .bar .tot { font-size: 9pt; font-weight: 700; color: #1b1d45; margin-top: 1mm; }
+  .bar .tot i { font-style: normal; color: #6b6e95; font-weight: 500; }
+  .bar .tot .a { color: #d62839; } .bar .tot .l { color: #b45309; } .bar .tot .p { color: #1f7a3a; }
+</style>{% if phone %}{% include "includes/phone_sheet_style.html" %}<style>
+  th.sr { width: 7mm; } th.cc { width: 16mm; } th.st { width: 22mm; }
+  table.g th.nm, table.g td.nm { padding-left: 2mm; }
+  table.g td.st { letter-spacing: .01em; font-size: .9em; }
+  .bar .tot { font-size: 10pt; }
+  table.sum span { font-size: 5.6pt; letter-spacing: .02em; }
+</style>{% endif %}</head>
 <body><div class="page">
   <div class="ring"></div>
   <table class="head"><tr>
@@ -71,19 +85,19 @@
   <div class="bar"><table><tr>
     <td class="cls">{{ section.class_level }} · {{ section.name }}{% if teacher %}<div class="ct">Class teacher: {{ teacher.full_name }}</div>{% endif %}</td>
     <td class="sub">Daily Attendance</td>
-    <td class="dt">{{ date|date:"D, j M Y" }}{% if section.session %} <span>· {{ section.session.name }}</span>{% endif %}</td>
+    <td class="dt">{{ date|date:"D, j M Y" }}{% if section.session %} <span>· {{ section.session.name }}</span>{% endif %}
+      <div class="tot">Total {{ d.total }} <i>·</i> <span class="p">Present {{ d.came }}</span> <i>·</i> <span class="a">Absent {{ d.absent }}</span>{% if d.leave %} <i>·</i> <span class="l">Leave {{ d.leave }}</span>{% endif %}</div></td>
   </tr></table></div>
   <div class="tbl"><table class="g">
-    <thead><tr><th style="width:9mm">SR</th><th style="width:24mm">COMP. CODE</th><th class="nm">STUDENT NAME</th><th style="width:34mm">STATUS</th></tr></thead>
+    <thead><tr><th class="sr">SR</th><th class="cc">{% if phone %}CODE{% else %}COMP. CODE{% endif %}</th><th class="nm">STUDENT NAME</th><th class="st">STATUS</th></tr></thead>
     <tbody>{% for l in d.lines %}<tr class="{{ l.status }}">
-      <td>{{ forloop.counter }}</td><td class="cc">{{ l.student.admission_no }}</td><td class="nm">{{ l.student.full_name }}</td>
+      <td>{{ forloop.counter }}</td><td class="cc">{{ l.student.admission_no }}</td><td class="nm {{ l.size }}">{{ l.student.full_name }}</td>
       <td class="st {{ l.status }}">{{ l.label|upper }}</td>
     </tr>{% endfor %}</tbody>
   </table></div>
   <table class="sum"><tr>
     <td><b>{{ d.total }}</b><span>Students</span></td>
-    <td><b>{{ d.present }}</b><span>Present</span></td>
-    <td><b>{{ d.late }}</b><span>Late</span></td>
+    <td><b>{{ d.came }}</b><span>Present</span></td>
     <td><b>{{ d.absent }}</b><span>Absent</span></td>
     <td><b>{{ d.leave }}</b><span>Leave</span></td>
     <td><b>{% if d.pct is not None %}{{ d.pct }}%{% else %}—{% endif %}</b><span>Attendance</span></td>

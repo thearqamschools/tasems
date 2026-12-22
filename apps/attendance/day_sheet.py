@@ -20,6 +20,12 @@ def _key(student):
     return (0, int(code), "") if code.isdigit() else (1, 0, code.lower())
 
 
+def _name_size(student):
+    """R90-1 (lead, 22 Dec 2026): a long name stays on one line in the picture; longer names get smaller type."""
+    n = len((student.full_name or "").strip())
+    return "" if n <= 22 else "s1" if n <= 27 else "s2"
+
+
 def day(section, date):
     """{"lines": [{"student", "status", "label"}], counts …} from the saved register (computer-code order)."""
     records = list(AttendanceRecord.objects.filter(section=section, date=date).select_related("student"))
@@ -31,10 +37,18 @@ def day(section, date):
     total = len(records)
     came = counts[Status.PRESENT] + counts[Status.LATE]
     return {
-        "lines": [{"student": r.student, "status": r.status, "label": labels.get(r.status, r.status)} for r in records],
+        "lines": [
+            {
+                "student": r.student,
+                "status": r.status,
+                "label": labels.get(r.status, r.status),
+                "size": _name_size(r.student),
+            }
+            for r in records
+        ],
         "total": total, "present": counts[Status.PRESENT], "absent": counts[Status.ABSENT],
         "leave": counts[Status.LEAVE], "late": counts[Status.LATE],
-        "pct": round(came * 100 / total) if total else None,
+        "pct": round(came * 100 / total) if total else None, "came": came,
     }  # fmt: skip
 
 
@@ -59,7 +73,7 @@ def sheet_html(section, date, teacher=None, phone=False):
                 "campus": _campus_line(section.branch),
                 "logo": paths.file_uri(paths.Path(settings.BASE_DIR) / "static" / "img" / "arqam-logo-512.png"),
                 "font_base": paths.font_base(),
-                **(phone_fit(data["total"], 66) if phone else _fit(data["total"])),
+                **(phone_fit(data["total"], 84) if phone else _fit(data["total"])),
             },
         )  # fmt: skip
 
