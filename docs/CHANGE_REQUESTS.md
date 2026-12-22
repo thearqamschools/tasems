@@ -2790,7 +2790,7 @@ Proposal (mockups in project files tasems/round92-design/, demo data):
    Mockups: tasems/round92-design/3-dashboard-before.png and 4-dashboard-after.png (24 demo classes).
 Not built. No installer asked for.
 
-## Round 94 — Staff → Staff attendance (the day page): colours, smaller and smarter filters, "Get attendance now" at the top (lead, 22 Dec 2026, voice note) — NOTED, waiting "kar do"
+## Round 94 — Staff → Staff attendance (the day page): colours, smaller and smarter filters, "Get attendance now" at the top (lead, 22 Dec 2026, voice note) — BUILT (lead "kr do", 22 Dec 2026; ships with the next installer)
 Lead's voice note was garbled; this is Claude's reading, to be confirmed with the mockup. Points marked (guess) are
 not certain. Mockups (demo data): project files tasems/round94-design/ (1-before.png, 2-after.png, before-after).
 1. Rows easier to read, with colour: status badges in their own colour (Present green, Late amber, Absent red,
@@ -2809,4 +2809,8 @@ not certain. Mockups (demo data): project files tasems/round94-design/ (1-before
    "Work out again" link. Corrections stay as they are.
 6. "Correct" as a small button in the last column (same form as now). Excel / PDF / Print unchanged and still follow
    the filters (R38-2). Same changes on the "Entered by hand" table (colours, Hours).
-Not built. No installer asked for.
+Built as above, with these details: the status buttons count the staff left by the other filters (so each says how
+many it will show); Half day / Holiday / Off day buttons appear only when someone has that status; the Monthly sheet
+uses the same slim filter row; "Last read from the machine" shows once a machine has been read; staff without the
+machine right (or with no machine) keep a small "Work out again" button. Styles in static/css/staff-day.css.
+Urdu for the new labels. Tests: tests/test_round94.py. No installer asked for yet.

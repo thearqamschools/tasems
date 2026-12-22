@@ -19661,3 +19661,22 @@ msgid ""
 msgstr ""
 "یہ ایپ پرانی ہے اور تصویر نہیں بھیج سکتی۔ TASEMS اسٹاف صفحے سے نئی اسٹاف ایپ"
 " ڈاؤن لوڈ کریں۔"
+
+# R94: Staff attendance day page
+msgid "Not marked"
+msgstr "درج نہیں"
+
+msgid "All staff"
+msgstr "تمام عملہ"
+
+msgid "Last read from the machine"
+msgstr "مشین سے آخری بار پڑھا"
+
+msgid "Show by status"
+msgstr "حالت کے حساب سے دکھائیں"
+
+msgid "Reads every attendance machine in use, then works this day out again."
+msgstr "استعمال میں ہر حاضری مشین پڑھتا ہے، پھر اس دن کا دوبارہ حساب کرتا ہے۔"
+
+msgid "Works this day out again from the punches already in TASEMS. Corrections are kept."
+msgstr "TASEMS میں موجود پنچوں سے اس دن کا دوبارہ حساب کرتا ہے۔ درستیاں برقرار رہتی ہیں۔"

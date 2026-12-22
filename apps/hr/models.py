@@ -425,6 +425,15 @@ class StaffDay(BranchOwnedModel):
             return round(delta.total_seconds() / 3600, 1)
         return None
 
+    @property
+    def hours_text(self):
+        """R94: time between In and Out as "6h 10m" for the day page ("" when a punch is missing)."""
+        if self.first_in and self.last_out and self.last_out > self.first_in:
+            delta = dt.datetime.combine(self.date, self.last_out) - dt.datetime.combine(self.date, self.first_in)
+            minutes = int(delta.total_seconds() // 60)
+            return f"{minutes // 60}h {minutes % 60:02d}m"
+        return ""
+
 
 # Qualifications, certificates and experience of a staff member (project lead, 31 Oct 2026).
 @audited  # R42; R52: staff ask for changes in the staff app, the office approves

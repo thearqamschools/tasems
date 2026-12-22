@@ -848,6 +848,7 @@ DAY_SORTS = {
     "status": lambda r: str(r[1].get_status_display()) if r[1] else "~",
     "in": lambda r: (r[1] is None or r[1].first_in is None, r[1].first_in if r[1] and r[1].first_in else dt.time()),
     "out": lambda r: (r[1] is None or r[1].last_out is None, r[1].last_out if r[1] and r[1].last_out else dt.time()),
+    "hours": lambda r: (r[1] is None or r[1].hours is None, r[1].hours if r[1] and r[1].hours else 0),  # R94
 }
 
 
@@ -864,6 +865,8 @@ def day(request):
             if not _can_read_machines(request, branch):
                 raise PermissionDenied
             _read_all_machines(request, branch)
+            # R94: "Get attendance now" also works this day out again (in place of the separate "Work out again").
+            S.rebuild_days(branch, date, date)
             return redirect(f"{reverse('hr:day')}?date={date:%Y-%m-%d}")
         if not can_correct:
             raise PermissionDenied
@@ -891,7 +894,14 @@ def day(request):
         S.rebuild_days(branch, date, date)
     rows, counts = S.day_summary(branch, date)
     f, options = R38.chosen(request, branch, with_status=True)  # R38-1: filters above the table
-    if R38.any_chosen(f):
+    # R94: the status buttons show the counts for the other filters (designation, type, campus, search), so each
+    # button says how many it will show; the chosen status then narrows the table.
+    no_status = dict(f, status="")
+    if R38.any_chosen(no_status):
+        rows = [(e, d) for e, d in rows if R38.keep(e, d, no_status)]
+        counts = R38.counts_for(rows)
+    status_buttons = R38.status_buttons(counts, f, len(rows))
+    if f["status"]:
         rows = [(e, d) for e, d in rows if R38.keep(e, d, f)]
         counts = R38.counts_for(rows)
     filter_line = R38.describe(f, options)
@@ -910,6 +920,9 @@ def day(request):
             "options": options,
             "filter_line": filter_line,
             "can_read_machines": _can_read_machines(request, branch),
+            "last_read": _last_read(branch),
+            "status_buttons": status_buttons,
+            "other_filters": any(v for k, v in f.items() if k != "status"),
             "date": date,
             "machine_rows": [r for r in rows if r[0].machine_id],
             "hand_rows": [r for r in rows if not r[0].machine_id],
@@ -927,6 +940,18 @@ def _can_read_machines(request, branch):
 
     return request.user.has_branch_perm("hr.change_attendancemachine", branch.id) and (
         AttendanceMachine.objects.filter(branch=branch, is_active=True).exists()
+    )
+
+
+def _last_read(branch):
+    """R94: when the machines were last read, shown beside "Get attendance now"."""
+    from .models import AttendanceMachine
+
+    return (
+        AttendanceMachine.objects.filter(branch=branch, is_active=True, last_read_at__isnull=False)
+        .order_by("-last_read_at")
+        .values_list("last_read_at", flat=True)
+        .first()
     )
 
 

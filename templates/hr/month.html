@@ -1,4 +1,5 @@
-{% extends "base.html" %}{% load i18n tasems_tags %}
+{% extends "base.html" %}{% load i18n static tasems_tags %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/staff-day.css' %}?v={{ ASSET_V }}">{% endblock %}
 {% block title %}{% trans "Monthly staff attendance" %}{% endblock %}
 {% block content %}
 <style>@media print { @page { size: A4 landscape; } }</style>
