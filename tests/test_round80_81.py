@@ -30,6 +30,6 @@ def test_share_buttons_use_the_page_file_first():
 
     text = (Path(settings.BASE_DIR) / "templates/staffapp/_share_buttons.html").read_text()
     assert "bridge.shareData" in text and "type !== a.dataset.mime" in text  # app 1.2: checked bytes from the page
-    assert "bridge.shareFile" in text and "data-wa" in text  # 1.1 and 1.0 keep working
+    assert "bridge.shareFile" in text and "data-wa" not in text  # 1.1 keeps working; R90-6: no link for 1.0
     java = (Path(settings.BASE_DIR) / "android/staff-app/src/pk/thearqam/staff/ShareBridge.java").read_text()
     assert "public void shareData" in java and "looksRight" in java and "newRawUri" not in java

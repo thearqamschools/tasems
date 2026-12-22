@@ -2736,6 +2736,8 @@ Not checked on a real phone yet.
 - R90-5 (lead, 22 Dec 2026): take out "Send a link instead" on the attendance screen; the attendance share never sends
   a link (the class test result keeps it). Old app 1.0, which cannot send a picture, shows "download the new staff
   app" instead. Links sent earlier still open for their 3 days.
+- R90-6 (lead "kr do", 22 Dec 2026): the class test result share also has no "Send a link instead" and never sends a
+  link; app 1.0 shows the same "download the new staff app" note (its PDF button still opens the PDF).
 
 ## Round 91 — Staff app: Payroll button in Me, month-by-month payslip, "salary final" notification (lead, 22 Dec 2026, voice note) — BUILT (lead "ok sab kr do", 22 Dec 2026; ships with the next installer)
 

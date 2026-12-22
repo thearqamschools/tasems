@@ -96,7 +96,9 @@ def test_share_comes_from_the_app_address_and_is_a_real_picture(app, client):  #
     test = ClassTest.objects.get()
     client.post(f"/staff-app/tests/{test.id}/", {f"m{kids[0].id}": "8", "then": "result"})
     page = client.get(f"/staff-app/tests/{test.id}/result/").content.decode()
-    assert f'href="/staff-app/tests/{test.id}/sheet.jpg?download=1"' in page and "Send a link instead" in page
+    assert (
+        f'href="/staff-app/tests/{test.id}/sheet.jpg?download=1"' in page and "Send a link instead" not in page
+    )  # R90-6
     # the app's own sign-in fetches it (the old /exams/ address sent this sign-in back to Today)
     jpg = client.get(f"/staff-app/tests/{test.id}/sheet.jpg?download=1")
     assert jpg.status_code == 200 and jpg["Content-Type"] == "image/jpeg" and jpg.content[:2] == b"\xff\xd8"
