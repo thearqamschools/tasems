@@ -2765,3 +2765,21 @@ Open questions for the lead: "16" = pay day on the 16th (payroll month stays 1st
   (shown a week); reopening a month puts its unseen "final" notices away. StaffNotice.link (hr 0023) gives the Today
   banner a **Details** button; opening the month marks its notices seen. Code: apps/payroll/notices.py (PAY_DAY = 16).
   No new APK (the 15-minute check and Today banner from R74). Not checked on a real phone yet.
+
+## Round 92 — Dashboard: total students, present, absent and leave today, not only the % (lead, 22 Dec 2026, voice note) — NOTED, waiting "kar do"
+Lead: the dashboard shows registers by section today and "Attendance 71%", but not the student numbers. It should show
+how many students in total, how many present, how many absent, and the registers.
+Proposal (mockups in project files tasems/round92-design/, demo data):
+1. A "Students today" card at the top of "Today at <branch>" and of "Across your N branches" (network/head office view),
+   in place of the separate "Registers taken today" / "Attendance today" / "Absent students" / "On leave" boxes:
+   **Total students** · **Present** · **Absent** · **On leave** · **Not marked yet** · **Registers taken X/Y** · **Attendance %**.
+2. Total students = active students in the sections that have school today (sum of section strength, the same sections
+   counted in "Registers X/Y"). Present = present + late. Absent and On leave from the saved registers.
+3. Not marked yet = Total − (Present + Absent + On leave) = students in the registers not taken yet, with "N registers
+   not taken". So Present + Absent + On leave is less than Total until every register is saved; a note under the card says so.
+4. Attendance % stays as today: Present ÷ marked students only (e.g. "105 of 120 marked"), so it does not drop just
+   because a register is late.
+5. One bar under the figures: green present, red absent, blue leave, amber not marked yet. Each figure links to the
+   Take registers / Absentees pages as now.
+6. Network table (per branch): add "Present" and "Absent" columns next to "Attendance today". English + Urdu labels.
+Not built. No installer asked for.
