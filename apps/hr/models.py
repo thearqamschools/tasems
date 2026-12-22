@@ -751,6 +751,7 @@ class StaffNotice(BranchOwnedModel):
     body = models.CharField(max_length=300)
     title_ur = models.CharField(max_length=120, blank=True)
     body_ur = models.CharField(max_length=300, blank=True)
+    link = models.CharField(max_length=200, blank=True, help_text=_("R91: page shown by the banner's Details link"))
     delivered_at = models.DateTimeField(null=True, blank=True, help_text=_("Shown on the phone by the app"))
     seen_at = models.DateTimeField(null=True, blank=True)
 

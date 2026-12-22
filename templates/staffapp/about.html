@@ -46,7 +46,7 @@
 <section class="card sa-card">
   <h2>{% trans "At school" %} <span class="sa-h2-note">({% trans "These are set by the office." %})</span></h2>
   <ul class="sa-rows">{% for label, value in fixed %}<li><span>{{ label }}</span><span>{{ value|default:"—" }}</span></li>{% endfor %}</ul>
-  <a class="button quiet sm sa-wide" href="{% url 'staffapp:salary' %}">{% icon "wallet" %}{% trans "My salary: month by month" %}</a>
+  <a class="button sa-wide" href="{% url 'staffapp:salary' %}">{% icon "wallet" %}{% trans "Payroll" %}</a>{# R91 #}
 </section>
 <a class="button secondary sa-wide" href="{% url 'staffapp:about_change' %}">{% icon "notebook-pen" %}{% trans "Change several details at once" %}</a>
 {% if not resignation %}<p class="sa-resign"><a href="{% url 'staffapp:resign' %}">{% trans "Resignation" %}</a></p>{% endif %}

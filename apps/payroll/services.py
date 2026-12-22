@@ -12,6 +12,7 @@ from django.db import models, transaction
 from apps.core.models import AuditEvent
 from apps.hr import services as hr
 
+from . import notices
 from .models import (
     Advance,
     AdvanceRecovery,
@@ -339,6 +340,7 @@ def finalise(branch, month, user):
         branch_id=branch.id,
         changes={"staff": totals["staff"], "net": str(totals["net"]), "without_salary": totals["missing"]},
     )
+    notices.tell_final(run)  # R91: each staff member hears that the month's salary is final
     return run
 
 
@@ -355,6 +357,7 @@ def cancel(run, user, reason):
         branch_id=run.branch_id,
         changes={"status": {"from": "final", "to": "cancelled"}, "reason": reason},
     )
+    notices.withdraw(run)  # R91
 
 
 @transaction.atomic
@@ -372,10 +375,12 @@ def pay(payslip, paid_on, method, reference, user):
         raise ValueError("already paid")
     if payslip.run.status != PayrollRun.Status.FINAL:
         raise ValueError("month not final")
-    return SalaryPayment.objects.create(
+    payment = SalaryPayment.objects.create(
         branch_id=payslip.branch_id, payslip=payslip, amount=payslip.net_pay, paid_on=paid_on, method=method,
         reference=reference[:60], recorded_by=user,
     )  # fmt: skip
+    notices.tell_paid(payment)  # R91
+    return payment
 
 
 @transaction.atomic

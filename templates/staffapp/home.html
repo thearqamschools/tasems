@@ -28,7 +28,7 @@
 {% for n in notices %}<div class="sa-notice" role="status">
   <span class="sa-notice-icon" aria-hidden="true">🔔</span>
   <div><strong>{{ n.show_title }}</strong><p>{{ n.show_body }}</p>
-    <form method="post" action="{% url 'staffapp:notice_seen' n.id %}">{% csrf_token %}<button class="button sm" type="submit">{% trans "OK, seen" %}</button></form></div>
+    <form method="post" action="{% url 'staffapp:notice_seen' n.id %}">{% csrf_token %}{% if n.link %}<a class="button sm" href="{{ n.link }}">{% trans "Details" %}</a> {% endif %}<button class="button sm{% if n.link %} quiet{% endif %}" type="submit">{% trans "OK, seen" %}</button></form></div>
 </div>{% endfor %}
 
 <div class="sa-ct-links" aria-label="{% trans 'Class tests and student notes' %}">{# R77: class tests and student notes, also on Today #}

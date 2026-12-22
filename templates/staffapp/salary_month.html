@@ -1,0 +1,41 @@
+{% extends "staffapp/base.html" %}{% load i18n tasems_tags %}
+{% block title %}{{ p.run.month|date:"F Y" }} · {% trans "Payroll" %}{% endblock %}
+{% block content %}{# R91 (lead, 22 Dec 2026): one month's payslip — days, salary and its cuts, net, and the payment #}
+{% url 'staffapp:salary' as back %}{% trans "Payroll" as back_label %}{% include "staffapp/_back.html" with href=back label=back_label %}
+<h1 class="sa-h1">{{ p.run.month|date:"F Y" }}</h1>
+<section class="card sa-card sa-pay-net">
+  <p class="muted small">{% trans "Net salary" %}</p>
+  <p class="sa-pay-big num">Rs {{ p.net_pay|rupees }}</p>
+  {% if m.paid %}<span class="status-chip ok">{% blocktrans with d=m.paid.paid_on|date:"d M Y" %}Paid on {{ d }}{% endblocktrans %}</span>
+  {% else %}<span class="status-chip attention">{% blocktrans with d=m.pay_day|date:"d M Y" %}To be paid on {{ d }}{% endblocktrans %}</span>{% endif %}
+</section>
+<section class="card sa-card">
+  <h2>{% icon "calendar-check" %}{% trans "Days" %}</h2>
+  <ul class="sa-rows">
+    <li><span>{% trans "Days in month" %}</span><span class="num">{{ p.days_in_month }}</span></li>
+    {% if p.days_employed != p.days_in_month %}<li><span>{% trans "Days on the staff" %}</span><span class="num">{{ p.days_employed }}</span></li>{% endif %}
+    <li><span>{% trans "Days worked" %}</span><span class="num">{{ p.working_days|floatformat:"-1" }}</span></li>
+    <li><span>{% trans "Absent / unpaid leave" %}</span><span class="num{% if m.unpaid %} sa-pay-cut{% endif %}">{{ m.unpaid|floatformat:"-1" }}</span></li>
+    <li><span>{% trans "Half days" %}</span><span class="num{% if p.half_days %} sa-pay-cut{% endif %}">{{ p.half_days }}</span></li>
+    {% if p.bonus_days %}<li><span>{% trans "Attendance bonus days" %}</span><span class="num">{{ p.bonus_days }}</span></li>{% endif %}
+  </ul>
+</section>
+<section class="card sa-card">
+  <h2>{% icon "wallet" %}{% trans "Salary" %}</h2>
+  <ul class="sa-rows">
+    <li><span>{% trans "Monthly salary" %}</span><span class="num">Rs {{ p.monthly_salary|rupees }}</span></li>
+    {% for label, amount in additions %}<li><span>{{ label }}</span><span class="num sa-pay-add">+ {{ amount|rupees }}</span></li>{% endfor %}
+    {% for label, amount in cuts %}<li><span>{{ label }}</span><span class="num sa-pay-cut">− {{ amount|rupees }}</span></li>{% endfor %}
+    <li class="sa-pay-total"><span>{% trans "Net salary" %}</span><span class="num">Rs {{ p.net_pay|rupees }}</span></li>
+  </ul>
+</section>
+{% if m.paid %}<section class="card sa-card">
+  <h2>{% icon "circle-check" %}{% trans "Payment" %}</h2>
+  <ul class="sa-rows">
+    <li><span>{% trans "Received" %}</span><span class="num">Rs {{ m.paid.amount|rupees }}</span></li>
+    <li><span>{% trans "Date" %}</span><span>{{ m.paid.paid_on|date:"d M Y" }}</span></li>
+    <li><span>{% trans "Paid by" %}</span><span>{{ m.paid.get_method_display }}</span></li>
+    {% if m.paid.reference %}<li><span>{% trans "Reference" %}</span><span>{{ m.paid.reference }}</span></li>{% endif %}
+  </ul>
+</section>{% endif %}
+{% endblock %}

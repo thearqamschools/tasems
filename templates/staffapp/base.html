@@ -21,7 +21,7 @@
       <div class="sa-menu-panel" role="menu">
         <a class="sa-menu-me" href="{% url 'staffapp:about' %}" role="menuitem">{% include "staffapp/_avatar.html" with size="sm" %}<span><strong>{{ e.full_name }}</strong><small>{{ e.designation }}</small></span></a>
         <a href="{% url 'staffapp:about' %}" role="menuitem">{% icon "user" %}{% trans "About me" %}</a>
-        <a href="{% url 'staffapp:salary' %}" role="menuitem">{% icon "wallet" %}{% trans "My salary" %}</a>
+        <a href="{% url 'staffapp:salary' %}" role="menuitem">{% icon "wallet" %}{% trans "Payroll" %}</a>
         <a href="{% url 'staffapp:password' %}" role="menuitem">{% icon "settings" %}{% trans "Change password" %}</a>
         <form method="post" action="{% url 'set_language' %}" class="sa-menu-lang">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
           {% icon "languages" %}<span>{% trans "Language" %}</span>
