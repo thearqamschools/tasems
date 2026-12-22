@@ -456,6 +456,25 @@ def edit(request, pk):
     return render(request, "hiring/edit.html", {"form": form, "sets": sets, "candidate": candidate})
 
 
+def _save_teaching(request, c):
+    """R89-5: Can teach and Level ticked in the CV pop-up / page; says which open vacancies the CV now matches."""
+    fits = S.save_teaching(c, request.POST.getlist("subjects"), request.POST.getlist("levels"))
+    if fits:
+        names = ", ".join(str(v) for v in fits[:4])
+        messages.success(request, _("Can teach saved. Now in Matching CVs of: %(v)s.") % {"v": names})
+    else:
+        messages.success(request, _("Can teach saved. No open vacancy matches it yet."))
+
+
+def _teach_choices(c):
+    from .models import LEVELS, SUBJECTS
+
+    return {
+        "subjects": [(k, label, k in (c.subjects or [])) for k, label in SUBJECTS],
+        "levels": [(k, label, k in (c.levels or [])) for k, label in LEVELS],
+    }
+
+
 @login_required
 def candidate(request, pk):
     branch = _branch(request)
@@ -470,6 +489,8 @@ def candidate(request, pk):
                 c.relevance, c.relevance_note = value, request.POST.get("relevance_note", "")[:200]
                 c.save(update_fields=["relevance", "relevance_note", "updated_at"])
                 messages.success(request, _("Marked %(r)s.") % {"r": c.get_relevance_display()})
+        elif action == "teach" and can["edit"]:
+            _save_teaching(request, c)
         elif action == "add_cv" and can["add"]:
             if received.is_valid():
                 cv = _add_cv(c, received, request.user, received.cleaned_data["files"], [])
@@ -513,6 +534,7 @@ def candidate(request, pk):
             "can": can,
             "keep_until": c.last_received_on + dt.timedelta(days=730),
             "unanswered": c.unanswered_calls(),
+            "teach": _teach_choices(c),
         },
     )
 
@@ -542,6 +564,9 @@ def peek(request, pk):
     popup = request.GET.get("popup") == "1"
     if request.method == "POST":
         value = request.POST.get("relevance", "")
+        if request.POST.get("action") == "teach" and can["edit"]:
+            _save_teaching(request, c)  # R89-5: stays in the pop-up, so Shortlist can follow
+            return redirect(request.get_full_path())
         if request.POST.get("action") == "shortlist" and can["move"] and vacancy and not in_vacancy:
             S.shortlist(vacancy, [c], request.user)
             messages.success(request, _("%(n)s shortlisted for %(v)s.") % {"n": c.full_name, "v": vacancy})
@@ -560,6 +585,7 @@ def peek(request, pk):
         request,
         "hiring/peek.html",
         {"c": c, "cv": cv, "files": files, "can": can, "vacancy": vacancy, "in_vacancy": in_vacancy, "popup": popup,
+         "teach": _teach_choices(c), "fits_vacancy": bool(vacancy and S.matching(vacancy).filter(pk=c.pk).exists()),
          "choices": [(v, label) for v, label in Candidate.Relevance.choices if v != Candidate.Relevance.UNCHECKED]},
     )  # fmt: skip
 

@@ -1,0 +1,7 @@
+{% load i18n %}{# R89-5 (lead, 21 Dec 2026): fill Can teach and Level while looking at the CV; then the CV shows in Matching CVs of those vacancies #}
+<details class="teach-edit"{% if not c.subjects %} open{% endif %}><summary>{% if c.subjects %}{% trans "Change Can teach / Level" %}{% else %}{% trans "Add Can teach / Level" %}{% endif %}</summary>
+<form method="post" class="stack">{% csrf_token %}<input type="hidden" name="action" value="teach">
+  <fieldset><legend>{% trans "Can teach" %}</legend><div class="teach-ticks">{% for k, label, on in teach.subjects %}<label><input type="checkbox" name="subjects" value="{{ k }}"{% if on %} checked{% endif %}> {{ label }}</label>{% endfor %}</div></fieldset>
+  <fieldset><legend>{% trans "Level" %}</legend><div class="teach-ticks">{% for k, label, on in teach.levels %}<label><input type="checkbox" name="levels" value="{{ k }}"{% if on %} checked{% endif %}> {{ label }}</label>{% endfor %}</div></fieldset>
+  <p><button class="button" type="submit">{% trans "Save" %}</button></p>
+</form></details>

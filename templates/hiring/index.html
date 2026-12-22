@@ -36,19 +36,20 @@
   <select name="vacancy" aria-label="{% trans 'Vacancy' %}">{% for v in open_vacancies %}<option value="{{ v.id }}">{{ v }}{% if v.campus %} · {{ v.campus }}{% endif %}</option>{% endfor %}</select>
   <button class="button sm" type="submit">{% trans "Shortlist" %}</button>
 </form>{% endif %}
-<div class="table-wrap"><table>
-  <thead><tr>{% if open_vacancies %}<th><span class="visually-hidden">{% trans "Tick" %}</span></th>{% endif %}{% trans "CV No." as h %}{% sort_th "cvno" h "center" %}{% trans "Latest CV" as h %}{% sort_th "received" h %}{% trans "Name" as h %}{% sort_th "name" h %}<th>{% trans "Mobile" %}</th>{% trans "Applied for" as h %}{% sort_th "post" h %}<th>{% trans "Can teach" %}</th><th>{% trans "Level" %}</th>{% trans "Qualification" as h %}{% sort_th "qualification" h %}{% trans "Experience" as h %}{% sort_th "experience" h "num" %}<th>{% trans "Address" %}</th>{% trans "Relevant?" as h %}{% sort_th "relevance" h %}<th>{% trans "CV" %}</th></tr></thead>
+{# R89-1..4 (lead, 21 Dec 2026): fits the screen, no sideways scrolling — CV button next to the name, mobile on one line, Can teach and Level in one column, long text cut short (full text on hover and in the pop-up) #}
+<div class="table-wrap"><table class="cv-bank">
+  <thead><tr>{% if open_vacancies %}<th><span class="visually-hidden">{% trans "Tick" %}</span></th>{% endif %}{% trans "CV No." as h %}{% sort_th "cvno" h "center" %}{% trans "Latest CV" as h %}{% sort_th "received" h %}{% trans "Name" as h %}{% sort_th "name" h %}<th><span class="visually-hidden">{% trans "CV" %}</span></th><th>{% trans "Mobile" %}</th>{% trans "Applied for" as h %}{% sort_th "post" h %}<th>{% trans "Can teach · Level" %}</th>{% trans "Qualification" as h %}{% sort_th "qualification" h %}{% trans "Exp." as h %}{% sort_th "experience" h "num" %}<th>{% trans "Address" %}</th>{% trans "Relevant?" as h %}{% sort_th "relevance" h %}</tr></thead>
   <tbody>{% for c in page.object_list %}<tr data-href="{% url 'hiring:candidate' c.id %}">
     {% if open_vacancies %}<td>{% if c.status != "hired" %}<input type="checkbox" name="candidate" value="{{ c.id }}" form="bulk-shortlist" aria-label="{% trans 'Tick' %} {{ c.full_name }}">{% endif %}</td>{% endif %}
     <td class="num center"><strong>{{ c.cv_no|default:"—" }}</strong></td>
-    <td style="white-space:nowrap">{{ c.last_received_on|date:"d M Y" }}</td>
+    <td class="nowrap">{{ c.last_received_on|date:"d M y" }}</td>
     <td><a href="{% url 'hiring:candidate' c.id %}">{{ c.full_name }}</a>{% if c.status != "available" %} <span class="badge{% if c.status == 'hired' %} muted{% endif %}">{{ c.get_status_display }}</span>{% endif %}</td>
-    <td class="num">{{ c.mobile|default:"—" }}</td><td>{{ c.post }}</td>
-    <td>{{ c.subject_labels|join:", "|default:"—" }}</td><td>{{ c.level_labels|join:", "|default:"—" }}</td>
-    <td>{{ c.qualification|default:"—" }}</td><td class="num">{{ c.experience_years|default:"" }}{% if c.experience_years %} {% trans "yrs" %}{% endif %}</td>
-    <td>{{ c.address|default:"—"|truncatechars:40 }}</td>
-    <td>{% include "hiring/_relevance.html" %}</td>
     <td>{% include "hiring/_cv_button.html" %}</td>
+    <td class="num nowrap">{{ c.mobile|default:"—" }}</td><td>{{ c.post }}</td>
+    <td>{% if c.subject_labels %}{{ c.subject_labels|join:", " }}{% else %}<span class="muted">—</span>{% endif %}{% if c.level_labels %} <span class="muted small">· {{ c.level_labels|join:", " }}</span>{% endif %}</td>
+    <td><span class="clip" title="{{ c.qualification }}">{{ c.qualification|default:"—" }}</span></td><td class="num nowrap">{{ c.experience_years|default:"" }}{% if c.experience_years %} {% trans "yrs" %}{% endif %}</td>
+    <td><span class="clip" title="{{ c.address }}">{{ c.address|default:"—" }}</span></td>
+    <td>{% include "hiring/_relevance.html" %}</td>
   </tr>{% endfor %}</tbody>
 </table></div>
 {% if page.has_other_pages %}<nav class="pagination" aria-label="{% trans 'Pages' %}">

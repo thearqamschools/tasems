@@ -6,16 +6,19 @@
   <section class="peek-side">
     <h1>{% if c.cv_no %}{% trans "CV No." %} {{ c.cv_no }} · {% endif %}{{ c.full_name }}</h1>
     <p class="small">{% include "hiring/_relevance.html" %}{% if c.status != "available" %} <span class="badge">{{ c.get_status_display }}</span>{% endif %}{% if in_vacancy %} <span class="badge ok">{% trans "Already in this vacancy" %}</span>{% endif %}</p>
+    {% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}"><span>{{ m }}</span></li>{% endfor %}</ul>{% endif %}
     <table class="details"><tbody>
       <tr><th>{% trans "Applied for" %}</th><td>{{ c.post }}{% if c.campus %} · {{ c.campus }}{% endif %}</td></tr>
       <tr><th>{% trans "Can teach" %}</th><td>{{ c.subject_labels|join:", "|default:"—" }}{% if c.level_labels %} · {{ c.level_labels|join:", " }}{% endif %}</td></tr>
       <tr><th>{% trans "Qualification" %}</th><td>{{ c.qualification|default:"—" }}</td></tr>
       <tr><th>{% trans "Experience" %}</th><td>{% if c.experience_years %}{{ c.experience_years }} {% trans "years" %}{% else %}—{% endif %}{% for x in c.experience.all|slice:":2" %}<br><span class="small muted">{{ x.organisation }}{% if x.post %} · {{ x.post }}{% endif %}</span>{% endfor %}</td></tr>
-      <tr><th>{% trans "Mobile" %}</th><td class="num">{{ c.mobile|default:"—" }}</td></tr>
+      <tr><th>{% trans "Mobile" %}</th><td class="num nowrap">{{ c.mobile|default:"—" }}</td></tr>
       <tr><th>{% trans "Address" %}</th><td>{{ c.address|default:"—" }}</td></tr>
       {% if c.salary_asked %}<tr><th>{% trans "Salary asked (Rs)" %}</th><td class="num">{{ c.salary_asked|rupees }}</td></tr>{% endif %}
       {% if c.relevance_note %}<tr><th>{% trans "Reason" %}</th><td>{{ c.relevance_note }}</td></tr>{% endif %}
     </tbody></table>
+    {% if can.edit %}{% include "hiring/_teach_form.html" %}{% endif %}
+    {% if vacancy and not in_vacancy and not fits_vacancy %}<p class="small muted">{% trans "Not in this vacancy's Matching CVs yet: its subject or level is not in Can teach." %}</p>{% endif %}
     {% if can.edit or can.move and vacancy and not in_vacancy %}
     <form method="post" class="stack">{% csrf_token %}
       {% if can.edit %}<div class="field"><label for="relevance_note">{% trans "Reason (optional)" %}</label><input id="relevance_note" name="relevance_note" maxlength="200" value="{{ c.relevance_note }}" placeholder="{% trans 'e.g. lives far away, another city' %}"></div>

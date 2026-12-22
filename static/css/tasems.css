@@ -2367,3 +2367,16 @@ tr.note-new td:first-child { box-shadow: inset 4px 0 0 #b3261e; }
 .sa-share-pc { margin-block: 0.4rem; padding: 0.7rem 0.8rem; }
 .sa-share-pc p { margin: 0 0 0.4rem; }
 .sa-share-old { color: #b3261e; text-align: center; }
+/* R89 (lead, 21 Dec 2026): CV lists fit a laptop screen (no sideways scroll); long text cut short; PDF box full width */
+table.cv-bank { font-size: var(--step--1); }
+table.cv-bank th, table.cv-bank td { padding-inline: 0.45rem; vertical-align: middle; }
+table.cv-bank .clip { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-inline-size: 14rem; }
+table.cv-bank .button.sm { padding: 0.25rem 0.5rem; }
+.review-cv { min-inline-size: 0; overflow-x: hidden; }
+.review-cv iframe { display: block; max-inline-size: 100%; }
+/* R89-5: Can teach / Level ticked right beside the CV */
+.teach-edit { margin-block-start: var(--space-2); }
+.teach-edit > summary { cursor: pointer; font-weight: 600; color: var(--brand); }
+.teach-edit fieldset { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 0.4rem 0.6rem; margin: 0.4rem 0 0; }
+.teach-ticks { display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem; }
+.teach-ticks label { display: inline-flex; gap: 0.3rem; align-items: center; font-weight: 400; white-space: nowrap; }

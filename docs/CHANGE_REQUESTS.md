@@ -2689,7 +2689,7 @@ easy. "Add a CV" is fine for now (later).
   boxes, the main actions on top.
 - R88-6. Change details: the **Notes** box full width and taller.
 
-## Round 89 — CV bank list: the "CV" button cut off on the right, rows too tall; Can teach filled from the CV (lead, 21 Dec 2026, screenshot of v73 + voice note) — NOTED, build with the next installer
+## Round 89 — CV bank list: the "CV" button cut off on the right, rows too tall; Can teach filled from the CV (lead, 21 Dec 2026, screenshot of v73 + voice note) — BUILT (lead "ok sab kr do", 22 Dec 2026; ships in v74)
 Screenshot: the CV bank table is wider than the screen, so the R88 "CV" button (last column) is cut off and needs
 scrolling; the mobile number breaks over two lines; long Qualification / Address make each row very tall.
 Proposal:
@@ -2708,6 +2708,12 @@ Proposal:
   than its box, so a sideways scrollbar shows under it. Open the PDF "fit to width" (#view=FitH / zoom=page-width) and
   make the box take the full width, so the whole page width shows with no side scroll.
 - Lead: note only; build with the next installer when asked.
+
+Built (22 Dec 2026): CV bank and Matching CVs tables fit a 1366 px laptop screen (CV button after the name, mobile on
+one line, "Can teach · Level" one column, Qualification and Address cut to two lines with the full text on hover).
+CV page and pop-up: "Add / Change Can teach / Level" ticks + Save; the message names the open vacancies the CV now
+matches; in a vacancy's pop-up, Shortlist stays there. PDF CVs open with #view=FitH and the box does not scroll
+sideways.
 
 ## Round 90 — Staff app: the day's attendance picture and sharing it on WhatsApp (lead, 22 Dec 2026, screenshots + voice notes) — BUILT (lead "theek kar dein", 22 Dec 2026; ships with the next installer)
 Lead (screenshot of One · Pansy picture, and of WhatsApp): long names go onto two lines; the totals (how many

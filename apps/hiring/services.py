@@ -129,6 +129,19 @@ def matching(vacancy):
     return qs.order_by("-last_received_on", "-id")
 
 
+def save_teaching(candidate, subjects, levels):
+    """R89-5 (lead, 21 Dec 2026): Can teach and Level filled from the CV pop-up or page (only known choices are kept).
+    Returns the open vacancies this CV now matches, so the person can shortlist it there."""
+    from .models import LEVELS, SUBJECTS
+
+    known_s, known_l = {k for k, _label in SUBJECTS}, {k for k, _label in LEVELS}
+    candidate.subjects = [k for k, _label in SUBJECTS if k in set(subjects) & known_s]
+    candidate.levels = [k for k, _label in LEVELS if k in set(levels) & known_l]
+    candidate.save(update_fields=["subjects", "levels", "updated_at"])
+    open_now = Vacancy.objects.filter(branch=candidate.branch, status=Vacancy.Status.OPEN, post=candidate.post)
+    return [v for v in open_now.select_related("post", "campus") if matching(v).filter(pk=candidate.pk).exists()]
+
+
 def refresh_status(candidate):
     if candidate.status == Candidate.Status.HIRED:
         return

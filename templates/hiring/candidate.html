@@ -31,7 +31,8 @@
   {% if c.salary_asked %}<tr><th>{% trans "Salary asked (Rs)" %}</th><td><span class="num">{{ c.salary_asked|rupees }}</span></td></tr>{% endif %}
   {% if c.notes %}<tr><th>{% trans "Notes" %}</th><td>{{ c.notes|linebreaksbr }}</td></tr>{% endif %}
   <tr><th>{% trans "Kept until" %}</th><td>{% if c.status == "hired" %}{% trans "Hired: kept" %}{% else %}{{ keep_until|date:"d M Y" }} <span class="muted small">({% trans "two years after the latest CV; then the Bin" %})</span>{% endif %}</td></tr>
-  </tbody></table></section>
+  </tbody></table>
+  {% if can.edit %}{% include "hiring/_teach_form.html" %}{% endif %}</section>
 
   {% if can.edit %}<form method="post" class="card stack">{% csrf_token %}<input type="hidden" name="action" value="relevance">
   <h2>{% trans "Relevant for us?" %}</h2>
