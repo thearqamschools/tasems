@@ -236,9 +236,39 @@ def _att_whatsapp_link(request, section, date, teacher, text):
     return "https://wa.me/?text=" + quote(f"{text}\n{link}")
 
 
+def _absent_text(section, date, data, teacher):
+    """R90-3 (lead, 22 Dec 2026): "Share absent & leave" — a short WhatsApp message with the class's totals and only
+    the students who are absent or on leave (computer code and name)."""
+
+    def names(status):
+        rows = [line["student"] for line in data["lines"] if line["status"] == status]
+        if not rows:
+            return [_("None")]
+        return [f"{i}. {s.admission_no or '—'} – {s.full_name}" for i, s in enumerate(rows, 1)]
+
+    head = [
+        f"*{section.class_level} · {section.name} — " + _("Attendance") + "*",
+        date.strftime("%a, %d %b %Y"),
+        "",
+        _("Total students: %(n)s") % {"n": data["total"]},
+        _("Present: %(n)s") % {"n": data["came"]},
+        _("Absent: %(n)s") % {"n": data["absent"]},
+        _("Leave: %(n)s") % {"n": data["leave"]},
+    ]
+    if data["late"]:
+        head.append(_("Late (counted present): %(n)s") % {"n": data["late"]})
+    body = ["", "*" + _("Absent") + f" ({data['absent']})*", *names("absent")]
+    body += ["", "*" + _("Leave") + f" ({data['leave']})*", *names("leave")]
+    foot = [""] + ([_("Class teacher: %(n)s") % {"n": teacher.full_name}] if teacher else []) + ["The Arqam Schools"]
+    return "\n".join(head + body + foot)
+
+
 @staff_only
 def register_done(request, section_id):
-    """After the register is saved: the day's counts and Share picture (WhatsApp) / PDF (lead, 15 Dec 2026)."""
+    """After the register is saved: the day's counts, Share absent & leave (a message) and Share attendance (the
+    picture) (lead, 15 and 22 Dec 2026)."""
+    from urllib.parse import quote
+
     from apps.attendance import day_sheet as DS
 
     section = _my_class(request, section_id)
@@ -251,8 +281,8 @@ def register_done(request, section_id):
         "tab": "today", "e": request.employee, "section": section, "today": today, "d": data,
         "away": [line for line in data["lines"] if line["status"] in ("absent", "leave")],
         "jpg": reverse("staffapp:register_sheet", args=[section.id, "jpg"]) + "?download=1",
-        "pdf": reverse("staffapp:register_sheet", args=[section.id, "pdf"]) + "?download=1",
-        "share_text": text, "share_name": "attendance",
+        "share_text": text, "share_name": "attendance",  # R90-3: no PDF button here
+        "absent_wa": "https://wa.me/?text=" + quote(_absent_text(section, today, data, request.employee)),
         "wa": _att_whatsapp_link(request, section, today, request.employee, text),
     })  # fmt: skip
 
