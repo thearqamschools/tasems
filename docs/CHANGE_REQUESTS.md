@@ -2966,9 +2966,11 @@ R96-9. Family voucher (printed, and the Family vouchers list on screen) (lead, 2
   - Show: Father name, Mobile number, Children (each child's line as now).
   - Month names: every month the amount is for, by name. If a child owes November and December too, the line shows
     "October, November, December 2026" (or "Oct, Nov, Dec 2026"), not only the voucher's own month. Today the Months
-    column prints only the voucher's first–last month (first_month – last_month); unpaid earlier months come in as
-    arrears without their names. The months will come from the child's unpaid charges on the day the family voucher is
-    made (services.unpaid_charges, by month). Proposal: the same month names also on the single (child's) voucher.
+    column prints only the voucher's first–last month (first_month – last_month), so unpaid earlier months are in the
+    amount without their names. The months will come from the child's unpaid charges, as the child's own voucher
+    already does (reports.voucher_table / owed_by_month). The child's own voucher already prints one row per unpaid
+    month by name (e.g. Oct_2026, Nov_2026, Dec_2026; past the row limit the oldest months share one row "Aug_2026 –
+    Sep_2026"), so it needs no change for this.
 R96-10. Voucher back side removed: student voucher and family voucher print on ONE A4 page only (lead, 23 Dec, fifth
   voice note). Today (voucher_document.html) every student voucher gets a second page, "Fee Payment Options": the
   payment ways (Setup → Payment channels, English + Urdu steps, bank name / title / account number), "special
@@ -3020,8 +3022,9 @@ R96-13. Lead's video of the OLD fee software (23 Dec, 3 min 34 s, sent without w
   - Advance fee → "Advance student fee record": choose a future month, enter the fees, Add.
   - Voucher history: per voucher Voucher number, due date, paid date, Paid status WITH how it was paid (Jazz payment /
     Askari bank / Cashier), amount; buttons Months, Reprint voucher, Online voucher payment, Thermal receipt.
-  TASEMS already has: one row per month with each fee on the printed voucher (+ "Advance paid" line); Edit of other
-  fees with the monthly fee locked (Receive page); receive by Voucher ID / barcode with paid date and method; advance
+  TASEMS already has: on the CHILD's printed voucher, one row per unpaid month with each fee (+ "Advance paid" line);
+  the FAMILY voucher does not (one line per child with the voucher's own month only, see R96-9). Edit of other fees
+  with the monthly fee locked, only on the Receive page, and the fine is locked too today (see R96-3); receive by Voucher ID / barcode with paid date and method; advance
   vouchers for future months (Make a voucher: first and last month); the student's fee page (Not paid yet, Vouchers,
   Payments with method, All charges); reprint any voucher.
   Missing in TASEMS, worth taking (proposal):
