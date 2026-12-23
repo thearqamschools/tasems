@@ -76,5 +76,5 @@
   <div class="figure"><div class="value money">{{ day_summary.bank_total|rupees }}</div><div class="label">{% trans "Bank / JazzCash (Rs)" %}</div></div>
   <div class="figure {% if summary.outstanding %}attention{% endif %}"><div class="value money">{{ summary.outstanding|rupees }}</div><div class="label">{% blocktrans with m=month|date:"F" %}Still owed, {{ m }} (Rs){% endblocktrans %}</div></div>
 </div>
-<p class="small"><a href="{% url 'fees:collections' %}">{% trans "Today's payments" %} ›</a>{% if pending_discounts and approve %} · <a href="{% url 'fees:concessions' %}">{% blocktrans count n=pending_discounts %}{{ n }} discount waiting{% plural %}{{ n }} discounts waiting{% endblocktrans %} ›</a>{% endif %}{% if royalty %} · <a href="{% url 'fees:royalty' %}">{% trans "Royalty" %} ›</a>{% endif %}</p>
+<p class="small"><a href="{% url 'fees:collections' %}">{% trans "Today's payments" %} ›</a>{% if pending_discounts and approve %} · <a href="{% url 'fees:concessions' %}">{% blocktrans count n=pending_discounts %}{{ n }} discount waiting{% plural %}{{ n }} discounts waiting{% endblocktrans %} ›</a>{% endif %}</p>
 {% endblock %}

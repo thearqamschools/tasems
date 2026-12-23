@@ -3131,6 +3131,8 @@ R97-1. Staff app → Today no longer shows the "Class tests" and "Notes" strip (
   months (as before). Bank / JazzCash files still pay the whole amount. Months not billed yet (advance) are not listed.
 - R96-23 (lead, 23 Dec 2026). The month calendar (Generate vouchers, Vouchers and every month box) now goes to 2027 and
   later: pressing ‹ › closed the calendar before (the pressed button was redrawn and counted as a click outside).
+- R96-24 (lead, 23 Dec 2026). The "Royalty ›" link is taken off the Receive page. Royalty itself is kept: head office
+  opens it from the Home page figure "Royalty due this month" (or /fees/royalty/).
 
 ## Round 98 — Fees: annual increment asked when January vouchers are generated (lead, 23 Dec 2026, voice note) — NOTED, design only (waiting "kar do")
 - R98-1. Generate vouchers for **January** first asks: "Raise the monthly fee by Rs ___ for every class" or "No increment
