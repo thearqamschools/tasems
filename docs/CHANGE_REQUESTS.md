@@ -3005,4 +3005,33 @@ R96-12. WhatsApp button on every row of Vouchers and Family vouchers (lead, 23 D
   - Lead (23 Dec): picture only, never PDF; JPG or PNG left to us → JPG, sharp enough (about 200 dpi, high quality)
     that the barcode, Voucher ID and small text stay readable after WhatsApp compresses it. On a computer the
     clipboard copy is PNG (browsers copy pictures as PNG); the saved file is JPG.
+R96-13. Lead's video of the OLD fee software (23 Dec, 3 min 34 s, sent without words; looked at frame by frame, the
+  spoken Urdu was not transcribed). What it shows, and how TASEMS compares:
+  Old software:
+  - Student list: each row has View, Fee info, Advance fee, Voucher history.
+  - Fee info → "Student monthly fee record" pop-up: one row per month with every fee (Admission, Re-admission, Reg.,
+    Monthly, Annual, S.V., Generator, Others, Fine, Total) and Paid status ("Paid (voucher no. / Askari)", "Not paid");
+    unpaid months have Edit · Voucher · Paid buttons.
+  - Edit → "Update Student Fee": Admission, Re-admission, Registration, Examination, S.V. work, Generator, Others, Fine.
+    NO monthly fee. In the video the Fine is set by hand (0 → 200) and Update.
+  - Voucher → a date, then the voucher prints: School copy and Bank copy on one page; one row per unpaid month (e.g.
+    Dec 2026 and Jan 2027), Surcharge and "Payable after due date"; a JazzCash line between copies.
+  - Paid → "Enter Fee Voucher Information": paid date, Voucher ID, tick "Print receipt on thermal printer".
+  - Advance fee → "Advance student fee record": choose a future month, enter the fees, Add.
+  - Voucher history: per voucher Voucher number, due date, paid date, Paid status WITH how it was paid (Jazz payment /
+    Askari bank / Cashier), amount; buttons Months, Reprint voucher, Online voucher payment, Thermal receipt.
+  TASEMS already has: one row per month with each fee on the printed voucher (+ "Advance paid" line); Edit of other
+  fees with the monthly fee locked (Receive page); receive by Voucher ID / barcode with paid date and method; advance
+  vouchers for future months (Make a voucher: first and last month); the student's fee page (Not paid yet, Vouchers,
+  Payments with method, All charges); reprint any voucher.
+  Missing in TASEMS, worth taking (proposal):
+  a. Students list: a "Fee" button on each row that opens the student's month-by-month fee record as a pop-up
+     (month rows × fees, Total, Paid / Not paid with the voucher and how paid), with Edit · Voucher · Receive on unpaid
+     months. Today this is only on Fees → a student's page, as separate tables.
+  b. Paid status shows HOW it was paid: "Paid · JazzCash / Askari Bank / Cash" in Vouchers and the student's record.
+  c. Thermal printer receipt (small 80 mm slip) as a tick on Receive / Barcode, remembered per computer.
+  d. Fine can also be ADDED by hand in Edit (the old software lets the Fine box be typed). Question for the lead:
+     only remove the fine (as he said in R96-3), or also add / change it?
+  e. "Online voucher payment" (pay by JazzCash / card from the screen) needs a JazzCash merchant account and API;
+     not in this round.
 Waiting: more points from the lead, his choice among R96-4 a–e, who may remove a fine, then "kar do".
