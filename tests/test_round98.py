@@ -272,3 +272,24 @@ def test_only_once_a_year(fee):
     with pytest.raises(ValueError):
         INC.apply(fee["branch"], 2027, 200, fee["user"])
     assert FeeRate.objects.filter(effective_from=JAN).count() == 1
+
+
+# --- WhatsApp text on phones (lead, 23 Dec 2026) ----------------------------------------------------------------
+
+
+def test_whatsapp_text_names_every_month_and_the_amount_payable_now(fee):
+    from apps.fees.views_r96 import whatsapp_text_now
+
+    kid = fee["kids"][2]
+    TODAY["date"] = dt.date(2026, 11, 2)
+    generate(fee, dt.date(2026, 11, 1))
+    TODAY["date"] = dt.date(2026, 12, 2)
+    generate(fee, DEC)
+    v = voucher_of(kid)
+    before = whatsapp_text_now(v)
+    assert "Nov, Dec 2026" in before and f"by {v.due_on:%d %b %Y}" in before
+    TODAY["date"] = v.due_on + dt.timedelta(days=1)
+    now, fine = S.amount_due_now(v)
+    after = whatsapp_text_now(v)
+    assert "Nov, Dec 2026" in after and "payable now Rs" in after and "by " not in after
+    assert f"{now:,.0f}" in after and fine > 0

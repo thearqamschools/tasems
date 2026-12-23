@@ -3149,3 +3149,8 @@ R97-1. Staff app → Today no longer shows the "Class tests" and "Notes" strip (
 - Built: apps/fees/increment.py, views_r98.py, model AnnualIncrement (migration fees 0017), Fees → Annual increment
   page with Undo, step on Generate vouchers. Percentage discounts are taken from the new fee. Tests tests/test_round98.py.
 - Mockup: project files tasems/round98-design/annual-increment-mockup.png.
+- R96-25 (lead, 23 Dec 2026, after v77). WhatsApp on a computer sends the picture only: no text in the chat box; the
+  copy starts inside the click (picture handed over as a promise) so the browser cannot refuse it for taking long;
+  a big green note "Voucher picture copied. Press Ctrl+V, then Enter" (English + Urdu) shows before WhatsApp opens
+  and stays until closed; a failed copy shows a red note and the picture is saved in Downloads. Phone text names every
+  unpaid month and, after the due date, says "payable now Rs ..." with the late fine.

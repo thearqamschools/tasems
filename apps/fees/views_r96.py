@@ -460,20 +460,42 @@ def family_voucher_jpg(request, family_id):
     return _jpg_response(_pdf_to_jpg(pdf), f"Family fee voucher {fv.number} {fv.father_name}")
 
 
+def _pay_line(amount, due_on):
+    """'payable Rs 8,200 by 10 Jan 2027' before the due date; 'payable now Rs 8,400' after it."""
+    if due_on and timezone.localdate() <= due_on:
+        return f"payable Rs {rupees(amount)} by {due_on:%d %b %Y}"
+    return f"payable now Rs {rupees(amount)}"
+
+
 def whatsapp_text(voucher, months, amount):
-    """The short message that goes with the picture (English, like the printed voucher)."""
+    """The short message that goes with the picture on a phone (English, like the printed voucher). On a computer
+    no text goes, only the picture (lead, 23 Dec 2026)."""
     st = voucher.student
     return (
         f"Assalamualaikum. Fee voucher of {st.full_name} ({voucher.section or ''}), {months}: "
-        f"Voucher ID {voucher.number}, payable Rs {rupees(amount)} by {voucher.due_on:%d %b %Y}. The Arqam Schools."
+        f"Voucher ID {voucher.number}, {_pay_line(amount, voucher.due_on)}. The Arqam Schools."
     )
+
+
+def whatsapp_text_now(voucher):
+    """For the student's newest voucher: every month still owed, by name, and what is payable today (the late
+    fine included once the due date has passed). Older vouchers keep their own months and amount."""
+    months = S.unpaid_months(voucher.student)
+    if voucher.status != Voucher.Status.OPEN or not months:
+        return whatsapp_text(
+            voucher, S.month_names(S.months_between(voucher.first_month, voucher.last_month)), voucher.payable
+        )
+    amount, _fine = S.amount_due_now(voucher)
+    return whatsapp_text(voucher, S.month_names(months), amount)
 
 
 def family_whatsapp_text(fv, total):
     names = ", ".join(i.voucher.student.full_name for i in fv.items.all())
+    if fv.due_on and timezone.localdate() > fv.due_on:
+        total = total + (fv.late_fine or 0)
     return (
-        f"Assalamualaikum. Family fee voucher for {names}: Voucher ID {fv.number}, payable Rs {rupees(total)} "
-        f"by {fv.due_on:%d %b %Y}. The Arqam Schools."
+        f"Assalamualaikum. Family fee voucher for {names}: Voucher ID {fv.number}, {_pay_line(total, fv.due_on)}. "
+        f"The Arqam Schools."
     )
 
 

@@ -445,32 +445,60 @@
       return new File([blob], (button.dataset.name || "Fee voucher").replace(/[^A-Za-z0-9 .-]+/g, "") + ".jpg", { type: "image/jpeg" });
     });
   }
-  function waCopy(file) {  // the clipboard takes PNG only
-    if (!navigator.clipboard || !window.ClipboardItem || !window.createImageBitmap) return Promise.reject(new Error("no clipboard"));
+  function waPng(file) {  // the clipboard takes PNG only
     return createImageBitmap(file).then(function (img) {
       var c = document.createElement("canvas");
       c.width = img.width; c.height = img.height; c.getContext("2d").drawImage(img, 0, 0);
-      return new Promise(function (done) { c.toBlob(done, "image/png"); });
-    }).then(function (png) { return navigator.clipboard.write([new ClipboardItem({ "image/png": png })]); });
+      return new Promise(function (done, fail) {
+        c.toBlob(function (png) { if (png) done(png); else fail(new Error("no png")); }, "image/png");
+      });
+    });
+  }
+  // Lead (23 Dec 2026): the copy is started inside the click itself (the picture is handed over as a promise), so
+  // the browser cannot refuse it for taking too long; it only counts as copied when the browser says it is written.
+  function waCopy(button) {
+    if (!navigator.clipboard || !navigator.clipboard.write || !window.ClipboardItem || !window.createImageBitmap) {
+      return Promise.reject(new Error("no clipboard"));
+    }
+    var png = waFile(button).then(waPng);
+    try {
+      return navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
+    } catch (x) {  // an older browser: a ready picture only
+      return png.then(function (blob) { return navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]); });
+    }
   }
   function waSave(file) {
     var url = URL.createObjectURL(file), link = document.createElement("a");
     link.href = url; link.download = file.name; document.body.appendChild(link); link.click(); link.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
   }
-  function waNote(button, text) {
+  function waNote(button, text, kind, sticky) {
     var note = document.getElementById("wa-note");
     if (!note) {
-      note = document.createElement("p");
+      note = document.createElement("div");
       note.id = "wa-note";
-      note.className = "wa-note";
       note.setAttribute("role", "status");
+      var close = document.createElement("button");
+      close.type = "button"; close.className = "wa-note-close"; close.setAttribute("aria-label", "Close"); close.textContent = "\u00d7";
+      close.addEventListener("click", function () { note.hidden = true; });
+      var body = document.createElement("div");
+      body.className = "wa-note-body";
+      note.appendChild(body); note.appendChild(close);
       document.body.appendChild(note);
     }
-    note.textContent = text;
+    note.className = "wa-note" + (kind ? " " + kind : "");
+    var lines = String(text).split("\n");
+    var body = note.querySelector(".wa-note-body");
+    body.textContent = "";
+    lines.forEach(function (line, i) {
+      var el = document.createElement(i === 0 ? "strong" : "span");
+      el.textContent = line;
+      if (/[\u0600-\u06ff]/.test(line)) { el.dir = "rtl"; el.lang = "ur"; }
+      body.appendChild(el);
+    });
     note.hidden = false;
     clearTimeout(note._t);
-    note._t = setTimeout(function () { note.hidden = true; }, 9000);
+    note._t = setTimeout(function () { note.hidden = true; }, sticky ? 90000 : 9000);
   }
   // Lead (23 Dec 2026): on a computer the parent's chat opens in the WhatsApp Desktop app (whatsapp://), the picture is
   // only copied (saved in Downloads only when the browser will not copy it), then Ctrl+V and Send. WhatsApp Web
@@ -479,7 +507,7 @@
     var left = false;
     function gone() { left = true; }
     window.addEventListener("blur", gone, { once: true });
-    window.location.href = "whatsapp://send?phone=" + digits + "&text=" + encodeURIComponent(text || "");
+    window.location.href = "whatsapp://send?phone=" + digits + (text ? "&text=" + encodeURIComponent(text) : "");
     return new Promise(function (done) {
       setTimeout(function () { window.removeEventListener("blur", gone); done(left || document.hidden); }, 1800);
     });
@@ -491,8 +519,12 @@
     var phone = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
     var digits = (button.dataset.wa || "").replace(/\D+/g, "");
     var text = button.dataset.text || "";
-    var ur = document.documentElement.lang === "ur";
     button.setAttribute("aria-busy", "true");
+    var copying = phone ? null : waCopy(button);  // started now, while the click still counts
+    if (copying) {
+      copying.catch(function () {});
+      waNote(button, "Copying the voucher picture\u2026\nWhatsApp opens in a moment: then press Ctrl+V and Enter.", "", true);
+    }
     waFile(button).then(function (file) {
       var canShare = false;
       try { canShare = !!(navigator.share && navigator.canShare && navigator.canShare({ files: [file] })); } catch (x) { canShare = false; }
@@ -501,14 +533,17 @@
           if (x && x.name !== "AbortError") throw x;
         });
       }
-      return waCopy(file).then(function () { return true; }, function () { waSave(file); return false; })
+      return (copying || waCopy(button)).then(function () { return true; }, function () { waSave(file); return false; })
         .then(function (copied) {
-          return waDesktop(digits, text).then(function (opened) {
-            if (!opened) window.open("https://web.whatsapp.com/send?phone=" + digits + "&text=" + encodeURIComponent(text), "_blank", "noopener");
-            waNote(button, copied
-              ? (ur ? "\u0648\u0627\u0624\u0686\u0631 \u06a9\u06cc \u062a\u0635\u0648\u06cc\u0631 \u06a9\u0627\u067e\u06cc \u06c1\u0648 \u06af\u0626\u06cc\u06d4 WhatsApp \u0645\u06cc\u06ba Ctrl+V \u062f\u0628\u0627\u0626\u06cc\u06ba\u060c \u067e\u06be\u0631 Send\u06d4"
-                    : "The voucher picture is copied. In WhatsApp press Ctrl+V, then Send.")
-              : "This browser would not copy the picture, so it is saved in Downloads: attach it in WhatsApp, then Send. (Open TASEMS by its https:// address to copy instead.)");
+          // Shown before WhatsApp opens, and it stays: on a computer only the picture goes (no text in the box).
+          waNote(button, copied
+            ? "\u2714 Voucher picture copied.\nIn the WhatsApp chat press Ctrl+V, then Enter.\n\u0648\u0627\u0624\u0686\u0631 \u06a9\u06cc \u062a\u0635\u0648\u06cc\u0631 \u06a9\u0627\u067e\u06cc \u06c1\u0648 \u06af\u0626\u06cc\u06d4 WhatsApp \u0645\u06cc\u06ba Ctrl+V \u062f\u0628\u0627\u0626\u06cc\u06ba\u060c \u067e\u06be\u0631 Enter\u06d4"
+            : "\u2716 The picture was NOT copied (this browser refused).\nIt is saved in Downloads: in WhatsApp click the paperclip, choose the picture, then Send.\n\u062a\u0635\u0648\u06cc\u0631 \u06a9\u0627\u067e\u06cc \u0646\u06c1\u06cc\u06ba \u06c1\u0648\u0626\u06cc\u06d4 Downloads \u0633\u06d2 \u0644\u06af\u0627\u0626\u06cc\u06ba\u06d4",
+            copied ? "ok" : "bad", true);
+          return new Promise(function (done) { setTimeout(done, 700); }).then(function () {
+            return waDesktop(digits, "");
+          }).then(function (opened) {
+            if (!opened) window.open("https://web.whatsapp.com/send?phone=" + digits, "_blank", "noopener");
           });
         });
     }).catch(function () {

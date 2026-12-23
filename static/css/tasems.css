@@ -2653,3 +2653,13 @@ details.open-only:not([open]) { display: none; }
 .increment-step .inc-opt { display: flex; align-items: center; gap: .5rem; margin: .4rem 0; font-weight: normal; flex-wrap: wrap; }
 .increment-step .inc-opt input[type=text] { width: 7rem; }
 .increment-step td.up { color: #1a7f37; font-weight: 600; }
+
+/* Lead (23 Dec 2026): the WhatsApp note on a computer is big, at the top, and stays until closed. */
+.wa-note { display: flex; gap: 0.8rem; align-items: flex-start; inset-block-end: auto; inset-block-start: 1rem; max-inline-size: 36rem; font-size: 1.05rem; line-height: 1.5; }
+.wa-note[hidden] { display: none; }
+.wa-note .wa-note-body { display: flex; flex-direction: column; gap: 0.25rem; flex: 1; }
+.wa-note .wa-note-body strong { font-size: 1.15rem; }
+.wa-note .wa-note-body [lang="ur"] { font-family: var(--font-urdu, inherit); }
+.wa-note.ok { background: #1a7f37; }
+.wa-note.bad { background: #b42318; }
+.wa-note-close { background: none; border: 0; color: #fff; font-size: 1.5rem; line-height: 1; cursor: pointer; padding: 0 0.2rem; }

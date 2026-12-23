@@ -277,7 +277,7 @@ def _latest_payments(vouchers):
 
 @login_required
 def vouchers(request):
-    from .views_r96 import whatsapp_text
+    from .views_r96 import whatsapp_text, whatsapp_text_now
 
     branch = _branch(request)
     qs, month, f, status, q = _filtered_vouchers(request, branch)
@@ -315,7 +315,7 @@ def vouchers(request):
         v.phone = phones.get(v.student_id)
         v.months_label = S.month_names(S.months_between(v.first_month, v.last_month))
         v.is_newest = newest.get(v.student_id) == v.pk
-        v.wa_text = whatsapp_text(v, v.months_label, v.payable)
+        v.wa_text = whatsapp_text_now(v) if v.is_newest else whatsapp_text(v, v.months_label, v.payable)
     can_pay = request.user.has_branch_perm(S.PAY_PERM, branch.id)
     return render(
         request,
@@ -779,7 +779,7 @@ def defaulters(request):
             continue
         out.append({**r, "student": students[r["student_id"]], "section": sec, "phone": phones.get(r["student_id"])})
     # R96-14 (lead, 23 Dec 2026): search, months by name, the newest voucher for WhatsApp and Receive
-    from .views_r96 import whatsapp_text
+    from .views_r96 import whatsapp_text_now
 
     q = (request.GET.get("q") or "").strip()[:60]
     if q:
@@ -806,7 +806,7 @@ def defaulters(request):
             r["fine"] = sum((left for _c, left in added), S.ZERO) + sum((v.late_fine for v in pending), S.ZERO)
         r["voucher"] = newest.get(r["student_id"])
         if r["voucher"]:
-            r["wa_text"] = whatsapp_text(r["voucher"], r["month_label"], r["due"])
+            r["wa_text"] = whatsapp_text_now(r["voucher"])
     out.sort(key=lambda r: (-r["months"], -r["due"]))
     by_family = request.GET.get("by") == "family"
     families = []
