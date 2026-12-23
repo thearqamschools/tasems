@@ -3037,4 +3037,30 @@ R96-13. Lead's video of the OLD fee software (23 Dec, 3 min 34 s, sent without w
      only remove the fine (as he said in R96-3), or also add / change it?
   e. "Online voucher payment" (pay by JazzCash / card from the screen) needs a JazzCash merchant account and API;
      not in this round.
+R96-14. Defaulters (lead, 23 Dec): separate columns Computer code · Student name · Father name · Class · Parent mobile ·
+  Months unpaid (count kept, lead likes it; month names added, e.g. "2 (Nov, Dec)") · Owed; search box and Section
+  filter as in Vouchers; WhatsApp button sends the current voucher picture as a reminder (proposal). Today: Student
+  (name + code in one cell) · Class · Parent mobile · Months unpaid · Since · Owed (the Excel already has the columns).
+R96-15. Daily collection and Discounts (lead named them, nothing specific): keep as they are; add Computer code and
+  Class columns to Daily collection; Discounts move under "More" (used rarely).
+
+R96-16. DESIGN (lead, 23 Dec: "old system ki video dekhein, sab ko ek flow banayein, achha sa design bana ke dikhayein,
+  phir implement karte hain"; not a copy of the old software, an improved flow with the fewest clicks). Mockups made on
+  the real TASEMS pages with demo data: project files tasems/round96-design/ (0-flow, 1-receive, 2-vouchers, 3-edit,
+  4-fee-record, 5-family, 6-defaulters, 7 and 8 = voucher prints before/after; before-*.png = today).
+  - Fee tabs: Receive · Vouchers · Family vouchers · Defaulters · Daily collection · More ▾ (Generate vouchers,
+    Discounts, Payments from a file, JazzCash list, Import old balances, Royalty). "Fees" + "Barcode" become one
+    "Receive" page; the 10 tiles go.
+  - Receive: scan → the voucher card shows on the same page (code, name, father, class, months, To pay today, Remove
+    fine, Edit) → How paid (Cash / Askari Bank / Bank Alfalah / JazzCash), date, thermal receipt tick → Enter saves →
+    box empty for the next scan. Today's totals under it.
+  - Vouchers: R96-1/5/6 (Class column shows "Play Group – Tulip"; Section is a filter), chips All / Not paid / Paid with
+    counts, summary line, icons Print · WhatsApp · Edit + Receive button; paid rows show "Paid · Cash" + date.
+  - Edit pop-up: R96-3. Recommendation shown: only Principal and Accountant remove a fine; a fine is never typed by
+    hand (only added by the system and removed with a reason).
+  - Fee record pop-up (from the old "Student monthly fee record"): month rows × every fee, Total, status with how paid,
+    Edit · Print · WhatsApp · Receive on unpaid months, "Make voucher" for a future month (= old Advance fee), receipt
+    icon on paid months. Opens from a "Fee" button on Students rows and from names in Vouchers / Defaulters.
+  - Family vouchers: R96-2/9, made by themselves with the monthly vouchers.
+  - Prints: R96-7/8/10/11 (one A4, no Received by, Computer code; family without CNIC, with month names).
 Waiting: more points from the lead, his choice among R96-4 a–e, who may remove a fine, then "kar do".
