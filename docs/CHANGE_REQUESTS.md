@@ -3063,4 +3063,11 @@ R96-16. DESIGN (lead, 23 Dec: "old system ki video dekhein, sab ko ek flow banay
     icon on paid months. Opens from a "Fee" button on Students rows and from names in Vouchers / Defaulters.
   - Family vouchers: R96-2/9, made by themselves with the monthly vouchers.
   - Prints: R96-7/8/10/11 (one A4, no Received by, Computer code; family without CNIC, with month names).
+R96-17. Voucher print header (lead, 23 Dec, on the design; single and family voucher):
+  - Address under THE ARQAM SCHOOLS: "Sanora Colony, Samanabad, Faisalabad" (no "Pakistan"), one line, a small space
+    before it, about as wide as the name; phone numbers on ONE line below it, same width (even, symmetrical).
+  - Bank box on the right: one box, no dividing line and no empty lower part; bank details centred in it. The
+    "Bank stamp & signature" space on the Bank copy goes too (the bank stamps in the free space below).
+  - "Computer code:" stays on one line (wider label column).
+  Mockups updated: tasems/round96-design/7-voucher-print-before-after.png and 8-family-voucher-print-before-after.png.
 Waiting: more points from the lead, his choice among R96-4 a–e, who may remove a fine, then "kar do".
