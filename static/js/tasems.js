@@ -339,52 +339,105 @@
   }
   window.peekTryClose = peekTryClose;
 
-  // Edit pop-up: Remove fine marks only that month's fine (Undo puts it back); the month totals and the total
-  // follow at once; nothing is saved before Save changes.
-  document.querySelectorAll("form[data-edit-fees]").forEach(function (form) {
+  // R99 (lead, 23 Dec 2026): the fee table of Receive, Edit and the family. × marks only that month's fine (Undo puts
+  // it back); a changed or added fee and the ticked months change the totals at once; nothing is saved before the
+  // form's own button (Save payment / Save changes), which saves everything together.
+  function feeForm(form) {
     function num(v) { var n = parseFloat(String(v || "").replace(/,/g, "")); return isNaN(n) ? 0 : n; }
     function fmt(n) { return (Math.round(n * 100) / 100).toLocaleString("en-US", { maximumFractionDigits: 2 }); }
+    var tables = Array.prototype.slice.call(form.querySelectorAll("[data-fee-table]"));
     function recompute() {
-      var grand = 0;
-      form.querySelectorAll("[data-month-block]").forEach(function (block) {
-        var sum = 0;
-        block.querySelectorAll("[data-line-amount]").forEach(function (el) {
-          var line = el.closest("tr");
-          if (!(line && line.classList.contains("removing"))) sum += num(el.dataset.lineAmount);
+      var grand = 0, rowsTaken = 0, rowsAll = 0;
+      tables.forEach(function (table) {
+        var sums = { tuition: 0, others: 0, fine: 0, total: 0 }, anyTaken = false, addPlaced = false;
+        var addLine = table.querySelector("[data-add-line]");
+        var addInput = addLine && addLine.querySelector('input[name="add_amount"]');
+        var addHead = addLine && addLine.querySelector('select[name="add_head"]');
+        var added = addInput && (!addHead || addHead.value) ? num(addInput.value) : 0;
+        table.querySelectorAll("tr[data-row]").forEach(function (row) {
+          var tick = row.querySelector('input[name="months"]');
+          var taken = !tick || tick.checked;
+          var t = 0, o = 0, f = 0;
+          row.querySelectorAll("[data-tuition]").forEach(function (el) { t += num(el.dataset.tuition); });
+          row.querySelectorAll(".others [data-v]").forEach(function (el) { o += num(el.dataset.v); });
+          row.querySelectorAll('.others input[name^="c_"]').forEach(function (input) {
+            var paid = input.parentNode.querySelector("[data-paid]");
+            o += Math.max(num(input.value) - (paid ? num(paid.dataset.paid) : 0), 0);
+          });
+          if (added && addLine.dataset.month === row.dataset.key) { o += added; addPlaced = true; }
+          var cell = row.querySelector("[data-fine-line]");
+          if (cell && !cell.classList.contains("removing")) f = num(cell.querySelector("[data-fine-amount]").dataset.v);
+          var out = row.querySelector("[data-row-total]");
+          if (out) out.textContent = fmt(t + o + f);
+          row.classList.toggle("not-taken", !taken);
+          rowsAll += 1;
+          if (taken) { anyTaken = true; rowsTaken += 1; sums.tuition += t; sums.others += o; sums.fine += f; }
         });
-        block.querySelectorAll('input[name^="c_"]').forEach(function (input) { sum += num(input.value); });
-        var out = block.querySelector("[data-month-total]");
-        if (out) out.textContent = fmt(sum);
-        grand += sum;
+        if (added && !addPlaced && (anyTaken || !table.querySelector("tr[data-row]"))) sums.others += added;
+        sums.total = sums.tuition + sums.others + sums.fine;
+        Object.keys(sums).forEach(function (k) {
+          table.querySelectorAll('[data-sum="' + k + '"]').forEach(function (el) { el.textContent = fmt(sums[k]); });
+        });
+        grand += sums.total;
       });
-      var add = form.querySelector('input[name="add_amount"]');
-      if (add) grand += num(add.value);
-      var total = form.querySelector("[data-grand-total]");
-      if (total) total.textContent = fmt(grand);
+      form.querySelectorAll("[data-family-total]").forEach(function (el) { el.textContent = fmt(grand); });
+      var payScope = form.hasAttribute("data-receive-form") ? (form.closest("section") || form) : form;
+      payScope.querySelectorAll("[data-pay-total]").forEach(function (el) { el.textContent = fmt(grand); });
+      var shown = form.querySelector('input[name="shown_total"]');
+      if (shown) shown.value = String(Math.round(grand * 100) / 100);
+      var amount = form.querySelector('input[name="amount"]');
+      if (amount && form.hasAttribute("data-receive-form")) {
+        amount.value = String(Math.round(grand * 100) / 100);
+        amount.readOnly = rowsAll > 1;  // several months: the ticked months decide the amount
+      }
+      form.querySelectorAll("[data-months-count]").forEach(function (el) { el.textContent = String(rowsTaken); });
     }
-    function mark(line, removing) {
-      line.classList.toggle("removing", removing);
-      line.querySelectorAll('input[name="remove_fine"]').forEach(function (b) { b.checked = removing; });
-      line.querySelector("[data-remove-fine]").hidden = removing;
-      line.querySelector("[data-undo-fine]").hidden = !removing;
-      var note = line.querySelector(".fine-note");
-      if (note) note.hidden = !removing;
+    function mark(cell, removing) {
+      cell.classList.toggle("removing", removing);
+      cell.querySelectorAll('input[name="remove_fine"]').forEach(function (b) { b.checked = removing; });
+      cell.querySelector("[data-remove-fine]").hidden = removing;
+      cell.querySelector("[data-undo-fine]").hidden = !removing;
       form.dataset.dirty = "1";
       recompute();
     }
-    form.querySelectorAll("[data-fine-line]").forEach(function (line) {
-      var remove = line.querySelector("[data-remove-fine]");
+    form.querySelectorAll("[data-fine-line]").forEach(function (cell) {
+      var remove = cell.querySelector("[data-remove-fine]");
       if (!remove) return;
-      remove.addEventListener("click", function () { mark(line, true); });
-      line.querySelector("[data-undo-fine]").addEventListener("click", function () { mark(line, false); });
-      if (line.classList.contains("removing")) mark(line, true);
+      remove.addEventListener("click", function () { mark(cell, true); });
+      cell.querySelector("[data-undo-fine]").addEventListener("click", function () { mark(cell, false); remove.focus(); });
+      if (cell.classList.contains("removing")) mark(cell, true);
     });
-    form.addEventListener("input", function () { form.dataset.dirty = "1"; recompute(); });
-    form.addEventListener("change", function () { form.dataset.dirty = "1"; });
+    // Months are always taken oldest first: ticking a month ticks every older one, unticking unticks every newer one.
+    tables.forEach(function (table) {
+      var boxes = Array.prototype.slice.call(table.querySelectorAll('input[name="months"]'));
+      boxes.forEach(function (box) {
+        box.addEventListener("change", function () {
+          var i = +box.dataset.index;
+          boxes.forEach(function (b) {
+            var j = +b.dataset.index;
+            if (box.checked && j < i) b.checked = true;
+            if (!box.checked && j > i) b.checked = false;
+          });
+          if (!boxes.some(function (b) { return b.checked; })) boxes[0].checked = true;  // at least the oldest month
+          recompute();
+        });
+      });
+    });
+    form.addEventListener("input", function (e) {
+      if (e.target.name === "amount") return;  // a part payment typed by hand stays as typed
+      form.dataset.dirty = "1"; recompute();
+    });
+    form.addEventListener("change", function (e) { if (e.target.name !== "amount") form.dataset.dirty = "1"; });
     form.addEventListener("submit", function () { delete form.dataset.dirty; });
-    delete form.dataset.dirty;
     recompute();
+    delete form.dataset.dirty;
+  }
+  var feeForms = [];
+  document.querySelectorAll("[data-fee-table]").forEach(function (table) {
+    var form = table.closest("form") || (table.closest("[data-fee-form]"));
+    if (form && feeForms.indexOf(form) < 0) feeForms.push(form);
   });
+  feeForms.forEach(feeForm);
 
   // Lead (23 Dec 2026): a save in the pop-up keeps it open; when it is closed only the list behind is fetched again,
   // so the search, the filters and the place on the page stay as they were.

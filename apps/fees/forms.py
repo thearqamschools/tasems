@@ -47,9 +47,10 @@ class GenerateForm(forms.Form):
         help_text=_("The monthly fee is always on the voucher. Earlier unpaid months and their fines come too."),
     )
 
-    def __init__(self, *args, branch, session, **kwargs):
+    def __init__(self, *args, branch, session, setup=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.branch, self.session = branch, session
+        self.amount_rows = []
         sections = Section.objects.filter(branch=branch, session=session, is_active=True).select_related("class_level")
         self.sections = list(sections)
         levels = []
@@ -66,9 +67,39 @@ class GenerateForm(forms.Form):
         self.fields["heads"].queryset = FeeHead.objects.filter(is_active=True).exclude(
             kind__in=[FeeHead.Kind.MONTHLY, FeeHead.Kind.FINE, FeeHead.Kind.ONE_TIME]
         )
+        if setup is not None:
+            # R100 (lead, 23 Dec 2026): each fee that can be ticked has its amount beside it. `setup` = {head id:
+            # {class level id or None: amount}} from Setup; one amount for every class is filled in, class-wise
+            # amounts are shown and used when the box is left empty.
+            for head in self.fields["heads"].queryset:
+                amounts = setup.get(head.id, {})
+                values = sorted({a for a in amounts.values() if a > 0})
+                name = f"amt_{head.id}"
+                self.fields[name] = forms.DecimalField(
+                    required=False,
+                    min_value=0,
+                    max_digits=12,
+                    decimal_places=0,
+                    label=head.short_name or head.name,
+                    initial=values[0] if len(values) == 1 else None,
+                    widget=forms.NumberInput(attrs={"inputmode": "numeric", "class": "amt", "min": "0", "step": "1"}),
+                )
+                self.amount_rows.append(
+                    {"head": head, "field": self[name], "by_class": len(values) > 1, "low": values[:1], "all": values}
+                )
 
     def clean(self):
         data = super().clean()
+        data["amounts"] = {}
+        ticked = {h.id for h in data.get("heads") or []}
+        for row in self.amount_rows:
+            head, amount = row["head"], data.get(row["field"].name)
+            if head.id not in ticked:
+                continue
+            if amount is not None and amount > 0:
+                data["amounts"][head.id] = amount
+            elif not row["all"]:
+                self.add_error(row["field"].name, _("Write the amount for %(h)s.") % {"h": head.short_name})
         if data.get("first_month") and not data.get("last_month"):
             data["last_month"] = data["first_month"]
         if data.get("first_month") and data.get("last_month") and data["last_month"] < data["first_month"]:

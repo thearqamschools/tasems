@@ -1,28 +1,104 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}{% load i18n tasems_tags %}
 {% block title %}{% trans "Generate vouchers" %}{% endblock %}
 {% block content %}
-<p><a href="{% url 'fees:vouchers' %}">‹ {% trans "Vouchers" %}</a> · <a href="{% url 'fees:increments' %}">{% trans "Annual increment" %} ›</a></p>
+<p><a href="{% url 'fees:vouchers' %}">‹ {% trans "Vouchers" %}</a></p>
 <h1>{% trans "Generate vouchers" %}</h1>
-<p class="lede">{% trans "Choose the month, the class and section, and any other fees to add. Brothers and sisters get the sibling fee and approved discounts are applied. Earlier unpaid months and their fines come onto the new voucher, month by month. Every voucher gets its own Voucher ID that is never repeated." %}</p>
+<p class="lede">{% trans "The month opens on the next one not made yet. Choose the class and section, and any other fees to add with their amounts. Brothers and sisters get the sibling fee and approved discounts are applied. Earlier unpaid months and their fines come onto the new voucher, month by month." %}</p>
 {% for w in warnings %}<ul class="messages"><li class="warning">{{ w }}</li></ul>{% endfor %}
-<form method="post" class="card">{% csrf_token %}
+<form method="post" class="card" data-generate-form>{% csrf_token %}
   {{ form.non_field_errors }}
-  <div class="form-grid">{% for field in form %}{% if field.name != "heads" %}{% include "includes_field.html" %}{% endif %}{% endfor %}</div>
-  <fieldset class="fee-heads"><legend>{{ form.heads.label }}</legend>{{ form.heads }}<p class="help muted">{{ form.heads.help_text }}</p></fieldset>
-  {% if step %}{% include "fees/_increment_step.html" %}
-  {% elif preview %}
-  {% for h in preview.no_rate %}<ul class="messages"><li class="warning">{% blocktrans with n=h.name %}{{ n }}: no amount is set for this branch (Setup → Fee rates and vouchers), so it will not be added.{% endblocktrans %}</li></ul>{% endfor %}
+  <div class="form-grid">{% for field in form %}{% if field.name != "heads" and not field.name|slice:":4" == "amt_" %}{% include "includes_field.html" %}{% endif %}{% endfor %}</div>
+
+  {# R100 (lead, 23 Dec 2026): each fee that can be ticked has its amount beside it — what goes on every voucher of this run. #}
+  <fieldset class="fee-heads extra-fees"><legend>{{ form.heads.label }}</legend>
+    <p class="help muted">{% trans "The monthly fee is always on the voucher. Tick a fee and check its amount: it goes on every voucher made now. Setup is not changed." %}</p>
+    <table class="compact extra-fee-table">
+      <tbody>{% for r in form.amount_rows %}{% with f=r.field %}
+        <tr>
+          <td><label class="tick"><input type="checkbox" name="heads" value="{{ r.head.id }}" {% if r.head in form.heads.initial and not form.is_bound %}checked{% endif %}{% if form.is_bound and r.head.id|stringformat:"s" in form.heads.value %}checked{% endif %}> <strong>{{ r.head.short_name }}</strong> <span class="muted small">{{ r.head.name }}</span></label></td>
+          <td class="num"><label class="visually-hidden" for="{{ f.id_for_label }}">{% blocktrans with h=r.head.name %}{{ h }}, amount in rupees{% endblocktrans %}</label>Rs {{ f }}{% for e in f.errors %}<span class="error">{{ e }}</span>{% endfor %}</td>
+          <td class="small muted">{% if r.by_class %}{% blocktrans with a=r.all.0|rupees b=r.all|last|rupees %}Setup: by class, {{ a }} to {{ b }}. Leave empty to use each class's amount, or write one amount for all.{% endblocktrans %}{% elif r.all %}{% trans "From Setup" %}{% else %}{% trans "Not in Setup: write the amount" %}{% endif %}</td>
+        </tr>
+      {% endwith %}{% endfor %}</tbody>
+    </table>
+  </fieldset>
+
+  {# R100: the annual increment is a tick here (no page of its own). #}
+  {% if box %}
+  <section class="increment-box{% if box.error %} has-error{% endif %}" id="increment" aria-labelledby="inc-h">
+    <h2 id="inc-h">{% blocktrans with y=box.year %}Annual increment {{ y }}{% endblocktrans %}</h2>
+    {% if box.done %}
+      <p>{% icon "circle-check" %} {% if box.done.amount %}{% blocktrans with a=box.done.amount|rupees y=box.year who=box.done.applied_by d=box.done.created_at|date:"j M Y" %}Rs {{ a }} more on the monthly fee from January {{ y }} — decided by {{ who }}, {{ d }}.{% endblocktrans %}{% else %}{% blocktrans with y=box.year %}No increment for {{ y }}.{% endblocktrans %}{% endif %}
+        {% if box.can_undo %}<button class="button quiet sm" type="submit" form="undo-{{ box.done.id }}">{% trans "Undo" %}</button>{% endif %}</p>
+    {% else %}
+      {% if box.error %}<ul class="errorlist" role="alert"><li>{{ box.error }}</li></ul>{% endif %}
+      <label class="tick inc-tick"><input type="checkbox" name="inc_on" value="1" {% if box.on %}checked{% endif %} data-inc-on>
+        {% trans "Raise the monthly fee of every class by Rs" %}
+        <input type="text" name="inc_amount" value="{{ box.amount }}" inputmode="numeric" size="7" aria-label="{% trans 'Increment in rupees' %}" data-inc-amount>
+        {% blocktrans with y=box.year %}from January {{ y }}{% endblocktrans %}</label>
+      {% if box.jan_in_run %}<label class="tick"><input type="checkbox" name="inc_none" value="1" {% if box.none %}checked{% endif %}> {% blocktrans with y=box.year %}No increment in {{ y }}{% endblocktrans %}</label>{% endif %}
+      {% if box.jan_billed %}<p class="callout attention">{% icon "info" %}<span>{% blocktrans with y=box.year %}January {{ y }} vouchers are already made with the old fee. If you tick this, January's unpaid monthly fee is raised too and those vouchers show the new amount (same Voucher ID). A January already paid stays as it is: the increment starts from February for that student.{% endblocktrans %}</span></p>{% endif %}
+      <p class="help muted">{% trans "Brothers and sisters, students with a discount, agreed fees and new admissions all go up by the same amount. Students whose fee is 0 stay at 0. Once a year; it can be undone until a January fee is paid." %}</p>
+      {% if box.preview %}{% with p=box.preview %}
+      <input type="hidden" name="inc_seen" value="{{ box.seen }}">
+      <div class="figures">
+        <div class="figure"><div class="value">{{ p.raised }}</div><div class="label">{% trans "Students whose fee goes up" %}</div></div>
+        <div class="figure"><div class="value money">{{ p.now_total|rupees }}</div><div class="label">{% trans "Monthly total now (Rs)" %}</div></div>
+        <div class="figure"><div class="value money">{{ p.new_total|rupees }}</div><div class="label">{% trans "Monthly total from January (Rs)" %}</div></div>
+        <div class="figure"><div class="value">{{ p.free }}</div><div class="label">{% trans "Not raised (fee 0)" %}</div></div>
+      </div>
+  {% if p.amount %}
+  <div class="table-wrap"><table class="compact">
+    <thead><tr><th>{% trans "Class" %}</th><th class="num">{% trans "Fee now" %}</th><th class="num">{% blocktrans with y=p.year %}From Jan {{ y }}{% endblocktrans %}</th><th class="num">{% trans "Sibling now" %}</th><th class="num">{% trans "Sibling from Jan" %}</th></tr></thead>
+    <tbody>{% for c in p.classes %}<tr><td>{% if c.name == "All classes" %}{% trans "All classes (no own amount)" %}{% else %}{{ c.name }}{% endif %}</td><td class="num">{{ c.now|rupees }}</td><td class="num up">{{ c.new|rupees }}</td><td class="num">{{ c.sibling_now|rupees|default:"—" }}</td><td class="num up">{% if c.sibling_new is not None %}{{ c.sibling_new|rupees }}{% else %}—{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% endif %}
+      {% if box.ready or box.seen %}<p><button class="button quiet" type="submit" name="inc_only" value="1">{% blocktrans with a=box.value|rupees %}Apply only the Rs {{ a }} increment now{% endblocktrans %}</button> <span class="muted small">{% trans "(no vouchers are made)" %}</span></p>{% endif %}
+      {% if p.vouchers_existing %}<p class="small">{% blocktrans count n=p.vouchers_existing with r=p.vouchers_remade %}{{ n }} student already has a January voucher: {{ r }} unpaid get the new fee.{% plural %}{{ n }} students already have a January voucher: {{ r }} unpaid get the new fee.{% endblocktrans %}</p>{% endif %}
+      {% endwith %}{% endif %}
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {% if preview %}
+  {% for h in preview.no_rate %}<ul class="messages"><li class="warning">{% blocktrans with n=h.name %}{{ n }}: no amount is written and none is set for this branch, so it will not be added.{% endblocktrans %}</li></ul>{% endfor %}
   <div class="figures">
     <div class="figure"><div class="value">{{ preview.new }}</div><div class="label">{% trans "Vouchers to make" %}</div></div>
     <div class="figure"><div class="value">{{ preview.done }}</div><div class="label">{% trans "Already have one (skipped)" %}</div></div>
     <div class="figure {% if preview.unplaced %}attention{% endif %}"><div class="value">{{ preview.unplaced }}</div><div class="label">{% trans "Active students not placed in a class (no voucher)" %}</div></div>
   </div>
+  {% if preview.extras %}
+  <div class="table-wrap"><table class="compact">
+    <thead><tr><th>{% trans "Other fee" %}</th><th class="num">{% trans "Each (Rs)" %}</th><th class="num">{% trans "Vouchers" %}</th><th class="num">{% trans "Total (Rs)" %}</th></tr></thead>
+    <tbody>{% for x in preview.extras %}<tr><td><strong>{{ x.head.short_name }}</strong> <span class="muted small">{{ x.head.name }}</span></td>
+      <td class="num">{% if x.typed %}{{ x.typed|rupees }}{% else %}{% trans "by class" %}{% endif %}</td><td class="num">{{ x.count }}</td><td class="num">{{ x.total|rupees }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="help muted">{% trans "Before discounts and sibling amounts." %}</p>
+  {% endif %}
   <div class="actions">
-    {% if preview.new %}<button class="button" type="submit" name="confirm" value="1">{% blocktrans count n=preview.new %}Make {{ n }} voucher{% plural %}Make {{ n }} vouchers{% endblocktrans %}</button>{% endif %}
+    {% if preview.new %}<button class="button" type="submit" name="confirm" value="1">{% if box.on and not box.done %}{% blocktrans count n=preview.new with a=box.value|rupees %}Apply Rs {{ a }} increment and make {{ n }} voucher{% plural %}Apply Rs {{ a }} increment and make {{ n }} vouchers{% endblocktrans %}{% else %}{% blocktrans count n=preview.new %}Make {{ n }} voucher{% plural %}Make {{ n }} vouchers{% endblocktrans %}{% endif %}</button>
+    {% elif box.on and box.preview and not box.done %}<button class="button" type="submit" name="confirm" value="1">{% blocktrans with a=box.value|rupees %}Apply Rs {{ a }} increment{% endblocktrans %}</button>{% endif %}
     <button class="button quiet" type="submit">{% trans "Check again" %}</button>
   </div>
   {% else %}
   <div class="actions"><button class="button" type="submit">{% trans "Check" %}</button></div>
   {% endif %}
 </form>
+
+{% if box.done and box.can_undo %}<form method="post" action="{% url 'fees:undo_increment' box.done.id %}" id="undo-{{ box.done.id }}" data-confirm="{% trans 'Undo the annual increment? The old monthly fee comes back.' %}">{% csrf_token %}</form>{% endif %}
+
+{% if history %}
+<details class="card inc-history"><summary>{% trans "Annual increments, year by year" %}</summary>
+<div class="table-wrap"><table class="compact">
+  <thead><tr><th>{% trans "Year" %}</th><th class="num">{% trans "Increment (Rs)" %}</th><th>{% trans "Decided by" %}</th><th>{% trans "State" %}</th><th></th></tr></thead>
+  <tbody>{% for r in history %}<tr>
+    <td>{{ r.inc.year }}</td>
+    <td class="num">{% if r.inc.amount %}{{ r.inc.amount|rupees }}{% else %}{% trans "No increment" %}{% endif %}</td>
+    <td>{{ r.inc.applied_by }} · {{ r.inc.created_at|date:"j M Y H:i" }}</td>
+    <td>{% if r.inc.undone_at %}{% blocktrans with who=r.inc.undone_by when=r.inc.undone_at|date:"j M Y" %}Undone by {{ who }}, {{ when }}{% endblocktrans %}{% else %}{% trans "In force" %}{% endif %}</td>
+    <td>{% if r.can_undo %}<form method="post" action="{% url 'fees:undo_increment' r.inc.id %}" class="inline-form" data-confirm="{% trans 'Undo the annual increment? The old monthly fee comes back.' %}">{% csrf_token %}<button class="button quiet sm" type="submit">{% trans "Undo" %}</button></form>{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+</details>
+{% endif %}
 {% endblock %}

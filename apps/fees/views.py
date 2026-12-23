@@ -1,13 +1,16 @@
 """Fee screens for accountants, principals and head office."""
 
 import datetime as dt
+import re
 import secrets
+from decimal import Decimal
 from pathlib import Path
 
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from django.db.models import Q, Sum
 from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import redirect, render
@@ -53,6 +56,7 @@ from .models import (
     PaymentChannel,
     RoyaltyPayment,
     Voucher,
+    add_months,
     month_start,
 )
 
@@ -116,56 +120,108 @@ def find(request, branch, q):
             if request.user.has_branch_perm(S.PAY_PERM, branch.id):
                 return redirect("fees:family_receive", family_id=fv.id)
             return redirect("fees:family_voucher_pdf", family_id=fv.id)
+    can_pay = request.user.has_branch_perm(S.PAY_PERM, branch.id)
     student = Student.objects.filter(branch=branch, admission_no__iexact=q).first()
     if student:
-        return redirect("fees:student", student_id=student.id)
-    matches = list(
-        Student.objects.filter(branch=branch)
-        .filter(Q(first_name__icontains=q) | Q(last_name__icontains=q) | Q(father_name__icontains=q))
-        .order_by("first_name")[:30]
-    )
+        return _open_student(student, can_pay)
+    cond = Q(first_name__icontains=q) | Q(last_name__icontains=q) | Q(father_name__icontains=q)
+    if " " in q:
+        first, rest = q.split(" ", 1)
+        cond |= Q(first_name__icontains=first, last_name__icontains=rest)
+    for phone in _phone_forms(q):  # R99-2: the parent's mobile finds every child
+        cond |= Q(guardians__phone__icontains=phone)
+    matches = list(Student.objects.filter(branch=branch).filter(cond).distinct().order_by("first_name")[:30])
     if len(matches) == 1:
-        return redirect("fees:student", student_id=matches[0].id)
+        return _open_student(matches[0], can_pay)
     if not matches:
         messages.error(request, _("No voucher or student found for “%(q)s”.") % {"q": q})
         return redirect("fees:index")
-    return render(request, "fees/find.html", {"q": q, "matches": matches})
+    rows = []
+    for st in matches:
+        newest = S.latest_voucher(st)
+        rows.append(
+            {"student": st, "owes": S.balance(st), "voucher": newest, "section": newest.section if newest else None}
+        )
+    return render(request, "fees/find.html", {"q": q, "rows": rows, "can_pay": can_pay})
+
+
+def _phone_forms(q):
+    """0300-1234567, 03001234567, +92 300 1234567 … → the ways a mobile may be written in the records."""
+    digits = re.sub(r"\D", "", q)
+    if digits.startswith("92") and len(digits) == 12:
+        digits = "0" + digits[2:]
+    if not (digits.startswith("03") and len(digits) == 11):
+        return []
+    return [digits, f"{digits[:4]}-{digits[4:]}", f"+92{digits[1:]}", f"+92 {digits[1:4]} {digits[4:]}"]
+
+
+def _open_student(student, can_pay):
+    """R99: a student found by code, name or mobile opens on Receive (their newest voucher's table) when something is
+    owed; otherwise their fee page."""
+    newest = S.latest_voucher(student)
+    if can_pay and newest is not None and S.balance(student) > 0:
+        return redirect(f"{reverse('fees:index')}?q={newest.number}")
+    return redirect("fees:student", student_id=student.id)
 
 
 # --- Vouchers --------------------------------------------------------------------------------
 
 
+def _next_month(branch):
+    """R100 (lead, 23 Dec 2026): Generate vouchers opens on the first month after the newest vouchers made (January
+    made → February); with none made yet, this month."""
+    from django.db.models import Max
+
+    newest = (
+        Voucher.objects.filter(branch=branch).exclude(status=Voucher.Status.CANCELLED).aggregate(m=Max("last_month"))
+    )["m"]
+    return add_months(newest, 1) if newest else month_start(timezone.localdate())
+
+
+def _posted_month(request, fallback):
+    raw = (request.POST.get("first_month") or "").strip()
+    try:
+        return dt.date(int(raw[:4]), int(raw[5:7]), 1)
+    except (ValueError, IndexError):
+        return fallback
+
+
 @login_required
 def generate(request):
+    from . import views_r98
+
     branch = _branch(request, S.VOUCHER_PERM)
     session = _session()
     if session is None:
         messages.error(request, _("No current academic session is set."))
         return redirect("fees:index")
-    this_month = month_start(timezone.localdate())
+    first = _next_month(branch)
     initial = {
-        "first_month": this_month,
-        "due_on": S.default_due_date(branch, this_month),
+        "first_month": first,
+        "due_on": S.default_due_date(branch, first),
         # Annual charges are ticked in April and summer vacation in July, as usual; others when needed.
-        "heads": [h for h in FeeHead.objects.filter(is_active=True) if this_month.month in (h.charge_months or [])],
+        "heads": [h for h in FeeHead.objects.filter(is_active=True) if first.month in (h.charge_months or [])],
     }
-    form = GenerateForm(request.POST or None, branch=branch, session=session, initial=initial)
-    preview = step = None
+    book = S.RateBook(branch)
+    month = _posted_month(request, first) if request.method == "POST" else first
+    setup = {h.id: book.amounts(h, month) for h in FeeHead.objects.filter(is_active=True)}
+    form = GenerateForm(request.POST or None, branch=branch, session=session, initial=initial, setup=setup)
+    preview = None
+    box = views_r98.increment_box(request, branch, session, [month])
     if request.method == "POST" and form.is_valid():
         d = form.cleaned_data
         section_ids = d["section_ids"]
         chosen = {h.id for h in d["heads"]}
-        # R98: January's vouchers first ask for the year's annual increment (once a year per branch).
-        from .views_r98 import generate_step
-
-        step = generate_step(request, branch, session, S.months_between(d["first_month"], d["last_month"]))
-        if step is not None:
-            return render(
-                request,
-                "fees/generate.html",
-                {"form": form, "preview": None, "step": step, "warnings": _setup_warnings(branch)},
-            )
-        if "confirm" in request.POST:
+        months = S.months_between(d["first_month"], d["last_month"])
+        # R100: the annual increment is a tick on this page (R98 asked it in a step of its own)
+        box = views_r98.increment_box(request, branch, session, months)
+        open_box = bool(box and not box.get("done"))
+        inc_waiting = open_box and bool(box.get("error") or (box.get("on") and not box.get("ready")))
+        if "inc_only" in request.POST and open_box and box.get("on") and box.get("ready"):
+            views_r98.apply_box(request, branch, box)  # the increment alone, e.g. when January is already made
+            return redirect(reverse("fees:generate") + "#increment")
+        if "confirm" in request.POST and not inc_waiting:
+            views_r98.apply_box(request, branch, box)
             result = S.generate_vouchers(
                 branch,
                 session,
@@ -176,6 +232,7 @@ def generate(request):
                 section_ids,
                 chosen,
                 d["gender"],
+                d["amounts"],
             )
             created = result["created"]
             if created:  # R96-2: the family vouchers are made with the monthly vouchers, by themselves
@@ -185,30 +242,47 @@ def generate(request):
                     _("%(n)s vouchers made (numbers %(a)s to %(b)s). %(s)s students already had one.")
                     % {"n": len(created), "a": created[0].number, "b": created[-1].number, "s": result["skipped"]},
                 )
-            else:
+            elif not (box and box.get("on")):
                 messages.warning(request, _("No new vouchers: every student already has one for these months."))
             return redirect("fees:vouchers")  # the latest vouchers, the new ones among them
         enrolments = list(S.enrolled_students(branch, session, section_ids, d["gender"]))
-        months = S.months_between(d["first_month"], d["last_month"])
         done = S.covered([e.student_id for e in enrolments], months)
+        todo = [e for e in enrolments if e.student_id not in done]
         unplaced = (
             Student.objects.filter(branch=branch, status=Student.Status.ACTIVE)
             .exclude(enrolments__session=session)
             .count()
         )
-        book = S.RateBook(branch)
+        extras = []  # R100: what each ticked fee comes to on the vouchers of this run, before they are made
+        for row in form.amount_rows:
+            head = row["head"]
+            if head.id not in chosen:
+                continue
+            typed = d["amounts"].get(head.id)
+            each = [
+                typed or getattr(book.rate(head, e.section.class_level_id, months[-1]), "amount", S.ZERO) for e in todo
+            ]
+            each = [a for a in each if a > 0]
+            extras.append({"head": head, "typed": typed, "count": len(each), "total": sum(each, S.ZERO)})
         preview = {
             "total": len(enrolments),
-            "new": len(enrolments) - len(done),
+            "new": len(todo),
             "done": len(done),
             "unplaced": unplaced,
-            # Ticked fees this branch has no amount for: nothing would be added.
-            "no_rate": [h for h in d["heads"] if not book.has_any(h)],
+            "extras": extras,
+            # Ticked fees with no amount typed and none in Setup: nothing would be added.
+            "no_rate": [h for h in d["heads"] if not book.has_any(h) and h.id not in d["amounts"]],
         }
     return render(
         request,
         "fees/generate.html",
-        {"form": form, "preview": preview, "warnings": _setup_warnings(branch)},
+        {
+            "form": form,
+            "preview": preview,
+            "box": box,
+            "history": views_r98.history(branch),
+            "warnings": _setup_warnings(branch),
+        },
     )
 
 
@@ -1365,11 +1439,18 @@ def family_voucher_pdf(request, family_id):
 
 @login_required
 def family_receive(request, family_id):
-    """Family fee collection: every child's whole amount due today, in one go."""
+    """Family fee collection: every child's whole amount due today, in one go. R99 (lead, 23 Dec 2026): each child's
+    months in the voucher's table, × on a late fine; one Save takes the fines off and records the payments together."""
+    from . import fee_table
+
     branch = _branch(request, S.PAY_PERM)
     fv = _family_qs(branch).filter(pk=family_id).first()
     if fv is None:
         raise Http404
+    can_fine = request.user.has_branch_perm(S.FINE_PERM, branch.id)
+    ticked = set(request.POST.getlist("remove_fine")) if request.method == "POST" else set()
+    if ticked and not can_fine:
+        raise PermissionDenied
     today = timezone.localdate()
     form = FamilyReceiveForm(
         request.POST or None,
@@ -1384,26 +1465,47 @@ def family_receive(request, family_id):
     if request.method == "POST" and form.is_valid():
         if fv.status != FamilyVoucher.Status.OPEN:
             form.add_error(None, _("This family voucher is already paid or was replaced."))
-        elif total <= 0:
-            form.add_error(None, _("Nothing is owed by this family."))
         else:
             d = form.cleaned_data
-            payments = family.receive(
-                fv,
-                d["paid_on"],
-                d["method"],
-                request.user,
-                bank=d["bank"],
-                reference=d["reference"],
-                note=d["note"],
-                attachment=d["attachment"],
-            )
-            messages.success(
-                request,
-                _("Family voucher %(n)s paid: Rs %(a)s for %(c)s children.")
-                % {"n": fv.number, "a": rupees(sum(p.amount for p in payments)), "c": len(payments)},
-            )
-            return redirect("fees:family_receive", family_id=fv.id)
+            payments, removed = [], S.ZERO
+            try:
+                with transaction.atomic():
+                    for r in rows:
+                        removed += S.remove_fines(r["student"], request.user, "", only=ticked) if ticked else S.ZERO
+                    rows, total = family.due_now(fv, paid_on)
+                    shown = (request.POST.get("shown_total") or "").strip()
+                    if total <= 0:
+                        raise ValueError(_("Nothing is owed by this family."))
+                    if shown and shown.replace(".", "", 1).isdigit() and Decimal(shown) != total:
+                        raise ValueError(
+                            _("The amount changed while this page was open (now Rs %(a)s). Check and save again.")
+                            % {"a": rupees(total)}
+                        )
+                    payments = family.receive(
+                        fv,
+                        d["paid_on"],
+                        d["method"],
+                        request.user,
+                        bank=d["bank"],
+                        reference=d["reference"],
+                        note=d["note"],
+                        attachment=d["attachment"],
+                    )
+            except ValueError as exc:
+                form.add_error(None, str(exc))
+                rows, total = family.due_now(fv, paid_on)
+            else:
+                done = _("Family voucher %(n)s paid: Rs %(a)s for %(c)s children.") % {
+                    "n": fv.number,
+                    "a": rupees(sum(p.amount for p in payments)),
+                    "c": len(payments),
+                }
+                if removed:
+                    done += " " + _("Late fine of Rs %(a)s taken off.") % {"a": rupees(removed)}
+                messages.success(request, done)
+                return redirect("fees:family_receive", family_id=fv.id)
+    for r in rows:
+        r["table"] = fee_table.build(r["student"], None, paid_on)
     return render(
         request,
         "fees/family_receive.html",
@@ -1412,6 +1514,8 @@ def family_receive(request, family_id):
             "rows": rows,
             "total": total,
             "form": form,
+            "can_fine": can_fine,
+            "ticked": ticked,
             "payments": fv.payments.select_related("student").order_by("pk"),
         },
     )

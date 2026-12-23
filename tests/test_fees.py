@@ -92,10 +92,10 @@ def test_heads_and_samanabad_rates_are_seeded(seeded):
         "Reg.",
         "Tuition",
         "Annual",
-        "S.V.W.",
+        "SVW",
         "AC",
-        "Gen. Exp.",
-        "Others",
+        "GE",
+        "Other",
         "Fine",
     ]
     rate = FeeRate.objects.get(branch__code="fsd-samanabad", head__code="tuition")
@@ -628,8 +628,8 @@ def test_ticked_fees_are_added_and_unticked_ones_are_not(fees, login_as):
     assert "AC charges" in page and "Generator expenses" in page and "Generator charges" not in page
     preview = client.post("/fees/generate/", {k: v for k, v in april.items() if k != "confirm"} | {"heads": [sv.id]})
     assert (
-        "Summer vacation work: no amount is set" in preview.content.decode() and not Voucher.objects.exists()
-    )  # no amount set: warned
+        "Write the amount for SVW" in preview.content.decode() and not Voucher.objects.exists()
+    )  # R100: no amount in Setup or typed: asked for it
     client.post("/fees/generate/", {**april, "heads": [ac.id]})  # annual not ticked, even in April
     assert amounts(voucher_of(child)) == {"tuition": D(4300), "ac": D(500)}
 

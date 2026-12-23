@@ -2673,3 +2673,53 @@ details.open-only:not([open]) { display: none; }
 .month-blocks tr.fine-line.removing [data-fine-amount] { text-decoration: line-through; color: var(--muted, #545675); }
 .month-blocks tr.grand-total th { border-top: 2px solid var(--ink, #1b1d45); padding-top: .5rem; font-size: 1.05rem; }
 .month-blocks tr.grand-total th:first-child { text-align: start; }
+
+/* R99 (lead, 23 Dec 2026): the fee table of Receive, Edit, the family and the fee record — laid out like the voucher */
+.fee-grid { width: 100%; }
+.fee-grid th, .fee-grid td { vertical-align: middle; }
+.fee-grid th.c, .fee-grid td.c { width: 3.2rem; text-align: center; }
+.fee-grid td.c input { inline-size: 1.25rem; block-size: 1.25rem; }
+.fee-grid tbody th.m { background: none; font-weight: 600; white-space: nowrap; }
+.fee-grid .lock { color: var(--muted, #545675); margin-inline-start: .15rem; }
+.fee-grid .lock svg { inline-size: .9rem; block-size: .9rem; vertical-align: -2px; }
+.fee-grid .others .other-fee { display: inline-flex; align-items: center; gap: .3rem; margin-inline-start: .5rem; }
+.fee-grid .others input { inline-size: 6.5rem; text-align: end; }
+.fee-grid .others abbr { text-decoration: none; color: var(--muted, #545675); font-size: .85em; }
+.fee-grid .others label { color: var(--muted, #545675); font-size: .85em; font-weight: 600; }
+.fee-grid .fine-cell { white-space: nowrap; }
+.fee-grid .fine-cell.removing .fine-amt { text-decoration: line-through; color: var(--muted, #545675); }
+.fee-grid .x-btn { inline-size: 1.7rem; block-size: 1.7rem; border-radius: 50%; border: 1px solid #f3b6b9; background: var(--red-tint, #fdeced);
+  color: var(--deep-red, #d62839); font-size: 1.15rem; line-height: 1; cursor: pointer; margin-inline-start: .35rem; padding: 0; }
+.fee-grid .x-btn:hover, .fee-grid .x-btn:focus-visible { background: var(--deep-red, #d62839); color: #fff; }
+.fee-grid .link-btn { border: 0; background: none; color: var(--blue, #3e4095); text-decoration: underline; cursor: pointer; padding: 0 .25rem; font: inherit; font-size: .85em; }
+.fee-grid tr.not-taken td, .fee-grid tr.not-taken th { opacity: .45; }
+.fee-grid tr.add-line td { background: var(--surface-sunk, #f6f7fb); }
+.fee-grid tr.add-line select { max-inline-size: 13rem; display: inline-block; inline-size: auto; }
+.fee-grid tr.add-line input { inline-size: 6.5rem; text-align: end; }
+.fee-grid tr.add-line label { white-space: nowrap; margin-inline-end: .35rem; }
+.fee-grid tfoot th, .fee-grid tfoot td { border-top: 2px solid var(--ink, #1b1d45); font-weight: 600; }
+.fee-grid .error { color: var(--deep-red, #d62839); display: block; font-size: .85em; white-space: normal; }
+.nowrap { white-space: nowrap; }
+.family-hint { display: flex; gap: .4rem; align-items: center; margin-top: .35rem; padding: .35rem .6rem; border-radius: 8px;
+  background: var(--blue-tint, #eef0f9); font-size: .92rem; }
+.family-hint svg { inline-size: 1rem; block-size: 1rem; flex: none; }
+.child-block { border: 1px solid var(--line, #d9dbec); border-radius: 10px; padding: .6rem .8rem; margin-bottom: .8rem; }
+.child-block h3 { margin: 0 0 .4rem; font-size: 1rem; }
+@media (max-width: 760px) {
+  .fee-grid .others .other-fee { display: flex; justify-content: flex-end; margin: .15rem 0; }
+}
+/* R100: Generate vouchers — an amount beside each extra fee; the annual increment as a tick on the same page */
+.extra-fee-table { inline-size: auto; min-inline-size: min(100%, 44rem); }
+.extra-fee-table td { padding-block: .35rem; vertical-align: middle; }
+.extra-fee-table td.num { white-space: nowrap; }
+.extra-fee-table input.amt { display: inline-block; inline-size: 7rem; text-align: end; margin-inline-start: .25rem; }
+.extra-fee-table .error { color: var(--deep-red, #d62839); display: block; font-size: .85em; }
+.increment-box { margin-top: 1rem; padding: .8rem 1rem; border: 1px solid var(--line, #d9dbec); border-inline-start: 4px solid var(--blue, #3e4095);
+  border-radius: 10px; background: var(--blue-tint, #eef0f9); }
+.increment-box.has-error { border-inline-start-color: var(--deep-red, #d62839); }
+.increment-box h2 { font-size: 1.05rem; margin: 0 0 .5rem; }
+.increment-box .inc-tick { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; font-weight: 600; }
+.increment-box .inc-tick input[type="text"] { inline-size: 6rem; text-align: end; }
+.increment-box p svg { inline-size: 1rem; block-size: 1rem; vertical-align: -2px; }
+.inc-history { margin-top: 1rem; }
+.inc-history summary { cursor: pointer; font-weight: 600; }

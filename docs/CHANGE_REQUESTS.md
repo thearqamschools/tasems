@@ -3172,7 +3172,7 @@ R97-1. Staff app → Today no longer shows the "Class tests" and "Notes" strip (
   shows "January ... vouchers are made, but the annual increment is not decided yet", and Fees → Annual increment
   decides it with the same preview; unpaid January vouchers then get the new fee.
 
-## Round 99 — Fees: one Receive screen with the voucher table; whole fee flow reviewed (lead, 23 Dec 2026, voice note) — NOTED, design only (waiting "kar do")
+## Round 99 — Fees: one Receive screen with the voucher table; whole fee flow reviewed (lead, 23 Dec 2026, voice note) — BUILT (lead approved the design 23 Dec 2026; installer v79)
 - R99-1. Receive shows the voucher's own table: a row per unpaid month (Monthly fee locked, Other fees, Late fine,
   Month total), a Take tick per month (oldest first), × on each fine (Undo), + Add a fee / change other fees, totals
   live. One "Save payment (Enter)" saves fine removals, fee changes and the payment together (one transaction) or not
@@ -3184,3 +3184,13 @@ R97-1. Staff app → Today no longer shows the "Class tests" and "Notes" strip (
   "Remove all fines" buttons on Receive / Defaulters (the × in the table replaces them); Defaulters' Receive opens it.
 - R99-4. Undo a mistake: "Reverse" right on the receipt slip line in Today's payments.
 - Mockups: project files tasems/round99-design/.
+
+## Round 100 — Generate vouchers simpler (lead, 23 Dec 2026, voice note) — BUILT (installer v79)
+- R100-1. The month opens on the next one not generated (January made → February); it can be changed.
+- R100-2. "Add these fees as well": each fee has an amount box beside it (from Setup when one amount for all classes;
+  class-wise Setup amounts are used when left empty; a typed amount goes on every voucher of the run; Setup unchanged).
+  The preview shows each fee's total before saving.
+- R100-3. Short names on the voucher and tables: SVW, AC, GE, Other.
+- R100-4. Annual increment: no page or menu item of its own; a tick with the amount on Generate vouchers (preview,
+  once a year, Undo + history on the same page). January already made and the year undecided: the tick raises the unpaid
+  January fees too (said plainly), with "Apply only the increment". Applied in v78: shown as done.

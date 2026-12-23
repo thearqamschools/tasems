@@ -527,12 +527,12 @@ FEE_HEADS = [
     ("registration", "Registration fee", "Reg.", "رجسٹریشن فیس", "one_time", []),
     ("tuition", "Monthly (tuition) fee", "Tuition", "ماہانہ فیس", "monthly", []),
     ("annual", "Annual charges", "Annual", "سالانہ چارجز", "yearly", [4]),
-    ("summer_work", "Summer vacation work", "S.V.W.", "سمر ویکیشن ورک", "seasonal", [7]),
+    ("summer_work", "Summer vacation work", "SVW", "سمر ویکیشن ورک", "seasonal", [7]),
     # Added only when ticked while making vouchers (22 Oct 2026); each branch sets the amount.
     ("ac", "AC charges", "AC", "اے سی چارجز", "seasonal", []),
-    # "Gen. Exp." on the school's voucher is the generator expense (project lead, 22 Oct 2026).
-    ("general", "Generator expenses", "Gen. Exp.", "جنریٹر اخراجات", "other", []),
-    ("others", "Other charges", "Others", "دیگر", "other", []),
+    # "Gen. Exp." on the school's voucher is the generator expense (project lead, 22 Oct 2026); "GE" since 23 Dec 2026.
+    ("general", "Generator expenses", "GE", "جنریٹر اخراجات", "other", []),
+    ("others", "Other charges", "Other", "دیگر", "other", []),
     ("fine", "Late fee fine", "Fine", "جرمانہ", "fine", []),
 ]
 # Samanabad campus fees confirmed by the project lead on 16 Oct 2026. Each franchise sets its own.

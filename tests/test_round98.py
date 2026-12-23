@@ -95,26 +95,29 @@ FORM = {"first_month": "2027-01", "last_month": "2027-01", "due_on": "2027-01-10
 def test_january_asks_for_the_increment_first_and_saves_nothing(fee, login_as):
     client = login_as(fee["user"])
     page = client.post("/fees/generate/", {**FORM, "confirm": "1"}).content.decode()
-    assert "Annual increment for 2027" in page and 'name="inc_amount"' in page
+    assert "Annual increment 2027" in page and 'name="inc_amount"' in page and "January is among these months" in page
     assert not Voucher.objects.exists() and not AnnualIncrement.objects.exists()
-    # Other months are not asked.
+    # Other months are not asked (no January made yet).
     page = client.post("/fees/generate/", {**FORM, "first_month": "2027-02", "last_month": "2027-02"}).content
-    assert b"Annual increment for" not in page
+    assert b"Annual increment" not in page
 
 
 def test_preview_then_apply_makes_january_with_the_new_fee(fee, login_as):
     TODAY["date"] = dt.date(2026, 12, 2)
     generate(fee, DEC)
     client = login_as(fee["user"])
-    page = client.post(
-        "/fees/generate/", {**FORM, "inc_choice": "raise", "inc_amount": "200", "inc_preview": "1"}
-    ).content.decode()
-    assert "Monthly total from January" in page and "4,500" in page and "4,200" in page  # fee and sibling fee
+    page = client.post("/fees/generate/", {**FORM, "inc_on": "1", "inc_amount": "200"}).content.decode()
+    assert (
+        "Monthly total from January" in page
+        and "Apply Rs 200 increment and make 5 vouchers" in page
+        and "4,500" in page
+        and "4,200" in page
+    )  # fee and sibling fee
     assert not Voucher.objects.filter(first_month=JAN).exists()  # still only a preview
     TODAY["date"] = dt.date(2027, 1, 2)
     done = client.post(
         "/fees/generate/",
-        {**FORM, "inc_choice": "raise", "inc_amount": "200", "inc_seen": "200", "inc_apply": "1", "confirm": "1"},
+        {**FORM, "inc_on": "1", "inc_amount": "200", "inc_seen": "200", "confirm": "1"},
     )
     assert done.status_code == 302
     kids = fee["kids"]
@@ -125,22 +128,20 @@ def test_preview_then_apply_makes_january_with_the_new_fee(fee, login_as):
     assert INC.decided(fee["branch"], 2027).amount == D(200)
     # Not asked again, also when January is generated again.
     page = client.post("/fees/generate/", FORM).content.decode()
-    assert "Annual increment for 2027" not in page and "Already have one" in page
+    assert 'name="inc_amount"' not in page and "Rs 200 more on the monthly fee" in page and "Already have one" in page
 
 
 def test_amount_must_be_whole_rupees(fee, login_as):
     client = login_as(fee["user"])
     for bad in ["", "abc", "-5", "0", "150.5"]:
-        page = client.post(
-            "/fees/generate/", {**FORM, "inc_choice": "raise", "inc_amount": bad, "inc_preview": "1"}
-        ).content.decode()
+        page = client.post("/fees/generate/", {**FORM, "inc_on": "1", "inc_amount": bad}).content.decode()
         assert "whole rupees" in page
     assert not AnnualIncrement.objects.exists()
 
 
 def test_no_increment_is_recorded_and_not_asked_again(fee, login_as):
     client = login_as(fee["user"])
-    client.post("/fees/generate/", {**FORM, "inc_choice": "none", "inc_seen": "0", "inc_apply": "1", "confirm": "1"})
+    client.post("/fees/generate/", {**FORM, "inc_none": "1", "confirm": "1"})
     assert INC.decided(fee["branch"], 2027).amount == 0
     assert monthly(fee["kids"][2], JAN).amount == D(4300)
     assert FeeRate.objects.filter(effective_from=JAN).count() == 0
@@ -150,7 +151,7 @@ def test_apply_needs_the_amount_that_was_previewed(fee, login_as):
     client = login_as(fee["user"])
     page = client.post(
         "/fees/generate/",
-        {**FORM, "inc_choice": "raise", "inc_amount": "300", "inc_seen": "200", "inc_apply": "1", "confirm": "1"},
+        {**FORM, "inc_on": "1", "inc_amount": "300", "inc_seen": "200", "confirm": "1"},
     ).content.decode()
     assert "Monthly total from January" in page  # shown again for 300, nothing saved
     assert not AnnualIncrement.objects.exists() and not Voucher.objects.exists()
@@ -236,8 +237,8 @@ def test_undo_puts_everything_back(fee, login_as):
     generate(fee, JAN)
     assert voucher_of(k[2]).payable == D(8800) + fines(k[2])
     client = login_as(fee["user"])
-    page = client.get("/fees/annual-increment/").content.decode()
-    assert "2027" in page and "Undo" in page
+    page = client.get("/fees/generate/").content.decode()  # opens on February 2027
+    assert "Annual increment 2027" in page and "Undo" in page
     inc = INC.decided(fee["branch"], 2027)
     client.post(f"/fees/annual-increment/{inc.id}/undo/")
     assert INC.decided(fee["branch"], 2027) is None
@@ -247,7 +248,7 @@ def test_undo_puts_everything_back(fee, login_as):
     assert monthly(k[4], JAN).amount == D(3000)
     # Asked again for January, and can be applied again.
     page = client.post("/fees/generate/", FORM).content.decode()
-    assert "Annual increment for 2027" in page
+    assert 'name="inc_amount"' in page
     INC.apply(fee["branch"], 2027, 300, fee["user"])
     assert monthly(k[2], JAN).amount == D(4600) and monthly(k[4], JAN).amount == D(3300)
 
@@ -262,7 +263,7 @@ def test_no_undo_once_a_january_fee_is_paid(fee, login_as):
     inc = INC.decided(fee["branch"], 2027)
     assert not INC.can_undo(inc)
     client = login_as(fee["user"])
-    assert "Undo</button>" not in client.get("/fees/annual-increment/").content.decode()
+    assert "Undo</button>" not in client.get("/fees/generate/").content.decode()
     client.post(f"/fees/annual-increment/{inc.id}/undo/")
     assert INC.decided(fee["branch"], 2027) is not None
 
@@ -324,24 +325,30 @@ def test_vouchers_list_shows_each_students_latest_voucher(fee, login_as):
     assert all(str(v.number) in nov for v in Voucher.objects.filter(first_month=dt.date(2026, 11, 1)))
 
 
-def test_january_made_before_the_increment_can_be_decided_on_its_page(fee, login_as):
+def test_january_made_before_the_increment_can_be_decided_on_generate(fee, login_as):
+    """R100: the live system has January 2027 made (v77/v78) without the increment; Generate vouchers opens on
+    February with the Annual increment tick, which raises the unpaid January fees too."""
     generate(fee, DEC)
     TODAY["date"] = dt.date(2026, 12, 20)
     generate(fee, JAN)  # as in the live system: January made with v77, no increment asked
     client = login_as(fee["user"])
     assert "annual increment for 2027 is not decided yet" in client.get("/fees/vouchers/").content.decode()
-    page = client.get("/fees/annual-increment/").content.decode()
-    assert "Annual increment for 2027" in page
-    page = client.post(
-        "/fees/annual-increment/", {"inc_choice": "raise", "inc_amount": "200", "inc_preview": "1"}
-    ).content.decode()
+    assert client.get("/fees/annual-increment/").status_code == 302  # the old page now sits on Generate vouchers
+    page = client.get("/fees/generate/").content.decode()
+    assert 'value="2027-02"' in page and 'name="inc_on"' in page and "January 2027 vouchers are already made" in page
+    feb = {
+        "first_month": "2027-02",
+        "last_month": "2027-02",
+        "due_on": "2027-02-10",
+        "inc_on": "1",
+        "inc_amount": "200",
+    }
+    page = client.post("/fees/generate/", feb).content.decode()
     assert "5 students already have a January voucher" in page and not AnnualIncrement.objects.exists()
-    client.post(
-        "/fees/annual-increment/", {"inc_choice": "raise", "inc_amount": "200", "inc_seen": "200", "inc_apply": "1"}
-    )
+    client.post("/fees/generate/", {**feb, "inc_seen": "200", "inc_only": "1"})
     assert INC.decided(fee["branch"], 2027).amount == D(200)
     assert monthly(fee["kids"][2], JAN).amount == D(4500)
+    assert not Voucher.objects.filter(first_month=FEB).exists()  # the increment alone: no February vouchers
     assert "not decided yet" not in client.get("/fees/vouchers/").content.decode()
-    # Generate for January again: not asked again, nothing new made.
     page = client.post("/fees/generate/", FORM).content.decode()
-    assert "Annual increment for 2027" not in page
+    assert 'name="inc_amount"' not in page and "Rs 200 more on the monthly fee" in page

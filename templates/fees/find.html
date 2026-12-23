@@ -1,9 +1,18 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}{% load i18n tasems_tags %}
 {% block title %}{% trans "Find" %}{% endblock %}
 {% block content %}
+{# R99-2 (lead, 23 Dec 2026): who matches, with what each owes; Receive opens the voucher table at once. #}
+<p><a href="{% url 'fees:index' %}">‹ {% trans "Receive" %}</a></p>
 <h1>{% blocktrans %}Students matching “{{ q }}”{% endblocktrans %}</h1>
 <div class="table-wrap"><table>
-  <thead><tr><th>{% trans "Student" %}</th><th>{% trans "Computer code" %}</th><th>{% trans "Father" %}</th></tr></thead>
-  <tbody>{% for s in matches %}<tr><td><a href="{% url 'fees:student' s.id %}">{{ s.full_name }}</a></td><td class="num">{{ s.admission_no }}</td><td>{{ s.father_name|default:"—" }}</td></tr>{% endfor %}</tbody>
+  <thead><tr><th class="num">{% trans "Computer code" %}</th><th>{% trans "Student" %}</th><th>{% trans "Father" %}</th><th>{% trans "Class" %}</th><th class="num">{% trans "Owes (Rs)" %}</th><th></th></tr></thead>
+  <tbody>{% for r in rows %}<tr>
+    <td class="num">{{ r.student.admission_no }}</td>
+    <td><a href="{% url 'fees:student' r.student.id %}">{{ r.student.full_name }}</a></td>
+    <td>{{ r.student.father_name|default:"—" }}</td>
+    <td>{% if r.section %}{{ r.section.class_level }} – {{ r.section.name }}{% else %}—{% endif %}</td>
+    <td class="num">{% if r.owes > 0 %}<strong>{{ r.owes|rupees }}</strong>{% else %}<span class="muted">0</span>{% endif %}</td>
+    <td>{% if can_pay and r.voucher and r.owes > 0 %}<a class="button sm" href="{% url 'fees:index' %}?q={{ r.voucher.number }}">{% trans "Receive" %}</a>{% endif %}</td>
+  </tr>{% endfor %}</tbody>
 </table></div>
 {% endblock %}

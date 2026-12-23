@@ -88,6 +88,25 @@ class RateBook:
     def has_any(self, head):
         return bool(self.rates.get(head.id))
 
+    def amounts(self, head, month):
+        """{class level id (None = all classes): amount} in force in `month` (R100: shown on Generate vouchers)."""
+        best = {}
+        for r in self.rates.get(head.id, []):
+            if r.effective_from <= month and (
+                r.class_level_id not in best or r.effective_from > best[r.class_level_id].effective_from
+            ):
+                best[r.class_level_id] = r
+        return {level: r.amount for level, r in best.items()}
+
+
+class TypedRate:
+    """R100: an amount typed on Generate vouchers for this run — the same for every class, no sibling amount."""
+
+    sibling_amount = None
+
+    def __init__(self, amount):
+        self.amount = amount
+
 
 def first_children(branch):
     """father's CNIC → id of the child who pays the full fee (earliest admitted active child)."""
@@ -300,7 +319,20 @@ def enrolled_students(branch, session, section_ids=None, gender=None):
 
 
 def _issue(
-    student, section, months, due_on, user, numbers, book, heads, firsts, concessions, extras, fee_settings, chosen=None
+    student,
+    section,
+    months,
+    due_on,
+    user,
+    numbers,
+    book,
+    heads,
+    firsts,
+    concessions,
+    extras,
+    fee_settings,
+    chosen=None,
+    amounts=None,
 ):
     """Creates one voucher. `extras` = [(head, gross, discount, reason, month, note)] chosen by staff;
     `chosen` = ids of the other fees ticked on "Generate vouchers" (None: the usual automatic fees)."""
@@ -316,7 +348,9 @@ def _issue(
     for head, month in heads_for(months, heads, chosen):
         if (head.id, month) in existing:
             continue
-        priced = price(head, book.rate(head, level_id, month), month, sibling, concessions)
+        typed = (amounts or {}).get(head.id)
+        rate = TypedRate(typed) if typed else book.rate(head, level_id, month)
+        priced = price(head, rate, month, sibling, concessions)
         if priced:
             gross, discount, reason = priced
             new.append((head, month, gross, discount, reason, Charge.Source.AUTO, ""))
@@ -386,7 +420,7 @@ def covered(student_ids, months):
 
 @transaction.atomic
 def generate_vouchers(
-    branch, session, first_month, last_month, due_on, user, section_ids=None, chosen=None, gender=None
+    branch, session, first_month, last_month, due_on, user, section_ids=None, chosen=None, gender=None, amounts=None
 ):
     """Monthly vouchers for every active student of the branch (or of the chosen sections).
     Students who already have a voucher for one of these months are skipped."""
@@ -413,6 +447,7 @@ def generate_vouchers(
             [],
             fee_settings,
             chosen,
+            amounts,
         )
         for e in todo
     ]
@@ -430,6 +465,7 @@ def generate_vouchers(
                 "sections": section_ids or "all",
                 "gender": gender or "all",
                 "other_fees": sorted(chosen) if chosen is not None else "automatic",
+                "typed_amounts": {str(k): str(v) for k, v in (amounts or {}).items()},
             },
         )
     return {"created": vouchers, "skipped": len(done)}

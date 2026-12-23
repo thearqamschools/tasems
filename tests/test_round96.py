@@ -341,7 +341,7 @@ def test_remove_fine_in_the_popup_stays_on_the_edit_page(fee, login_as):
     assert f"/fees/voucher/{oct_.id}/edit/" in done and "tasems:changed" in done
     page = client.get(f"/fees/voucher/{oct_.id}/edit/?popup=1").content.decode()
     assert "September 2026" in page and "October 2026" in page  # every unpaid month, not only October
-    assert "earlier voucher, still to pay" in page
+    assert page.count("data-row ") == 2  # R99: one row per month, like the voucher
     assert "removed" in page and "<s>200</s>" in page
 
 
@@ -356,8 +356,8 @@ def two_fines(fee):
 def test_edit_shows_each_month_with_its_own_fine(fee, login_as):
     kid, oct_, added, pending = two_fines(fee)
     page = login_as(fee["user"]).get(f"/fees/voucher/{oct_.id}/edit/?popup=1").content.decode()
-    assert page.count("data-month-block") == 2 and page.count("data-remove-fine") == 2
-    assert "data-month-total>4,500<" in page and "data-grand-total>9,000<" in page  # each month with its fine
+    assert page.count("data-row ") == 2 and page.count("data-remove-fine") == 2
+    assert "data-row-total>4,500<" in page and "data-grand-total>9,000<" in page  # each month with its fine
 
 
 def test_remove_fine_takes_off_only_that_months_fine_and_only_on_save(fee, login_as):

@@ -1,0 +1,55 @@
+{% load i18n tasems_tags %}
+{# R99 (lead, 23 Dec 2026): the voucher's own table, used by Receive, Edit, the family and the fee record. A row per month still owed. × takes a late fine off (only marked here; saved with the payment or Save changes). #}
+<div class="table-wrap"><table class="fee-grid" data-fee-table>
+  <thead><tr>
+    {% if pick %}<th class="c">{% trans "Take" %}</th>{% endif %}
+    <th>{% trans "Month" %}</th>
+    <th class="num">{% trans "Monthly fee" %}</th>
+    <th class="num">{% trans "Other fees" %}</th>
+    <th class="num">{% trans "Late fine" %}</th>
+    <th class="num">{% trans "Month total" %}</th>
+  </tr></thead>
+  <tbody>
+  {% for r in t.rows %}
+    <tr data-row data-key="{{ r.key }}">
+      {% if pick %}<td class="c"><input type="checkbox" name="months" value="{{ r.key }}" data-index="{{ forloop.counter0 }}" {% if chosen is None or r.key in chosen %}checked{% endif %} aria-label="{% blocktrans with m=r.month|date:'F Y' %}Take {{ m }}{% endblocktrans %}"></td>{% endif %}
+      <th scope="row" class="m">{{ r.month|date:"F Y" }}</th>
+      <td class="num">{% if r.tuition %}<span data-tuition="{{ r.tuition|stringformat:'s' }}">{{ r.tuition|rupees }}</span> <span class="lock" title="{% trans 'The monthly fee cannot be changed here.' %}">{% icon "lock" %}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+      <td class="num others">{% for o in r.others %}
+        <span class="other-fee">{% if o.field %}<label for="{{ o.field.id_for_label }}" title="{{ o.name }}">{{ o.label }}</label> {{ o.field }}<span hidden data-paid="{{ o.paid|stringformat:'s' }}"></span>{% for e in o.field.errors %}<span class="error">{{ e }}</span>{% endfor %}
+        {% else %}<abbr title="{{ o.name }}">{{ o.label }}</abbr> <span data-v="{{ o.amount|stringformat:'s' }}">{{ o.amount|rupees }}</span>{% endif %}</span>
+      {% empty %}<span class="muted">—</span>{% endfor %}</td>
+      <td class="num fine-cell{% for k in r.fine.keys %}{% if k in ticked %} removing{% endif %}{% endfor %}" {% if r.fine %}data-fine-line{% endif %}>
+        {% if r.fine %}
+          <span class="fine-amt" data-v="{{ r.fine.amount|stringformat:'s' }}" data-fine-amount>{{ r.fine.amount|rupees }}</span>
+          {% if can_fine %}
+            {% for k in r.fine.keys %}<input type="checkbox" name="remove_fine" value="{{ k }}" hidden {% if k in ticked %}checked{% endif %}>{% endfor %}
+            <button class="x-btn" type="button" data-remove-fine aria-label="{% blocktrans with m=r.month|date:'F Y' %}Remove fine of {{ m }}{% endblocktrans %}" title="{% trans 'Remove fine' %}">×</button>
+            <button class="link-btn" type="button" data-undo-fine hidden>{% trans "Undo" %}</button>
+          {% else %}<span class="lock" title="{% trans 'Only the Principal or the Accountant can remove a late fine.' %}">{% icon "lock" %}</span>{% endif %}
+        {% elif r.removed %}<s>{{ r.removed|rupees }}</s> <span class="muted small">{% trans "removed" %}</span>
+        {% else %}<span class="muted">—</span>{% endif %}
+      </td>
+      <td class="num"><strong data-row-total>{{ r.total|rupees }}</strong></td>
+    </tr>
+  {% endfor %}
+  {% if edit_form %}
+    <tr class="add-line" data-add-line data-month="{{ add_month|date:'Y-m' }}">
+      {% if pick %}<td></td>{% endif %}
+      <td colspan="2"><label for="{{ edit_form.add_head.id_for_label }}">{% icon "plus" %} {% trans "Add a fee" %}</label> {{ edit_form.add_head }}{% for e in edit_form.add_head.errors %}<p class="error">{{ e }}</p>{% endfor %}
+        {% if add_month %}<span class="muted small nowrap">{% blocktrans with m=add_month|date:"M Y" %}on {{ m }}{% endblocktrans %}</span>{% endif %}</td>
+      <td class="num">{{ edit_form.add_amount }}{% for e in edit_form.add_amount.errors %}<p class="error">{{ e }}</p>{% endfor %}</td>
+      <td></td><td></td>
+    </tr>
+  {% endif %}
+  </tbody>
+  <tfoot><tr class="grand-total">
+    {% if pick %}<td></td>{% endif %}
+    <th scope="row">{% if pick %}{% trans "Total of the ticked months" %}{% else %}{% trans "Total" %}{% endif %}</th>
+    <td class="num" data-sum="tuition">{{ t.tuition|rupees }}</td>
+    <td class="num" data-sum="others">{{ t.others|rupees }}</td>
+    <td class="num" data-sum="fine">{{ t.fine|rupees }}</td>
+    <td class="num"><strong data-sum="total" data-grand-total>{{ t.total|rupees }}</strong></td>
+  </tr></tfoot>
+</table></div>
+{% for f in t.hidden %}{{ f.as_hidden }}{% endfor %}

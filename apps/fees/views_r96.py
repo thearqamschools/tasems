@@ -11,6 +11,7 @@
 import io
 import re
 from collections import defaultdict
+from decimal import Decimal
 
 from django import forms
 from django.contrib import messages
@@ -31,7 +32,7 @@ from django.views.decorators.http import require_POST
 from apps.core.templatetags.tasems_tags import rupees
 from apps.people.models import Enrolment, Student
 
-from . import family, reports
+from . import family, fee_table, reports
 from . import services as S
 from .forms import PaymentForm
 from .models import BankAccount, BranchFeeSettings, Charge, Concession, Payment, Voucher, month_start
@@ -155,56 +156,37 @@ def receive_home(request):
             return find(request, branch, q)  # family voucher, computer code, name …: as before
         if not can["pay"]:
             return redirect("fees:voucher_pdf", voucher_id=voucher.id)
-    card = form = None
+    card = form = edit_form = table = hint = None
+    ticked, chosen = set(), None
     if voucher is not None:
         if voucher.status == Voucher.Status.CANCELLED:
             messages.error(request, _("Voucher %(n)s was cancelled.") % {"n": voucher.number})
             return redirect("fees:index")
         card = card_for(voucher)
-        fee_settings = BranchFeeSettings.for_branch(branch)
-        data = request.POST.copy() if request.method == "POST" else None
-        chosen, month_error = None, ""
-        if data is not None and len(card["months"]) > 1 and "months" in data:
-            chosen, month_error = chosen_months(card["months"], data.getlist("months"))
-            if chosen is not None:  # the amount is what the ticked months come to
-                data["amount"] = str(sum((a for _m, a in chosen), S.ZERO))
-        full = sum((a for _m, a in chosen), S.ZERO) if chosen else card["due"]
-        form = ReceiveForm(
-            data,
-            request.FILES or None,
-            initial={"amount": _plain(card["due"]) if card["due"] > 0 else None, "paid_on": today},
-            branch=branch,
-            full_amount=full,
-            allow_partial=fee_settings.allow_partial_payment,
-        )
-        if month_error:
-            form.is_valid()
-            form.add_error(None, month_error)
-        if request.method == "POST" and not month_error and form.is_valid():
-            d = form.cleaned_data
-            if card["due"] <= 0:
-                messages.error(request, _("Nothing is owed on this voucher: it is already paid."))
-                return redirect("fees:index")
-            payment = S.record_payment(
-                voucher.student,
-                d["amount"],
-                d["paid_on"],
-                d["method"],
-                request.user,
-                voucher=voucher,
-                reference=d["reference"],
-                note=d["note"],
-                bank=d["bank"],
-                attachment=d["attachment"],
+        posting = request.method == "POST"
+        # R99: the other fees of the newest voucher can be changed right here (the monthly fee never)
+        # (a post without the fee boxes, e.g. from an older open page, changes no fee)
+        sent = posting and any(k.startswith("c_") or k == "add_head" for k in request.POST)
+        edit_form = _edit_form(voucher, request.POST if sent else None) if card["editable"] and can["pay"] else None
+        if posting:
+            ticked = set(request.POST.getlist("remove_fine"))
+            if ticked and not can["fine"]:
+                raise PermissionDenied
+            chosen = set(request.POST.getlist("months")) if "months" in request.POST else None
+            payment, form = _receive_post(request, branch, voucher, edit_form if sent else None, ticked)
+            if payment is not None:
+                url = reverse("fees:index")
+                return redirect(f"{url}?slip={payment.id}" if _wants_slip(request) else url)
+        else:
+            form = ReceiveForm(
+                None,
+                initial={"amount": _plain(card["due"]) if card["due"] > 0 else None, "paid_on": today},
+                branch=branch,
+                full_amount=card["due"],
+                allow_partial=BranchFeeSettings.for_branch(branch).allow_partial_payment,
             )
-            messages.success(
-                request,
-                _("Voucher %(v)s: Rs %(a)s received from %(s)s. Receipt %(r)s.")
-                % {"v": voucher.number, "a": rupees(d["amount"]), "s": voucher.student.full_name,
-                   "r": payment.receipt_no},
-            )  # fmt: skip
-            url = reverse("fees:index")
-            return redirect(f"{url}?slip={payment.id}" if _wants_slip(request) else url)
+        table = fee_table.build(voucher.student, edit_form)
+        hint = _family_hint(branch, voucher.student)
     slip = None
     if (request.GET.get("slip") or "").isdigit():
         slip = Payment.objects.filter(pk=request.GET["slip"], branch=branch).first()
@@ -216,6 +198,11 @@ def receive_home(request):
             "q": q if card is None else "",
             "card": card,
             "form": form,
+            "edit_form": edit_form,
+            "table": table,
+            "ticked": ticked,
+            "chosen": chosen,
+            "hint": hint,
             "can": can,
             "slip": slip,
             "day_summary": reports.collections(branch, today, today),
@@ -229,6 +216,128 @@ def receive_home(request):
             "approve": request.user.has_branch_perm(S.APPROVE_PERM, branch.id),
         },
     )
+
+
+class _Undo(Exception):
+    """Something on the Receive form is not right: everything done so far in the transaction is undone."""
+
+
+def _receive_post(request, branch, voucher, edit_form, ticked):
+    """R99 (lead, 23 Dec 2026): one Save payment saves the fines taken off, the fees changed or added and the
+    payment together, in one transaction, or nothing at all. The amount is worked out again here from the ticked
+    months after the changes; if it is not what the cashier saw, nothing is saved. Returns (payment, form)."""
+    fee_settings = BranchFeeSettings.for_branch(branch)
+    today = timezone.localdate()
+    data = request.POST.copy()
+    out = {}
+
+    def make_form(full):
+        return ReceiveForm(
+            data,
+            request.FILES or None,
+            initial={"paid_on": today},
+            branch=branch,
+            full_amount=full,
+            allow_partial=fee_settings.allow_partial_payment,
+        )
+
+    try:
+        with transaction.atomic():
+            if edit_form is not None and not edit_form.is_valid():
+                out["form"] = make_form(S.ZERO)
+                out["form"].is_valid()
+                out["form"].add_error(None, _("Check the fees in the table."))
+                raise _Undo
+            removed = S.remove_fines(voucher.student, request.user, "", only=ticked) if ticked else S.ZERO
+            changed = []
+            if edit_form is not None:
+                d = edit_form.cleaned_data
+                changed = S.edit_voucher(voucher, d["amounts"], d["additions"], request.user, note=d["note"])
+            card = card_for(voucher)
+            chosen, month_error = None, ""
+            if len(card["months"]) > 1:
+                chosen, month_error = chosen_months(card["months"], data.getlist("months"))
+                if chosen is not None:  # the amount is what the ticked months come to
+                    data["amount"] = str(sum((a for _m, a in chosen), S.ZERO))
+            full = sum((a for _m, a in chosen), S.ZERO) if chosen else card["due"]
+            form = out["form"] = make_form(full)
+            ok = form.is_valid()
+            if month_error:
+                form.add_error(None, month_error)
+                ok = False
+            if ok and card["due"] <= 0:
+                form.add_error(None, _("Nothing is owed on this voucher: it is already paid."))
+                ok = False
+            shown = (data.get("shown_total") or "").strip()
+            if ok and shown:
+                try:
+                    same = Decimal(shown) == full
+                except (ArithmeticError, ValueError):
+                    same = False
+                if not same:
+                    form.add_error(
+                        None,
+                        _("The amount changed while this page was open (now Rs %(a)s). Check the table and save again.")
+                        % {"a": rupees(full)},
+                    )
+                    ok = False
+            if not ok:
+                raise _Undo
+            d = form.cleaned_data
+            payment = S.record_payment(
+                voucher.student,
+                d["amount"],
+                d["paid_on"],
+                d["method"],
+                request.user,
+                voucher=voucher,
+                reference=d["reference"],
+                note=d["note"],
+                bank=d["bank"],
+                attachment=d["attachment"],
+            )
+            if changed or removed:
+                family.remake_for(voucher, request.user)
+    except _Undo:
+        return None, out.get("form")
+    except ValueError as exc:  # e.g. the voucher is no longer the newest
+        form = out.get("form") or make_form(S.ZERO)
+        form.is_valid()
+        form.add_error(None, str(exc))
+        return None, form
+    done = [
+        _("Voucher %(v)s: Rs %(a)s received from %(s)s. Receipt %(r)s.")
+        % {"v": voucher.number, "a": rupees(d["amount"]), "s": voucher.student.full_name, "r": payment.receipt_no}
+    ]
+    if removed:
+        done.append(_("Late fine of Rs %(a)s taken off.") % {"a": rupees(removed)})
+    if changed:
+        done.append(_("Fees on the voucher changed; its Voucher ID stays the same."))
+    messages.success(request, " ".join(done))
+    return payment, form
+
+
+def _family_hint(branch, student):
+    """R99-2: a brother or sister who also owes is named on Receive, with the open family voucher to take them all."""
+    if not student.father_cnic:
+        return None
+    others = [
+        (s, S.balance(s))
+        for s in Student.objects.filter(
+            branch=branch, father_cnic=student.father_cnic, status=Student.Status.ACTIVE
+        ).exclude(pk=student.pk)
+    ]
+    others = [(s, b) for s, b in others if b > 0]
+    if not others:
+        return None
+    fv = (
+        family.FamilyVoucher.objects.filter(
+            branch=branch, father_cnic=student.father_cnic, status=family.FamilyVoucher.Status.OPEN
+        )
+        .order_by("-month", "-pk")
+        .first()
+    )
+    return {"others": others, "family": fv}
 
 
 @login_required
@@ -304,70 +413,12 @@ def edit_voucher(request, voucher_id):
             "voucher": voucher,
             "card": card_for(voucher),
             "form": form,
-            "blocks": _month_blocks(voucher, form),
+            "table": fee_table.build(voucher.student, form),
             "can": can,
             "popup": _popup(request),
             "ticked": set(request.POST.getlist("remove_fine")) if request.method == "POST" else set(),
         },
     )
-
-
-def _month_blocks(voucher, form):
-    """Lead (23 Dec 2026): the Edit pop-up shows every unpaid month like the voucher's table — each fee still owed,
-    that month's late fine with its own Remove fine, and the month's total; fines already taken off show as removed.
-    [{"month", "lines": [{"label", "amount", "field", "locked"}], "fine": {"key", "amount"}, "removed": [..]}]"""
-    student = voucher.student
-    fields = {f.name: f for f in form.charge_fields()}
-    blocks = {}
-
-    def block(month):
-        return blocks.setdefault(month, {"month": month, "lines": [], "fine": None, "removed": [], "total": S.ZERO})
-
-    shown = set()
-    for c, left in S.unpaid_charges(student):
-        if c.source == Charge.Source.FINE:
-            continue
-        field = fields.get(f"c_{c.id}")
-        shown.add(c.id)
-        b = block(c.month)
-        b["lines"].append(
-            {
-                "label": c.head.name,
-                "amount": left,
-                "field": field,
-                "locked": field is None,
-                "earlier": c.voucher_id != voucher.id,
-            }
-        )
-        b["total"] += left
-    for c in form.charges:  # fees of this voucher already paid can still be changed
-        if c.id not in shown:
-            block(c.month)["lines"].append(
-                {"label": c.head.name, "amount": c.amount, "field": fields[f"c_{c.id}"], "locked": False}
-            )
-    added, pending = S.fines_due(student)
-    for c, left in added:
-        b = block(c.month)
-        b["fine"] = b["fine"] or {"keys": [], "amount": S.ZERO}
-        b["fine"]["keys"].append(S.fine_key(c))
-        b["fine"]["amount"] += left
-        b["total"] += left
-    for v in pending:
-        b = block(v.last_month)
-        b["fine"] = b["fine"] or {"keys": [], "amount": S.ZERO}
-        b["fine"]["keys"].append(S.fine_key(v))
-        b["fine"]["amount"] += v.late_fine
-        b["total"] += v.late_fine
-    if blocks:
-        for c in Charge.objects.filter(
-            student=student,
-            source=Charge.Source.FINE,
-            is_cancelled=True,
-            cancel_reason__startswith="Fine removed",
-            month__in=list(blocks),
-        ):
-            blocks[c.month]["removed"].append(c.amount)
-    return [blocks[m] for m in sorted(blocks)]
 
 
 def _edit_again(voucher):

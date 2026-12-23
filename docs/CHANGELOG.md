@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.95.0 — 2026-12-23 — One Receive screen, simpler Generate vouchers (installer v79)
+- **Receive** (Round 99): the voucher's own table — a row per unpaid month (monthly fee locked, other fees, late fine,
+  month total), a Take tick per month (oldest first), × on a month's fine (Undo), + Add a fee and other fees changed
+  right there; totals follow at once. One **Save payment** saves fine removals, fee changes and the payment together
+  in one transaction, or nothing; if the amount changed meanwhile nothing is saved. Without the right to remove fines a
+  lock shows instead of ×. A brother or sister who also owes is named, with "Take the family together".
+- **Find** by Voucher ID, computer code, name, father's name or the parent's **mobile**; one match opens its table, several
+  show what each owes with a Receive button.
+- **Family fee**: the same table for each child, × on a fine, one Save for the family.
+- **Edit pop-up** uses the same table.
+- **Generate vouchers** (Round 100): opens on the next month not made yet (January made → February). Each extra fee has
+  its amount beside it (filled from Setup; class-wise Setup amounts are used when left empty); the preview shows each
+  fee's total before saving. Short names on vouchers and tables: SVW, AC, GE, Other (database change fees 0018).
+- **Annual increment** is now a tick with the amount on Generate vouchers (preview, once a year, Undo and the history on
+  the same page); the separate page and menu item are gone. If January is already made and the year is not decided,
+  the tick raises the unpaid January fees too; "Apply only the increment" does it without making vouchers. If it was
+  already applied in v78, it shows as done.
+
 ## 0.94.0 — 2026-12-23 — Annual increment, latest vouchers, Edit by month (installer v78)
 - **Annual increment** (Round 98): Generate vouchers for January first asks how much to raise the monthly fee (or no
   increment), with a preview; once a year per branch. Fee 0 stays 0; siblings, discounts, agreed fees and new

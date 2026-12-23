@@ -3,49 +3,40 @@
 {% block content %}
 {# R96 (lead, 23 Dec 2026): Fees + Barcode in one page. Scan → the voucher shows here → Enter saves (and prints the slip) → the box is empty for the next one. #}
 <div class="page-header"><div><h1>{% trans "Receive fee" %}</h1>
-  <p class="lede">{% trans "Scan the barcode or type the Voucher ID. Computer code or name also works." %}</p></div></div>
+  <p class="lede">{% trans "Scan the barcode or type the Voucher ID. Computer code, name, father's name or mobile also works." %}</p></div></div>
 {% for w in warnings %}<ul class="messages"><li class="warning">{% icon "triangle-alert" %}<span>{{ w }}</span></li></ul>{% endfor %}
 
 <div class="card receive-box">
   <form method="get" class="scan-row" role="search">
     <label for="q" class="visually-hidden">{% trans "Voucher ID, computer code or name" %}</label>
-    <input type="search" id="q" name="q" value="{{ q }}" {% if not card %}autofocus{% endif %} dir="ltr" autocomplete="off" inputmode="search" placeholder="{% trans 'Scan or type the Voucher ID' %}">
+    <input type="search" id="q" name="q" value="{{ q }}" {% if not card %}autofocus{% endif %} dir="ltr" autocomplete="off" inputmode="search" placeholder="{% trans 'Scan, or type Voucher ID, code, name or mobile' %}">
     <button class="button" type="submit">{% icon "search" %}{% trans "Find" %}</button>
   </form>
 
   {% if card %}{% with v=card.voucher st=card.student %}
+  {# R99 (lead, 23 Dec 2026): everything for this student on one screen — the voucher's table, × on a fine, fees changed or added, the months to take; one Save payment saves it all together. #}
   <section class="voucher-card" aria-labelledby="vc-name">
     <div class="vc-head">
       <div>
-        <p class="muted small">{% trans "Voucher" %} <span class="num">{{ v.number }}</span> · {% blocktrans with d=v.due_on|date:"d M Y" %}due {{ d }}{% endblocktrans %}{% if v.status == "paid" %} · <span class="badge ok">{% trans "Paid" %}</span>{% endif %}</p>
-        <p class="vc-name" id="vc-name"><span class="code-tag">{{ st.admission_no }}</span> <a href="{% url 'fees:record' st.id %}" data-peek aria-label="{% trans 'Fee record of' %} {{ st.full_name }}"><strong>{{ st.full_name }}</strong></a>{% if st.father_name %} · {{ st.father_name }}{% endif %}{% if card.section %} · {{ card.section.class_level }} – {{ card.section.name }}{% endif %}</p>
-        {% if card.months|length == 1 %}{% for m, amount in card.months %}<p class="muted small">{{ m|date:"F Y" }}: {{ amount|rupees }}</p>{% endfor %}{% endif %}
+        <p class="vc-name" id="vc-name"><span class="code-tag">{{ st.admission_no }}</span> <strong>{{ st.full_name }}</strong>{% if st.father_name %} <span class="muted">· {{ st.father_name }}</span>{% endif %}{% if card.section %} <span class="muted">· {{ card.section.class_level }} – {{ card.section.name }}</span>{% endif %}</p>
+        <p class="muted small">{% trans "Voucher" %} <span class="num">{{ v.number }}</span> · {% blocktrans with d=v.due_on|date:"d M Y" %}due {{ d }}{% endblocktrans %}{% if v.status == "paid" %} · <span class="badge ok">{% trans "Paid" %}</span>{% endif %}
+          · <a href="{% url 'fees:record' st.id %}" data-peek>{% trans "Fee record" %}</a>
+          · <a href="{% url 'fees:voucher_pdf' v.id %}" target="_blank" rel="noopener">{% trans "Print" %}</a></p>
+        {% if hint %}<p class="family-hint">{% icon "users" %}<span>{% for s, owes in hint.others %}{% blocktrans with n=s.full_name c=s.admission_no a=owes|rupees %}{{ n }} ({{ c }}) also owes {{ a }}{% endblocktrans %}{% if not forloop.last %} · {% endif %}{% endfor %}
+          {% if hint.family %} · <a href="{% url 'fees:family_receive' hint.family.id %}">{% trans "Take the family together" %} ›</a>{% endif %}</span></p>{% endif %}
       </div>
       <div class="vc-due">
-        <p class="muted small">{% trans "To pay today (Rs)" %}</p>
-        <p class="vc-big num">{{ card.due|rupees }}</p>
-        <div class="vc-tools">
-          {% if card.fine > 0 %}{% if can.fine %}
-          <form method="post" action="{% url 'fees:remove_fine' v.id %}" class="inline-form">{% csrf_token %}
-            <button class="button danger-soft sm" type="submit">{% icon "x" %}{% blocktrans with f=card.fine|rupees %}Remove all fines (Rs {{ f }}){% endblocktrans %}</button></form>
-          {% else %}<span class="badge muted" title="{% trans 'Only the Principal or the Accountant can remove a late fine.' %}">{% icon "lock" %}{% blocktrans with f=card.fine|rupees %}Late fine {{ f }}{% endblocktrans %}</span>{% endif %}{% endif %}
-          {% if card.editable %}<a class="icon-btn" href="{% url 'fees:edit_voucher' v.id %}" data-peek aria-label="{% trans 'Edit voucher' %} {{ v.number }}" title="{% trans 'Edit' %}">{% icon "pencil" %}</a>{% endif %}
-          <a class="icon-btn" href="{% url 'fees:voucher_pdf' v.id %}" target="_blank" rel="noopener" title="{% trans 'Print voucher' %}" aria-label="{% trans 'Print voucher' %}">{% icon "printer" %}</a>
-        </div>
+        <p class="muted small">{% trans "To pay now (Rs)" %}</p>
+        <p class="vc-big num" data-pay-total>{{ card.due|rupees }}</p>
       </div>
     </div>
     {% if card.due > 0 %}
     <form method="post" enctype="multipart/form-data" class="vc-pay" data-receive-form>{% csrf_token %}
       <input type="hidden" name="voucher" value="{{ v.id }}">
+      <input type="hidden" name="shown_total" value="">
       {{ form.non_field_errors }}
-      {% if card.months|length > 1 %}
-      {# R96-22 (lead, 23 Dec 2026): every unpaid month on its own line; take 1, 2, 3 … months, always the oldest first #}
-      <fieldset class="month-pick" data-month-pick>
-        <legend>{% trans "Months to take now (oldest first)" %}</legend>
-        {% for m, amount in card.months %}<label class="month-line"><input type="checkbox" name="months" value="{{ m|date:'Y-m' }}" data-amount="{{ amount }}" data-index="{{ forloop.counter0 }}" checked>
-          <span class="m">{{ m|date:"F Y" }}</span><span class="num">{{ amount|rupees }}</span></label>{% endfor %}
-      </fieldset>
-      {% endif %}
+      {% include "fees/_fee_table.html" with t=table pick=table.rows|length|add:"-1" can_fine=can.fine add_month=v.last_month %}
+      <p class="help muted">{% if can.fine %}{% trans "× takes a late fine off (Undo puts it back)." %} {% endif %}{% if table.rows|length > 1 %}{% trans "Untick the newer months to take only the older ones; a month cannot be skipped." %} {% endif %}{% trans "Nothing is saved until Save payment: the changes and the payment are saved together, or not at all." %}</p>
       <div class="vc-row">
         <div class="field"><label for="{{ form.amount.id_for_label }}">{% trans "Received" %}</label>{{ form.amount }}{{ form.amount.errors }}</div>
         <div class="field"><label for="{{ form.paid_on.id_for_label }}">{% trans "Date" %}</label>{{ form.paid_on }}{{ form.paid_on.errors }}</div>

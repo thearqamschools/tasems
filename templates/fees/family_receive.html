@@ -10,24 +10,36 @@
 {% if fv.status == "paid" %}<ul class="messages"><li class="success">{% icon "circle-check" %}<span>{% trans "This family voucher is paid." %}</span></li></ul>
 {% elif fv.status == "replaced" %}<ul class="messages"><li class="warning">{% icon "triangle-alert" %}<span>{% trans "A newer family voucher replaced this one. Use the newer one." %}</span></li></ul>{% endif %}
 
+{% if fv.status == "open" and total > 0 %}
+{# R99 (lead, 23 Dec 2026): each child's months in the voucher's table; × takes a late fine off; one Save for all. #}
+<form method="post" enctype="multipart/form-data" data-payment-form>{% csrf_token %}
+  <input type="hidden" name="shown_total" value="">
+  {{ form.non_field_errors }}
+  {% for r in rows %}
+  <section class="child-block card">
+    <h3><span class="code-tag">{{ r.student.admission_no }}</span> {{ r.student.full_name }} <span class="muted small">· {{ r.voucher.section|default:"—" }} · {% trans "Voucher" %} <span class="num">{{ r.voucher.number }}</span></span></h3>
+    {% if r.table.rows %}{% include "fees/_fee_table.html" with t=r.table pick=False edit_form=None %}
+    {% else %}<p class="muted">{% trans "Nothing owed." %}</p>{% endif %}
+  </section>
+  {% endfor %}
+  <div class="card">
+    <p class="family-total">{% trans "Family total (Rs)" %} <strong class="vc-big num" data-family-total>{{ total|rupees }}</strong></p>
+    <div class="form-grid">{% for field in form %}{% include "includes_field.html" %}{% endfor %}</div>
+    <button class="button big" type="submit">{% icon "circle-check" %}{% trans "Save payment for the family" %}</button>
+    <p class="help muted">{% trans "Each child's whole amount is recorded on their own voucher. Fines taken off with × and the payments are saved together, or not at all." %}</p>
+  </div>
+</form>
+{% else %}
 <div class="table-wrap"><table>
   <thead><tr><th>{% trans "Student" %}</th><th>{% trans "Class" %}</th><th class="num">{% trans "Voucher ID" %}</th><th class="num">{% trans "On the family voucher (Rs)" %}</th><th class="num">{% trans "To pay today (Rs)" %}</th></tr></thead>
   <tbody>{% for r in rows %}<tr>
     <td><a href="{% url 'fees:student' r.student.id %}">{{ r.student.full_name }}</a> <span class="muted num">{{ r.student.admission_no }}</span></td>
     <td>{{ r.voucher.section|default:"—" }}</td>
-    <td class="num">{{ r.voucher.number }}{% if r.voucher.id != r.printed.voucher_id %} <span class="badge muted">{% trans "newer" %}</span>{% endif %}</td>
+    <td class="num">{{ r.voucher.number }}</td>
     <td class="num">{{ r.printed.amount|rupees }}</td>
-    <td class="num">{{ r.due|rupees }}{% if r.fine %} <span class="muted small">({% blocktrans with f=r.fine|rupees %}includes late fine {{ f }}{% endblocktrans %})</span>{% endif %}</td>
+    <td class="num">{{ r.due|rupees }}</td>
   </tr>{% endfor %}</tbody>
-  <tfoot><tr><th colspan="3">{% trans "Total" %}</th><th class="num">{{ fv.payable|rupees }}</th><th class="num">{{ total|rupees }}</th></tr></tfoot>
 </table></div>
-
-{% if fv.status == "open" and total > 0 %}
-<form method="post" class="card" enctype="multipart/form-data" data-payment-form data-confirm="{% blocktrans with a=total|rupees %}Rs {{ a }} will be recorded, each child's full amount on their own voucher.{% endblocktrans %}" data-confirm-button="{% trans 'Save payment' %}">{% csrf_token %}
-  {{ form.non_field_errors }}
-  <div class="form-grid">{% for field in form %}{% include "includes_field.html" %}{% endfor %}</div>
-  <button class="button" type="submit">{% blocktrans with a=total|rupees %}Receive Rs {{ a }} for the family{% endblocktrans %}</button>
-</form>
 {% endif %}
 
 {% if payments %}
