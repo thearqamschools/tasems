@@ -3104,3 +3104,9 @@ Waiting: more points from the lead, his choice among R96-4 a–e, who may remove
   (needs a sample file).
 - Tests: tests/test_round96.py (12); fee, family, menu, students, staff and other related tests pass.
 
+
+## Round 97 — Staff app: Class tests and Notes taken off the Today tab (lead, 23 Dec 2026, voice note) — BUILT
+R97-1. Staff app → Today no longer shows the "Class tests" and "Notes" strip (added to Today in v66 / R81 when the
+  lead could not find them). They stay on the Classes tab, which every staff member who has the Today tab also has
+  (same bottom tab bar, no role check), with the same two links plus "Add note" / "New test" on each class.
+  Nothing else on Today changes. Test: tests/test_round80_81.py (Today has no strip, Classes still has it).
