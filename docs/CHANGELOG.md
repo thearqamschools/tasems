@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.94.0 — 2026-12-23 — Annual increment, latest vouchers, Edit by month (installer v78)
+- **Annual increment** (Round 98): Generate vouchers for January first asks how much to raise the monthly fee (or no
+  increment), with a preview; once a year per branch. Fee 0 stays 0; siblings, discounts, agreed fees and new
+  admissions go up too (a percentage discount is taken from the new fee). December arrears keep the old fee; unpaid
+  January vouchers get the new fee, a January already paid stays as paid. Fees → Annual increment shows each year with
+  Undo (until a January fee is paid). If January was made before this version, Vouchers says so and the increment is
+  decided on that page. Database change fees 0017 (runs by itself).
+- **Vouchers**: no month picker; each student's latest voucher, naming every month still owed. JazzCash list = all
+  unpaid vouchers. Family vouchers open on the newest month.
+- **Edit pop-up**: a block per unpaid month (fees, that month's fine with its own Remove fine, month total), total to
+  pay; nothing saved until Save changes; the pop-up stays open and the list keeps its place. One Remove fine no longer
+  takes off every fine. Receive and Defaulters say "Remove all fines".
+- **Family vouchers**: father's CNIC on the list and the print; the Voucher ID stays the same when amounts change.
+- **WhatsApp on a computer**: only the picture goes (no text); a big note says Ctrl+V then Enter; a failed copy shows
+  in red. Phone text names every unpaid month and the amount payable now.
+- Receive: the Royalty link is gone (Royalty opens from the Home page figure).
+
 ## 0.93.1 — 2026-12-23 — Fee fixes after v76 (installer v77)
 - **Remove fine lowers the Payable**: a fine from an earlier month now comes off "Payable by Due Date" and "After Due
   Date" of the voucher and later vouchers; the fined voucher shows no surcharge; the family voucher follows. Fines
