@@ -2978,4 +2978,12 @@ R96-10. Voucher back side removed: student voucher and family voucher print on O
   the family voucher (family_voucher_document.html) has no back page. Build: default "Print the back side" off for
   every branch (data migration), so nothing prints on the back; the setting stays in Setup in case it is wanted later
   (proposal). If a back page still comes with family vouchers, ask the lead for a picture of it.
+R96-11. "Computer code", never "Admission number" (lead, 23 Dec, sixth voice note). Found with a search of the code:
+  - Student voucher print: "Adm. No.:" (templates/fees/voucher_document.html) → "Computer code:".
+  - Family voucher print: column "Adm. No." (templates/fees/family_voucher_document.html) → "Computer code".
+  - Voucher list for JazzCash (Excel): column "Admission No" (apps/fees/exchange.py EXPORT_COLUMNS) → "Computer code".
+    Check first that JazzCash's side does not read this column by its name; reading files back is by Voucher ID.
+  - Events → ticket report print: column "Adm. no." (templates/events/report.html) → "Computer code" (not a fee page,
+    same fix).
+  The Excel import of students keeps accepting old sheets with "Admission No" (apps/people/importer.py); not changed.
 Waiting: more points from the lead, his choice among R96-4 a–e, who may remove a fine, then "kar do".
