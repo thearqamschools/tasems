@@ -3171,3 +3171,16 @@ R97-1. Staff app → Today no longer shows the "Class tests" and "Notes" strip (
 - R98-6 (lead, 23 Dec 2026). January made before the increment was asked (live already has January 2027): Vouchers
   shows "January ... vouchers are made, but the annual increment is not decided yet", and Fees → Annual increment
   decides it with the same preview; unpaid January vouchers then get the new fee.
+
+## Round 99 — Fees: one Receive screen with the voucher table; whole fee flow reviewed (lead, 23 Dec 2026, voice note) — NOTED, design only (waiting "kar do")
+- R99-1. Receive shows the voucher's own table: a row per unpaid month (Monthly fee locked, Other fees, Late fine,
+  Month total), a Take tick per month (oldest first), × on each fine (Undo), + Add a fee / change other fees, totals
+  live. One "Save payment (Enter)" saves fine removals, fee changes and the payment together (one transaction) or not
+  at all. Without the right to remove fines: a lock instead of ×.
+- R99-2. Find by scan, computer code, name, father's name or mobile; a dropdown shows who owes what. A brother or
+  sister owing too is named with "Take the family together"; a family voucher scan opens the same table, a block per
+  child, one Save.
+- R99-3. The same table (one template) in Edit, Fee record (read-only, paid months too) and family. Drop the separate
+  "Remove all fines" buttons on Receive / Defaulters (the × in the table replaces them); Defaulters' Receive opens it.
+- R99-4. Undo a mistake: "Reverse" right on the receipt slip line in Today's payments.
+- Mockups: project files tasems/round99-design/.
