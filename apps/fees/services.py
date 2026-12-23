@@ -645,6 +645,7 @@ def remove_fines(student, user, reason, as_of=None):
     for charge, _left in added:
         charge.is_cancelled, charge.cancelled_by, charge.cancel_reason = True, user, note
         charge.save(update_fields=["is_cancelled", "cancelled_by", "cancel_reason", "updated_at"])
+        take_fine_off_vouchers(charge)
         removed += charge.amount
         lines.append({"month": f"{charge.month:%Y-%m}", "amount": str(charge.amount), "was": "added"})
     if pending:
@@ -667,6 +668,7 @@ def remove_fines(student, user, reason, as_of=None):
             )
             removed += v.late_fine
             lines.append({"month": f"{v.last_month:%Y-%m}", "amount": str(v.late_fine), "was": "not added yet"})
+            Voucher.objects.filter(pk=v.pk).update(late_fine=ZERO)  # the voucher no longer shows the surcharge
     reallocate(student)
     refresh_status(student)
     voucher = latest_voucher(student)
@@ -680,6 +682,24 @@ def remove_fines(student, user, reason, as_of=None):
         changes={"fine_removed": lines, "total": str(removed), "reason": reason},
     )
     return removed
+
+
+def take_fine_off_vouchers(charge):
+    """R96 fix (lead, 23 Dec 2026: "fine nikala, payable change nahi hui"): a removed fine that was already billed
+    comes off the Payable of the voucher that billed it and of every later voucher of the student (they carry it as
+    an earlier month); the voucher the fine was for no longer shows the surcharge."""
+    if charge.voucher_id:
+        for v in Voucher.objects.filter(student_id=charge.student_id, pk__gte=charge.voucher_id).exclude(
+            status=Voucher.Status.CANCELLED
+        ):
+            if v.pk == charge.voucher_id:
+                v.current = max(v.current - charge.amount, ZERO)
+            else:
+                v.arrears = max(v.arrears - charge.amount, ZERO)
+            v.payable = max(v.payable - charge.amount, ZERO)
+            v.save(update_fields=["current", "arrears", "payable", "updated_at"])
+    if charge.fine_for_id:
+        Voucher.objects.filter(pk=charge.fine_for_id).update(late_fine=ZERO)
 
 
 def month_names(months):

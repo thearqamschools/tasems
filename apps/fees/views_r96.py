@@ -297,6 +297,7 @@ def remove_fine(request, voucher_id):
         messages.error(request, str(exc))
     else:
         if removed:
+            family.remake_for(voucher, request.user)  # the family voucher follows the smaller amount
             messages.success(
                 request,
                 _("Late fine of Rs %(a)s taken off for %(s)s.")

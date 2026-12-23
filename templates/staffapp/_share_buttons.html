@@ -5,9 +5,9 @@
   {% if pdf %}<a class="button quiet" href="{{ pdf }}" data-app-share data-mime="application/pdf" data-name="{{ share_name|default:'result' }}.pdf" data-text="{{ share_text }}">{% icon "file-text" %}{% trans "PDF" %}</a>{% endif %}
 </div>
 <div class="sa-share-pc card" role="status" hidden>
-  <p><strong data-pc-copied data-saved="{% trans "The picture is saved in Downloads." %}">{% trans "The picture is copied and saved." %}</strong></p>
+  <p><strong data-pc-copied data-saved="{% trans "The picture is saved in Downloads." %}">{% trans "The picture is copied." %}</strong></p>
   <p class="small">{% trans "Open WhatsApp, choose the class group and press Ctrl+V to paste the picture (or attach the saved file), then Send." %}</p>
-  <p class="sa-ct-share"><a class="button sa-ct-wa" href="https://web.whatsapp.com/" target="_blank" rel="noopener">{% icon "message-circle" %}{% trans "Open WhatsApp" %}</a>
+  <p class="sa-ct-share"><a class="button sa-ct-wa" href="whatsapp://">{% icon "message-circle" %}{% trans "Open WhatsApp" %}</a> <a class="small" href="https://web.whatsapp.com/" target="_blank" rel="noopener">{% trans "WhatsApp Web" %}</a>
   <button type="button" class="button quiet" data-pc-more hidden>{% icon "send" %}{% trans "Other apps" %}</button></p>
 </div>
 <p class="sa-share-old small" role="alert" hidden>{% trans "This app is old and cannot send the picture. Please download the new staff app from the TASEMS staff page." %}</p>
@@ -62,10 +62,10 @@
       return new Promise(function (done) { c.toBlob(done, "image/png"); });
     }).then(function (png) { return navigator.clipboard.write([new ClipboardItem({ "image/png": png })]); });
   }
-  function onComputer(a, file) {
-    saveFile(file);
+  function onComputer(a, file) {  // lead, 23 Dec 2026: copied only; saved in Downloads only when it cannot be copied
     var copied = pc.querySelector("[data-pc-copied]");
     return copyPicture(file).catch(function () {
+      saveFile(file);
       copied.textContent = copied.dataset.saved;  // the browser would not copy a picture: the saved file is attached
     }).then(function () {
       var more = pc.querySelector("[data-pc-more]");

@@ -424,7 +424,20 @@
   // the parent's WhatsApp as a JPG picture, never a PDF. Phone: the share menu with the picture (choose WhatsApp);
   // computer: the picture is copied (and saved in Downloads), and WhatsApp Web opens on the parent's chat — press
   // Ctrl+V there, then Send. ----------
-  function waFile(button) {
+  var waFiles = {};
+  function waFile(button) {  // fetched once (already when the mouse comes over the button, so the tap is quick)
+    var url = button.dataset.jpg;
+    if (!waFiles[url]) {
+      waFiles[url] = waFetch(button);
+      waFiles[url].catch(function () { delete waFiles[url]; });
+    }
+    return waFiles[url];
+  }
+  document.addEventListener("mouseover", function (event) {
+    var button = event.target.closest && event.target.closest("[data-wa-share]");
+    if (button && window.fetch && window.File) waFile(button).catch(function () {});
+  });
+  function waFetch(button) {
     return fetch(button.dataset.jpg, { credentials: "same-origin", cache: "no-store" }).then(function (r) {
       if (!r.ok || (r.headers.get("Content-Type") || "").indexOf("image/jpeg") !== 0) throw new Error("no picture");
       return r.blob();
@@ -459,36 +472,46 @@
     clearTimeout(note._t);
     note._t = setTimeout(function () { note.hidden = true; }, 9000);
   }
+  // Lead (23 Dec 2026): on a computer the parent's chat opens in the WhatsApp Desktop app (whatsapp://), the picture is
+  // only copied (saved in Downloads only when the browser will not copy it), then Ctrl+V and Send. WhatsApp Web
+  // opens only when the desktop app does not answer.
+  function waDesktop(digits, text) {
+    var left = false;
+    function gone() { left = true; }
+    window.addEventListener("blur", gone, { once: true });
+    window.location.href = "whatsapp://send?phone=" + digits + "&text=" + encodeURIComponent(text || "");
+    return new Promise(function (done) {
+      setTimeout(function () { window.removeEventListener("blur", gone); done(left || document.hidden); }, 1800);
+    });
+  }
   document.addEventListener("click", function (event) {
     var button = event.target.closest("[data-wa-share]");
     if (!button || !window.fetch || !window.File) return;
     event.preventDefault();
     var phone = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
     var digits = (button.dataset.wa || "").replace(/\D+/g, "");
-    var chat = phone ? null : window.open("about:blank", "_blank");  // opened on the tap, so the browser allows it
+    var text = button.dataset.text || "";
+    var ur = document.documentElement.lang === "ur";
     button.setAttribute("aria-busy", "true");
     waFile(button).then(function (file) {
       var canShare = false;
       try { canShare = !!(navigator.share && navigator.canShare && navigator.canShare({ files: [file] })); } catch (x) { canShare = false; }
       if (phone && canShare) {
-        if (chat) chat.close();
-        return navigator.share({ files: [file], text: button.dataset.text || "" }).catch(function (x) {
+        return navigator.share({ files: [file], text: text }).catch(function (x) {
           if (x && x.name !== "AbortError") throw x;
         });
       }
-      waSave(file);
-      return waCopy(file).then(function () {
-        waNote(button, (document.documentElement.lang === "ur"
-          ? "\u0648\u0627\u0624\u0686\u0631 \u06a9\u06cc \u062a\u0635\u0648\u06cc\u0631 \u06a9\u0627\u067e\u06cc \u06c1\u0648 \u06af\u0626\u06cc\u06d4 WhatsApp \u0645\u06cc\u06ba Ctrl+V \u062f\u0628\u0627\u0626\u06cc\u06ba\u060c \u067e\u06be\u0631 Send\u06d4"
-          : "The voucher picture is copied (and saved in Downloads). In WhatsApp press Ctrl+V, then Send."));
-      }, function () {
-        waNote(button, "The voucher picture is saved in Downloads. In WhatsApp attach it, then Send.");
-      }).then(function () {
-        var url = "https://web.whatsapp.com/send?phone=" + digits + "&text=" + encodeURIComponent(button.dataset.text || "");
-        if (chat) chat.location.href = url; else window.open(url, "_blank", "noopener");
-      });
+      return waCopy(file).then(function () { return true; }, function () { waSave(file); return false; })
+        .then(function (copied) {
+          return waDesktop(digits, text).then(function (opened) {
+            if (!opened) window.open("https://web.whatsapp.com/send?phone=" + digits + "&text=" + encodeURIComponent(text), "_blank", "noopener");
+            waNote(button, copied
+              ? (ur ? "\u0648\u0627\u0624\u0686\u0631 \u06a9\u06cc \u062a\u0635\u0648\u06cc\u0631 \u06a9\u0627\u067e\u06cc \u06c1\u0648 \u06af\u0626\u06cc\u06d4 WhatsApp \u0645\u06cc\u06ba Ctrl+V \u062f\u0628\u0627\u0626\u06cc\u06ba\u060c \u067e\u06be\u0631 Send\u06d4"
+                    : "The voucher picture is copied. In WhatsApp press Ctrl+V, then Send.")
+              : "This browser would not copy the picture, so it is saved in Downloads: attach it in WhatsApp, then Send. (Open TASEMS by its https:// address to copy instead.)");
+          });
+        });
     }).catch(function () {
-      if (chat) chat.close();
       waNote(button, "The voucher picture could not be made. Check the internet and try again.");
     }).then(function () { button.removeAttribute("aria-busy"); });
   });

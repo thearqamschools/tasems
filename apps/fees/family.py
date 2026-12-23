@@ -78,9 +78,12 @@ def make(branch, month, user):
         existing = current.get(family["cnic"])
         # R96-3: a family voucher is made again when a child's voucher changed amount (Edit), not only when the
         # children's vouchers changed.
-        if existing and {(i.voucher_id, i.amount) for i in existing.items.all()} == {
-            (v.id, v.payable) for v in family["vouchers"]
-        }:
+        if (
+            existing
+            and {(i.voucher_id, i.amount) for i in existing.items.all()}
+            == {(v.id, v.payable) for v in family["vouchers"]}
+            and existing.late_fine == sum((v.late_fine for v in family["vouchers"]), S.ZERO)  # a fine taken off
+        ):
             kept.append(existing)
         else:
             new.append((family, existing))

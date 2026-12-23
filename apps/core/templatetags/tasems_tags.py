@@ -227,13 +227,15 @@ CONTACT_COLOURS = {"phone": "#3e4095", "mobile": "#3e4095", "whatsapp": "#1f9d55
 
 
 @register.simple_tag
-def contact_numbers(branch, separator="  "):
+def contact_numbers(branch, separator="  ", voucher=False):
     """The branch's phones and mobiles, each with its mark: phone, mobile, or WhatsApp for a mobile ticked
     "On WhatsApp" in Setup → Branch details (R18-2)."""
     from django.utils.html import format_html, mark_safe
 
     parts = []
     for kind, number in getattr(branch, "contacts", []):
+        if voucher and kind == "mobile":  # lead, 23 Dec 2026: the voucher shows the phones and WhatsApp only
+            continue
         svg = (
             f'<svg viewBox="0 0 24 24" width="1em" height="1em" style="vertical-align:-0.15em;margin-right:0.2em" '
             f'fill="none" stroke="{CONTACT_COLOURS[kind]}" stroke-width="2" stroke-linecap="round" '

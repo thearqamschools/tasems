@@ -222,3 +222,61 @@ def test_voucher_address_has_no_school_name_or_country():
         "Sanora Colony, Samanabad, Faisalabad"
     )
     assert voucher_address("Sanora Colony, Samanabad, Faisalabad") == "Sanora Colony, Samanabad, Faisalabad"
+
+
+# --- Fix (lead, 23 Dec 2026): a removed fine must come off the voucher's Payable ---------------------------
+
+
+def test_removed_fine_from_an_earlier_month_comes_off_the_payable(fee):
+    kid = fee["kids"][2]
+    TODAY["date"] = dt.date(2026, 9, 1)
+    generate(fee, SEP)
+    sep = voucher_of(kid)
+    TODAY["date"] = dt.date(2026, 10, 1)
+    generate(fee, OCT)  # September unpaid: its Rs 200 fine is billed on October's voucher
+    oct_ = voucher_of(kid)
+    assert (oct_.payable, oct_.payable_after_due) == (D(8800), D(9000))
+    S.remove_fines(kid, fee["user"], "Waived")
+    oct_.refresh_from_db()
+    sep.refresh_from_db()
+    assert (oct_.payable, oct_.payable_after_due) == (D(8600), D(8800))
+    assert oct_.arrears + oct_.current == oct_.payable and S.balance(kid) == D(8600)
+    assert sep.late_fine == 0  # September's voucher no longer shows the surcharge
+
+
+def test_removed_pending_fine_takes_the_surcharge_off_the_voucher(fee):
+    kid = fee["kids"][2]
+    TODAY["date"] = dt.date(2026, 9, 1)
+    generate(fee, SEP)
+    sep = voucher_of(kid)
+    TODAY["date"] = dt.date(2026, 9, 20)
+    S.remove_fines(kid, fee["user"], "Waived")
+    sep.refresh_from_db()
+    assert (sep.payable, sep.late_fine, sep.payable_after_due) == (D(4300), D(0), D(4300))
+
+
+def test_family_voucher_follows_a_removed_fine(fee, login_as):
+    from apps.fees import family
+
+    TODAY["date"] = dt.date(2026, 9, 1)
+    generate(fee, SEP)
+    TODAY["date"] = dt.date(2026, 10, 1)
+    generate(fee, OCT)
+    family.make(fee["branch"], OCT, fee["user"])
+    before = FamilyVoucher.objects.get(status="open")
+    kid = fee["kids"][0]
+    login_as(fee["user"]).post(f"/fees/voucher/{voucher_of(kid).id}/remove-fine/", {"reason": "Waived"})
+    after = FamilyVoucher.objects.get(status="open")
+    assert after.payable == before.payable - D(200)
+
+
+def test_voucher_header_leaves_out_the_plain_mobile(fee):
+    b = fee["branch"]
+    b.phone, b.phone_2, b.mobile_1, b.mobile_2 = "041-2660265", "041-2406479", "0339-2406479", "0300-1234567"
+    b.mobile_1_whatsapp, b.mobile_2_whatsapp = True, False
+    b.save()
+    generate(fee)
+    html = fee_views.render_to_string(
+        "fees/voucher_document.html", fee_views._voucher_context(b, [voucher_of(fee["kids"][2])])
+    )
+    assert "041-2660265" in html and "0339-2406479" in html and "0300-1234567" not in html

@@ -3110,3 +3110,15 @@ R97-1. Staff app → Today no longer shows the "Class tests" and "Notes" strip (
   lead could not find them). They stay on the Classes tab, which every staff member who has the Today tab also has
   (same bottom tab bar, no role check), with the same two links plus "Add note" / "New test" on each class.
   Nothing else on Today changes. Test: tests/test_round80_81.py (Today has no strip, Classes still has it).
+
+### Round 96 fixes after installer v76 (lead, 23 Dec 2026, screenshots of voucher 1001546)
+- R96-18. Remove fine did not change "Payable by Due Date" when the fine was from an earlier month (billed on the newer
+  voucher): the table showed 8,000 but the box 8,200 / 8,400. Now a removed fine comes off the Payable of the voucher
+  that billed it and of every later voucher, and the voucher the fine was for no longer shows the surcharge. Family
+  vouchers are made again. Migration fees 0016 puts right the fines already removed with v76.
+- R96-19. Voucher header: the plain mobile number (not on WhatsApp) is left off; only the phones and the WhatsApp number
+  show, on one line, never under the barcode. The number stays in Setup → Branch details.
+- R96-20. WhatsApp button on a computer: the parent's chat opens in WhatsApp Desktop (whatsapp://); the picture is only
+  copied (Ctrl+V, Send); it is saved in Downloads only if the browser will not copy (e.g. TASEMS opened on a plain
+  http:// address other than localhost). WhatsApp Web opens only if the desktop app does not answer. Attendance share
+  on a computer also copies without saving. A website cannot attach or send the picture by itself.
