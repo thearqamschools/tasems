@@ -308,13 +308,15 @@
       close.className = "peek-close";
       close.setAttribute("aria-label", "Close");
       close.textContent = "\u2715";
-      close.addEventListener("click", function () { dialog.close(); });
+      close.addEventListener("click", function () { peekTryClose(); });
       dialog.appendChild(close);
       dialog.appendChild(document.createElement("iframe"));
-      dialog.addEventListener("click", function (e) { if (e.target === dialog) dialog.close(); }); // the dark area
+      dialog.addEventListener("click", function (e) { if (e.target === dialog) peekTryClose(); }); // the dark area
+      dialog.addEventListener("cancel", function (e) { e.preventDefault(); peekTryClose(); }); // Esc
       dialog.addEventListener("close", function () {
         dialog.querySelector("iframe").src = "about:blank";
         document.documentElement.classList.remove("peek-open"); // R93-8: the page behind scrolls again
+        if (dialog.dataset.changed) { delete dialog.dataset.changed; peekRefresh(); }
       });
       document.body.appendChild(dialog);
     }
@@ -325,6 +327,86 @@
     document.documentElement.classList.add("peek-open"); // R93-8: the page behind does not scroll under the pop-up
     dialog.showModal();
   });
+
+  // Lead (23 Dec 2026): changes not saved yet in the pop-up are not lost without a word when it is closed.
+  function peekTryClose() {
+    var dialog = document.getElementById("peek-dialog");
+    if (!dialog || !dialog.open) return;
+    var dirty = null;
+    try { dirty = dialog.querySelector("iframe").contentDocument.querySelector("form[data-dirty]"); } catch (x) { dirty = null; }
+    if (dirty && !window.confirm("Changes are not saved yet. Close without saving?\n\u062a\u0628\u062f\u06cc\u0644\u06cc\u0627\u06ba \u0627\u0628\u06be\u06cc \u0645\u062d\u0641\u0648\u0638 \u0646\u06c1\u06cc\u06ba \u06c1\u0648\u0626\u06cc\u06ba\u06d4")) return;
+    dialog.close();
+  }
+  window.peekTryClose = peekTryClose;
+
+  // Edit pop-up: Remove fine marks only that month's fine (Undo puts it back); the month totals and the total
+  // follow at once; nothing is saved before Save changes.
+  document.querySelectorAll("form[data-edit-fees]").forEach(function (form) {
+    function num(v) { var n = parseFloat(String(v || "").replace(/,/g, "")); return isNaN(n) ? 0 : n; }
+    function fmt(n) { return (Math.round(n * 100) / 100).toLocaleString("en-US", { maximumFractionDigits: 2 }); }
+    function recompute() {
+      var grand = 0;
+      form.querySelectorAll("[data-month-block]").forEach(function (block) {
+        var sum = 0;
+        block.querySelectorAll("[data-line-amount]").forEach(function (el) {
+          var line = el.closest("tr");
+          if (!(line && line.classList.contains("removing"))) sum += num(el.dataset.lineAmount);
+        });
+        block.querySelectorAll('input[name^="c_"]').forEach(function (input) { sum += num(input.value); });
+        var out = block.querySelector("[data-month-total]");
+        if (out) out.textContent = fmt(sum);
+        grand += sum;
+      });
+      var add = form.querySelector('input[name="add_amount"]');
+      if (add) grand += num(add.value);
+      var total = form.querySelector("[data-grand-total]");
+      if (total) total.textContent = fmt(grand);
+    }
+    function mark(line, removing) {
+      line.classList.toggle("removing", removing);
+      line.querySelectorAll('input[name="remove_fine"]').forEach(function (b) { b.checked = removing; });
+      line.querySelector("[data-remove-fine]").hidden = removing;
+      line.querySelector("[data-undo-fine]").hidden = !removing;
+      var note = line.querySelector(".fine-note");
+      if (note) note.hidden = !removing;
+      form.dataset.dirty = "1";
+      recompute();
+    }
+    form.querySelectorAll("[data-fine-line]").forEach(function (line) {
+      var remove = line.querySelector("[data-remove-fine]");
+      if (!remove) return;
+      remove.addEventListener("click", function () { mark(line, true); });
+      line.querySelector("[data-undo-fine]").addEventListener("click", function () { mark(line, false); });
+      if (line.classList.contains("removing")) mark(line, true);
+    });
+    form.addEventListener("input", function () { form.dataset.dirty = "1"; recompute(); });
+    form.addEventListener("change", function () { form.dataset.dirty = "1"; });
+    form.addEventListener("submit", function () { delete form.dataset.dirty; });
+    delete form.dataset.dirty;
+    recompute();
+  });
+
+  // Lead (23 Dec 2026): a save in the pop-up keeps it open; when it is closed only the list behind is fetched again,
+  // so the search, the filters and the place on the page stay as they were.
+  window.addEventListener("message", function (event) {
+    if (event.origin !== window.location.origin || event.data !== "tasems:changed") return;
+    var dialog = document.getElementById("peek-dialog");
+    if (dialog) dialog.dataset.changed = "1";
+  });
+  function peekRefresh() {
+    var live = document.getElementById("live-results");
+    if (!live || !window.fetch) { window.location.reload(); return; }
+    var y = window.scrollY;
+    fetch(window.location.href, { credentials: "same-origin", headers: { "X-Requested-With": "fetch" } })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(function (html) {
+        var fresh = new DOMParser().parseFromString(html, "text/html").getElementById("live-results");
+        if (!fresh) throw new Error("no list");
+        live.innerHTML = fresh.innerHTML;
+        window.scrollTo(0, y);
+      })
+      .catch(function () { window.location.reload(); });
+  }
 
   // ---------- R93-6: the Shortlist bar of the CV bank shows only while CVs are ticked ----------
   function tickBars() {

@@ -16,6 +16,7 @@ from django import forms
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from django.db.models import Q
 from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
@@ -33,7 +34,7 @@ from apps.people.models import Enrolment, Student
 from . import family, reports
 from . import services as S
 from .forms import PaymentForm
-from .models import BankAccount, BranchFeeSettings, Charge, Concession, FeeHead, Payment, Voucher, month_start
+from .models import BankAccount, BranchFeeSettings, Charge, Concession, Payment, Voucher, month_start
 from .views import (
     _branch,
     _edit_form,
@@ -245,10 +246,12 @@ def _popup(request):
     return request.GET.get("popup") == "1" or request.POST.get("popup") == "1"
 
 
-def _done(request, fallback):
-    """After a change: in the pop-up, the page behind reloads; otherwise back to where the person was."""
+def _done(request, fallback, stay=None):
+    """After a change. In the pop-up (lead, 23 Dec 2026): the pop-up stays open on `stay` with the new amounts, and
+    the page behind refreshes only its list when the pop-up is closed (search, filters and scroll stay); without
+    `stay` the page behind reloads. Otherwise back to where the person was."""
     if _popup(request):
-        return render(request, "fees/popup_done.html", {"fallback": fallback})
+        return render(request, "fees/popup_done.html", {"fallback": fallback, "stay": stay})
     nxt = request.POST.get("next") or request.GET.get("next")
     if nxt and url_has_allowed_host_and_scheme(nxt, allowed_hosts={request.get_host()}):
         return redirect(nxt)
@@ -267,44 +270,108 @@ def edit_voucher(request, voucher_id):
         messages.error(request, _("Only the student's newest voucher can be changed."))
         return _done(request, reverse("fees:vouchers"))
     form = _edit_form(voucher, request.POST if request.method == "POST" else None)
+    can = _can(request, branch)
     if request.method == "POST":
+        # Lead (23 Dec 2026): Remove fine in the pop-up only marks that month's fine; Save changes saves it together
+        # with the other changes.
+        ticked = set(request.POST.getlist("remove_fine"))
+        if ticked and not can["fine"]:
+            raise PermissionDenied
         if form.is_valid():
             d = form.cleaned_data
             try:
-                changed = S.edit_voucher(voucher, d["amounts"], d["additions"], request.user, note=d["note"])
+                with transaction.atomic():
+                    removed = (
+                        S.remove_fines(voucher.student, request.user, d["note"], only=ticked) if ticked else S.ZERO
+                    )
+                    changed = S.edit_voucher(voucher, d["amounts"], d["additions"], request.user, note=d["note"])
             except ValueError as exc:
                 messages.error(request, str(exc))
             else:
-                if changed:
+                if changed or removed:
                     family.remake_for(voucher, request.user)
-                    messages.success(
-                        request, _("Voucher %(n)s changed. Its Voucher ID stays the same.") % {"n": voucher.number}
-                    )
+                    done = [_("Voucher %(n)s saved; its Voucher ID stays the same.") % {"n": voucher.number}]
+                    if removed:
+                        done.append(_("Late fine of Rs %(a)s taken off.") % {"a": rupees(removed)})
+                    messages.success(request, " ".join(done))
                 else:
                     messages.info(request, _("Nothing was changed."))
-                return _done(request, reverse("fees:vouchers"))
-    added, pending = S.fines_due(voucher.student)
-    fines = [(c.month, left) for c, left in added] + [(v.last_month, v.late_fine) for v in pending]
-    locked = (
-        voucher.charges.filter(is_cancelled=False, head__kind=FeeHead.Kind.MONTHLY)
-        .select_related("head")
-        .order_by("month")
-    )
-    card = card_for(voucher)
+                return _done(request, reverse("fees:vouchers"), stay=_edit_again(voucher))
     return render(
         request,
         "fees/edit_voucher.html",
         {
             "voucher": voucher,
-            "card": card,
+            "card": card_for(voucher),
             "form": form,
-            "locked": locked,
-            "fines": fines,
-            "fine_total": sum((a for _m, a in fines), S.ZERO),
-            "can": _can(request, branch),
+            "blocks": _month_blocks(voucher, form),
+            "can": can,
             "popup": _popup(request),
+            "ticked": set(request.POST.getlist("remove_fine")) if request.method == "POST" else set(),
         },
     )
+
+
+def _month_blocks(voucher, form):
+    """Lead (23 Dec 2026): the Edit pop-up shows every unpaid month like the voucher's table — each fee still owed,
+    that month's late fine with its own Remove fine, and the month's total; fines already taken off show as removed.
+    [{"month", "lines": [{"label", "amount", "field", "locked"}], "fine": {"key", "amount"}, "removed": [..]}]"""
+    student = voucher.student
+    fields = {f.name: f for f in form.charge_fields()}
+    blocks = {}
+
+    def block(month):
+        return blocks.setdefault(month, {"month": month, "lines": [], "fine": None, "removed": [], "total": S.ZERO})
+
+    shown = set()
+    for c, left in S.unpaid_charges(student):
+        if c.source == Charge.Source.FINE:
+            continue
+        field = fields.get(f"c_{c.id}")
+        shown.add(c.id)
+        b = block(c.month)
+        b["lines"].append(
+            {
+                "label": c.head.name,
+                "amount": left,
+                "field": field,
+                "locked": field is None,
+                "earlier": c.voucher_id != voucher.id,
+            }
+        )
+        b["total"] += left
+    for c in form.charges:  # fees of this voucher already paid can still be changed
+        if c.id not in shown:
+            block(c.month)["lines"].append(
+                {"label": c.head.name, "amount": c.amount, "field": fields[f"c_{c.id}"], "locked": False}
+            )
+    added, pending = S.fines_due(student)
+    for c, left in added:
+        b = block(c.month)
+        b["fine"] = b["fine"] or {"keys": [], "amount": S.ZERO}
+        b["fine"]["keys"].append(S.fine_key(c))
+        b["fine"]["amount"] += left
+        b["total"] += left
+    for v in pending:
+        b = block(v.last_month)
+        b["fine"] = b["fine"] or {"keys": [], "amount": S.ZERO}
+        b["fine"]["keys"].append(S.fine_key(v))
+        b["fine"]["amount"] += v.late_fine
+        b["total"] += v.late_fine
+    if blocks:
+        for c in Charge.objects.filter(
+            student=student,
+            source=Charge.Source.FINE,
+            is_cancelled=True,
+            cancel_reason__startswith="Fine removed",
+            month__in=list(blocks),
+        ):
+            blocks[c.month]["removed"].append(c.amount)
+    return [blocks[m] for m in sorted(blocks)]
+
+
+def _edit_again(voucher):
+    return reverse("fees:edit_voucher", args=[voucher.id]) + "?popup=1"
 
 
 @xframe_options_sameorigin  # R96: opens in the pop-up (an iframe)
@@ -328,7 +395,7 @@ def remove_fine(request, voucher_id):
             )
         else:
             messages.info(request, _("There is no late fine to take off."))
-    return _done(request, f"{reverse('fees:index')}?q={voucher.number}")
+    return _done(request, f"{reverse('fees:index')}?q={voucher.number}", stay=_edit_again(voucher))
 
 
 def fee_record(student):

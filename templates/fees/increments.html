@@ -4,6 +4,7 @@
 <p><a href="{% url 'fees:generate' %}">‹ {% trans "Generate vouchers" %}</a></p>
 <h1>{% trans "Annual increment" %} · {{ branch.name }}</h1>
 <p class="lede">{% trans "Asked when January's vouchers are generated, once a year. The monthly fee of every class goes up by this amount from 1 January; a fee of 0 stays 0." %}</p>
+{% if step %}<form method="post" class="card">{% csrf_token %}{% include "fees/_increment_step.html" %}</form>{% endif %}
 {% if rows %}
 <div class="table-wrap"><table class="compact">
   <thead><tr><th>{% trans "Year" %}</th><th class="num">{% trans "Increment (Rs)" %}</th><th>{% trans "Decided by" %}</th><th>{% trans "State" %}</th><th></th></tr></thead>

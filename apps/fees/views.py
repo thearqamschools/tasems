@@ -105,6 +105,13 @@ def find(request, branch, q):
         if voucher:
             return redirect("fees:receive", voucher_id=voucher.id)
         fv = FamilyVoucher.objects.filter(branch=branch, number=int(digits)).first()
+        if fv and fv.status == FamilyVoucher.Status.REPLACED:  # an old copy (made before v78): the current one opens
+            fv = (
+                FamilyVoucher.objects.filter(branch=branch, father_cnic=fv.father_cnic, month__gte=fv.month)
+                .exclude(status=FamilyVoucher.Status.REPLACED)
+                .order_by("-month", "-pk")
+                .first()
+            ) or fv
         if fv:
             if request.user.has_branch_perm(S.PAY_PERM, branch.id):
                 return redirect("fees:family_receive", family_id=fv.id)
@@ -357,8 +364,18 @@ def vouchers(request):
             "query": request.GET.urlencode(),
             "can_pay": can_pay,
             "can_generate": request.user.has_branch_perm(S.VOUCHER_PERM, branch.id),
+            "increment_year": _increment_to_decide(request, branch),
         },
     )
+
+
+def _increment_to_decide(request, branch):
+    """R98: January billed but its annual increment not decided yet → a notice on Vouchers (for who makes vouchers)."""
+    if not request.user.has_branch_perm(S.VOUCHER_PERM, branch.id):
+        return None
+    from .views_r98 import _open_year
+
+    return _open_year(branch)
 
 
 COPIES = ("SCHOOL COPY", "BANK COPY", "STUDENT COPY")  # the printed voucher is always in English

@@ -1,4 +1,15 @@
 {% extends "base.html" %}{% load i18n %}
 {% block body %}<p class="muted" style="padding:1rem">{% trans "Saved." %}</p>
-<script>if (window.top !== window) { window.top.location.reload(); } else { window.location.href = "{{ fallback|escapejs }}"; }</script>
+<script>
+(function () {
+  var stay = "{{ stay|default:''|escapejs }}";
+  if (window.top === window) { window.location.href = "{{ fallback|escapejs }}"; return; }
+  if (stay) {  // the pop-up stays open with the new amounts; the list behind refreshes when it is closed
+    window.parent.postMessage("tasems:changed", window.location.origin);
+    window.location.replace(stay);
+  } else {
+    window.top.location.reload();
+  }
+})();
+</script>
 {% endblock %}

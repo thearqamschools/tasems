@@ -40,7 +40,8 @@
     <div class="family-title">FAMILY FEE VOUCHER · {{ f.month|date:"F Y"|upper }}</div>
     <div class="info">
       <span class="k">Voucher ID:</span><span class="v">{{ f.number }}</span>
-      <span class="k">Father:</span><span class="v" style="grid-column: span 3">{{ f.father_name|default:"—" }}</span>
+      <span class="k">Father:</span><span class="v">{{ f.father_name|default:"—" }}</span>
+      <span class="k">CNIC:</span><span class="v">{{ f.father_cnic|cnic|default:"—" }}</span>
       <span class="k">Children:</span><span class="v">{{ item.rows|length }}</span>
       <span class="due">Due Date<b>{{ f.due_on|date:"d/m/Y" }}</b></span>
       <span class="k">Mobile:</span><span class="v" style="grid-column: span 3">{{ f.phone|default:"—" }}</span>

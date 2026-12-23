@@ -3159,3 +3159,15 @@ R97-1. Staff app → Today no longer shows the "Class tests" and "Notes" strip (
   Month column names every month still owed on it. Counts, search, Class, Section, Print, Excel and the JazzCash list
   (all unpaid vouchers) follow this list; ?month= in the address still lists one month. Generate goes back to this
   list. Family vouchers opens on the newest month generated, without a picker.
+- R96-27 (lead, 23 Dec 2026, voice note + video). Family vouchers: father's CNIC on the list (under name and mobile)
+  and on the printed family voucher. A family voucher that changes keeps its Voucher ID (brought up to date in place);
+  an old number made before v78 scans to the current one.
+- R96-28 (lead, 23 Dec 2026). Edit pop-up: a block per unpaid month like the voucher table (fees, that month's late
+  fine with its own Remove fine, month total; fines already removed shown struck), then the total. Remove fine only
+  marks that month's fine (Undo puts it back); Save changes saves everything. The pop-up stays open after saving and
+  the list behind refreshes only its rows when it is closed (search, filters and place kept); closing with unsaved
+  changes asks first. Bug fixed: one Remove fine took off every fine. Receive and Defaulters keep one button for all
+  the student's fines, now labelled "Remove all fines (Rs ...)". Pop-ups now load the site script (it was missing).
+- R98-6 (lead, 23 Dec 2026). January made before the increment was asked (live already has January 2027): Vouchers
+  shows "January ... vouchers are made, but the annual increment is not decided yet", and Fees → Annual increment
+  decides it with the same preview; unpaid January vouchers then get the new fee.

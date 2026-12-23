@@ -64,7 +64,7 @@ def families(branch, month):
 @transaction.atomic
 def make(branch, month, user):
     """One family voucher per family for `month`. A family whose children's vouchers have not changed keeps
-    its family voucher (and number); otherwise the old one is replaced. Returns (made, kept)."""
+    its family voucher as it is; one that changed is brought up to date under the same number. Returns (made, kept)."""
     today = timezone.localdate()
     made, kept = [], []
     current = {
@@ -87,24 +87,34 @@ def make(branch, month, user):
             kept.append(existing)
         else:
             new.append((family, existing))
-    numbers = S.reserve_numbers(len(new))
+    # Lead (23 Dec 2026): a family voucher that changed keeps its Voucher ID (like a child's voucher after Edit), so
+    # a copy already printed or sent on WhatsApp still scans to the right family voucher. Only a new family gets a
+    # new number.
+    numbers = S.reserve_numbers(sum(1 for _f, existing in new if not existing))
     for family, existing in new:
+        values = {
+            "father_name": family["father"],
+            "phone": family["phone"],
+            "due_on": min(v.due_on for v in family["vouchers"]),
+            "payable": family["payable"],
+            "late_fine": sum((v.late_fine for v in family["vouchers"]), S.ZERO),
+        }
         if existing:
-            existing.status = FamilyVoucher.Status.REPLACED
-            existing.save(update_fields=["status", "updated_at"])
-        fv = FamilyVoucher.objects.create(
-            branch=branch,
-            number=next(numbers),
-            father_cnic=family["cnic"],
-            father_name=family["father"],
-            phone=family["phone"],
-            month=month,
-            issued_on=today,
-            due_on=min(v.due_on for v in family["vouchers"]),
-            payable=family["payable"],
-            late_fine=sum((v.late_fine for v in family["vouchers"]), S.ZERO),
-            created_by=user,
-        )
+            fv = existing
+            for k, v in values.items():
+                setattr(fv, k, v)
+            fv.save(update_fields=[*values, "updated_at"])
+            fv.items.all().delete()  # the lines are rebuilt from the children's vouchers below
+        else:
+            fv = FamilyVoucher.objects.create(
+                branch=branch,
+                number=next(numbers),
+                father_cnic=family["cnic"],
+                month=month,
+                issued_on=today,
+                created_by=user,
+                **values,
+            )
         FamilyVoucherItem.objects.bulk_create(
             FamilyVoucherItem(branch=branch, family_voucher=fv, voucher=v, amount=v.payable) for v in family["vouchers"]
         )

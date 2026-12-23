@@ -10,7 +10,7 @@ from django.views.decorators.http import require_POST
 
 from . import increment as INC
 from . import services as S
-from .models import AnnualIncrement
+from .models import AnnualIncrement, Voucher
 from .views import _branch, _session
 
 MAX_INCREMENT = Decimal("100000")
@@ -62,15 +62,64 @@ def generate_step(request, branch, session, months):
     return step
 
 
+def _open_year(branch):
+    """A January already billed whose increment is not decided yet (e.g. January made before v78): offered on the
+    Annual increment page, so it can be decided without generating again."""
+    from django.db.models import Max
+
+    newest = (
+        Voucher.objects.filter(branch=branch).exclude(status=Voucher.Status.CANCELLED).aggregate(m=Max("last_month"))
+    )
+    m = newest["m"]
+    if m is None:
+        return None
+    year = m.year
+    jan = INC.january(year)
+    billed = Voucher.objects.filter(branch=branch, first_month__lte=jan, last_month__gte=jan).exclude(
+        status=Voucher.Status.CANCELLED
+    )
+    return year if billed.exists() and not INC.decided(branch, year) else None
+
+
 @login_required
 def increments(request):
-    """Fees → Annual increment: what was decided each year, with Undo."""
+    """Fees → Annual increment: what was decided each year, with Undo; and a January already billed but not
+    decided yet can be decided here (its unpaid January fees then get the new amount)."""
     branch = _branch(request, S.VOUCHER_PERM)
+    step = None
+    year = _open_year(branch)
+    if year is not None:
+        step = {
+            "year": year,
+            "choice": request.POST.get("inc_choice", "raise"),
+            "amount": request.POST.get("inc_amount"),
+            "standalone": True,
+        }
+        if request.method == "POST":
+            amount, error = _amount(request.POST)
+            if error:
+                step["error"] = error
+            elif "inc_apply" in request.POST and request.POST.get("inc_seen") == str(amount):
+                INC.apply(branch, year, amount, request.user)
+                messages.success(
+                    request,
+                    _(
+                        "Annual increment %(y)s: the monthly fee is Rs %(a)s more from January; unpaid January "
+                        "vouchers now show the new fee."
+                    )
+                    % {"y": year, "a": f"{amount:,.0f}"}
+                    if amount
+                    else _("No annual increment for %(y)s.") % {"y": year},
+                )
+                return redirect("fees:increments")
+            else:
+                step["preview"] = INC.preview(branch, _session(), year, amount)
+                step["seen"] = str(amount)
     rows = [
         {"inc": inc, "can_undo": inc.undone_at is None and INC.can_undo(inc)}
         for inc in AnnualIncrement.objects.filter(branch=branch).select_related("applied_by", "undone_by")
     ]
-    return render(request, "fees/increments.html", {"rows": rows, "branch": branch, "session": _session()})
+    return render(request, "fees/increments.html", {"rows": rows, "branch": branch, "step": step})
 
 
 @login_required

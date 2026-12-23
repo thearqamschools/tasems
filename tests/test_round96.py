@@ -319,3 +319,55 @@ def test_a_later_month_cannot_skip_an_older_one(fee, login_as):
     post = {"voucher": oct_.id, "amount": "4300", "paid_on": "2026-10-05", "pay_with": "cash", "months": ["2026-10"]}
     page = client.post("/fees/", post).content.decode()
     assert "oldest month first" in page and not Payment.objects.filter(student=kid).exists()
+
+
+# --- Lead, 23 Dec 2026 (after v77): family print CNIC; Edit pop-up stays open and shows every unpaid month ----------
+
+
+def test_family_voucher_print_shows_the_fathers_cnic(fee):
+    from apps.fees import family
+
+    generate(fee)
+    family.make(fee["branch"], OCT, fee["user"])
+    fv = FamilyVoucher.objects.get(status="open")
+    html = fee_views.family_pdf_html(fee["branch"], [fv])
+    assert "CNIC:" in html and "33100-1111111-1" in html
+
+
+def test_remove_fine_in_the_popup_stays_on_the_edit_page(fee, login_as):
+    kid, oct_ = two_months_unpaid(fee)
+    client = login_as(fee["user"])
+    done = client.post(f"/fees/voucher/{oct_.id}/remove-fine/?popup=1").content.decode()
+    assert f"/fees/voucher/{oct_.id}/edit/" in done and "tasems:changed" in done
+    page = client.get(f"/fees/voucher/{oct_.id}/edit/?popup=1").content.decode()
+    assert "September 2026" in page and "October 2026" in page  # every unpaid month, not only October
+    assert "earlier voucher, still to pay" in page
+    assert "removed" in page and "<s>200</s>" in page
+
+
+def two_fines(fee):
+    kid, oct_ = two_months_unpaid(fee)
+    TODAY["date"] = oct_.due_on + dt.timedelta(days=1)  # September's fine is added, October's is due too
+    added, pending = S.fines_due(kid)
+    assert len(added) + len(pending) == 2
+    return kid, oct_, added, pending
+
+
+def test_edit_shows_each_month_with_its_own_fine(fee, login_as):
+    kid, oct_, added, pending = two_fines(fee)
+    page = login_as(fee["user"]).get(f"/fees/voucher/{oct_.id}/edit/?popup=1").content.decode()
+    assert page.count("data-month-block") == 2 and page.count("data-remove-fine") == 2
+    assert "data-month-total>4,500<" in page and "data-grand-total>9,000<" in page  # each month with its fine
+
+
+def test_remove_fine_takes_off_only_that_months_fine_and_only_on_save(fee, login_as):
+    kid, oct_, added, pending = two_fines(fee)
+    before = S.amount_due_now(oct_)[0]
+    client = login_as(fee["user"])
+    sep_key = S.fine_key(added[0][0]) if added else S.fine_key(pending[0])
+    done = client.post(f"/fees/voucher/{oct_.id}/edit/?popup=1", {"popup": "1", "remove_fine": [sep_key], "note": ""})
+    assert done.status_code == 200 and "tasems:changed" in done.content.decode()
+    oct_.refresh_from_db()
+    assert S.amount_due_now(oct_)[0] == before - D(200)  # one fine off, the other still owed
+    added2, pending2 = S.fines_due(kid)
+    assert len(added2) + len(pending2) == 1

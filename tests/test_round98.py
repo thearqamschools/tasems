@@ -322,3 +322,26 @@ def test_vouchers_list_shows_each_students_latest_voucher(fee, login_as):
     # A month in the address still lists that month.
     nov = client.get("/fees/vouchers/?month=2026-11").content.decode()
     assert all(str(v.number) in nov for v in Voucher.objects.filter(first_month=dt.date(2026, 11, 1)))
+
+
+def test_january_made_before_the_increment_can_be_decided_on_its_page(fee, login_as):
+    generate(fee, DEC)
+    TODAY["date"] = dt.date(2026, 12, 20)
+    generate(fee, JAN)  # as in the live system: January made with v77, no increment asked
+    client = login_as(fee["user"])
+    assert "annual increment for 2027 is not decided yet" in client.get("/fees/vouchers/").content.decode()
+    page = client.get("/fees/annual-increment/").content.decode()
+    assert "Annual increment for 2027" in page
+    page = client.post(
+        "/fees/annual-increment/", {"inc_choice": "raise", "inc_amount": "200", "inc_preview": "1"}
+    ).content.decode()
+    assert "5 students already have a January voucher" in page and not AnnualIncrement.objects.exists()
+    client.post(
+        "/fees/annual-increment/", {"inc_choice": "raise", "inc_amount": "200", "inc_seen": "200", "inc_apply": "1"}
+    )
+    assert INC.decided(fee["branch"], 2027).amount == D(200)
+    assert monthly(fee["kids"][2], JAN).amount == D(4500)
+    assert "not decided yet" not in client.get("/fees/vouchers/").content.decode()
+    # Generate for January again: not asked again, nothing new made.
+    page = client.post("/fees/generate/", FORM).content.decode()
+    assert "Annual increment for 2027" not in page

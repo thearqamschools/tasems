@@ -2665,3 +2665,11 @@ details.open-only:not([open]) { display: none; }
 .wa-note-close { background: none; border: 0; color: #fff; font-size: 1.5rem; line-height: 1; cursor: pointer; padding: 0 0.2rem; }
 /* Lead (23 Dec 2026): the latest voucher names every month owed; the names wrap instead of widening the table. */
 .fee-table td.months { white-space: normal; min-inline-size: 6rem; max-inline-size: 9rem; }
+.fee-lines tr.fine-removed td { color: var(--muted, #545675); }
+.fee-lines tr.prev-month td { background: #f7f8fc; }
+/* Lead (23 Dec 2026): Edit pop-up — a block per unpaid month, like the voucher's table. */
+.month-blocks .month-head th { background: var(--blue-tint, #eef0f9); text-align: start; padding: .45rem .6rem; }
+.month-blocks .month-head th.num { text-align: end; }
+.month-blocks tr.fine-line.removing [data-fine-amount] { text-decoration: line-through; color: var(--muted, #545675); }
+.month-blocks tr.grand-total th { border-top: 2px solid var(--ink, #1b1d45); padding-top: .5rem; font-size: 1.05rem; }
+.month-blocks tr.grand-total th:first-child { text-align: start; }

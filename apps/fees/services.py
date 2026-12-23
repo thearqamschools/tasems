@@ -630,12 +630,22 @@ def fines_due(student, as_of=None):
 
 
 @transaction.atomic
-def remove_fines(student, user, reason, as_of=None):
-    """R96-3: takes off every late fine the student owes today, with a reason. A fine already added is cancelled;
+def fine_key(item):
+    """The key of one fine owed today: "c<charge id>" for a fine already added, "v<voucher id>" for one not added
+    yet (pending). The Edit pop-up sends these keys for the fines ticked off."""
+    return f"c{item.pk}" if isinstance(item, Charge) else f"v{item.pk}"
+
+
+def remove_fines(student, user, reason, as_of=None, only=None):
+    """R96-3: takes off the late fines the student owes today (with `only`, a set of fine_key()s: just those; lead,
+    23 Dec 2026: Remove fine in Edit takes off that month's fine only). A fine already added is cancelled;
     a fine not added yet (it comes with the payment) is recorded as added and cancelled at once, so it is never
     added for that voucher. The monthly fee and every other fee stay as they are. Returns the amount taken off."""
     reason = (reason or "").strip()  # lead, 23 Dec 2026: no reason is asked; the audit log keeps who, when, how much
     added, pending = fines_due(student, as_of)
+    if only is not None:
+        added = [(c, left) for c, left in added if fine_key(c) in only]
+        pending = [v for v in pending if fine_key(v) in only]
     if not added and not pending:
         return ZERO
     note = (f"Fine removed: {reason}" if reason else "Fine removed:")[:200]

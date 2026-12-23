@@ -41,7 +41,7 @@
     <td class="num"><strong>{{ r.due|rupees }}</strong></td>
     <td class="fee-actions no-print">{% if r.voucher and can_fees %}{% url 'fees:voucher_jpg' r.voucher.id as jpg %}{% include "fees/_wa_button.html" with jpg=jpg phone=r.phone text=r.wa_text name=r.voucher.number %}{% endif %}
       {% if r.voucher and can_pay %}<a class="button quiet sm" href="{% url 'fees:index' %}?q={{ r.voucher.number }}">{% trans "Receive" %}</a>{% endif %}
-      {% if can_fine and r.fine > 0 and r.voucher %}<form method="post" action="{% url 'fees:remove_fine' r.voucher.id %}" class="inline-form">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="button danger-soft sm" type="submit">{% icon "x" %}{% blocktrans with f=r.fine|rupees %}Remove fine {{ f }}{% endblocktrans %}</button></form>{% endif %}</td>
+      {% if can_fine and r.fine > 0 and r.voucher %}<form method="post" action="{% url 'fees:remove_fine' r.voucher.id %}" class="inline-form">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="button danger-soft sm" type="submit">{% icon "x" %}{% blocktrans with f=r.fine|rupees %}Remove all fines (Rs {{ f }}){% endblocktrans %}</button></form>{% endif %}</td>
   </tr>{% endfor %}</tbody>
 </table></div>
 {% else %}<div class="card empty-state">{% icon "circle-check" %}<p>{% trans "No defaulters." %}</p></div>{% endif %}

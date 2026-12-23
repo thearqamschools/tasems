@@ -27,7 +27,7 @@
         <div class="vc-tools">
           {% if card.fine > 0 %}{% if can.fine %}
           <form method="post" action="{% url 'fees:remove_fine' v.id %}" class="inline-form">{% csrf_token %}
-            <button class="button danger-soft sm" type="submit">{% icon "x" %}{% blocktrans with f=card.fine|rupees %}Remove fine {{ f }}{% endblocktrans %}</button></form>
+            <button class="button danger-soft sm" type="submit">{% icon "x" %}{% blocktrans with f=card.fine|rupees %}Remove all fines (Rs {{ f }}){% endblocktrans %}</button></form>
           {% else %}<span class="badge muted" title="{% trans 'Only the Principal or the Accountant can remove a late fine.' %}">{% icon "lock" %}{% blocktrans with f=card.fine|rupees %}Late fine {{ f }}{% endblocktrans %}</span>{% endif %}{% endif %}
           {% if card.editable %}<a class="icon-btn" href="{% url 'fees:edit_voucher' v.id %}" data-peek aria-label="{% trans 'Edit voucher' %} {{ v.number }}" title="{% trans 'Edit' %}">{% icon "pencil" %}</a>{% endif %}
           <a class="icon-btn" href="{% url 'fees:voucher_pdf' v.id %}" target="_blank" rel="noopener" title="{% trans 'Print voucher' %}" aria-label="{% trans 'Print voucher' %}">{% icon "printer" %}</a>

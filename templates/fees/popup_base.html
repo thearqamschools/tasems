@@ -1,13 +1,15 @@
-{% extends "base.html" %}{% load i18n tasems_tags %}
+{% extends "base.html" %}{% load i18n static tasems_tags %}
 {% block body %}
 {# R96: fee pages in the pop-up (Edit voucher, Fee record) — no menu, one scroll; Esc closes #}
 <main class="fee-popup">
   {% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{% if m.tags == "error" %}{% icon "circle-alert" %}{% elif m.tags == "success" %}{% icon "circle-check" %}{% else %}{% icon "info" %}{% endif %}<span>{{ m }}</span></li>{% endfor %}</ul>{% endif %}
   {% block content %}{% endblock %}
 </main>
+<script src="{% static 'js/tasems.js' %}?v={{ ASSET_V }}" defer></script>
 <script>
 document.addEventListener("keydown", function (e) {
   if (e.key !== "Escape" || window.top === window) return;
+  if (window.parent.peekTryClose) { window.parent.peekTryClose(); return; }
   var d = window.parent.document.getElementById("peek-dialog");
   if (d && d.open) d.close();
 });

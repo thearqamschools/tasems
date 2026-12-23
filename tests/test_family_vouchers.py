@@ -100,14 +100,27 @@ def test_list_print_and_menu(setup, login_as):
     assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF")
 
 
-def test_changed_children_vouchers_replace_the_family_voucher(setup):
+def test_changed_children_vouchers_keep_the_family_voucher_id(setup):
+    # Lead (23 Dec 2026): the family voucher is brought up to date under the same Voucher ID.
     old = family.make(setup["branch"], OCT, setup["accountant"])[0][0]
     younger = setup["kids"][1]
     S.cancel_voucher(Voucher.objects.get(student=younger), setup["accountant"], "Wrong amount")
-    S.issue_voucher(younger, setup["session"], OCT, OCT, dt.date(2026, 10, 10), setup["accountant"])
+    new_voucher = S.issue_voucher(younger, setup["session"], OCT, OCT, dt.date(2026, 10, 10), setup["accountant"])
     made, _kept = family.make(setup["branch"], OCT, setup["accountant"])
     old.refresh_from_db()
-    assert old.status == FamilyVoucher.Status.REPLACED and made[0].number != old.number
+    assert made[0].pk == old.pk and made[0].number == old.number and old.status == FamilyVoucher.Status.OPEN
+    assert new_voucher.id in {i.voucher_id for i in old.items.all()}
+    assert FamilyVoucher.objects.count() == 1
+
+
+def test_an_old_replaced_family_voucher_scans_to_the_current_one(setup, login_as):
+    old = family.make(setup["branch"], OCT, setup["accountant"])[0][0]
+    old.status = FamilyVoucher.Status.REPLACED  # as made by v76 / v77
+    old.save()
+    current = family.make(setup["branch"], OCT, setup["accountant"])[0][0]
+    assert current.number != old.number
+    page = login_as(setup["accountant"]).get(f"/fees/?q={old.number}")
+    assert page.status_code == 302 and str(current.id) in page["Location"]
 
 
 def test_teacher_cannot_receive(setup, login_as, make_user):

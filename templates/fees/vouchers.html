@@ -7,6 +7,7 @@
     {% if not month %}<p class="lede">{% trans "Each student's latest voucher. It carries the earlier unpaid months; older vouchers are in the student's Fee record." %}</p>{% endif %}</div>
   {% if can_generate %}<div class="actions"><a class="button quiet" href="{% url 'fees:generate' %}">{% icon "receipt" %}{% trans "Generate vouchers" %}</a></div>{% endif %}
 </div>
+{% if increment_year %}<div class="callout attention">{% icon "info" %}<div>{% blocktrans with y=increment_year %}January {{ y }} vouchers are made, but the annual increment for {{ y }} is not decided yet.{% endblocktrans %} <a href="{% url 'fees:increments' %}">{% trans "Decide it now" %} ›</a></div></div>{% endif %}
 <form method="get" class="card fee-filters" data-live-search="#live-results">
   <div class="fee-filter-row">
     <div class="field grow"><label for="q">{% trans "Search" %}</label><input type="search" id="q" name="q" value="{{ q }}" placeholder="{% trans 'Computer code, name, father name or Voucher ID' %}" autocomplete="off"></div>

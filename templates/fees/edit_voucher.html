@@ -8,21 +8,42 @@
   <p><span class="code-tag">{{ st.admission_no }}</span> <strong>{{ st.full_name }}</strong>{% if st.father_name %} · {{ st.father_name }}{% endif %}{% if card.section %} · {{ card.section.class_level }} – {{ card.section.name }}{% endif %}</p>
 </header>
 
-<form method="post" class="card edit-fees" id="edit-form">{% csrf_token %}
+<form method="post" class="card edit-fees" id="edit-form" data-edit-fees>{% csrf_token %}
   {% if popup %}<input type="hidden" name="popup" value="1">{% endif %}
   {{ form.non_field_errors }}
-  <table class="fee-lines"><tbody>
-    {% for c in locked %}<tr class="locked"><td><strong>{{ c.head.name }}</strong> ({{ c.month|date:"M Y" }})</td><td class="muted small">{% icon "lock" %} {% trans "cannot be changed" %}</td><td class="num"><strong>{{ c.amount|rupees }}</strong></td></tr>{% endfor %}
-    {% for field in form.charge_fields %}<tr><td><label for="{{ field.id_for_label }}">{{ field.label }}</label></td><td></td><td class="num">{{ field }}{% for e in field.errors %}<p class="error">{{ e }}</p>{% endfor %}</td></tr>{% endfor %}
-    {% for m, amount in fines %}<tr class="fine-line"><td><strong>{% trans "Late fine" %}</strong> ({{ m|date:"M Y" }})</td><td class="small">{% if can.fine %}<button class="button danger-soft sm" type="submit" form="fine-form">{% icon "x" %}{% trans "Remove fine" %}</button>{% else %}<span class="muted">{% icon "lock" %} {% trans "only the Principal or the Accountant can remove it" %}</span>{% endif %}</td><td class="num"><strong>{{ amount|rupees }}</strong></td></tr>{% endfor %}
-    <tr class="add-line"><td><label for="{{ form.add_head.id_for_label }}">{% icon "plus" %} {% trans "Add a fee" %}</label> {{ form.add_head }}{% for e in form.add_head.errors %}<p class="error">{{ e }}</p>{% endfor %}</td><td></td><td class="num">{{ form.add_amount }}{% for e in form.add_amount.errors %}<p class="error">{{ e }}</p>{% endfor %}</td></tr>
-  </tbody></table>
+  {# Lead (23 Dec 2026): every unpaid month like the voucher's table; Remove fine marks that month's fine only, Save changes saves it. #}
+  <table class="fee-lines month-blocks">
+    {% for b in blocks %}
+    <tbody class="month-block" data-month-block>
+      <tr class="month-head"><th colspan="2">{{ b.month|date:"F Y" }}</th><th class="num"><span class="muted small">{% trans "Month total" %}</span> <strong data-month-total>{{ b.total|rupees }}</strong></th></tr>
+      {% for l in b.lines %}
+      <tr class="{% if l.locked %}locked{% endif %}"><td>{% if l.field %}<label for="{{ l.field.id_for_label }}"><strong>{{ l.label }}</strong></label>{% else %}<strong>{{ l.label }}</strong>{% endif %}</td>
+        <td class="muted small">{% if l.locked %}{% icon "lock" %} {% if l.earlier %}{% trans "earlier voucher, still to pay" %}{% else %}{% trans "cannot be changed" %}{% endif %}{% endif %}</td>
+        <td class="num">{% if l.field %}{{ l.field }}{% for e in l.field.errors %}<p class="error">{{ e }}</p>{% endfor %}{% else %}<strong data-line-amount="{{ l.amount|stringformat:'s' }}">{{ l.amount|rupees }}</strong>{% endif %}</td></tr>
+      {% endfor %}
+      {% if b.fine %}
+      <tr class="fine-line{% for k in b.fine.keys %}{% if k in ticked %} removing{% endif %}{% endfor %}" data-fine-line>
+        <td><strong>{% trans "Late fine" %}</strong></td>
+        <td class="small">{% if can.fine %}
+          {% for k in b.fine.keys %}<input type="checkbox" name="remove_fine" value="{{ k }}" hidden {% if k in ticked %}checked{% endif %}>{% endfor %}
+          <button class="button danger-soft sm" type="button" data-remove-fine>{% icon "x" %}<span>{% trans "Remove fine" %}</span></button>
+          <button class="button quiet sm" type="button" data-undo-fine hidden>{% trans "Undo" %}</button>
+          <span class="muted fine-note" hidden>{% trans "will be removed when you save" %}</span>
+        {% else %}<span class="muted">{% icon "lock" %} {% trans "only the Principal or the Accountant can remove it" %}</span>{% endif %}</td>
+        <td class="num"><strong data-line-amount="{{ b.fine.amount|stringformat:'s' }}" data-fine-amount>{{ b.fine.amount|rupees }}</strong></td></tr>
+      {% endif %}
+      {% for a in b.removed %}<tr class="fine-removed"><td>{% trans "Late fine" %}</td><td class="small muted">{% icon "circle-check" %} {% trans "removed" %}</td><td class="num"><s>{{ a|rupees }}</s></td></tr>{% endfor %}
+    </tbody>
+    {% endfor %}
+    <tbody>
+      <tr class="add-line"><td><label for="{{ form.add_head.id_for_label }}">{% icon "plus" %} {% trans "Add a fee" %}</label> {{ form.add_head }}{% for e in form.add_head.errors %}<p class="error">{{ e }}</p>{% endfor %}</td><td></td><td class="num">{{ form.add_amount }}{% for e in form.add_amount.errors %}<p class="error">{{ e }}</p>{% endfor %}</td></tr>
+      <tr class="grand-total"><th colspan="2">{% trans "Total to pay (Rs)" %}</th><th class="num"><strong data-grand-total>{{ card.due|rupees }}</strong></th></tr>
+    </tbody>
+  </table>
   <div class="field"><label for="{{ form.note.id_for_label }}">{% trans "Note (why changed)" %}</label>{{ form.note }}</div>
-  <p class="help">{% trans "Enter 0 to remove a fee. The Voucher ID stays the same; every change is kept in the audit log." %}</p>
+  <p class="help">{% trans "Enter 0 to remove a fee. Nothing is saved until you press Save changes. The Voucher ID stays the same; every change is kept in the audit log." %}</p>
 </form>
 
-{% if fines and can.fine %}<form method="post" id="fine-form" action="{% url 'fees:remove_fine' voucher.id %}{% if popup %}?popup=1{% endif %}" hidden>{% csrf_token %}</form>{% endif %}
-<p class="popup-sum">{% trans "To pay today (Rs)" %}: <strong class="num">{{ card.due|rupees }}</strong></p>
 <footer class="popup-foot">
   {% if not popup %}<a class="button quiet" href="{% url 'fees:vouchers' %}">{% trans "Cancel" %}</a>{% endif %}
   <button class="button" type="submit" form="edit-form">{% trans "Save changes" %}</button>

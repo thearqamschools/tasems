@@ -41,7 +41,7 @@
       {% if forloop.first %}<td class="num" rowspan="{{ fv.rows|length|add:1 }}"><strong>{{ fv.number }}</strong></td>{% endif %}
       <td><span class="code-tag">{{ r.v.student.admission_no }}</span></td>
       <td><a href="{% url 'fees:record' r.v.student_id %}" data-peek aria-label="{% trans 'Fee record of' %} {{ r.v.student.full_name }}">{{ r.v.student.full_name }}</a></td>
-      <td>{% if forloop.first %}<strong>{{ fv.father_name|default:"—" }}</strong>{% if fv.phone %}<br><span class="muted small">{{ fv.phone }}</span>{% endif %}{% endif %}</td>
+      <td>{% if forloop.first %}<strong>{{ fv.father_name|default:"—" }}</strong>{% if fv.phone %}<br><span class="muted small">{{ fv.phone }}</span>{% endif %}<br><span class="muted small">{% trans "CNIC" %} {{ fv.father_cnic|cnic }}</span>{% endif %}</td>
       <td>{% if r.v.section %}{{ r.v.section.class_level }} – {{ r.v.section.name }}{% else %}—{% endif %}</td>
       <td>{{ r.months|default:"—" }}</td>
       <td class="num">{{ r.amount|rupees }}</td>
