@@ -95,9 +95,7 @@ def test_remove_a_pending_fine_with_a_reason(fee, login_as, make_user):
     assert officer.post(f"/fees/voucher/{sep.id}/remove-fine/", {"reason": "x"}).status_code == 403
 
     client = login_as(fee["user"])
-    client.post(f"/fees/voucher/{sep.id}/remove-fine/", {"reason": ""})
-    assert S.amount_due_now(sep)[0] == D(4500)  # no reason: nothing removed
-    client.post(f"/fees/voucher/{sep.id}/remove-fine/", {"reason": "Father was abroad"})
+    client.post(f"/fees/voucher/{sep.id}/remove-fine/")  # no reason asked (lead, 23 Dec 2026)
     assert S.amount_due_now(sep) == (D(4300), D(0))
     S.record_payment(kid, D(4300), TODAY["date"], "counter", fee["user"], voucher=sep)
     sep.refresh_from_db()

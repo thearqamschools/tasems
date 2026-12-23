@@ -3122,3 +3122,5 @@ R97-1. Staff app → Today no longer shows the "Class tests" and "Notes" strip (
   copied (Ctrl+V, Send); it is saved in Downloads only if the browser will not copy (e.g. TASEMS opened on a plain
   http:// address other than localhost). WhatsApp Web opens only if the desktop app does not answer. Attendance share
   on a computer also copies without saving. A website cannot attach or send the picture by itself.
+- R96-21 (lead, 23 Dec 2026). Remove fine asks no reason: one press of "Remove fine" (Receive, Edit pop-up,
+  Defaulters). The audit log still keeps who removed it, when and how much.

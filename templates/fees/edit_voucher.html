@@ -1,7 +1,7 @@
 {% extends popup|yesno:"fees/popup_base.html,base.html" %}{% load i18n tasems_tags %}
 {% block title %}{% trans "Edit voucher" %} {{ voucher.number }}{% endblock %}
 {% block content %}
-{# R96-3 (lead, 23 Dec 2026): the monthly fee is locked; other fees change (0 = remove) or are added; the late fine is never typed — Principal / Accountant can only remove it, with a reason. #}
+{# R96-3 (lead, 23 Dec 2026): the monthly fee is locked; other fees change (0 = remove) or are added; the late fine is never typed — Principal / Accountant can only remove it (no reason asked, lead 23 Dec 2026). #}
 {% with st=voucher.student %}
 <header class="popup-head">
   <h1>{% trans "Edit voucher" %} <span class="num">{{ voucher.number }}</span></h1>
@@ -14,21 +14,14 @@
   <table class="fee-lines"><tbody>
     {% for c in locked %}<tr class="locked"><td><strong>{{ c.head.name }}</strong> ({{ c.month|date:"M Y" }})</td><td class="muted small">{% icon "lock" %} {% trans "cannot be changed" %}</td><td class="num"><strong>{{ c.amount|rupees }}</strong></td></tr>{% endfor %}
     {% for field in form.charge_fields %}<tr><td><label for="{{ field.id_for_label }}">{{ field.label }}</label></td><td></td><td class="num">{{ field }}{% for e in field.errors %}<p class="error">{{ e }}</p>{% endfor %}</td></tr>{% endfor %}
-    {% for m, amount in fines %}<tr class="fine-line"><td><strong>{% trans "Late fine" %}</strong> ({{ m|date:"M Y" }})</td><td class="muted small">{% if not can.fine %}{% icon "lock" %} {% trans "only the Principal or the Accountant can remove it" %}{% endif %}</td><td class="num"><strong>{{ amount|rupees }}</strong></td></tr>{% endfor %}
+    {% for m, amount in fines %}<tr class="fine-line"><td><strong>{% trans "Late fine" %}</strong> ({{ m|date:"M Y" }})</td><td class="small">{% if can.fine %}<button class="button danger-soft sm" type="submit" form="fine-form">{% icon "x" %}{% trans "Remove fine" %}</button>{% else %}<span class="muted">{% icon "lock" %} {% trans "only the Principal or the Accountant can remove it" %}</span>{% endif %}</td><td class="num"><strong>{{ amount|rupees }}</strong></td></tr>{% endfor %}
     <tr class="add-line"><td><label for="{{ form.add_head.id_for_label }}">{% icon "plus" %} {% trans "Add a fee" %}</label> {{ form.add_head }}{% for e in form.add_head.errors %}<p class="error">{{ e }}</p>{% endfor %}</td><td></td><td class="num">{{ form.add_amount }}{% for e in form.add_amount.errors %}<p class="error">{{ e }}</p>{% endfor %}</td></tr>
   </tbody></table>
   <div class="field"><label for="{{ form.note.id_for_label }}">{% trans "Note (why changed)" %}</label>{{ form.note }}</div>
   <p class="help">{% trans "Enter 0 to remove a fee. The Voucher ID stays the same; every change is kept in the audit log." %}</p>
 </form>
 
-{% if fines and can.fine %}
-<form method="post" action="{% url 'fees:remove_fine' voucher.id %}{% if popup %}?popup=1{% endif %}" class="card fine-form">{% csrf_token %}
-  <label for="fine-reason">{% blocktrans with f=fine_total|rupees %}Remove late fine of Rs {{ f }} — why?{% endblocktrans %}<span class="req" aria-hidden="true">*</span></label>
-  <div class="vc-row"><input id="fine-reason" name="reason" required maxlength="150" placeholder="{% trans 'e.g. father was abroad, paid on the next working day' %}">
-  <button class="button danger sm" type="submit">{% icon "x" %}{% trans "Remove fine" %}</button></div>
-</form>
-{% endif %}
-
+{% if fines and can.fine %}<form method="post" id="fine-form" action="{% url 'fees:remove_fine' voucher.id %}{% if popup %}?popup=1{% endif %}" hidden>{% csrf_token %}</form>{% endif %}
 <p class="popup-sum">{% trans "To pay today (Rs)" %}: <strong class="num">{{ card.due|rupees }}</strong></p>
 <footer class="popup-foot">
   {% if not popup %}<a class="button quiet" href="{% url 'fees:vouchers' %}">{% trans "Cancel" %}</a>{% endif %}

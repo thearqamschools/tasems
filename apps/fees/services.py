@@ -634,13 +634,11 @@ def remove_fines(student, user, reason, as_of=None):
     """R96-3: takes off every late fine the student owes today, with a reason. A fine already added is cancelled;
     a fine not added yet (it comes with the payment) is recorded as added and cancelled at once, so it is never
     added for that voucher. The monthly fee and every other fee stay as they are. Returns the amount taken off."""
-    reason = (reason or "").strip()
-    if not reason:
-        raise ValueError(_("Write why the fine is removed."))
+    reason = (reason or "").strip()  # lead, 23 Dec 2026: no reason is asked; the audit log keeps who, when, how much
     added, pending = fines_due(student, as_of)
     if not added and not pending:
         return ZERO
-    note = f"Fine removed: {reason}"[:200]
+    note = (f"Fine removed: {reason}" if reason else "Fine removed:")[:200]
     removed, lines = ZERO, []
     for charge, _left in added:
         charge.is_cancelled, charge.cancelled_by, charge.cancel_reason = True, user, note
