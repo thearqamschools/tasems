@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.93.1 — 2026-12-23 — Fee fixes after v76 (installer v77)
+- **Remove fine lowers the Payable**: a fine from an earlier month now comes off "Payable by Due Date" and "After Due
+  Date" of the voucher and later vouchers; the fined voucher shows no surcharge; the family voucher follows. Fines
+  already removed with v76 are put right by themselves (database change fees 0016, runs by itself).
+- **Remove fine in one press**: no reason box; the audit log keeps who, when and how much.
+- **Voucher header**: only the phones and the WhatsApp number; the plain mobile is left off, nothing under the barcode.
+- **WhatsApp on a computer**: the parent's chat opens in WhatsApp Desktop and the picture is copied (Ctrl+V, Send);
+  nothing is downloaded unless the browser will not copy. Attendance share also copies without saving.
+- **Receive by months**: every unpaid month on its own line; tick how many to take now, always the oldest first.
+- **Month calendar** goes to 2027 and later (the ‹ › buttons closed it before).
+
 ## 0.93.0 — 2026-12-23 — Rounds 95, 96 and 97: simpler school fee, filtered counts, staff app Today (installer v76)
 - **Filtered counts** (R95): Students and Staff show "N students found" / "N staff found" just under the filter box, and
   the number follows every search and filter.
