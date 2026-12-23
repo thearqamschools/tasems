@@ -2663,3 +2663,5 @@ details.open-only:not([open]) { display: none; }
 .wa-note.ok { background: #1a7f37; }
 .wa-note.bad { background: #b42318; }
 .wa-note-close { background: none; border: 0; color: #fff; font-size: 1.5rem; line-height: 1; cursor: pointer; padding: 0 0.2rem; }
+/* Lead (23 Dec 2026): the latest voucher names every month owed; the names wrap instead of widening the table. */
+.fee-table td.months { white-space: normal; min-inline-size: 6rem; max-inline-size: 9rem; }

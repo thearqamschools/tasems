@@ -38,21 +38,20 @@ EXPORT_COLUMNS = [
 ]
 
 
-def open_vouchers(branch, month):
-    return (
-        Voucher.objects.filter(
-            branch=branch, first_month__lte=month, last_month__gte=month, status=Voucher.Status.OPEN, payable__gt=0
-        )
-        .select_related("student", "section", "section__class_level")
-        .order_by("number")
-    )
+def open_vouchers(branch, month=None):
+    """Unpaid vouchers of a month; with no month (lead, 23 Dec 2026: the Vouchers list shows the latest voucher of
+    each student) every unpaid voucher, which is each student's newest one, as older ones are carried forward."""
+    qs = Voucher.objects.filter(branch=branch, status=Voucher.Status.OPEN, payable__gt=0)
+    if month is not None:
+        qs = qs.filter(first_month__lte=month, last_month__gte=month)
+    return qs.select_related("student", "section", "section__class_level").order_by("number")
 
 
 def export_open_vouchers(branch, month):
     """Excel list of unpaid vouchers for a month, to give to JazzCash."""
     wb = Workbook()
     ws = wb.active
-    ws.title = f"Vouchers {month:%b %Y}"
+    ws.title = f"Vouchers {month:%b %Y}" if month else "Unpaid vouchers"
     ws.append([h for h, _w in EXPORT_COLUMNS])
     for cell in ws[1]:
         cell.font = Font(bold=True)

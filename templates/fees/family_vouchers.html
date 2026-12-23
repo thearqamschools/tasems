@@ -10,7 +10,7 @@
 <form method="get" class="card fee-filters" data-live-search="#live-results">
   <div class="fee-filter-row">
     <div class="field grow"><label for="q">{% trans "Search" %}</label><input type="search" id="q" name="q" value="{{ q }}" placeholder="{% trans 'Father name, child name, computer code or Voucher ID' %}" autocomplete="off"></div>
-    <div class="field"><label for="month">{% trans "Month" %}</label><input type="month" id="month" name="month" value="{{ month|date:'Y-m' }}"></div>
+    <input type="hidden" name="month" value="{{ month|date:'Y-m' }}">
     <div class="field"><label for="class">{% trans "Class" %}</label><select id="class" name="class"><option value="">{% trans "All classes" %}</option>
       {% for l in levels %}<option value="{{ l.id }}" {% if level_id == l.id|stringformat:"s" %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
     <div class="field"><label for="section">{% trans "Section" %}</label><select id="section" name="section"><option value="">{% trans "All sections" %}</option>

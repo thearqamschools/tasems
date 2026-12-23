@@ -3154,3 +3154,8 @@ R97-1. Staff app → Today no longer shows the "Class tests" and "Notes" strip (
   a big green note "Voucher picture copied. Press Ctrl+V, then Enter" (English + Urdu) shows before WhatsApp opens
   and stays until closed; a failed copy shows a red note and the picture is saved in Downloads. Phone text names every
   unpaid month and, after the due date, says "payable now Rs ..." with the late fine.
+- R96-26 (lead, 23 Dec 2026). Vouchers has no month picker: it lists each student's latest voucher (newest month
+  generated; a student without one there shows with their own latest; students who left only while unpaid). The
+  Month column names every month still owed on it. Counts, search, Class, Section, Print, Excel and the JazzCash list
+  (all unpaid vouchers) follow this list; ?month= in the address still lists one month. Generate goes back to this
+  list. Family vouchers opens on the newest month generated, without a picker.

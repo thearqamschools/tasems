@@ -293,3 +293,32 @@ def test_whatsapp_text_names_every_month_and_the_amount_payable_now(fee):
     after = whatsapp_text_now(v)
     assert "Nov, Dec 2026" in after and "payable now Rs" in after and "by " not in after
     assert f"{now:,.0f}" in after and fine > 0
+
+
+# --- Vouchers list: each student's latest voucher, no months (lead, 23 Dec 2026) ----------------------------------
+
+
+def test_vouchers_list_shows_each_students_latest_voucher(fee, login_as):
+    k = fee["kids"]
+    generate(fee, dt.date(2026, 11, 1))
+    TODAY["date"] = dt.date(2026, 12, 2)
+    # December only for three students: the other two still show with their November voucher.
+    for kid in k[:3]:
+        S.issue_voucher(kid, fee["session"], DEC, DEC, dt.date(2026, 12, 10), fee["user"])
+    client = login_as(fee["user"])
+    page = client.get("/fees/vouchers/").content.decode()
+    assert 'name="month"' not in page and 'type="month"' not in page
+    numbers = [v.number for v in Voucher.objects.exclude(status="cancelled")]
+    shown = [n for n in numbers if str(n) in page]
+    assert len(shown) == 5  # one row per student
+    assert str(voucher_of(k[0]).number) in page and str(voucher_of(k[4]).number) in page
+    assert "Nov, Dec 2026" in page  # the latest voucher names every month still owed
+    assert "<b>5</b> vouchers" in page
+    # Filters, Excel and the JazzCash list follow the same list.
+    assert "No vouchers match these filters." in client.get("/fees/vouchers/?status=paid").content.decode()
+    xlsx = client.get("/fees/vouchers/?format=xlsx")
+    assert xlsx.status_code == 200
+    assert client.get("/fees/jazzcash/vouchers.xlsx").status_code == 200
+    # A month in the address still lists that month.
+    nov = client.get("/fees/vouchers/?month=2026-11").content.decode()
+    assert all(str(v.number) in nov for v in Voucher.objects.filter(first_month=dt.date(2026, 11, 1)))

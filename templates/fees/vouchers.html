@@ -3,13 +3,14 @@
 {% block content %}
 {# R96-1/5/6 (lead, 23 Dec 2026): own columns, search, Class + Section, Not paid / Paid, Print · WhatsApp · Edit · Receive #}
 <div class="page-header">
-  <div><h1>{% trans "Vouchers" %} · {{ month|date:"F Y" }}</h1></div>
+  <div><h1>{% trans "Vouchers" %}{% if month %} · {{ month|date:"F Y" }}{% endif %}</h1>
+    {% if not month %}<p class="lede">{% trans "Each student's latest voucher. It carries the earlier unpaid months; older vouchers are in the student's Fee record." %}</p>{% endif %}</div>
   {% if can_generate %}<div class="actions"><a class="button quiet" href="{% url 'fees:generate' %}">{% icon "receipt" %}{% trans "Generate vouchers" %}</a></div>{% endif %}
 </div>
 <form method="get" class="card fee-filters" data-live-search="#live-results">
   <div class="fee-filter-row">
     <div class="field grow"><label for="q">{% trans "Search" %}</label><input type="search" id="q" name="q" value="{{ q }}" placeholder="{% trans 'Computer code, name, father name or Voucher ID' %}" autocomplete="off"></div>
-    <div class="field"><label for="month">{% trans "Month" %}</label><input type="month" id="month" name="month" value="{{ month|date:'Y-m' }}"></div>
+    {% if month %}<input type="hidden" name="month" value="{{ month|date:'Y-m' }}">{% endif %}
     <div class="field"><label for="class">{% trans "Class" %}</label><select id="class" name="class"><option value="">{% trans "All classes" %}</option>
       {% for l in levels %}<option value="{{ l.id }}" {% if level_id == l.id|stringformat:"s" %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
     <div class="field"><label for="section">{% trans "Section" %}</label><select id="section" name="section"><option value="">{% trans "All sections" %}</option>
@@ -32,7 +33,7 @@
   {% if rows %}<span class="fee-summary-tools no-print">
     <a class="button sm" href="{% url 'fees:vouchers_pdf' %}?{{ query }}" target="_blank" rel="noopener">{% icon "printer" %}{% blocktrans count n=page.paginator.count %}Print {{ n }} voucher{% plural %}Print {{ n }} vouchers{% endblocktrans %}</a>
     <a class="button quiet sm" href="{% list_url format='xlsx' %}">{% icon "file-spreadsheet" %}{% trans "Excel" %}</a>
-    <a class="button quiet sm" href="{% url 'fees:jazzcash_export' %}?month={{ month|date:'Y-m' }}">{% icon "file-spreadsheet" %}{% trans "JazzCash list" %}</a>
+    <a class="button quiet sm" href="{% url 'fees:jazzcash_export' %}{% if month %}?month={{ month|date:'Y-m' }}{% endif %}">{% icon "file-spreadsheet" %}{% trans "JazzCash list" %}</a>
   </span>{% endif %}
 </div>
 {% if rows %}
@@ -44,7 +45,7 @@
     <td><a href="{% url 'fees:record' v.student_id %}" data-peek aria-label="{% trans 'Fee record of' %} {{ v.student.full_name }}">{{ v.student.full_name }}</a></td>
     <td>{{ v.student.father_name|default:"—" }}</td>
     <td>{% if v.section %}{{ v.section.class_level }} – {{ v.section.name }}{% else %}—{% endif %}</td>
-    <td>{{ v.months_label }}</td>
+    <td class="months">{{ v.months_label }}</td>
     <td>{{ v.due_on|date:"d M" }}</td>
     <td class="num"><strong>{{ v.payable|rupees }}</strong></td>
     <td class="fee-actions no-print">
@@ -60,6 +61,6 @@
   </tr>{% endfor %}</tbody>
 </table></div>
 {% if page.has_other_pages %}<nav class="pagination">{% if page.has_previous %}<a href="?{{ query }}&page={{ page.previous_page_number }}">{% trans "Previous" %}</a>{% endif %} {{ page.number }} / {{ page.paginator.num_pages }} {% if page.has_next %}<a href="?{{ query }}&page={{ page.next_page_number }}">{% trans "Next" %}</a>{% endif %}</nav>{% endif %}
-{% else %}<div class="card empty-state">{% icon "receipt" %}<p>{% if q or level_id or section_name or status %}{% trans "No vouchers match these filters." %}{% else %}{% trans "No vouchers for this month yet." %}{% endif %}</p></div>{% endif %}
+{% else %}<div class="card empty-state">{% icon "receipt" %}<p>{% if q or level_id or section_name or status %}{% trans "No vouchers match these filters." %}{% else %}{% if month %}{% trans "No vouchers for this month yet." %}{% else %}{% trans "No vouchers yet." %}{% endif %}{% endif %}</p></div>{% endif %}
 </div>
 {% endblock %}
