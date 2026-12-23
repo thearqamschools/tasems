@@ -2868,3 +2868,19 @@ Relevant first; with a vacancy level, CVs with the subject but no level are incl
 Pop-up: html.peek-open locks the page behind; inside, only the CV side scrolls (head / body / foot layout).
 Transitions: CSS view transitions (page change ~0.16 s), pop-up fade, off with reduce-motion. Urdu added for the new
 words. Tests: tests/test_round93.py. Screens: project files tasems/round93-built/.
+
+## Round 95 — Students and Staff lists: show how many match the filters, just below the filter box (lead, 23 Dec 2026, voice note + screenshot) — NOTED (build after lead's "kar do")
+Lead's screenshot: Students with Class Pre-Nine and Section Tulip chosen, but the heading still says
+"1219 students found" (all active students of the branch).
+1. Students list: the number of students that match the chosen filters (search, Class, Section, Campus, Status) is
+   shown just below the filter box (next to the filter chips), e.g. "17 students found", and changes every time a
+   filter is changed or removed. With no filter it shows the branch total, as now.
+2. Staff list: the same, "N staff found" just below the filter box (search, Staff type, Status).
+Cause found in the code: templates/people/student_list.html puts "{{ n }} students found" (page.paginator.count) in
+the page header, outside <div id="live-results">. The view (apps/people/views.py student_list) does count only the
+filtered students, but filters apply without reloading the page: static/js/tasems.js (data-live-search) fetches the
+list and swaps in only #live-results, so the header keeps the number from when the page first opened. Fix: move the
+count inside #live-results (first line, under the chips) so it is swapped with the rows; same text for Urdu.
+Staff (templates/hr/index.html) already counts inside #live-results ("{{ n }} people", employees|length), so it does
+follow the filters; change it to "N staff found" in the same style and place as Students. Add a test that the
+filtered count appears in the live-search part of both pages.
