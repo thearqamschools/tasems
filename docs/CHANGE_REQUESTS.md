@@ -2944,4 +2944,11 @@ R96-4. Whole fee process today (from the code) and how it can be simpler — PRO
      - Bank Alfalah and JazzCash paid files: the existing "Payments from a file" page (exchange.py, matches by
        Voucher ID; JazzCash already) gets a choice of bank; Bank Alfalah's file layout needs a sample file from the
        lead. Bank Alfalah API (as in the old software) needs Bank Alfalah's interface document.
+R96-5. Vouchers tab: a search box (lead, 23 Dec, second voice note): find a voucher by the student's Computer code,
+  Student name or Father name (and Voucher ID), together with the month and other filters; results change as you type
+  (like Students). Today the Vouchers page has only Month, Class and Status (views._filtered_vouchers), no search.
+R96-6. Vouchers tab: Class and Section as two filters (Class first, then its Sections). Today one "Class" list shows
+  every section (e.g. "Pre-Nine Tulip"), so there is no way to pick a whole class or to choose the section separately.
+  Same filters on Family vouchers (today only Month).
+  The lead's message stopped at "month": a point about the Month filter may still come.
 Waiting: more points from the lead, his choice among R96-4 a–e, who may remove a fine, then "kar do".
