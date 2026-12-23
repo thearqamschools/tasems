@@ -38,7 +38,7 @@
 
 <h2>Tickets sold ({{ sold|length }} receipts)</h2>
 {% if sold %}<table>
-  <thead><tr><th>Receipt</th><th>Date</th><th>Adm. no.</th><th>Student</th><th>Class</th><th class="n">Tickets</th><th>Paid by</th><th>Received by</th><th class="n">Amount (Rs)</th></tr></thead>
+  <thead><tr><th>Receipt</th><th>Date</th><th>Computer code</th><th>Student</th><th>Class</th><th class="n">Tickets</th><th>Paid by</th><th>Received by</th><th class="n">Amount (Rs)</th></tr></thead>
   <tbody>{% for s in sold %}<tr><td class="nw">{{ s.receipt_no }}</td><td class="nw">{{ s.received_at|date:"d/m/Y" }}</td><td>{{ s.student.admission_no }}</td><td>{{ s.student.full_name }}</td><td>{{ s.class_level }} {{ s.section_name }}</td><td class="n">{{ s.tickets }}</td><td>{% if s.bank %}{{ s.bank.name }}{% else %}{{ s.get_paid_by_display }}{% endif %}</td><td>{{ s.received_by|who }}</td><td class="n">{{ s.amount|rupees }}</td></tr>{% endfor %}
   <tr class="total"><td colspan="8">Total sold</td><td class="n">{{ sold_amount|rupees }}</td></tr></tbody>
 </table>{% else %}<p class="muted">No tickets sold.</p>{% endif %}

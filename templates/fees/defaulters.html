@@ -3,8 +3,9 @@
 {% block content %}
 <h1>{% trans "Defaulters" %}</h1>
 <p class="lede">{% trans "Students with fees not paid for months already billed." %}</p>
-<form method="get" class="card">
-  <div class="form-grid">
+<form method="get" class="card fee-filters" data-live-search="#live-results">
+  <div class="fee-filter-row">
+    <div class="field grow"><label for="q">{% trans "Search" %}</label><input type="search" id="q" name="q" value="{{ q }}" placeholder="{% trans 'Computer code, student or father name' %}" autocomplete="off"></div>
     <div class="field"><label for="months">{% trans "Unpaid for at least" %}</label>
       <select id="months" name="months">{% for n in "123456" %}<option value="{{ n }}" {% if n|add:0 == min_months %}selected{% endif %}>{% blocktrans count m=n|add:0 %}{{ m }} month{% plural %}{{ m }} months{% endblocktrans %}</option>{% endfor %}</select></div>
     <div class="field"><label for="section">{% trans "Class" %}</label>
@@ -12,8 +13,9 @@
     <div class="field"><label for="by">{% trans "List" %}</label>
       <select id="by" name="by"><option value="">{% trans "Each student" %}</option><option value="family" {% if by_family %}selected{% endif %}>{% trans "By family" %}</option></select></div>
   </div>
-  <button class="button quiet" type="submit">{% trans "Show" %}</button>
+  <noscript><button class="button quiet" type="submit">{% trans "Show" %}</button></noscript>
 </form>
+<div id="live-results">
 <div class="figures"><div class="figure attention"><div class="value">{{ total|rupees }}</div><div class="label">{% blocktrans count n=rows|length %}Owed by {{ n }} student (Rs){% plural %}Owed by {{ n }} students (Rs){% endblocktrans %}</div></div></div>
 {% if rows %}{% include "includes_list_tools.html" %}{% endif %}
 {% if by_family and families %}
@@ -27,14 +29,24 @@
   </tr>{% endfor %}</tbody>
 </table></div>
 {% elif rows %}
-<div class="table-wrap"><table>
-  <thead><tr><th>{% trans "Student" %}</th><th>{% trans "Class" %}</th><th>{% trans "Parent mobile" %}</th><th class="num">{% trans "Months unpaid" %}</th><th>{% trans "Since" %}</th><th class="num">{% trans "Owed (Rs)" %}</th></tr></thead>
+<div class="table-wrap"><table class="fee-table">
+  <thead><tr><th>{% trans "Computer code" %}</th><th>{% trans "Student name" %}</th><th>{% trans "Father name" %}</th><th>{% trans "Class" %}</th><th>{% trans "Parent mobile" %}</th><th>{% trans "Months unpaid" %}</th><th class="num">{% trans "Owed (Rs)" %}</th><th class="no-print"><span class="visually-hidden">{% trans "Actions" %}</span></th></tr></thead>
   <tbody>{% for r in rows %}<tr>
-    <td>{% if can_fees %}<a href="{% url 'fees:student' r.student.id %}">{{ r.student.full_name }}</a>{% else %}<a href="{% url 'people:student_detail' r.student.id %}">{{ r.student.full_name }}</a>{% endif %} <span class="muted num">{{ r.student.admission_no }}</span></td>
-    <td>{{ r.section|default:"—" }}</td>
-    <td>{% if r.phone %}<a href="tel:{{ r.phone }}" class="num">{{ r.phone }}</a>{% else %}—{% endif %}</td>
-    <td class="num">{{ r.months }}</td><td>{{ r.oldest|date:"M Y" }}</td><td class="num">{{ r.due|rupees }}</td>
+    <td><span class="code-tag">{{ r.student.admission_no }}</span></td>
+    <td>{% if can_fees %}<a href="{% url 'fees:record' r.student.id %}" data-peek aria-label="{% trans 'Fee record of' %} {{ r.student.full_name }}">{{ r.student.full_name }}</a>{% else %}<a href="{% url 'people:student_detail' r.student.id %}">{{ r.student.full_name }}</a>{% endif %}</td>
+    <td>{{ r.student.father_name|default:"—" }}</td>
+    <td>{% if r.section %}{{ r.section.class_level }} – {{ r.section.name }}{% else %}—{% endif %}</td>
+    <td>{% if r.phone %}<a href="tel:{{ r.phone }}" class="num nowrap">{{ r.phone }}</a>{% else %}—{% endif %}</td>
+    <td>{{ r.months }}{% if r.month_label %} <span class="muted small">({{ r.month_label }})</span>{% endif %}</td>
+    <td class="num"><strong>{{ r.due|rupees }}</strong></td>
+    <td class="fee-actions no-print">{% if r.voucher and can_fees %}{% url 'fees:voucher_jpg' r.voucher.id as jpg %}{% include "fees/_wa_button.html" with jpg=jpg phone=r.phone text=r.wa_text name=r.voucher.number %}{% endif %}
+      {% if r.voucher and can_pay %}<a class="button quiet sm" href="{% url 'fees:index' %}?q={{ r.voucher.number }}">{% trans "Receive" %}</a>{% endif %}
+      {% if can_fine and r.fine > 0 and r.voucher %}<details class="fine-remove"><summary class="button danger-soft sm">{% icon "x" %}{% blocktrans with f=r.fine|rupees %}Remove fine {{ f }}{% endblocktrans %}</summary>
+        <form method="post" action="{% url 'fees:remove_fine' r.voucher.id %}" class="fine-form">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <label for="reason-{{ r.student.id }}">{% trans "Why is the fine removed?" %}</label><input id="reason-{{ r.student.id }}" name="reason" required maxlength="150">
+          <button class="button danger sm" type="submit">{% trans "Remove fine" %}</button></form></details>{% endif %}</td>
   </tr>{% endfor %}</tbody>
 </table></div>
 {% else %}<div class="card empty-state">{% icon "circle-check" %}<p>{% trans "No defaulters." %}</p></div>{% endif %}
+</div>
 {% endblock %}

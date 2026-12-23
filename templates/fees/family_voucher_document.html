@@ -7,6 +7,7 @@
   .kids th.id, .kids td.id { width: 20mm; }
   .kids th.amt, .kids td.amt { width: 22mm; }
   .kids th.cls, .kids td.cls { width: 30mm; }
+  table.kids th { white-space: nowrap; }
 </style></head>
 <body>
 {% for item in items %}{% with f=item.fv %}
@@ -18,7 +19,7 @@
         <div><img src="{% official_logo layout media_base font_base %}" alt="The Arqam Schools"></div>
         <div>
           <div class="name">THE ARQAM SCHOOLS</div>
-          <div class="addr">{{ branch.address|default:branch.city }}</div>
+          <div class="addr">{{ branch.address|default:branch.city|voucher_address }}</div>
           {% if branch.contact_numbers %}<div class="addr">{% contact_numbers branch %}</div>{% endif %}
         </div>
       </div>
@@ -34,7 +35,6 @@
           A/C # <b>{{ fs.account_number|default:"—" }}</b>
           {% else %}<span class="missing">Bank details not set</span>{% endif %}
         </div>
-        <div class="stamp">{% if forloop.counter == 2 %}Bank stamp &amp; signature{% else %}Received by{% endif %}</div>
       </div>
     </div>
     <div class="family-title">FAMILY FEE VOUCHER · {{ f.month|date:"F Y"|upper }}</div>
@@ -43,16 +43,15 @@
       <span class="k">Father:</span><span class="v" style="grid-column: span 3">{{ f.father_name|default:"—" }}</span>
       <span class="k">Children:</span><span class="v">{{ item.rows|length }}</span>
       <span class="due">Due Date<b>{{ f.due_on|date:"d/m/Y" }}</b></span>
-      <span class="k">CNIC:</span><span class="v">{{ f.father_cnic }}</span>
       <span class="k">Mobile:</span><span class="v" style="grid-column: span 3">{{ f.phone|default:"—" }}</span>
     </div>
     <table class="fees kids">
-      <thead><tr><th>Student</th><th class="id">Adm. No.</th><th class="cls">Class</th><th class="id">Own voucher</th><th>Months</th><th class="amt">Amount</th></tr></thead>
+      <thead><tr><th>Student</th><th class="id">Computer code</th><th class="cls">Class</th><th class="id">Own voucher</th><th>Months</th><th class="amt">Amount</th></tr></thead>
       <tbody>
         {% for r in item.rows %}<tr>
           <td class="name">{{ r.v.student.full_name }}</td><td>{{ r.v.student.admission_no }}</td>
           <td>{{ r.v.section.class_level.name|default:"—" }} {{ r.v.section.name|default:"" }}</td><td>{{ r.v.number }}</td>
-          <td>{{ r.v.first_month|date:"M Y" }}{% if r.v.last_month != r.v.first_month %} – {{ r.v.last_month|date:"M Y" }}{% endif %}</td>
+          <td>{{ r.months|default:"—" }}</td>
           <td>{{ r.amount|rupees }}</td>
         </tr>{% endfor %}
         <tr class="total"><td class="name" colspan="5">Total for the family</td><td>{{ f.payable|rupees }}</td></tr>

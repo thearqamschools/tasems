@@ -1,0 +1,224 @@
+"""Round 95 + 96 (lead, 23 Dec 2026): filtered counts; the simpler fee flow — Receive page, Edit from the lists with
+the monthly fee locked, Remove fine (Principal / Accountant only, with a reason), Fee record, voucher as a JPG for
+WhatsApp, new list columns, one-page voucher prints with "Computer code"."""
+
+import datetime as dt
+from decimal import Decimal
+
+import pytest
+from django.utils import timezone
+
+from apps.academics.models import ClassLevel, Section
+from apps.accounts.models import Role, Scope
+from apps.core.templatetags.tasems_tags import voucher_address
+from apps.fees import services as S
+from apps.fees import views as fee_views
+from apps.fees.models import BranchFeeSettings, Charge, FamilyVoucher, Payment, Voucher
+from apps.people.models import Enrolment, Student
+
+pytestmark = pytest.mark.django_db
+D = Decimal
+SEP, OCT = dt.date(2026, 9, 1), dt.date(2026, 10, 1)
+TODAY = {"date": dt.date(2026, 10, 14)}
+
+
+@pytest.fixture(autouse=True)
+def fixed_today(monkeypatch):
+    monkeypatch.setattr(timezone, "localdate", lambda *args, **kwargs: TODAY["date"])
+    yield
+    TODAY["date"] = dt.date(2026, 10, 14)
+
+
+@pytest.fixture
+def fee(org, make_user):
+    branch, session = org["samanabad"], org["session"]
+    section = Section.objects.create(
+        branch=branch, session=session, class_level=ClassLevel.objects.get(code="class-4"), name="Rose"
+    )
+    kids = []
+    for n, cnic in enumerate(["3310011111111", "3310011111111", "3310022222222"]):
+        s = Student.objects.create(
+            branch=branch,
+            admission_no=str(4100 + n),
+            first_name=f"Pupil{n}",
+            father_name="Shared Father" if n < 2 else "Single Father",
+            father_cnic=cnic,
+            gender="male",
+            admission_date=dt.date(2025 + n % 2, 4, 1),
+        )
+        Enrolment.objects.create(branch=branch, student=s, session=session, section=section)
+        kids.append(s)
+    accountant = make_user("accountant", Scope.BRANCH, branch)
+    return {"branch": branch, "session": session, "kids": kids, "user": accountant, "section": section}
+
+
+def generate(fee, month=OCT):
+    return S.generate_vouchers(
+        fee["branch"], fee["session"], month, month, S.default_due_date(fee["branch"], month), fee["user"]
+    )
+
+
+def voucher_of(student):
+    return Voucher.objects.filter(student=student).exclude(status="cancelled").order_by("-pk").first()
+
+
+# --- R95 ---------------------------------------------------------------------------------------------------
+
+
+def test_r95_student_count_is_inside_the_live_results(fee, login_as):
+    client = login_as(fee["user"])
+    page = client.get("/students/?q=Pupil1").content.decode()
+    results = page[page.index('id="live-results"') :]
+    assert "1 student found" in results
+    whole = client.get("/students/").content.decode()
+    assert "3 students found" in whole[whole.index('id="live-results"') :]
+
+
+# --- Fines ---------------------------------------------------------------------------------------------------
+
+
+def test_only_principal_and_accountant_may_remove_a_fine(seeded):
+    can = {r.code for r in Role.objects.all() if r.permissions.filter(codename="remove_fine").exists()}
+    assert {"principal", "accountant"} <= can
+    assert "admissions_officer" not in can and "teacher" not in can
+
+
+def test_remove_a_pending_fine_with_a_reason(fee, login_as, make_user):
+    kid = fee["kids"][2]
+    TODAY["date"] = dt.date(2026, 9, 1)
+    generate(fee, SEP)
+    sep = voucher_of(kid)
+    TODAY["date"] = dt.date(2026, 9, 20)  # after the due date: Rs 200 fine comes with the payment
+    assert S.amount_due_now(sep) == (D(4500), D(200))
+
+    officer = login_as(make_user("admissions_officer", Scope.BRANCH, fee["branch"]))
+    assert officer.post(f"/fees/voucher/{sep.id}/remove-fine/", {"reason": "x"}).status_code == 403
+
+    client = login_as(fee["user"])
+    client.post(f"/fees/voucher/{sep.id}/remove-fine/", {"reason": ""})
+    assert S.amount_due_now(sep)[0] == D(4500)  # no reason: nothing removed
+    client.post(f"/fees/voucher/{sep.id}/remove-fine/", {"reason": "Father was abroad"})
+    assert S.amount_due_now(sep) == (D(4300), D(0))
+    S.record_payment(kid, D(4300), TODAY["date"], "counter", fee["user"], voucher=sep)
+    sep.refresh_from_db()
+    assert sep.status == Voucher.Status.PAID and S.balance(kid) == 0
+    assert not Charge.objects.filter(student=kid, head__code="fine", is_cancelled=False).exists()
+
+
+def test_remove_a_fine_already_on_the_next_voucher(fee):
+    kid = fee["kids"][2]
+    TODAY["date"] = dt.date(2026, 9, 1)
+    generate(fee, SEP)
+    TODAY["date"] = dt.date(2026, 10, 1)
+    generate(fee, OCT)  # September unpaid: its fine is now a charge on October's voucher
+    oct_ = voucher_of(kid)
+    assert oct_.payable == D(8800)
+    removed = S.remove_fines(kid, fee["user"], "Waived by the principal")
+    assert removed == D(200) and S.balance(kid) == D(8600)
+
+
+# --- Pages ---------------------------------------------------------------------------------------------------
+
+
+def test_receive_page_finds_and_pays_a_voucher(fee, login_as):
+    generate(fee)
+    v = voucher_of(fee["kids"][2])
+    client = login_as(fee["user"])
+    page = client.get(f"/fees/?q={v.number}").content.decode()
+    assert "Pupil2" in page and "Save payment" in page and "4,300" in page
+    done = client.post("/fees/", {"voucher": v.id, "amount": "4300", "paid_on": "2026-10-14", "pay_with": "cash",
+                                  "thermal": "1"})  # fmt: skip
+    payment = Payment.objects.get(voucher=v)
+    assert done.status_code == 302 and done.url == f"/fees/?slip={payment.id}"
+    assert payment.method == "counter" and payment.amount == D(4300)
+    slip = client.get(f"/fees/receipt/{payment.id}/slip/").content.decode()
+    assert "80mm" in slip and "Computer code" in slip and "window.print" in slip
+    assert client.get("/fees/barcode/").url == "/fees/"  # the old Barcode page opens Receive
+
+
+def test_edit_keeps_the_monthly_fee_locked_and_remakes_the_family_voucher(fee, login_as):
+    generate(fee)
+    client = login_as(fee["user"])
+    assert FamilyVoucher.objects.filter(status="open").count() == 0
+    v = voucher_of(fee["kids"][0])
+    page = client.get(f"/fees/voucher/{v.id}/edit/?popup=1").content.decode()
+    assert "cannot be changed" in page and "Add a fee" in page
+    from apps.fees.models import FeeHead
+
+    other = FeeHead.objects.filter(code="others").first() or S.editable_heads().first()
+    done = client.post(
+        f"/fees/voucher/{v.id}/edit/?popup=1",
+        {"popup": "1", "add_head": other.id, "add_amount": "300", "note": "Picnic"},
+    )
+    assert "window.top.location.reload" in done.content.decode()
+    v.refresh_from_db()
+    assert v.payable == D(4300 + 300) or v.payable == D(4000 + 300)
+    tuition = v.charges.get(head__code="tuition", is_cancelled=False)
+    assert tuition.amount in (D(4300), D(4000))  # the monthly fee is not on the form
+
+
+def test_generate_makes_family_vouchers_by_itself(fee, login_as):
+    client = login_as(fee["user"])
+    client.post(
+        "/fees/generate/", {"first_month": "2026-10", "last_month": "2026-10", "due_on": "2026-10-14", "confirm": "1"}
+    )
+    fv = FamilyVoucher.objects.get(status="open")
+    assert fv.items.count() == 2
+    page = client.get("/fees/family/?month=2026-10").content.decode()
+    assert "Computer code" in page and "Oct 2026" in page and "3310011111111" not in page
+    pdf = client.get(f"/fees/family/{fv.id}/pdf/")
+    assert pdf.content.startswith(b"%PDF")
+
+
+def test_vouchers_list_columns_search_and_status(fee, login_as):
+    generate(fee)
+    client = login_as(fee["user"])
+    page = client.get("/fees/vouchers/?month=2026-10").content.decode()
+    for heading in ("Voucher ID", "Computer code", "Student name", "Father name", "Class", "Due date"):
+        assert heading in page
+    found = client.get("/fees/vouchers/?month=2026-10&q=Single").content.decode()
+    assert "Pupil2" in found and "Pupil0" not in found
+    v = voucher_of(fee["kids"][2])
+    S.record_payment(fee["kids"][2], D(4300), TODAY["date"], "counter", fee["user"], voucher=v)
+    open_only = client.get("/fees/vouchers/?month=2026-10&status=open").content.decode()
+    assert "Pupil2" not in open_only and "Pupil0" in open_only
+
+
+def test_record_and_picture(fee, login_as):
+    generate(fee)
+    client = login_as(fee["user"])
+    kid = fee["kids"][0]
+    page = client.get(f"/fees/student/{kid.id}/record/?popup=1").content.decode()
+    assert "Fee record" in page and "Oct 2026" in page and "Pupil1" in page  # the brother is shown
+    jpg = client.get(f"/fees/voucher/{voucher_of(kid).id}/picture.jpg")
+    assert jpg.status_code == 200 and jpg["Content-Type"] == "image/jpeg" and jpg.content[:2] == b"\xff\xd8"
+
+
+def test_defaulters_columns(fee, login_as):
+    TODAY["date"] = dt.date(2026, 9, 1)
+    generate(fee, SEP)
+    TODAY["date"] = dt.date(2026, 10, 14)
+    generate(fee, OCT)
+    page = login_as(fee["user"]).get("/fees/defaulters/").content.decode()
+    for heading in ("Computer code", "Student name", "Father name", "Parent mobile", "Months unpaid"):
+        assert heading in page
+    assert "Sep, Oct 2026" in page
+
+
+# --- Prints --------------------------------------------------------------------------------------------------
+
+
+def test_voucher_print_one_page_and_computer_code(fee):
+    generate(fee)
+    v = voucher_of(fee["kids"][2])
+    assert BranchFeeSettings.for_branch(fee["branch"]).print_back_side is False
+    html = fee_views.render_to_string("fees/voucher_document.html", fee_views._voucher_context(fee["branch"], [v]))
+    assert "Computer code:" in html and "Adm. No." not in html
+    assert "Received by" not in html and "Fee Payment Options" not in html
+
+
+def test_voucher_address_has_no_school_name_or_country():
+    assert voucher_address("The Arqam Schools, Sanora Colony, Samanabad, Faisalabad, Pakistan") == (
+        "Sanora Colony, Samanabad, Faisalabad"
+    )
+    assert voucher_address("Sanora Colony, Samanabad, Faisalabad") == "Sanora Colony, Samanabad, Faisalabad"

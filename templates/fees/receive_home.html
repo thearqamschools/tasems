@@ -1,0 +1,76 @@
+{% extends "base.html" %}{% load i18n tasems_tags %}
+{% block title %}{% trans "Receive fee" %}{% endblock %}
+{% block content %}
+{# R96 (lead, 23 Dec 2026): Fees + Barcode in one page. Scan → the voucher shows here → Enter saves (and prints the slip) → the box is empty for the next one. #}
+<div class="page-header"><div><h1>{% trans "Receive fee" %}</h1>
+  <p class="lede">{% trans "Scan the barcode or type the Voucher ID. Computer code or name also works." %}</p></div></div>
+{% for w in warnings %}<ul class="messages"><li class="warning">{% icon "triangle-alert" %}<span>{{ w }}</span></li></ul>{% endfor %}
+
+<div class="card receive-box">
+  <form method="get" class="scan-row" role="search">
+    <label for="q" class="visually-hidden">{% trans "Voucher ID, computer code or name" %}</label>
+    <input type="search" id="q" name="q" value="{{ q }}" {% if not card %}autofocus{% endif %} dir="ltr" autocomplete="off" inputmode="search" placeholder="{% trans 'Scan or type the Voucher ID' %}">
+    <button class="button" type="submit">{% icon "search" %}{% trans "Find" %}</button>
+  </form>
+
+  {% if card %}{% with v=card.voucher st=card.student %}
+  <section class="voucher-card" aria-labelledby="vc-name">
+    <div class="vc-head">
+      <div>
+        <p class="muted small">{% trans "Voucher" %} <span class="num">{{ v.number }}</span> · {% blocktrans with d=v.due_on|date:"d M Y" %}due {{ d }}{% endblocktrans %}{% if v.status == "paid" %} · <span class="badge ok">{% trans "Paid" %}</span>{% endif %}</p>
+        <p class="vc-name" id="vc-name"><span class="code-tag">{{ st.admission_no }}</span> <a href="{% url 'fees:record' st.id %}" data-peek aria-label="{% trans 'Fee record of' %} {{ st.full_name }}"><strong>{{ st.full_name }}</strong></a>{% if st.father_name %} · {{ st.father_name }}{% endif %}{% if card.section %} · {{ card.section.class_level }} – {{ card.section.name }}{% endif %}</p>
+        {% if card.months %}<p class="muted small">{% for m, amount in card.months %}{{ m|date:"M Y" }}: {{ amount|rupees }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+      </div>
+      <div class="vc-due">
+        <p class="muted small">{% trans "To pay today (Rs)" %}</p>
+        <p class="vc-big num">{{ card.due|rupees }}</p>
+        <div class="vc-tools">
+          {% if card.fine > 0 %}{% if can.fine %}
+          <details class="fine-remove"><summary class="button danger-soft sm">{% icon "x" %}{% blocktrans with f=card.fine|rupees %}Remove fine {{ f }}{% endblocktrans %}</summary>
+            <form method="post" action="{% url 'fees:remove_fine' v.id %}" class="fine-form">{% csrf_token %}
+              <label for="fine-reason">{% trans "Why is the fine removed?" %}</label>
+              <input id="fine-reason" name="reason" required maxlength="150" placeholder="{% trans 'e.g. father was abroad' %}">
+              <button class="button danger sm" type="submit">{% trans "Remove fine" %}</button>
+            </form></details>
+          {% else %}<span class="badge muted" title="{% trans 'Only the Principal or the Accountant can remove a late fine.' %}">{% icon "lock" %}{% blocktrans with f=card.fine|rupees %}Late fine {{ f }}{% endblocktrans %}</span>{% endif %}{% endif %}
+          {% if card.editable %}<a class="icon-btn" href="{% url 'fees:edit_voucher' v.id %}" data-peek aria-label="{% trans 'Edit voucher' %} {{ v.number }}" title="{% trans 'Edit' %}">{% icon "pencil" %}</a>{% endif %}
+          <a class="icon-btn" href="{% url 'fees:voucher_pdf' v.id %}" target="_blank" rel="noopener" title="{% trans 'Print voucher' %}" aria-label="{% trans 'Print voucher' %}">{% icon "printer" %}</a>
+        </div>
+      </div>
+    </div>
+    {% if card.due > 0 %}
+    <form method="post" enctype="multipart/form-data" class="vc-pay" data-receive-form>{% csrf_token %}
+      <input type="hidden" name="voucher" value="{{ v.id }}">
+      {{ form.non_field_errors }}
+      <div class="vc-row">
+        <div class="field"><label for="{{ form.amount.id_for_label }}">{% trans "Received" %}</label>{{ form.amount }}{{ form.amount.errors }}</div>
+        <div class="field"><label for="{{ form.paid_on.id_for_label }}">{% trans "Date" %}</label>{{ form.paid_on }}{{ form.paid_on.errors }}</div>
+        <fieldset class="field"><legend>{% trans "How paid" %}</legend>
+          <div class="pay-chips">{% for r in form.pay_with %}<label class="chip-radio">{{ r.tag }}<span>{{ r.choice_label }}</span></label>{% endfor %}</div>{{ form.pay_with.errors }}</fieldset>
+      </div>
+      <details class="vc-more"{% if form.reference.errors or form.attachment.errors or form.note.errors %} open{% endif %}><summary>{% trans "Transaction ID, attachment, note" %}</summary>
+        <div class="form-grid">{% with field=form.reference %}{% include "includes_field.html" %}{% endwith %}{% with field=form.attachment %}{% include "includes_field.html" %}{% endwith %}{% with field=form.note %}{% include "includes_field.html" %}{% endwith %}</div>
+      </details>
+      {{ form.how }}{{ form.bank }}
+      <div class="vc-row vc-foot">
+        <label class="tick"><input type="checkbox" name="thermal" value="1" data-remember="tasems-thermal"> {% trans "Print receipt on the thermal printer" %}</label>
+        <button class="button big" type="submit">{% icon "circle-check" %}{% trans "Save payment (Enter)" %}</button>
+      </div>
+    </form>
+    {% else %}<p class="callout ok">{% icon "circle-check" %}<span>{% trans "Nothing is owed on this voucher: it is already paid." %}</span></p>{% endif %}
+  </section>
+  {% endwith %}{% endif %}
+</div>
+
+{% if slip %}<iframe class="slip-frame" src="{% url 'fees:receipt_slip' slip.id %}" title="{% trans 'Receipt' %}" aria-hidden="true" tabindex="-1"></iframe>
+<p class="small muted">{% blocktrans with r=slip.receipt_no %}Receipt {{ r }} sent to the printer.{% endblocktrans %} <a href="{% url 'fees:receipt' slip.id %}">{% trans "Open receipt" %}</a></p>{% endif %}
+
+<h2 class="visually-hidden">{% trans "Today and this month" %}</h2>
+<div class="figures">
+  <div class="figure"><div class="value money">{{ day_summary.total|rupees }}</div><div class="label">{% blocktrans count n=day_summary.count %}Received today (Rs), {{ n }} payment{% plural %}Received today (Rs), {{ n }} payments{% endblocktrans %}</div></div>
+  <div class="figure"><div class="value money">{{ day_summary.cash_total|rupees }}</div><div class="label">{% trans "Cash (Rs)" %}</div></div>
+  <div class="figure"><div class="value money">{{ day_summary.bank_total|rupees }}</div><div class="label">{% trans "Bank / JazzCash (Rs)" %}</div></div>
+  <div class="figure {% if summary.outstanding %}attention{% endif %}"><div class="value money">{{ summary.outstanding|rupees }}</div><div class="label">{% blocktrans with m=month|date:"F" %}Still owed, {{ m }} (Rs){% endblocktrans %}</div></div>
+</div>
+<p class="small"><a href="{% url 'fees:collections' %}">{% trans "Today's payments" %} ›</a>{% if pending_discounts and approve %} · <a href="{% url 'fees:concessions' %}">{% blocktrans count n=pending_discounts %}{{ n }} discount waiting{% plural %}{{ n }} discounts waiting{% endblocktrans %} ›</a>{% endif %}{% if royalty %} · <a href="{% url 'fees:royalty' %}">{% trans "Royalty" %} ›</a>{% endif %}</p>
+{% endblock %}

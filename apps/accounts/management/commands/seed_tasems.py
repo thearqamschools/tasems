@@ -200,9 +200,11 @@ FEE_VIEW = [
 DEFAULTERS = ["fees.view_defaulters"]  # principals and coordinators: who owes, nothing else about fees
 FEE_COLLECT = FEE_VIEW + ["fees.add_payment", "fees.add_voucher", "fees.add_charge", "fees.add_concession"]
 FEE_APPROVE = ["fees.approve_concession"]
+FINE_REMOVE = ["fees.remove_fine"]  # R96-3 (lead, 23 Dec 2026): Principal and Accountant take off a late fine
 FEE_MANAGE = (
     FEE_COLLECT
     + FEE_APPROVE
+    + FINE_REMOVE
     + [
         "fees.change_payment",
         "fees.change_charge",
@@ -459,6 +461,7 @@ EXTRA_PERMISSIONS = {
     + EVENTS_MANAGE
     + PAYROLL_VIEW
     + DEFAULTERS
+    + FINE_REMOVE  # R96-3: takes off a late fine from Defaulters (still no other fee pages, 23 Oct 2026)
     + HIFZ_MANAGE
     + NOTICE_POST
     + ATT_MANAGE
@@ -477,6 +480,7 @@ EXTRA_PERMISSIONS = {
     "accountant": EVENTS_SELL
     + EVENTS_REFUND
     + FEE_COLLECT
+    + FINE_REMOVE
     + EXPENSE_MANAGE
     + INVENTORY_MANAGE
     + PAYROLL_MANAGE

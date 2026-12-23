@@ -1,0 +1,42 @@
+{% load i18n tasems_tags %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Receipt {{ payment.receipt_no }}</title>
+{# R96-13c (lead, 23 Dec 2026): an 80 mm receipt for the thermal printer; it prints itself when it opens #}
+<style>
+  @page { size: 80mm auto; margin: 3mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; width: 74mm; font-family: Arial, Helvetica, sans-serif; font-size: 9pt; color: #000; line-height: 1.3; }
+  h1 { font-size: 11pt; margin: 0; text-align: center; letter-spacing: 0.04em; }
+  .c { text-align: center; }
+  .small { font-size: 7.5pt; }
+  hr { border: 0; border-top: 1px dashed #000; margin: 1.5mm 0; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 0.4mm 0; vertical-align: top; }
+  td.r { text-align: right; white-space: nowrap; }
+  .big { font-size: 13pt; font-weight: 700; }
+</style></head>
+<body>
+  <h1>THE ARQAM SCHOOLS</h1>
+  <p class="c small" style="margin:0">{{ branch.name }}</p>
+  <hr>
+  <table>
+    <tr><td>Receipt</td><td class="r"><b>{{ payment.receipt_no }}</b></td></tr>
+    <tr><td>Date</td><td class="r">{{ payment.paid_on|date:"d/m/Y" }}</td></tr>
+    <tr><td>Voucher ID</td><td class="r">{{ payment.voucher.number|default:"—" }}</td></tr>
+    <tr><td>Computer code</td><td class="r">{{ payment.student.admission_no }}</td></tr>
+    <tr><td colspan="2"><b>{{ payment.student.full_name }}</b>{% if payment.voucher.section %}<br>{{ payment.voucher.section.class_level }} – {{ payment.voucher.section.name }}{% endif %}</td></tr>
+  </table>
+  <hr>
+  <table>
+    {% for a in paid_for %}<tr><td>{{ a.charge.head.name }} {{ a.charge.month|date:"M y" }}</td><td class="r">{{ a.amount|rupees }}</td></tr>{% empty %}<tr><td colspan="2">Kept as advance</td></tr>{% endfor %}
+  </table>
+  <hr>
+  <table>
+    <tr><td>Received (Rs)</td><td class="r big">{{ payment.amount|rupees }}</td></tr>
+    <tr><td>How paid</td><td class="r">{% if payment.method == "counter" %}Cash{% else %}{{ payment.method_label }}{% endif %}</td></tr>
+    <tr><td>Balance now (Rs)</td><td class="r">{{ balance|rupees }}</td></tr>
+    <tr><td>Received by</td><td class="r">{{ receiver }}</td></tr>
+  </table>
+  <hr>
+  <p class="c small" style="margin:0">Thank you. Please keep this receipt.</p>
+<script>window.addEventListener("load", function () { window.focus(); window.print(); });</script>
+</body></html>

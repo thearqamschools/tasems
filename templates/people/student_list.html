@@ -2,8 +2,7 @@
 {% block title %}{% trans "Students" %}{% endblock %}
 {% block content %}
 <div class="page-header">
-  <div><h1>{% trans "Students" %}</h1>
-  <p class="lede">{% blocktrans count n=page.paginator.count %}{{ n }} student found{% plural %}{{ n }} students found{% endblocktrans %}</p></div>
+  <div><h1>{% trans "Students" %}</h1></div>
   <div class="actions">{% if can_add %}<a class="button" href="{% url 'people:student_create' %}">{% icon "user-plus" %}{% trans "Add a student" %}</a>{% endif %}
   {% if can_add or perms.people.change_guardian or level_id or section_name %}<details class="more-menu" data-dropdown><summary class="button quiet">{% trans "More" %} ▾</summary><div class="more-panel">
     {% if can_add %}<a href="{% url 'people:student_import' %}">{% icon "file-spreadsheet" %}{% trans "Import from Excel" %}</a>{% endif %}
@@ -40,13 +39,15 @@
 </form>
 
 <div id="live-results" class="has-cards">
+{# R95 (lead, 23 Dec 2026): the count is inside the live part, so it follows every filter change #}
+<p class="found-count" role="status">{% blocktrans count n=page.paginator.count %}{{ n }} student found{% plural %}{{ n }} students found{% endblocktrans %}</p>
 {% if page.object_list %}
 <div class="person-cards">{% for s in page.object_list %}<a class="person-card" href="{% url 'people:student_detail' s.pk %}"><span class="avatar" aria-hidden="true">{{ s.full_name|slice:":1" }}</span><span class="who"><strong>{{ s.full_name }}</strong><small>{{ s.admission_no }}{% for e in s.current_enrolments %} · {{ e.section }}{% endfor %}{% if s.father_name %} · {% blocktrans with f=s.father_name %}child of {{ f }}{% endblocktrans %}{% endif %}</small></span>{% with p=s.parent_mobiles.0 %}{% if p and p|wa_link %}<span class="wa-link" aria-hidden="true">{% icon "message-circle" %}</span>{% endif %}{% endwith %}</a>{% endfor %}</div>
 {% include "includes_list_tools.html" %}
 <div class="table-wrap"><table>
   <thead><tr>
     <th>{% trans "Computer code" %}</th><th>{% trans "Name" %}</th><th>{% trans "Father name" %}</th>
-    <th>{% trans "Class" %}</th><th>{% trans "Section" %}</th><th>{% trans "Parent mobile" %}</th><th>{% trans "Status" %}</th><th class="no-print">{% trans "Parent Tree" %}</th>
+    <th>{% trans "Class" %}</th><th>{% trans "Section" %}</th><th>{% trans "Parent mobile" %}</th><th>{% trans "Status" %}</th><th class="no-print">{% trans "Parent Tree" %}</th>{% if perms.fees.view_voucher %}<th class="no-print"><span class="visually-hidden">{% trans "Fee" %}</span></th>{% endif %}
   </tr></thead>
   <tbody>
   {% for s in page.object_list %}
@@ -58,6 +59,7 @@
       <td>{% for phone in s.parent_mobiles %}{% if forloop.first %}{% include "includes_whatsapp.html" with phone=phone %}{% else %}{% if forloop.counter == 2 %} <span class="more-phones" title="{{ s.parent_mobiles|join:', ' }}">+{{ s.parent_mobiles|length|add:"-1" }}</span>{% endif %}{% endif %}{% empty %}—{% endfor %}</td>
       <td>{% if s.status == "active" %}<span class="badge">{{ s.get_status_display }}</span>{% else %}<span class="badge muted">{{ s.get_status_display }}</span>{% endif %}</td>
       <td class="no-print">{% if s.status == "active" %}{% include "people/_parent_tree_button.html" with s=s small=True %}{% endif %}</td>
+      {% if perms.fees.view_voucher %}<td class="no-print">{# R96: the student's month-by-month Fee record in a pop-up #}<a class="button quiet sm" href="{% url 'fees:record' s.pk %}" data-peek aria-label="{% trans 'Fee record of' %} {{ s.full_name }}">{% icon "wallet" %}{% trans "Fee" %}</a></td>{% endif %}
     </tr>
   {% endfor %}
   </tbody>

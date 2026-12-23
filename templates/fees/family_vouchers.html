@@ -1,34 +1,66 @@
 {% extends "base.html" %}{% load i18n tasems_tags %}
 {% block title %}{% trans "Family vouchers" %}{% endblock %}
 {% block content %}
+{# R96-2/9 (lead, 23 Dec 2026): a line per child under the family Voucher ID; father name and mobile, no CNIC; months by name #}
 <div class="page-header">
   <div><h1>{% trans "Family vouchers" %} · {{ month|date:"F Y" }}</h1>
-  <p class="lede">{% trans "All children of one father (same CNIC) on one voucher with one Voucher ID. Paying it pays each child's own voucher in full." %}</p></div>
+  <p class="lede">{% trans "Brothers and sisters on one voucher with one Voucher ID. Made by itself with the monthly vouchers." %}</p></div>
   {% if can_make and pending %}<form method="post" class="actions">{% csrf_token %}<button class="button" type="submit">{% icon "receipt" %}{% blocktrans count n=pending|length %}Make {{ n }} family voucher{% plural %}Make {{ n }} family vouchers{% endblocktrans %}</button></form>{% endif %}
 </div>
-<form method="get" class="filter-inline"><label for="month">{% trans "Month" %}</label><input type="month" id="month" name="month" value="{{ month|date:'Y-m' }}"><button class="button quiet" type="submit">{% trans "Show" %}</button></form>
+<form method="get" class="card fee-filters" data-live-search="#live-results">
+  <div class="fee-filter-row">
+    <div class="field grow"><label for="q">{% trans "Search" %}</label><input type="search" id="q" name="q" value="{{ q }}" placeholder="{% trans 'Father name, child name, computer code or Voucher ID' %}" autocomplete="off"></div>
+    <div class="field"><label for="month">{% trans "Month" %}</label><input type="month" id="month" name="month" value="{{ month|date:'Y-m' }}"></div>
+    <div class="field"><label for="class">{% trans "Class" %}</label><select id="class" name="class"><option value="">{% trans "All classes" %}</option>
+      {% for l in levels %}<option value="{{ l.id }}" {% if level_id == l.id|stringformat:"s" %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="section">{% trans "Section" %}</label><select id="section" name="section"><option value="">{% trans "All sections" %}</option>
+      {% for n in section_names %}<option value="{{ n }}" {% if section_name == n %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
+  </div>
+  <fieldset class="status-chips"><legend class="visually-hidden">{% trans "Status" %}</legend>
+    <label class="chip-radio"><input type="radio" name="status" value="open" {% if status == "open" %}checked{% endif %}><span>{% trans "Not paid" %} {{ counts.open }}</span></label>
+    <label class="chip-radio"><input type="radio" name="status" value="paid" {% if status == "paid" %}checked{% endif %}><span>{% trans "Paid" %} {{ counts.paid }}</span></label>
+    <label class="chip-radio"><input type="radio" name="status" value="all" {% if status == "all" %}checked{% endif %}><span>{% trans "All" %} {{ counts.all }}</span></label>
+  </fieldset>
+  <noscript><button class="button quiet" type="submit">{% trans "Show" %}</button></noscript>
+</form>
 
 {% if pending %}
 <div class="callout attention">{% icon "info" %}<div>{% blocktrans count n=pending|length %}{{ n }} family has children's vouchers for this month but no family voucher yet (or the children's vouchers changed).{% plural %}{{ n }} families have children's vouchers for this month but no family voucher yet (or the children's vouchers changed).{% endblocktrans %}{% if not can_make %} {% trans "Someone who makes vouchers can make them." %}{% endif %}</div></div>
 {% endif %}
 
+<div id="live-results">
 {% if made %}
-<div class="list-tools no-print">
-  {% if open_count %}<a class="button sm" href="{% url 'fees:family_vouchers_pdf' %}?month={{ month|date:'Y-m' }}" target="_blank" rel="noopener">{% icon "printer" %}{% blocktrans count n=open_count %}Print {{ n }} family voucher (PDF){% plural %}Print {{ n }} family vouchers (PDF){% endblocktrans %}</a>{% endif %}
+<div class="fee-summary no-print">
+  {% if open_count %}<a class="button sm" href="{% url 'fees:family_vouchers_pdf' %}?month={{ month|date:'Y-m' }}" target="_blank" rel="noopener">{% icon "printer" %}{% blocktrans count n=open_count %}Print {{ n }} family voucher{% plural %}Print {{ n }} family vouchers{% endblocktrans %}</a>{% endif %}
   <button class="button quiet sm" type="button" data-print>{% icon "printer" %}{% trans "Print list" %}</button>
 </div>
-<div class="table-wrap"><table>
-  <thead><tr><th class="num">{% trans "Voucher ID" %}</th><th>{% trans "Father" %}</th><th>{% trans "Children" %}</th><th class="num">{% trans "Payable (Rs)" %}</th><th>{% trans "Status" %}</th><th></th></tr></thead>
-  <tbody>{% for fv in made %}<tr>
-    <td class="num">{{ fv.number }}</td>
-    <td>{{ fv.father_name|default:"—" }}<br><span class="muted small num">{{ fv.father_cnic }}{% if fv.phone %} · {{ fv.phone }}{% endif %}</span></td>
-    <td>{% for i in fv.items.all %}<a href="{% url 'fees:student' i.voucher.student_id %}">{{ i.voucher.student|code_chip }}{{ i.voucher.student.full_name }}</a> <span class="muted small">{{ i.voucher.section.class_level|default:"" }} · <span class="num">{{ i.voucher.number }}</span> · {{ i.amount|rupees }}</span>{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
-    <td class="num"><strong>{{ fv.payable|rupees }}</strong></td>
-    <td>{% if fv.status == "paid" %}<span class="badge ok">{{ fv.get_status_display }}</span>{% else %}<span class="badge attention">{{ fv.get_status_display }}</span>{% endif %}</td>
-    <td class="no-print">{% if fv.status == "open" %}<a href="{% url 'fees:family_voucher_pdf' fv.id %}" target="_blank" rel="noopener">{% trans "Print" %}</a>{% if can_pay %} · <a href="{% url 'fees:family_receive' fv.id %}">{% trans "Receive" %}</a>{% endif %}{% elif can_pay %}<a href="{% url 'fees:family_receive' fv.id %}">{% trans "Payments" %}</a>{% endif %}</td>
-  </tr>{% endfor %}</tbody>
+<div class="table-wrap"><table class="fee-table family-table">
+  <thead><tr><th class="num">{% trans "Voucher ID" %}</th><th>{% trans "Computer code" %}</th><th>{% trans "Student name" %}</th><th>{% trans "Father name" %}</th><th>{% trans "Class" %}</th><th>{% trans "Months" %}</th><th class="num">{% trans "Payable (Rs)" %}</th><th class="no-print"><span class="visually-hidden">{% trans "Actions" %}</span></th></tr></thead>
+  {% for fv in made %}<tbody class="family-group">
+    {% for r in fv.rows %}<tr>
+      {% if forloop.first %}<td class="num" rowspan="{{ fv.rows|length|add:1 }}"><strong>{{ fv.number }}</strong></td>{% endif %}
+      <td><span class="code-tag">{{ r.v.student.admission_no }}</span></td>
+      <td><a href="{% url 'fees:record' r.v.student_id %}" data-peek aria-label="{% trans 'Fee record of' %} {{ r.v.student.full_name }}">{{ r.v.student.full_name }}</a></td>
+      <td>{% if forloop.first %}<strong>{{ fv.father_name|default:"—" }}</strong>{% if fv.phone %}<br><span class="muted small">{{ fv.phone }}</span>{% endif %}{% endif %}</td>
+      <td>{% if r.v.section %}{{ r.v.section.class_level }} – {{ r.v.section.name }}{% else %}—{% endif %}</td>
+      <td>{{ r.months|default:"—" }}</td>
+      <td class="num">{{ r.amount|rupees }}</td>
+      <td class="fee-actions no-print">{% if can_pay and fv.status == "open" %}<a class="icon-btn" href="{% url 'fees:edit_voucher' r.v.id %}" data-peek aria-label="{% trans 'Edit voucher' %} {{ r.v.number }}" title="{% trans "Edit this child's voucher" %}">{% icon "pencil" _("Edit") %}</a>{% endif %}</td>
+    </tr>{% endfor %}
+    <tr class="family-total">
+      <td colspan="5">{% blocktrans with d=fv.due_on|date:"d M" %}Family total · due {{ d }}{% endblocktrans %}</td>
+      <td class="num"><strong>{{ fv.payable|rupees }}</strong></td>
+      <td class="fee-actions no-print">
+        {% if fv.status == "open" %}<a class="icon-btn" href="{% url 'fees:family_voucher_pdf' fv.id %}" target="_blank" rel="noopener" title="{% trans 'Print' %}">{% icon "printer" _("Print") %}</a>
+        {% url 'fees:family_voucher_jpg' fv.id as jpg %}{% include "fees/_wa_button.html" with jpg=jpg phone=fv.phone text=fv.wa_text name=fv.number %}
+        {% if can_pay %}<a class="button sm" href="{% url 'fees:family_receive' fv.id %}">{% trans "Receive" %}</a>{% endif %}
+        {% else %}<span class="badge ok">{{ fv.get_status_display }}</span>{% if can_pay %} <a href="{% url 'fees:family_receive' fv.id %}">{% trans "Payments" %}</a>{% endif %}{% endif %}
+      </td>
+    </tr>
+  </tbody>{% endfor %}
 </table></div>
 {% elif not pending %}
-<div class="card empty-state">{% icon "users" %}<p>{% trans "No families with two or more children have open vouchers for this month. Make the monthly vouchers first." %}</p></div>
+<div class="card empty-state">{% icon "users" %}<p>{% if q or level_id or section_name %}{% trans "No family vouchers match these filters." %}{% else %}{% trans "No families with two or more children have open vouchers for this month. Make the monthly vouchers first." %}{% endif %}</p></div>
 {% endif %}
+</div>
 {% endblock %}

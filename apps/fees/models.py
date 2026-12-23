@@ -144,7 +144,7 @@ class BranchFeeSettings(TimeStampedModel):
     )
     back_notes_en = models.TextField(_("special instructions (English)"), blank=True)
     back_footer_ur = models.CharField(_("closing line (Urdu)"), max_length=200, blank=True)
-    print_back_side = models.BooleanField(default=True)
+    print_back_side = models.BooleanField(default=False)  # R96-8 (lead, 23 Dec 2026): one A4, no back side
     allow_partial_payment = models.BooleanField(
         default=True, help_text=_("Counter staff may accept less than the full amount.")
     )
@@ -358,6 +358,8 @@ class Charge(BranchOwnedModel):
             models.CheckConstraint(condition=Q(amount=models.F("gross") - models.F("discount")), name="net_amount"),
         ]
         indexes = [models.Index(fields=["branch", "month"]), models.Index(fields=["student", "is_cancelled"])]
+        # R96-3 (lead, 23 Dec 2026): taking off a late fine is for the Principal and the Accountant only.
+        permissions = [("remove_fine", "Can remove a late fine")]
 
     def __str__(self):
         return f"{self.head} {self.month:%b %Y}: {self.amount}"

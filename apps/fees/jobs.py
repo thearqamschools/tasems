@@ -29,7 +29,8 @@ def vouchers(job, progress):
     class _Request:  # the same filters as the Vouchers page, read from the saved address
         GET = QueryDict(job.params.get("query", ""))
 
-    qs, month, _sections, _status = views._filtered_vouchers(_Request, job.branch)
+    qs, month, _f, status, _q = views._filtered_vouchers(_Request, job.branch)
+    qs = views._status_filter(qs, status)
     voucher_list = list(qs.select_related("student"))
     if not voucher_list:
         raise ValueError("No vouchers match these filters any more.")

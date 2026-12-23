@@ -384,8 +384,9 @@ def test_accountant_makes_prints_and_receives(fees, login_as):
     pdf = client.get("/fees/vouchers/print/?month=2026-10")
     assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF")
 
-    found = client.get(f"/fees/?q={v.number}")
-    assert found.status_code == 302 and found.url == f"/fees/voucher/{v.id}/receive/"
+    found = client.get(f"/fees/?q={v.number}")  # R96: the voucher shows on the Receive page itself
+    assert found.status_code == 200 and "Save payment" in found.content.decode()
+    found.url = f"/fees/voucher/{v.id}/receive/"  # the full receive page still works
     jazz = BankAccount.objects.create(branch=child.branch, name="JazzCash")
     bad = client.post(found.url, {"amount": "4300", "paid_on": "2026-10-14", "how": "bank"})
     assert "Choose the bank" in bad.content.decode()  # bank payments say which bank

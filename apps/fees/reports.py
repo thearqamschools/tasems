@@ -153,7 +153,10 @@ def outstanding(branch, as_of=None, student_ids=None):
         row["oldest"] = min(row["oldest"] or c["month"], c["month"])
         if c["head__kind"] == FeeHead.Kind.MONTHLY:
             row["months"].add(c["month"])
-    return [{"student_id": sid, **row, "months": len(row["months"])} for sid, row in per.items()]
+    return [
+        {"student_id": sid, **row, "months": len(row["months"]), "month_list": sorted(row["months"])}
+        for sid, row in per.items()
+    ]
 
 
 def receiver_label(user):

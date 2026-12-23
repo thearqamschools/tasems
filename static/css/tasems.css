@@ -2541,3 +2541,100 @@ label.pick span { padding: 0.1rem 0.5rem; font-size: 0.78rem; }
 .shortlist-bar .button.quiet:hover { background: rgba(255, 255, 255, 0.12); }
 details.open-only:not([open]) { display: none; }
 .peek-body { padding-block: 0.6rem; }
+
+/* ---------- R95 (lead, 23 Dec 2026): how many students / staff the filters found, just under the filter box ---------- */
+.found-count { margin: 0 0 var(--space-2); font-weight: 600; color: var(--ink-soft); }
+
+/* ---------- R96 (lead, 23 Dec 2026): the simpler fee pages ---------- */
+.fee-filters { padding-block-end: var(--space-3); }
+.fee-filter-row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: flex-end; }
+.fee-filter-row .field { margin: 0; min-inline-size: 9rem; }
+.fee-filter-row .field.grow { flex: 2 1 16rem; }
+.status-chips { border: 0; margin: var(--space-3) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.chip-radio { position: relative; display: inline-flex; }
+.chip-radio input { position: absolute; opacity: 0; inline-size: 1px; block-size: 1px; }
+.chip-radio span { display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0.3rem 0.9rem; border: 1px solid var(--line); border-radius: var(--radius-full); background: var(--surface); cursor: pointer; font-size: var(--step--1); font-weight: 600; white-space: nowrap; }
+.chip-radio input:checked + span { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); }
+.chip-radio input:focus-visible + span { box-shadow: 0 0 0 3px var(--brand-ring); }
+.fee-summary { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; align-items: center; margin: var(--space-3) 0; color: var(--ink-soft); }
+.fee-summary b { color: var(--ink); }
+.fee-summary-tools { margin-inline-start: auto; display: inline-flex; flex-wrap: wrap; gap: 0.4rem; }
+.fee-table td, .fee-table th { white-space: nowrap; vertical-align: middle; }
+.fee-table td:nth-child(3), .fee-table td:nth-child(4) { white-space: normal; min-inline-size: 8rem; }
+.code-tag { display: inline-block; padding: 0.05rem 0.4rem; border-radius: 0.35rem; background: var(--brand-soft); color: var(--brand); font-weight: 700; font-variant-numeric: tabular-nums; font-size: var(--step--1); }
+.fee-actions { text-align: end; }
+.fee-actions > * { vertical-align: middle; }
+.icon-btn { display: inline-flex; align-items: center; justify-content: center; inline-size: 2.25rem; block-size: 2.25rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--brand); cursor: pointer; text-decoration: none; padding: 0; }
+.icon-btn:hover { background: var(--brand-soft); }
+.icon-btn .icon { inline-size: 1.1rem; block-size: 1.1rem; }
+.icon-btn.wa { color: #1a8f4c; }
+.icon-btn.wa:hover { background: #e5f6ec; }
+.icon-btn.off { color: var(--line-strong); cursor: default; background: var(--surface-sunk); }
+.icon-btn[aria-busy="true"] { opacity: 0.55; }
+.paid-by { display: inline-flex; flex-direction: column; align-items: flex-end; line-height: 1.2; }
+.paid-by small { color: var(--ink-soft); }
+.family-group { border-block-start: 2px solid var(--line-strong); }
+.family-total td { background: var(--surface-sunk); font-weight: 600; }
+.wa-note { position: fixed; inset-inline: 1rem; inset-block-end: 1rem; z-index: 60; max-inline-size: 32rem; margin: 0 auto; padding: 0.8rem 1rem; border-radius: var(--radius-sm); background: var(--ink); color: #fff; box-shadow: var(--shadow-md); }
+.button.danger-soft { background: var(--danger-soft); border-color: var(--danger-soft); color: var(--danger); }
+.button.danger-soft:hover { background: #f9d7d7; color: var(--danger-strong); }
+.button.big { min-height: 3rem; padding-inline: 1.3rem; font-size: var(--step-0); }
+
+/* Receive */
+.scan-row { display: flex; gap: var(--space-2); }
+.scan-row input { flex: 1; min-height: 3.2rem; font-size: 1.4rem; letter-spacing: 0.04em; border: 2px solid var(--brand); border-radius: var(--radius-sm); padding-inline: 0.9rem; }
+.scan-row .button { min-height: 3.2rem; }
+.voucher-card { margin-block-start: var(--space-3); border: 2px solid var(--brand); border-radius: var(--radius-lg); padding: var(--space-3) var(--space-4); }
+.vc-head { display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: space-between; padding-block-end: var(--space-3); border-block-end: 1px solid var(--line); }
+.vc-head p { margin: 0 0 0.25rem; }
+.vc-name { font-size: 1.2rem; }
+.vc-due { text-align: end; }
+.vc-big { font-size: 2.2rem; font-weight: 800; line-height: 1.1; color: var(--ink); }
+.vc-tools { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: flex-end; align-items: flex-start; }
+.fine-remove > summary { list-style: none; }
+.fine-remove > summary::-webkit-details-marker { display: none; }
+.fine-remove[open] .fine-form { display: grid; }
+.fine-form { gap: 0.4rem; margin-block-start: 0.5rem; text-align: start; min-inline-size: 16rem; }
+.fine-form label { font-weight: 600; }
+.vc-pay { padding-block-start: var(--space-3); }
+.vc-row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: flex-end; }
+.vc-row .field { margin: 0; }
+.vc-row fieldset.field { border: 0; padding: 0; }
+.vc-row fieldset legend { font-weight: 600; margin-block-end: 0.3rem; }
+.vc-row input[name="amount"] { font-weight: 700; font-size: 1.1rem; max-inline-size: 10rem; }
+.pay-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.pay-chips .chip-radio span { min-height: 2.75rem; padding-inline: 1.1rem; border-radius: var(--radius-sm); font-size: var(--step-0); }
+.vc-more { margin-block: var(--space-2); }
+.vc-more > summary { cursor: pointer; color: var(--ink-soft); font-size: var(--step--1); }
+.vc-foot { justify-content: space-between; align-items: center; margin-block-start: var(--space-2); }
+.vc-foot .tick { display: inline-flex; gap: 0.45rem; align-items: center; }
+.slip-frame { position: absolute; inline-size: 1px; block-size: 1px; border: 0; opacity: 0; pointer-events: none; }
+
+/* Pop-up (Edit voucher, Fee record) */
+.fee-popup { padding: var(--space-4); max-inline-size: 64rem; margin: 0 auto; }
+.popup-head h1 { font-size: 1.35rem; margin: 0 0 0.3rem; }
+.popup-head p { margin: 0 0 var(--space-3); color: var(--ink-soft); }
+.fee-lines { inline-size: 100%; border-collapse: collapse; }
+.fee-lines td { padding: 0.5rem 0.4rem; border-block-end: 1px solid var(--line); vertical-align: middle; }
+.fee-lines td.num input { max-inline-size: 8rem; text-align: end; }
+.fee-lines tr.locked td, .fee-lines tr.fine-line td { background: var(--surface-sunk); }
+.fee-lines tr.add-line select { max-inline-size: 14rem; margin-inline-start: 0.4rem; }
+.edit-fees .field { margin-block-start: var(--space-3); }
+.fine-form.card .vc-row input { flex: 1; min-inline-size: 14rem; }
+.popup-sum { font-size: 1.1rem; margin: var(--space-3) 0; }
+.popup-foot { display: flex; gap: var(--space-2); justify-content: flex-end; flex-wrap: wrap; margin-block-start: var(--space-3); }
+.record-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-block-end: var(--space-3); }
+.fee-grid td, .fee-grid th { white-space: nowrap; }
+@media (max-width: 40rem) {
+  .vc-due { text-align: start; }
+  .vc-tools { justify-content: flex-start; }
+  .fee-summary-tools { margin-inline-start: 0; }
+}
+/* R96: the voucher lists fit a 1366 px screen with the menu open (no sideways scroll) */
+.fee-table th, .fee-table td { padding-inline: 0.45rem; }
+.fee-table th { font-size: var(--step--2); }
+.fee-table td.fee-actions { white-space: nowrap; inline-size: 1%; }
+.fee-actions { display: table-cell; }
+.fee-actions .icon-btn { inline-size: 2rem; block-size: 2rem; margin-inline-start: 0.15rem; }
+.fee-actions .button.sm { padding-inline: 0.6rem; margin-inline-start: 0.15rem; }
+.fee-actions .paid-by { margin-inline-start: 0.3rem; }

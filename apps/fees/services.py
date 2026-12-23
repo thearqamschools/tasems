@@ -51,6 +51,7 @@ CONCESSION_PERM = "fees.add_concession"
 APPROVE_PERM = "fees.approve_concession"
 ROYALTY_PERM = "fees.view_royalty"
 ROYALTY_RECORD_PERM = "fees.add_royaltypayment"
+FINE_PERM = "fees.remove_fine"  # R96-3 (lead, 23 Dec 2026): Principal and Accountant may take off a late fine
 
 
 def default_due_date(branch, first_month, today=None):
@@ -617,6 +618,88 @@ def edit_voucher(voucher, amounts, additions, user, note=""):
         changes={"fees_changed": changes, "note": note},
     )
     return changes
+
+
+def fines_due(student, as_of=None):
+    """Late fines that today's amount for this student includes: fines already added and not yet paid, and fines
+    the system would add when the payment is saved (pending_fines). [(label, amount)]"""
+    as_of = as_of or timezone.localdate()
+    added = [(c, left) for c, left in unpaid_charges(student) if c.source == Charge.Source.FINE]
+    pending = pending_fines(student, as_of)
+    return added, pending
+
+
+@transaction.atomic
+def remove_fines(student, user, reason, as_of=None):
+    """R96-3: takes off every late fine the student owes today, with a reason. A fine already added is cancelled;
+    a fine not added yet (it comes with the payment) is recorded as added and cancelled at once, so it is never
+    added for that voucher. The monthly fee and every other fee stay as they are. Returns the amount taken off."""
+    reason = (reason or "").strip()
+    if not reason:
+        raise ValueError(_("Write why the fine is removed."))
+    added, pending = fines_due(student, as_of)
+    if not added and not pending:
+        return ZERO
+    note = f"Fine removed: {reason}"[:200]
+    removed, lines = ZERO, []
+    for charge, _left in added:
+        charge.is_cancelled, charge.cancelled_by, charge.cancel_reason = True, user, note
+        charge.save(update_fields=["is_cancelled", "cancelled_by", "cancel_reason", "updated_at"])
+        removed += charge.amount
+        lines.append({"month": f"{charge.month:%Y-%m}", "amount": str(charge.amount), "was": "added"})
+    if pending:
+        fine_head = FeeHead.objects.get(code="fine")
+        for v in pending:
+            Charge.objects.create(
+                branch_id=student.branch_id,
+                student=student,
+                head=fine_head,
+                month=v.last_month,
+                gross=v.late_fine,
+                amount=v.late_fine,
+                source=Charge.Source.FINE,
+                fine_for=v,
+                note=f"Late payment of voucher {v.number}",
+                created_by=user,
+                is_cancelled=True,
+                cancelled_by=user,
+                cancel_reason=note,
+            )
+            removed += v.late_fine
+            lines.append({"month": f"{v.last_month:%Y-%m}", "amount": str(v.late_fine), "was": "not added yet"})
+    reallocate(student)
+    refresh_status(student)
+    voucher = latest_voucher(student)
+    AuditEvent.objects.create(
+        actor=user,
+        action=AuditEvent.Action.UPDATE,
+        model_label="fees.Voucher" if voucher else "people.Student",
+        object_id=str(voucher.pk if voucher else student.pk),
+        object_repr=(str(voucher) if voucher else str(student))[:255],
+        branch_id=student.branch_id,
+        changes={"fine_removed": lines, "total": str(removed), "reason": reason},
+    )
+    return removed
+
+
+def month_names(months):
+    """R96-9: "Oct, Nov, Dec 2026" — the months by name, the year once for each run of months in the same year."""
+    months = sorted(set(months))
+    if not months:
+        return ""
+    parts, year, run = [], months[0].year, []
+    for m in months:
+        if m.year != year:
+            parts.append(", ".join(run) + f" {year}")
+            year, run = m.year, []
+        run.append(f"{m:%b}")
+    parts.append(", ".join(run) + f" {year}")
+    return ", ".join(parts)
+
+
+def unpaid_months(student):
+    """The months the student still owes something for, oldest first."""
+    return sorted({c.month for c, _left in unpaid_charges(student)})
 
 
 # --- Payments --------------------------------------------------------------------------------

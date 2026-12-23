@@ -30,7 +30,7 @@
 </form>
 
 <div id="live-results">
-<h2>{% blocktrans count n=employees|length %}{{ n }} person{% plural %}{{ n }} people{% endblocktrans %}</h2>
+<p class="found-count" role="status">{% blocktrans count n=employees|length %}{{ n }} staff found{% plural %}{{ n }} staff found{% endblocktrans %}</p>
 {% if employees %}
 {% include "includes_list_tools.html" %}
 <div class="table-wrap"><table>

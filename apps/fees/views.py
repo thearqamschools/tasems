@@ -8,7 +8,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.db.models import Q
+from django.db.models import Q, Sum
 from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
@@ -97,37 +97,6 @@ def _setup_warnings(branch):
     return warnings
 
 
-@login_required
-def index(request):
-    branch = _branch(request)
-    q = request.GET.get("q", "").strip()
-    if q:
-        return find(request, branch, q)
-    month = _month(request)
-    user = request.user
-    day = _date(request.GET.get("day"), timezone.localdate())
-    return render(
-        request,
-        "fees/index.html",
-        {
-            "branch": branch,
-            "day": day,
-            "today": timezone.localdate(),
-            "day_summary": reports.collections(branch, day, day),
-            "summary": reports.month_summary(branch, month),
-            "month": month,
-            "warnings": _setup_warnings(branch),
-            "pending": Concession.objects.filter(branch=branch, status=Concession.Status.PENDING).count(),
-            "can": {
-                "generate": user.has_branch_perm(S.VOUCHER_PERM, branch.id),
-                "pay": user.has_branch_perm(S.PAY_PERM, branch.id),
-                "approve": user.has_branch_perm(S.APPROVE_PERM, branch.id),
-                "royalty": bool(user.accessible_branch_ids(S.ROYALTY_PERM)),
-            },
-        },
-    )
-
-
 def find(request, branch, q):
     """Voucher number (typed or scanned) → payment screen; computer code or name → student."""
     digits = q.replace(" ", "")
@@ -192,7 +161,8 @@ def generate(request):
                 d["gender"],
             )
             created = result["created"]
-            if created:
+            if created:  # R96-2: the family vouchers are made with the monthly vouchers, by themselves
+                family.remake_for(created[0], request.user)
                 messages.success(
                     request,
                     _("%(n)s vouchers made (numbers %(a)s to %(b)s). %(s)s students already had one.")
@@ -234,29 +204,75 @@ def _url(name, *args):
     return reverse(name, args=args)
 
 
+def _class_filters(request, branch):
+    """R96-6: Class and Section as two filters (Class = class level, Section = section name)."""
+    from apps.academics.models import ClassLevel
+    from apps.people.forms import section_order
+
+    session = _session()
+    sections = Section.objects.filter(branch=branch, session=session) if session else Section.objects.none()
+    return {
+        "levels": ClassLevel.objects.filter(is_active=True, sections__in=sections).distinct().order_by("sort_order"),
+        "section_names": sorted(set(sections.values_list("name", flat=True)), key=section_order),
+        "level_id": request.GET.get("class", ""),
+        "section_name": request.GET.get("section", ""),
+    }
+
+
 def _filtered_vouchers(request, branch):
+    """R96-5/6: Month, search (computer code, name, father name, Voucher ID), Class, Section; Status separately."""
+    from .views_r96 import search_students
+
     month = _month(request)
     qs = (
         Voucher.objects.filter(branch=branch, first_month__lte=month, last_month__gte=month)
+        .exclude(status=Voucher.Status.CANCELLED)
         .select_related("student", "section", "section__class_level")
         .order_by("section__class_level__sort_order", "section__name", "student__first_name", "number")
     )
-    section_ids = [int(s) for s in request.GET.getlist("section") if s.isdigit()]
-    if section_ids:
-        qs = qs.filter(section_id__in=section_ids)
-    status = request.GET.get("status")
-    if status in Voucher.Status.values:
-        qs = qs.filter(status=status)
-    else:
-        qs = qs.exclude(status=Voucher.Status.CANCELLED)
-    return qs, month, section_ids, status
+    q = request.GET.get("q", "").strip()
+    if q:
+        digits = q.replace(" ", "")
+        by_number = qs.filter(number=int(digits)) if digits.isdigit() and len(digits) >= 6 else qs.none()
+        qs = by_number if by_number.exists() else search_students(qs, q)
+    f = _class_filters(request, branch)
+    if f["level_id"].isdigit():
+        qs = qs.filter(section__class_level_id=int(f["level_id"]))
+    if f["section_name"]:
+        qs = qs.filter(section__name=f["section_name"])
+    status = request.GET.get("status", "")
+    if status == "cancelled":  # still reachable from the address bar, as before
+        qs = Voucher.objects.filter(branch=branch, first_month__lte=month, last_month__gte=month, status=status)
+    return qs, month, f, status, q
+
+
+def _status_filter(qs, status):
+    """R96 chips: Not paid (open, or carried to a newer voucher) / Paid / All."""
+    if status == "open":
+        return qs.filter(status__in=[Voucher.Status.OPEN, Voucher.Status.SUPERSEDED])
+    if status == "paid":
+        return qs.filter(status=Voucher.Status.PAID)
+    return qs
+
+
+def _latest_payments(vouchers):
+    """How and when each paid voucher was paid: {voucher id: payment}."""
+    out = {}
+    for p in (
+        Payment.objects.filter(voucher__in=vouchers, is_reversed=False).select_related("bank").order_by("paid_on", "pk")
+    ):
+        out[p.voucher_id] = p
+    return out
 
 
 @login_required
 def vouchers(request):
+    from .views_r96 import whatsapp_text
+
     branch = _branch(request)
-    qs, month, section_ids, status = _filtered_vouchers(request, branch)
+    qs, month, f, status, q = _filtered_vouchers(request, branch)
     if exports.wants_xlsx(request):
+        qs = _status_filter(qs, status)
         return exports.xlsx_response(
             _("Vouchers") + f" {month:%b %Y}",
             [_("Voucher ID"), _("Computer code"), _("Student"), _("Father name"), _("Class"), _("From month"),
@@ -268,27 +284,43 @@ def vouchers(request):
             ),
             branch=branch,
         )  # fmt: skip
+    counts = {"all": qs.count(), "paid": qs.filter(status=Voucher.Status.PAID).count()}
+    counts["open"] = qs.filter(status__in=[Voucher.Status.OPEN, Voucher.Status.SUPERSEDED]).count()
+    not_received = qs.filter(status=Voucher.Status.OPEN).aggregate(t=Sum("payable"))["t"] or S.ZERO
+    qs = _status_filter(qs, status)
     page = exports.paginate(request, qs, 100)
-    session = _session()
-    sections = (
-        Section.objects.filter(branch=branch, session=session)
-        .select_related("class_level")
-        .order_by("class_level__sort_order", "name")
-        if session
-        else []
-    )
+    rows = list(page.object_list)
+    paid_by = _latest_payments(rows)
+    phones = reports.guardian_phones([v.student_id for v in rows])
+    newest = {}
+    for v in (
+        Voucher.objects.filter(student_id__in=[r.student_id for r in rows])
+        .exclude(status=Voucher.Status.CANCELLED)
+        .order_by("student_id", "pk")
+        .values("student_id", "pk")
+    ):
+        newest[v["student_id"]] = v["pk"]
+    for v in rows:
+        v.paid_by = paid_by.get(v.id)
+        v.phone = phones.get(v.student_id)
+        v.months_label = S.month_names(S.months_between(v.first_month, v.last_month))
+        v.is_newest = newest.get(v.student_id) == v.pk
+        v.wa_text = whatsapp_text(v, v.months_label, v.payable)
+    can_pay = request.user.has_branch_perm(S.PAY_PERM, branch.id)
     return render(
         request,
         "fees/vouchers.html",
         {
             "page": page,
+            "rows": rows,
             "month": month,
-            "sections": sections,
-            "section_ids": section_ids,
+            **f,
+            "q": q,
             "status": status,
-            "statuses": Voucher.Status.choices,
+            "counts": counts,
+            "not_received": not_received,
             "query": request.GET.urlencode(),
-            "can_pay": request.user.has_branch_perm(S.PAY_PERM, branch.id),
+            "can_pay": can_pay,
             "can_generate": request.user.has_branch_perm(S.VOUCHER_PERM, branch.id),
         },
     )
@@ -387,7 +419,8 @@ def _queue_print(request, branch, kind, title, params):
 @login_required
 def vouchers_pdf(request):
     branch = _branch(request)
-    qs, month, _sections, _status = _filtered_vouchers(request, branch)
+    qs, month, _f, status, _q = _filtered_vouchers(request, branch)
+    qs = _status_filter(qs, status)
     voucher_list = list(qs.select_related("student")[: MAX_PRINT + 1])
     if not voucher_list:
         raise Http404
@@ -428,6 +461,7 @@ def cancel_voucher(request, voucher_id):
     else:
         try:
             S.cancel_voucher(voucher, request.user, form.cleaned_data["reason"])
+            family.remake_for(voucher, request.user)
             messages.success(request, _("Voucher %(n)s cancelled.") % {"n": voucher.number})
         except ValueError as exc:
             messages.error(request, str(exc))
@@ -517,6 +551,7 @@ def issue(request, student_id):
             messages.error(request, _("This student already has a voucher for these months."))
         else:
             voucher = S.issue_voucher(st, session, d["first_month"], d["last_month"], d["due_on"], request.user, extras)
+            family.remake_for(voucher, request.user)
             messages.success(request, _("Voucher %(n)s made.") % {"n": voucher.number})
             return redirect("fees:student", student_id=st.id)
     pairs = [(form[f"h_{h.code}"], form[f"a_{h.code}"]) for h, _amount in one_time]
@@ -608,31 +643,6 @@ def _edit_form(voucher, data=None):
         .select_related("head")
     )
     return VoucherEditForm(data, charges=charges, heads=S.editable_heads())
-
-
-@login_required
-@require_POST
-def edit_voucher(request, voucher_id):
-    """Receive page: the receiver changes the other fees on the voucher; the Voucher ID stays the same."""
-    branch = _branch(request, S.PAY_PERM)
-    voucher = _voucher(branch, voucher_id)
-    form = _edit_form(voucher, request.POST)
-    if form.is_valid():
-        d = form.cleaned_data
-        try:
-            changed = S.edit_voucher(voucher, d["amounts"], d["additions"], request.user, note=d["note"])
-        except ValueError as exc:
-            messages.error(request, str(exc))
-        else:
-            if changed:
-                messages.success(
-                    request, _("Voucher %(n)s changed. Its Voucher ID stays the same.") % {"n": voucher.number}
-                )
-            else:
-                messages.info(request, _("Nothing was changed."))
-    else:
-        messages.error(request, _("The voucher was not changed: check the amounts."))
-    return redirect("fees:receive", voucher_id=voucher.id)
 
 
 @login_required
@@ -758,6 +768,35 @@ def defaulters(request):
         if section_filter and str(getattr(sec, "id", "")) != section_filter:
             continue
         out.append({**r, "student": students[r["student_id"]], "section": sec, "phone": phones.get(r["student_id"])})
+    # R96-14 (lead, 23 Dec 2026): search, months by name, the newest voucher for WhatsApp and Receive
+    from .views_r96 import whatsapp_text
+
+    q = (request.GET.get("q") or "").strip()[:60]
+    if q:
+        low = q.lower()
+        out = [
+            r for r in out
+            if low == (r["student"].admission_no or "").lower()
+            or low in r["student"].full_name.lower()
+            or low in (r["student"].father_name or "").lower()
+        ]  # fmt: skip
+    newest = {}
+    for v in (
+        Voucher.objects.filter(student_id__in=[r["student_id"] for r in out])
+        .exclude(status=Voucher.Status.CANCELLED)
+        .select_related("student", "section__class_level")
+        .order_by("student_id", "-pk")
+    ):
+        newest.setdefault(v.student_id, v)
+    can_fine = request.user.has_branch_perm(S.FINE_PERM, branch.id)
+    for r in out:
+        r["month_label"] = S.month_names(r["month_list"])
+        if can_fine:  # R96-3: Principal / Accountant take off a late fine here, with a reason
+            added, pending = S.fines_due(r["student"])
+            r["fine"] = sum((left for _c, left in added), S.ZERO) + sum((v.late_fine for v in pending), S.ZERO)
+        r["voucher"] = newest.get(r["student_id"])
+        if r["voucher"]:
+            r["wa_text"] = whatsapp_text(r["voucher"], r["month_label"], r["due"])
     out.sort(key=lambda r: (-r["months"], -r["due"]))
     by_family = request.GET.get("by") == "family"
     families = []
@@ -788,10 +827,10 @@ def defaulters(request):
         return exports.xlsx_response(
             _("Defaulters"),
             [_("Computer code"), _("Student"), _("Father name"), _("Class"), _("Parent mobile"), _("Months unpaid"),
-             _("Since"), _("Owed (Rs)")],
+             _("Months"), _("Owed (Rs)")],
             (
                 [r["student"].admission_no, r["student"].full_name, r["student"].father_name, str(r["section"] or ""),
-                 r["phone"], r["months"], r["oldest"], r["due"]]
+                 r["phone"], r["months"], r["month_label"], r["due"]]
                 for r in out
             ),
             branch=branch,
@@ -808,6 +847,9 @@ def defaulters(request):
             "sections": sorted(section_names.values(), key=lambda s: (s.class_level.sort_order, s.name)),
             "section_filter": section_filter,
             "can_fees": request.user.has_branch_perm(S.VIEW_PERM, branch.id),
+            "can_pay": request.user.has_branch_perm(S.PAY_PERM, branch.id),
+            "can_fine": can_fine,
+            "q": q,
         },
     )
 
@@ -903,7 +945,7 @@ def quick_receive(request):
                 _("Voucher %(v)s paid: Rs %(a)s from %(s)s. Receipt %(r)s.")
                 % {"v": voucher.number, "a": rupees(due), "s": voucher.student.full_name, "r": payment.receipt_no},
             )
-            return redirect("fees:quick")
+            return redirect("fees:index")
     mine = [
         p
         for p in reports.collections(branch, today, today)["payments"]
@@ -1126,23 +1168,23 @@ def payments_import(request):
 # --- Family vouchers (M6) --------------------------------------------------------------------
 
 
-def family_pdf_html(branch, family_vouchers):
+def family_pdf_html(branch, family_vouchers, copies=None):
     context = _voucher_context(branch, [])
     context["items"] = [
-        {
-            "fv": fv,
-            "rows": [{"v": i.voucher, "amount": i.amount} for i in fv.items.all()],
-            "barcode": voucher_barcode(fv.number),
-        }
+        # R96-9: each child's line names every month its amount is for
+        {"fv": fv, "rows": family.child_rows(fv), "barcode": voucher_barcode(fv.number)}
         for fv in family_vouchers
     ]
+    if copies:
+        context["copies"] = copies
     return render_to_string("fees/family_voucher_document.html", context)
 
 
-def render_family_pdf(branch, family_vouchers):
+def render_family_pdf(branch, family_vouchers, copies=None):
     from weasyprint import HTML
 
-    return HTML(string=family_pdf_html(branch, family_vouchers), base_url=str(settings.BASE_DIR)).write_pdf()
+    html = family_pdf_html(branch, family_vouchers, copies)
+    return HTML(string=html, base_url=str(settings.BASE_DIR)).write_pdf()
 
 
 def _family_qs(branch):
@@ -1153,6 +1195,10 @@ def _family_qs(branch):
 
 @login_required
 def family_vouchers(request):
+    """R96-2/9: one line per child (Computer code, Student name, Class, Months by name, Payable) under the family's
+    Voucher ID and father (name and mobile, no CNIC); search, Class, Section and Not paid / Paid like Vouchers."""
+    from .views_r96 import family_whatsapp_text
+
     branch = _branch(request)
     month = _month(request)
     can_make = request.user.has_branch_perm(S.VOUCHER_PERM, branch.id)
@@ -1170,14 +1216,48 @@ def family_vouchers(request):
         return redirect(f"{_url('fees:family_vouchers')}?month={month:%Y-%m}")
     made = list(_family_qs(branch).filter(month=month).exclude(status=FamilyVoucher.Status.REPLACED))
     pending = [f for f in family.families(branch, month) if f["cnic"] not in {fv.father_cnic for fv in made}]
+    f = _class_filters(request, branch)
+    q = request.GET.get("q", "").strip().lower()
+    status = request.GET.get("status", "open")
+    counts = {
+        "all": len(made),
+        "open": sum(1 for fv in made if fv.status == FamilyVoucher.Status.OPEN),
+        "paid": sum(1 for fv in made if fv.status == FamilyVoucher.Status.PAID),
+    }
+
+    def keep(fv):
+        if status in ("open", "paid") and fv.status != status:
+            return False
+        kids = [i.voucher for i in fv.items.all()]
+        if f["level_id"].isdigit() and not any(
+            v.section and str(v.section.class_level_id) == f["level_id"] for v in kids
+        ):
+            return False
+        if f["section_name"] and not any(v.section and v.section.name == f["section_name"] for v in kids):
+            return False
+        if q:
+            words = [str(fv.number), (fv.father_name or "").lower()]
+            for v in kids:
+                words += [v.student.admission_no.lower(), v.student.full_name.lower(), str(v.number)]
+            return any(q in w for w in words)
+        return True
+
+    shown = [fv for fv in made if keep(fv)]
+    for fv in shown:
+        fv.rows = family.child_rows(fv)
+        fv.wa_text = family_whatsapp_text(fv, fv.payable)
     return render(
         request,
         "fees/family_vouchers.html",
         {
             "month": month,
-            "made": made,
+            "made": shown,
             "pending": pending,
-            "open_count": sum(1 for fv in made if fv.status == FamilyVoucher.Status.OPEN),
+            "counts": counts,
+            "status": status,
+            "q": request.GET.get("q", ""),
+            **f,
+            "open_count": counts["open"],
             "can_make": can_make,
             "can_pay": request.user.has_branch_perm(S.PAY_PERM, branch.id),
         },

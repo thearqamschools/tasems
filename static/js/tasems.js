@@ -414,6 +414,92 @@
     }
     box.addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(run, 300); });
     form.querySelectorAll("select").forEach(function (select) { select.addEventListener("change", run); });
+    // R96: the month, date and status chips (Not paid / Paid / All) filter at once too
+    form.querySelectorAll("input[type=radio], input[type=month], input[type=date]").forEach(function (input) {
+      input.addEventListener("change", run);
+    });
+  });
+
+  // ---------- R96-12 (lead, 23 Dec 2026): <button data-wa-share data-jpg data-wa data-text> — the fee voucher goes to
+  // the parent's WhatsApp as a JPG picture, never a PDF. Phone: the share menu with the picture (choose WhatsApp);
+  // computer: the picture is copied (and saved in Downloads), and WhatsApp Web opens on the parent's chat — press
+  // Ctrl+V there, then Send. ----------
+  function waFile(button) {
+    return fetch(button.dataset.jpg, { credentials: "same-origin", cache: "no-store" }).then(function (r) {
+      if (!r.ok || (r.headers.get("Content-Type") || "").indexOf("image/jpeg") !== 0) throw new Error("no picture");
+      return r.blob();
+    }).then(function (blob) {
+      return new File([blob], (button.dataset.name || "Fee voucher").replace(/[^A-Za-z0-9 .-]+/g, "") + ".jpg", { type: "image/jpeg" });
+    });
+  }
+  function waCopy(file) {  // the clipboard takes PNG only
+    if (!navigator.clipboard || !window.ClipboardItem || !window.createImageBitmap) return Promise.reject(new Error("no clipboard"));
+    return createImageBitmap(file).then(function (img) {
+      var c = document.createElement("canvas");
+      c.width = img.width; c.height = img.height; c.getContext("2d").drawImage(img, 0, 0);
+      return new Promise(function (done) { c.toBlob(done, "image/png"); });
+    }).then(function (png) { return navigator.clipboard.write([new ClipboardItem({ "image/png": png })]); });
+  }
+  function waSave(file) {
+    var url = URL.createObjectURL(file), link = document.createElement("a");
+    link.href = url; link.download = file.name; document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+  }
+  function waNote(button, text) {
+    var note = document.getElementById("wa-note");
+    if (!note) {
+      note = document.createElement("p");
+      note.id = "wa-note";
+      note.className = "wa-note";
+      note.setAttribute("role", "status");
+      document.body.appendChild(note);
+    }
+    note.textContent = text;
+    note.hidden = false;
+    clearTimeout(note._t);
+    note._t = setTimeout(function () { note.hidden = true; }, 9000);
+  }
+  document.addEventListener("click", function (event) {
+    var button = event.target.closest("[data-wa-share]");
+    if (!button || !window.fetch || !window.File) return;
+    event.preventDefault();
+    var phone = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    var digits = (button.dataset.wa || "").replace(/\D+/g, "");
+    var chat = phone ? null : window.open("about:blank", "_blank");  // opened on the tap, so the browser allows it
+    button.setAttribute("aria-busy", "true");
+    waFile(button).then(function (file) {
+      var canShare = false;
+      try { canShare = !!(navigator.share && navigator.canShare && navigator.canShare({ files: [file] })); } catch (x) { canShare = false; }
+      if (phone && canShare) {
+        if (chat) chat.close();
+        return navigator.share({ files: [file], text: button.dataset.text || "" }).catch(function (x) {
+          if (x && x.name !== "AbortError") throw x;
+        });
+      }
+      waSave(file);
+      return waCopy(file).then(function () {
+        waNote(button, (document.documentElement.lang === "ur"
+          ? "\u0648\u0627\u0624\u0686\u0631 \u06a9\u06cc \u062a\u0635\u0648\u06cc\u0631 \u06a9\u0627\u067e\u06cc \u06c1\u0648 \u06af\u0626\u06cc\u06d4 WhatsApp \u0645\u06cc\u06ba Ctrl+V \u062f\u0628\u0627\u0626\u06cc\u06ba\u060c \u067e\u06be\u0631 Send\u06d4"
+          : "The voucher picture is copied (and saved in Downloads). In WhatsApp press Ctrl+V, then Send."));
+      }, function () {
+        waNote(button, "The voucher picture is saved in Downloads. In WhatsApp attach it, then Send.");
+      }).then(function () {
+        var url = "https://web.whatsapp.com/send?phone=" + digits + "&text=" + encodeURIComponent(button.dataset.text || "");
+        if (chat) chat.location.href = url; else window.open(url, "_blank", "noopener");
+      });
+    }).catch(function () {
+      if (chat) chat.close();
+      waNote(button, "The voucher picture could not be made. Check the internet and try again.");
+    }).then(function () { button.removeAttribute("aria-busy"); });
+  });
+
+  // ---------- R96: Receive — "Print receipt on the thermal printer" stays ticked (or not) on this computer ----------
+  document.querySelectorAll("input[type=checkbox][data-remember]").forEach(function (box) {
+    try {
+      var kept = window.localStorage.getItem(box.dataset.remember);
+      if (kept !== null) box.checked = kept === "1";
+      box.addEventListener("change", function () { window.localStorage.setItem(box.dataset.remember, box.checked ? "1" : "0"); });
+    } catch (x) { /* private window: no memory */ }
   });
 
   // ---------- Tick all + total of the ticked rows (Pay employees, R14-2): [data-check-all], [data-amount] ----------

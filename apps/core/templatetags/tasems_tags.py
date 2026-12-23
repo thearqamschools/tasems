@@ -275,3 +275,13 @@ def code_chip(student):
 
     code = getattr(student, "admission_no", "") or ""
     return format_html('<span class="st-code num">{}</span> ', code) if code else ""
+
+
+@register.filter
+def voucher_address(value):
+    """R96-6/17 (lead, 23 Dec 2026): under THE ARQAM SCHOOLS the voucher shows only the street and city — no school
+    name again and no ", Pakistan" (e.g. "Sanora Colony, Samanabad, Faisalabad")."""
+    import re
+
+    text = re.sub(r"^\s*the\s+arqam\s+schools?\s*[,\-–]?\s*", "", str(value or ""), flags=re.I)
+    return re.sub(r"\s*,?\s*pakistan\.?\s*$", "", text, flags=re.I).strip()

@@ -104,10 +104,10 @@ def test_receive_link_only_for_people_who_take_payments(demo, login_as, client):
     month = Voucher.objects.order_by("-issued_on").first().issued_on.strftime("%Y-%m")
     url = f"/fees/vouchers/?month={month}"
     accountant = login_as(User.objects.get(username="demo-accountant")).get(url).content.decode()
-    assert "/receive/" in accountant
+    assert "/fees/?q=" in accountant  # R96: Receive opens the voucher on the Receive page
     client.logout()
     admissions = login_as(User.objects.get(username="demo-admissions")).get(url).content.decode()
-    assert "/receive/" in admissions  # the Admin receives fees too (23 Oct 2026)
+    assert "/fees/?q=" in admissions  # the Admin receives fees too (23 Oct 2026)
     client.logout()
     teacher = login_as(User.objects.get(username="demo-teacher")).get(url)
     assert teacher.status_code == 403

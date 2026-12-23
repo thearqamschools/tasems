@@ -12,23 +12,25 @@
   /* Front: three identical copies, each on its own third of the page */
   .copy { height: 90mm; padding-top: 1mm; position: relative; }
   .cut { height: 5.5mm; margin-top: 0.5mm; text-align: center; color: #555; font-size: 7pt; border-top: 0.8pt dashed #777; padding-top: 0.5mm; }
-  .head { display: grid; grid-template-columns: 1.25fr 1fr 1fr; border: 0.8pt solid #222; }
+  .head { display: grid; grid-template-columns: 1.5fr 0.9fr 1fr; border: 0.8pt solid #222; }
   .head > div { padding: 1.4mm 2mm; }
   .school { display: grid; grid-template-columns: 14mm 1fr; gap: 2mm; align-items: center; }
   .school img { max-width: 14mm; max-height: 14mm; }
   .school .name { font-weight: 700; font-size: 13pt; letter-spacing: 0.02em; line-height: 1.05; }
-  .school .addr { font-size: 7pt; color: #333; }
+  /* R96-17 (lead, 23 Dec 2026): address and phones each on one full line under the name, evenly spaced */
+  .school .addr { font-size: 7.1pt; color: #333; white-space: nowrap; padding-left: 0.8mm; display: flex; gap: 1.5mm; }
+  .school .addr:nth-child(2) { font-size: 8.1pt; }
   .mid { border-left: 0.8pt solid #222; border-right: 0.8pt solid #222; text-align: center; padding: 0 !important; }
   .mid .label { background: #6b6b6b; color: #fff; font-weight: 700; font-size: 7.5pt; letter-spacing: 0.08em; padding: 0.6mm 0; }
   .mid svg { height: 10mm; width: 44mm; display: block; margin: 0.6mm auto 0; }
   .mid .num { font-weight: 700; font-size: 8.5pt; letter-spacing: 0.06em; }
-  .bank { font-size: 7.5pt; text-align: center; display: grid; grid-template-rows: auto 1fr; padding: 0 !important; }
-  .bank .details { padding: 1.2mm 1.5mm; border-bottom: 0.8pt solid #222; }
-  .bank .details b { font-size: 8pt; }
-  .bank .stamp { color: #888; font-size: 6.5pt; padding: 0.6mm; text-align: end; align-self: end; }
+  /* R96-7/17: one bank box, no receiver line and no dividing line */
+  .bank { font-size: 8pt; text-align: center; display: flex; align-items: center; justify-content: center; padding: 0 !important; }
+  .bank .details { padding: 1.5mm 2mm; line-height: 1.45; }
+  .bank .details b { font-size: 8.8pt; }
   .bank .missing { color: #a8322a; font-weight: 700; }
-  .info { display: grid; grid-template-columns: 21mm 1fr 17mm 1fr 12mm 0.9fr 14mm 0.7fr 22mm; align-items: baseline; margin: 1.6mm 1mm 1mm; row-gap: 0.6mm; font-size: 8.5pt; }
-  .info .k { font-weight: 700; }
+  .info { display: grid; grid-template-columns: 20mm 1fr 25mm 0.8fr 12mm 0.9fr 14mm 0.7fr 22mm; align-items: baseline; margin: 1.6mm 1mm 1mm; row-gap: 0.6mm; font-size: 8.5pt; }
+  .info .k { font-weight: 700; white-space: nowrap; }
   .info .v { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding-inline-end: 1.5mm; }
   .info .due { grid-row: span 2; text-align: center; border: 0.8pt dashed #222; padding: 0.6mm; align-self: stretch; }
   .info .due b { display: block; font-size: 9pt; }

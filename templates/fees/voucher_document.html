@@ -11,7 +11,7 @@
         <div><img src="{% official_logo layout media_base font_base %}" alt="The Arqam Schools"></div>
         <div>
           <div class="name">THE ARQAM SCHOOLS</div>
-          <div class="addr">{{ branch.address|default:branch.city }}</div>
+          <div class="addr">{{ branch.address|default:branch.city|voucher_address }}</div>
           {% if branch.contact_numbers %}<div class="addr">{% contact_numbers branch %}</div>{% endif %}
         </div>
       </div>
@@ -27,13 +27,12 @@
           A/C # <b>{{ fs.account_number|default:"—" }}</b>
           {% else %}<span class="missing">Bank details not set</span>{% endif %}
         </div>
-        <div class="stamp">{% if forloop.counter == 2 %}Bank stamp &amp; signature{% else %}Received by{% endif %}</div>
       </div>
     </div>
 
     <div class="info">
       <span class="k">Voucher ID:</span><span class="v">{{ v.number }}</span>
-      <span class="k">Adm. No.:</span><span class="v">{{ v.student.admission_no }}</span>
+      <span class="k">Computer code:</span><span class="v">{{ v.student.admission_no }}</span>
       <span class="k">Class:</span><span class="v">{{ v.section.class_level.name|default:"—" }}</span>
       <span class="k">Section:</span><span class="v">{{ v.section.name|default:"—" }}</span>
       <span class="due">Due Date<b>{{ v.due_on|date:"d/m/Y" }}</b></span>
@@ -73,7 +72,7 @@
 {% endfor %}
 </div>
 
-{% if fs.print_back_side %}
+{% if fs.print_back_side and not picture %}
 <div class="page back">
   <h1><img src="{% official_logo layout media_base font_base %}" alt="">{{ fs.back_title }}</h1>
   {% for c in channels %}
@@ -102,7 +101,7 @@
   {% endif %}
   <div class="closing">
     {% if fs.back_footer_ur %}<div class="ur" lang="ur" dir="rtl">{{ fs.back_footer_ur }}</div>{% endif %}
-    <p>The Arqam Schools, {{ branch.address|default:branch.city }}</p>
+    <p>The Arqam Schools, {{ branch.address|default:branch.city|voucher_address }}</p>
     <p>{% if fs.receipt_whatsapp %}{{ fs.receipt_whatsapp }}{% endif %}{% if fs.receipt_whatsapp and branch.contact_numbers %} | {% endif %}{% contact_numbers branch %}</p>
   </div>
 </div>

@@ -1,0 +1,35 @@
+{% extends popup|yesno:"fees/popup_base.html,base.html" %}{% load i18n tasems_tags %}
+{% block title %}{% trans "Fee record" %} · {{ student.full_name }}{% endblock %}
+{% block content %}
+{# R96 (lead, 23 Dec 2026): like the old "Student monthly fee record": one row per month with every fee, the total and how that month was paid #}
+<header class="popup-head">
+  <h1>{% trans "Fee record" %} · <span class="code-tag">{{ student.admission_no }}</span> {{ student.full_name }}</h1>
+  <p>{% if student.father_name %}{% trans "Father" %}: <strong>{{ student.father_name }}</strong> · {% endif %}{% if section %}{{ section.class_level }} – {{ section.name }} · {% endif %}{% if phone %}{% trans "Parent mobile" %} <span class="num">{{ phone }}</span> · {% endif %}{% trans "Owed now" %}: <strong class="num">Rs {{ balance|rupees }}</strong>
+  {% for s in siblings %} <a class="badge" href="{% url 'fees:record' s.id %}{% if popup %}?popup=1{% endif %}">{{ s.full_name }} {{ s.admission_no }}</a>{% endfor %}</p>
+</header>
+{% if card %}{% with v=card.voucher %}
+<div class="record-actions">
+  <span class="muted small">{% trans "Newest voucher" %} <span class="num">{{ v.number }}</span> · {% blocktrans with d=v.due_on|date:"d M" %}due {{ d }}{% endblocktrans %}</span>
+  <a class="icon-btn" href="{% url 'fees:voucher_pdf' v.id %}" target="_blank" rel="noopener" title="{% trans 'Print voucher' %}" aria-label="{% trans 'Print voucher' %}">{% icon "printer" %}</a>
+  {% if card.editable and can.pay and card.due > 0 %}<a class="icon-btn" href="{% url 'fees:edit_voucher' v.id %}{% if popup %}?popup=1{% endif %}" title="{% trans 'Edit' %}" aria-label="{% trans 'Edit voucher' %}">{% icon "pencil" %}</a>{% endif %}
+  {% if can.pay and card.due > 0 %}<a class="button sm" href="{% url 'fees:index' %}?q={{ v.number }}" target="_top">{% blocktrans with a=card.due|rupees %}Receive {{ a }}{% endblocktrans %}</a>{% endif %}
+</div>
+{% endwith %}{% endif %}
+{% if rows %}
+<div class="table-wrap"><table class="fee-grid">
+  <thead><tr><th>{% trans "Month" %}</th>{% for h in heads %}<th class="num">{{ h.name }}</th>{% endfor %}<th class="num">{% trans "Total" %}</th><th>{% trans "Status" %}</th></tr></thead>
+  <tbody>{% for r in rows %}<tr>
+    <td class="nowrap"><strong>{{ r.month|date:"M Y" }}</strong></td>
+    {% for a in r.cells %}<td class="num">{{ a|rupees }}</td>{% endfor %}
+    <td class="num"><strong>{{ r.total|rupees }}</strong></td>
+    <td>{% if r.left <= 0 %}<span class="badge ok">{% trans "Paid" %}{% if r.paid_by %} · {% if r.paid_by.method == "counter" %}{% trans "Cash" %}{% else %}{{ r.paid_by.method_label }}{% endif %} · {{ r.paid_by.paid_on|date:"d M" }}{% endif %}</span>
+      {% elif r.left < r.total %}<span class="badge attention">{% blocktrans with a=r.left|rupees %}Part paid · {{ a }} left{% endblocktrans %}</span>
+      {% else %}<span class="badge attention">{% trans "Not paid" %}{% if r.voucher_numbers %} · {{ r.voucher_numbers|join:", " }}{% endif %}</span>{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% else %}<div class="card empty-state">{% icon "receipt" %}<p>{% trans "No fees billed yet." %}</p></div>{% endif %}
+<footer class="popup-foot">
+  {% if can.generate %}<a class="button quiet" href="{% url 'fees:issue' student.id %}" target="_top">{% icon "plus" %}{% trans "Make voucher" %}</a>{% endif %}
+  <a class="button quiet" href="{% url 'fees:student' student.id %}" target="_top">{% icon "file-text" %}{% trans "Full fee page" %}</a>
+</footer>
+{% endblock %}

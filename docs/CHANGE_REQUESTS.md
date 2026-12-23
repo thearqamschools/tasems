@@ -2869,7 +2869,7 @@ Pop-up: html.peek-open locks the page behind; inside, only the CV side scrolls (
 Transitions: CSS view transitions (page change ~0.16 s), pop-up fade, off with reduce-motion. Urdu added for the new
 words. Tests: tests/test_round93.py. Screens: project files tasems/round93-built/.
 
-## Round 95 — Students and Staff lists: show how many match the filters, just below the filter box (lead, 23 Dec 2026, voice note + screenshot) — NOTED (build after lead's "kar do")
+## Round 95 — Students and Staff lists: show how many match the filters, just below the filter box (lead, 23 Dec 2026, voice note + screenshot) — BUILT (lead "thk ha kr do sb", 23 Dec 2026)
 Lead's screenshot: Students with Class Pre-Nine and Section Tulip chosen, but the heading still says
 "1219 students found" (all active students of the branch).
 1. Students list: the number of students that match the chosen filters (search, Class, Section, Campus, Status) is
@@ -2885,7 +2885,7 @@ Staff (templates/hr/index.html) already counts inside #live-results ("{{ n }} pe
 follow the filters; change it to "N staff found" in the same style and place as Students. Add a test that the
 filtered count appears in the live-search part of both pages.
 
-## Round 96 — School fee module made simpler: Vouchers / Family vouchers columns, Edit from the list (fine can be removed, monthly fee locked), whole fee process reviewed (lead, 23 Dec 2026, voice note) — NOTED (lead: "ye note karein, main aur bhi batata hoon"; more points coming; build after lead's "kar do")
+## Round 96 — School fee module made simpler: Vouchers / Family vouchers columns, Edit from the list (fine can be removed, monthly fee locked), whole fee process reviewed (lead, 23 Dec 2026, voice note) — BUILT (lead "thk ha kr do sb", 23 Dec 2026)
 Lead's words (voice note, summarised): the barcode / Voucher ID receive step is done. Go through the whole fee
 process once and see how it can be minimal and simple. In Vouchers and Family vouchers, after the Voucher ID show
 separate columns: Computer code, Student name, Father name, Class, then Month, Due date, Payable, then Print and
@@ -3071,3 +3071,36 @@ R96-17. Voucher print header (lead, 23 Dec, on the design; single and family vou
   - "Computer code:" stays on one line (wider label column).
   Mockups updated: tasems/round96-design/7-voucher-print-before-after.png and 8-family-voucher-print-before-after.png.
 Waiting: more points from the lead, his choice among R96-4 a–e, who may remove a fine, then "kar do".
+
+### Round 95 + 96 — what was built (23 Dec 2026, after the lead's "thk ha kr do sb")
+- R95: Students and Staff show "N students found" / "N staff found" just under the filter box, inside the live results, so
+  the number follows every search and filter.
+- Receive (fees home = old Fees + Barcode): scan or type the Voucher ID, the voucher card shows on the same page (months,
+  fine, to pay today), Remove fine, Edit, Print; Received / Date / How paid (Cash or each bank as one button); Enter saves;
+  "Print receipt on the thermal printer" (80 mm slip, remembered on that computer). Computer code or name still finds the
+  student. Old /fees/barcode/ opens Receive. Tiles removed; Generate vouchers, Discounts and Payments from a file are under
+  "More" in the tabs (still in the side menu).
+- Vouchers list: Voucher ID, Computer code, Student name, Father name, Class, Month, Due date, Payable; Print, WhatsApp,
+  Edit (newest voucher only), Receive; paid rows show "Paid · Cash/bank · date". Search, Month, Class, Section, chips
+  All / Not paid / Paid, all filter as you type.
+- Edit voucher (pop-up): monthly fee locked; other fees changed (0 removes) or added; the late fine is never typed.
+- Remove fine: permission fees.remove_fine (migration fees 0015) for Accountant and Principal (and branch owner / admin
+  roles that have every fee right). Reason required; kept in the audit log. A fine not yet added is recorded as added and
+  cancelled, so it is never added for that voucher. The Principal still has no other fee pages (23 Oct 2026 rule): the
+  Principal removes a fine from Defaulters.
+- Fee record (pop-up from student name in Vouchers / Family / Defaulters and the new "Fee" button in Students): one row
+  per month, only the fees ever billed, total, status with how and when paid; brothers/sisters linked.
+- Family vouchers: made by themselves after Generate vouchers, Make voucher, Edit and Cancel; one line per child under the
+  family Voucher ID; father name + mobile, no CNIC; months by name; Print / WhatsApp / Receive per family, Edit per child.
+- WhatsApp: the voucher (and family voucher) goes as a JPG picture (STUDENT COPY only). Phone: share menu with the
+  picture. Computer: the picture is copied and saved, WhatsApp Web opens on the parent's chat with a short text; press
+  Ctrl+V, Send. Not tested on a real phone or real WhatsApp.
+- Defaulters: Computer code, Student name, Father name, Class, Parent mobile, Months unpaid "1 (Dec 2026)", Owed,
+  WhatsApp, Receive, Remove fine; search box. Daily collection: Computer code and Class columns.
+- Prints: address under the name without the school name and without "Pakistan"; address and phones each on one line;
+  one bank box without "Received by" and without the dividing line; "Computer code"; no back side (one A4; migration sets
+  print_back_side off for every branch); family voucher without CNIC and with all unpaid months by name.
+- Kept: JazzCash Excel heading "Admission No" (until the lead confirms). Not built: old balances import, Bank Alfalah file
+  (needs a sample file).
+- Tests: tests/test_round96.py (12); fee, family, menu, students, staff and other related tests pass.
+

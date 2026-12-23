@@ -76,7 +76,11 @@ def make(branch, month, user):
     new = []
     for family in families(branch, month):
         existing = current.get(family["cnic"])
-        if existing and {i.voucher_id for i in existing.items.all()} == {v.id for v in family["vouchers"]}:
+        # R96-3: a family voucher is made again when a child's voucher changed amount (Edit), not only when the
+        # children's vouchers changed.
+        if existing and {(i.voucher_id, i.amount) for i in existing.items.all()} == {
+            (v.id, v.payable) for v in family["vouchers"]
+        }:
             kept.append(existing)
         else:
             new.append((family, existing))
@@ -154,3 +158,27 @@ def receive(family_voucher, paid_on, method, user, bank=None, reference="", note
     family_voucher.status = FamilyVoucher.Status.PAID
     family_voucher.save(update_fields=["status", "updated_at"])
     return payments
+
+
+def child_rows(family_voucher):
+    """R96-2/9: each child's line of a family voucher with the months the amount is for, by name."""
+    from . import reports
+
+    rows = []
+    for item in family_voucher.items.all():
+        owed, _advance = reports.owed_by_month(item.voucher)
+        rows.append({"v": item.voucher, "amount": item.amount, "months": S.month_names(c.month for c, _l in owed)})
+    return rows
+
+
+def remake_for(voucher, user):
+    """R96-2: family vouchers follow their children's vouchers by themselves (after Generate, Edit, Cancel)."""
+    from django.db import transaction
+
+    try:
+        with transaction.atomic():  # a savepoint: a failure here undoes only the family vouchers
+            make(voucher.branch, voucher.first_month, user)
+    except Exception:  # never let a family voucher stop the child's own change
+        import logging
+
+        logging.getLogger(__name__).exception("Family vouchers not remade for voucher %s", voucher.pk)
