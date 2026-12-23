@@ -2951,4 +2951,13 @@ R96-6. Vouchers tab: Class and Section as two filters (Class first, then its Sec
   every section (e.g. "Pre-Nine Tulip"), so there is no way to pick a whole class or to choose the section separately.
   Same filters on Family vouchers (today only Month).
   The lead's message stopped at "month": a point about the Month filter may still come.
+R96-7. Printed voucher (single and family), top left under "THE ARQAM SCHOOLS" (lead, 23 Dec, third voice note):
+  do not write the school name again in the address line. Show only the address, e.g. "Sanora Colony, Samanabad,
+  Faisalabad, Pakistan", then on the next line the phone numbers printed there today (the branch's contact numbers).
+  Code: voucher_document.html and family_voucher_document.html print {{ branch.address }}; the branch address saved in
+  Setup starts with "The Arqam Schools …", so the print will drop a leading "The Arqam Schools," / "The Arqam School,"
+  from the address (or the branch address in Setup is corrected; both, to be safe). The closing line on the back
+  ("The Arqam Schools, <address>") stays as it is unless the lead says otherwise.
+R96-8. Printed voucher: take out the "Received by" box under the bank account (School copy and Student copy). The Bank
+  copy keeps "Bank stamp & signature" (proposal; the lead spoke only of "Received by").
 Waiting: more points from the lead, his choice among R96-4 a–e, who may remove a fine, then "kar do".
