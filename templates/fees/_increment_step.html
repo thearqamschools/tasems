@@ -1,0 +1,36 @@
+{% load i18n tasems_tags %}
+<section class="increment-step" aria-labelledby="inc-h">
+  <p class="step-tag">{% trans "Asked once a year, before January's vouchers" %}</p>
+  <h2 id="inc-h">{% blocktrans with y=step.year %}Annual increment for {{ y }}{% endblocktrans %}</h2>
+  {% if step.error %}<ul class="errorlist" role="alert"><li>{{ step.error }}</li></ul>{% endif %}
+  <label class="inc-opt"><input type="radio" name="inc_choice" value="raise" {% if step.choice != "none" %}checked{% endif %}>
+    {% trans "Raise the monthly fee by Rs" %}
+    <input type="text" name="inc_amount" value="{{ step.amount|default:'' }}" inputmode="numeric" size="7" aria-label="{% trans 'Increment in rupees' %}">
+    {% trans "for every class" %}</label>
+  <label class="inc-opt"><input type="radio" name="inc_choice" value="none" {% if step.choice == "none" %}checked{% endif %}> {% trans "No increment this year" %}</label>
+  <p class="help muted">{% trans "Brothers and sisters, students with a discount, agreed fees and new admissions all go up by the same amount. Students whose fee is 0 stay at 0." %}</p>
+  {% if step.preview %}{% with p=step.preview %}
+  <input type="hidden" name="inc_seen" value="{{ step.seen }}"><input type="hidden" name="confirm" value="1">
+  <div class="figures">
+    <div class="figure"><div class="value">{{ p.raised }}</div><div class="label">{% trans "Students whose fee goes up" %}</div></div>
+    <div class="figure"><div class="value money">{{ p.now_total|rupees }}</div><div class="label">{% trans "Monthly total now (Rs)" %}</div></div>
+    <div class="figure"><div class="value money">{{ p.new_total|rupees }}</div><div class="label">{% trans "Monthly total from January (Rs)" %}</div></div>
+    <div class="figure"><div class="value">{{ p.free }}</div><div class="label">{% trans "Not raised (fee 0)" %}</div></div>
+  </div>
+  {% if p.amount %}
+  <div class="table-wrap"><table class="compact">
+    <thead><tr><th>{% trans "Class" %}</th><th class="num">{% trans "Fee now" %}</th><th class="num">{% blocktrans with y=p.year %}From Jan {{ y }}{% endblocktrans %}</th><th class="num">{% trans "Sibling now" %}</th><th class="num">{% trans "Sibling from Jan" %}</th></tr></thead>
+    <tbody>{% for c in p.classes %}<tr><td>{% if c.name == "All classes" %}{% trans "All classes (no own amount)" %}{% else %}{{ c.name }}{% endif %}</td><td class="num">{{ c.now|rupees }}</td><td class="num up">{{ c.new|rupees }}</td><td class="num">{{ c.sibling_now|rupees|default:"—" }}</td><td class="num up">{% if c.sibling_new is not None %}{{ c.sibling_new|rupees }}{% else %}—{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="help muted">{% trans "November and December arrears stay at the old fee. New admissions pay the new class fee (Setup shows it from 1 January)." %}</p>
+  {% if p.vouchers_existing %}<ul class="messages"><li class="warning">{% blocktrans count n=p.vouchers_existing with r=p.vouchers_remade %}{{ n }} student already has a January voucher: {{ r }} unpaid get the new fee; a month already paid stays as paid and the increment starts from the next month.{% plural %}{{ n }} students already have a January voucher: {{ r }} unpaid get the new fee; a month already paid stays as paid and the increment starts from the next month.{% endblocktrans %}</li></ul>{% endif %}
+  {% endif %}
+  <div class="actions">
+    <button class="button" type="submit" name="inc_apply" value="1">{% if p.amount %}{% blocktrans with a=p.amount|rupees %}Apply Rs {{ a }} and make the vouchers{% endblocktrans %}{% else %}{% trans "No increment: make the vouchers" %}{% endif %}</button>
+    <button class="button quiet" type="submit" name="inc_preview" value="1">{% trans "See preview again" %}</button>
+  </div>
+  <p class="help muted">{% trans "Can be undone from Fees → Annual increment until a January fee is paid." %}</p>
+  {% endwith %}{% else %}
+  <div class="actions"><button class="button" type="submit" name="inc_preview" value="1">{% trans "See preview" %}</button></div>
+  {% endif %}
+</section>

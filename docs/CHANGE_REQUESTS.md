@@ -3134,7 +3134,7 @@ R97-1. Staff app → Today no longer shows the "Class tests" and "Notes" strip (
 - R96-24 (lead, 23 Dec 2026). The "Royalty ›" link is taken off the Receive page. Royalty itself is kept: head office
   opens it from the Home page figure "Royalty due this month" (or /fees/royalty/).
 
-## Round 98 — Fees: annual increment asked when January vouchers are generated (lead, 23 Dec 2026, voice note) — NOTED, design only (waiting "kar do")
+## Round 98 — Fees: annual increment asked when January vouchers are generated (lead, 23 Dec 2026, voice note) — BUILT (23 Dec 2026, all points agreed by the lead)
 - R98-1. Generate vouchers for **January** first asks: "Raise the monthly fee by Rs ___ for every class" or "No increment
   this year". Asked once a year per branch; generating January again (or class by class) does not ask again.
 - R98-2. Preview before anything is saved: students who get it, monthly total now and from January, fee now / new per class.
@@ -3144,6 +3144,8 @@ R97-1. Staff app → Today no longer shows the "Class tests" and "Notes" strip (
   December arrears stay at the old fee and new admissions pay the new fee. Agreed fees are raised by the same amount.
 - R98-5. Undo (Fees → Annual increment) until the first January payment is received.
 - Sibling fee goes up by the same amount automatically, no separate question (lead, 23 Dec 2026).
-- Open question for the lead: unpaid January vouchers already made
-  are made again with the new fee, January paid in advance stays as paid with no extra charge (proposed).
+- Unpaid January (or later) monthly fees already billed are priced again with the new fee; a month already paid,
+  even in part, stays as it is and the increment starts from the next month (lead, 23 Dec 2026).
+- Built: apps/fees/increment.py, views_r98.py, model AnnualIncrement (migration fees 0017), Fees → Annual increment
+  page with Undo, step on Generate vouchers. Percentage discounts are taken from the new fee. Tests tests/test_round98.py.
 - Mockup: project files tasems/round98-design/annual-increment-mockup.png.

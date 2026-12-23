@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views, views_r96
+from . import views, views_r96, views_r98
 
 app_name = "fees"
 
@@ -13,6 +13,8 @@ urlpatterns = [
     path("family/<int:family_id>/picture.jpg", views_r96.family_voucher_jpg, name="family_voucher_jpg"),
     path("family/<int:family_id>/receive/", views.family_receive, name="family_receive"),
     path("generate/", views.generate, name="generate"),
+    path("annual-increment/", views_r98.increments, name="increments"),
+    path("annual-increment/<int:increment_id>/undo/", views_r98.undo_increment, name="undo_increment"),
     path("vouchers/", views.vouchers, name="vouchers"),
     path("vouchers/print/", views.vouchers_pdf, name="vouchers_pdf"),
     path("voucher/<int:voucher_id>/pdf/", views.voucher_pdf, name="voucher_pdf"),

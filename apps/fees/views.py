@@ -143,11 +143,21 @@ def generate(request):
         "heads": [h for h in FeeHead.objects.filter(is_active=True) if this_month.month in (h.charge_months or [])],
     }
     form = GenerateForm(request.POST or None, branch=branch, session=session, initial=initial)
-    preview = None
+    preview = step = None
     if request.method == "POST" and form.is_valid():
         d = form.cleaned_data
         section_ids = d["section_ids"]
         chosen = {h.id for h in d["heads"]}
+        # R98: January's vouchers first ask for the year's annual increment (once a year per branch).
+        from .views_r98 import generate_step
+
+        step = generate_step(request, branch, session, S.months_between(d["first_month"], d["last_month"]))
+        if step is not None:
+            return render(
+                request,
+                "fees/generate.html",
+                {"form": form, "preview": None, "step": step, "warnings": _setup_warnings(branch)},
+            )
         if "confirm" in request.POST:
             result = S.generate_vouchers(
                 branch,

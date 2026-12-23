@@ -109,6 +109,7 @@ def _menu(user, branch):
             perm("fees.view_defaulters") and (reverse("fees:defaulters"), _("Defaulters"), "triangle-alert"),
             fees and (reverse("fees:collections"), _("Daily collection"), "coins"),
             perm("fees.add_voucher") and (reverse("fees:generate"), _("Generate vouchers"), "receipt"),
+            perm("fees.add_voucher") and (reverse("fees:increments"), _("Annual increment"), "wallet"),
             fees and (reverse("fees:concessions"), _("Discounts"), "badge-percent"),
             perm("fees.add_payment") and (reverse("fees:payments_import"), _("Payments from a file"), "download"),
         ],
@@ -290,6 +291,7 @@ def navigation(request):
     more = {reverse("hiring:online_form"), reverse("hiring:report"), reverse("hiring:bin")}
     more |= {
         reverse("fees:generate"),
+        reverse("fees:increments"),
         reverse("fees:concessions"),
         reverse("fees:payments_import"),
     }

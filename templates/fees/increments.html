@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% load i18n tasems_tags %}
+{% block title %}{% trans "Annual increment" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'fees:generate' %}">‹ {% trans "Generate vouchers" %}</a></p>
+<h1>{% trans "Annual increment" %} · {{ branch.name }}</h1>
+<p class="lede">{% trans "Asked when January's vouchers are generated, once a year. The monthly fee of every class goes up by this amount from 1 January; a fee of 0 stays 0." %}</p>
+{% if rows %}
+<div class="table-wrap"><table class="compact">
+  <thead><tr><th>{% trans "Year" %}</th><th class="num">{% trans "Increment (Rs)" %}</th><th>{% trans "Decided by" %}</th><th>{% trans "State" %}</th><th></th></tr></thead>
+  <tbody>{% for r in rows %}<tr>
+    <td>{{ r.inc.year }}</td>
+    <td class="num">{% if r.inc.amount %}{{ r.inc.amount|rupees }}{% else %}{% trans "No increment" %}{% endif %}</td>
+    <td>{{ r.inc.applied_by }} · {{ r.inc.created_at|date:"j M Y H:i" }}</td>
+    <td>{% if r.inc.undone_at %}{% blocktrans with who=r.inc.undone_by when=r.inc.undone_at|date:"j M Y" %}Undone by {{ who }}, {{ when }}{% endblocktrans %}{% else %}{% trans "In force" %}{% endif %}</td>
+    <td>{% if r.can_undo %}<form method="post" action="{% url 'fees:undo_increment' r.inc.id %}" class="inline-form">{% csrf_token %}<button class="button quiet small" type="submit">{% trans "Undo" %}</button></form>{% elif not r.inc.undone_at %}<span class="muted small">{% trans "January fees already paid" %}</span>{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% else %}<div class="card"><p class="muted">{% trans "No annual increment decided yet. It is asked when January's vouchers are generated." %}</p></div>{% endif %}
+{% endblock %}

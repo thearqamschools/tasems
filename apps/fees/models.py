@@ -550,3 +550,30 @@ class FamilyVoucherItem(BranchOwnedModel):
     class Meta:
         ordering = ["pk"]
         constraints = [models.UniqueConstraint(fields=["family_voucher", "voucher"], name="one_item_per_voucher")]
+
+
+class AnnualIncrement(BranchOwnedModel):
+    """R98: the yearly rise of the monthly fee, asked when January's vouchers are made. Amount 0 = "No increment
+    this year". `changes` keeps what was changed (fee amounts, agreed fees, voucher lines) so it can be undone."""
+
+    year = models.PositiveSmallIntegerField()
+    amount = models.DecimalField(**MONEY, validators=POSITIVE)
+    changes = models.JSONField(default=dict, blank=True)
+    applied_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    undone_at = models.DateTimeField(null=True, blank=True)
+    undone_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name="+"
+    )
+
+    class Meta:
+        ordering = ["-year", "-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["branch", "year"],
+                condition=models.Q(undone_at__isnull=True),
+                name="one_increment_per_branch_year",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.year}: +{self.amount}"
