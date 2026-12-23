@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.93.0 — 2026-12-23 — Rounds 95, 96 and 97: simpler school fee, filtered counts, staff app Today (installer v76)
+- **Filtered counts** (R95): Students and Staff show "N students found" / "N staff found" just under the filter box, and
+  the number follows every search and filter.
+- **Receive** (R96): the fee home page is one Receive page (old Fees + Barcode). Scan or type the Voucher ID; the voucher
+  shows on the same page with the months, the late fine and what to pay today; Cash or each bank is one button; Enter
+  saves; "Print receipt on the thermal printer" prints an 80 mm slip. Generate vouchers, Discounts and Payments from a
+  file are under "More".
+- **Voucher lists** (R96): Vouchers, Family vouchers, Defaulters and Daily collection have their own columns (Computer
+  code, Student name, Father name, Class …); search, Class, Section and Not paid / Paid filter as you type; Print,
+  WhatsApp, Edit and Receive on each row; paid rows show how and when they were paid.
+- **Edit and fines** (R96): Edit opens in a pop-up; the monthly fee cannot be changed; a late fine is never typed and can
+  only be removed, with a reason, by the Accountant or the Principal (the Principal from Defaulters). Database change:
+  fees 0015 (runs by itself).
+- **Fee record** (R96): a student's fees month by month with how each month was paid, in a pop-up from the lists and
+  from the new "Fee" button in Students.
+- **Family vouchers** (R96): made by themselves with the monthly vouchers; no CNIC; every unpaid month by name.
+- **WhatsApp** (R96): the voucher goes as a JPG picture (phone: share menu; computer: copied, saved, WhatsApp Web opens).
+- **Printed voucher** (R96): one A4, no back side; address without the school name or "Pakistan"; phones on one line;
+  one bank box without "Received by"; "Computer code" instead of "Adm. No.".
+- **Staff app Today** (R97): the Class tests / Notes strip is gone from Today; it stays on the Classes tab.
+
 ## 0.92.0 — 2026-12-22 — Rounds 90 (more), 92, 93 and 94: dashboard, hiring simpler, staff attendance (installer v75)
 - **Attendance and class test sharing** (R90-4 to R90-6): the "Share absent & leave" message has no Total / Present /
   Absent / Leave lines; "Send a link instead" is gone from attendance and class test results (only the picture or
