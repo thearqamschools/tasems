@@ -2884,3 +2884,64 @@ count inside #live-results (first line, under the chips) so it is swapped with t
 Staff (templates/hr/index.html) already counts inside #live-results ("{{ n }} people", employees|length), so it does
 follow the filters; change it to "N staff found" in the same style and place as Students. Add a test that the
 filtered count appears in the live-search part of both pages.
+
+## Round 96 — School fee module made simpler: Vouchers / Family vouchers columns, Edit from the list (fine can be removed, monthly fee locked), whole fee process reviewed (lead, 23 Dec 2026, voice note) — NOTED (lead: "ye note karein, main aur bhi batata hoon"; more points coming; build after lead's "kar do")
+Lead's words (voice note, summarised): the barcode / Voucher ID receive step is done. Go through the whole fee
+process once and see how it can be minimal and simple. In Vouchers and Family vouchers, after the Voucher ID show
+separate columns: Computer code, Student name, Father name, Class, then Month, Due date, Payable, then Print and
+Receive. Add an Edit option in the same list: Edit can take off a late fine and change the other fees (Annual fee and
+anything else), but the monthly fee can never be changed there.
+
+R96-1. Finance → Vouchers list, columns in this order:
+  Voucher ID · Computer code · Student name · Father name · Class · Month · Due date · Payable (Rs) · Print · Receive · Edit
+  (today: Voucher · Student (code chip + name in one column) · Class · Months · Due · Payable · Status · "Print · Receive").
+  Status (Paid / Not paid) is kept as a small badge after Payable (proposal; the lead did not mention it), so a paid
+  row shows "Paid" in place of Receive and Edit. The Excel download already has these columns (views.vouchers).
+R96-2. Finance → Family vouchers list: the same columns for each child. One family = the family Voucher ID on the
+  first line, then one line per child (Computer code, Student name, Father name, Class, Month, Due date, child's
+  Payable), and a family total line; Print and Receive are for the whole family voucher, Edit is per child (it edits
+  that child's own voucher). Today: Voucher ID · Father (name, CNIC, phone) · Children (all in one cell) · Payable · Status.
+R96-3. Edit from the list (a pop-up on the same page, or the voucher's page; it uses the same rules as the edit box
+  that already sits on the Receive page, services.edit_voucher):
+  - Monthly fee (Tuition, every-month heads): shown with a lock, cannot be changed or removed. Monthly fee changes
+    stay where they are today (agreed fee / special discount with approval).
+  - Late fine: a "Remove fine" button, with a short reason (required). NEW: today the late fine is locked
+    ("The monthly fee and the late fine cannot be changed", LOCKED_KINDS = MONTHLY + FINE).
+    Two cases in the code: (a) the fine is already added (a Charge with source "fine") → it is cancelled with the
+    reason, as cancel_charge does; (b) the voucher is past due but the fine is not added yet (it is added only when
+    the payment is saved, apply_late_fines) → the voucher is marked "fine taken off" so the fine is never added for it
+    (e.g. voucher.late_fine set to 0 with the old amount and reason in the audit log). Both show in the audit log.
+  - Every other fee (Annual, Admission, Registration, Summer vacation, AC, Generator, Other …): change the amount, or
+    0 to take it off; "Add a fee" stays.
+  - The Voucher ID stays the same; Payable is worked out again; the change is in the audit log (who, when, from → to).
+  - Only an unpaid voucher, and only the student's newest voucher (rule already in edit_voucher), can be edited.
+  - Who: the people who can receive fees today (fees.add_payment) can edit other fees; removing a fine maybe only
+    Principal / Accountant (question for the lead).
+  - Family voucher: when a child's voucher is edited, the family voucher amount must follow (today a family voucher is
+    "changed" only when the set of children's vouchers changes, family.make, not when an amount changes).
+
+R96-4. Whole fee process today (from the code) and how it can be simpler — PROPOSALS, for the lead to pick:
+  Today: Setup fee heads + rates → Generate vouchers (month, classes, fees ticked, due date, preview, confirm) →
+  Vouchers list → Print PDF → Family vouchers (a separate "Make" button) → Receive (4 ways: Find box on Fees page →
+  Receive page; Barcode page; Family receive; Payments from a file for JazzCash) → Defaulters → Daily collection;
+  plus Special discounts (approval), Royalty, Voucher list for JazzCash (Excel). The Fees page shows the same links 3
+  times (sidebar, tabs and 10 tiles; UI/UX review issue 3).
+  a. Fees page = one scan / search box at the top + 3 main buttons: Vouchers, Receive (Barcode), Defaulters. The rest
+     (Daily collection, Special discounts, JazzCash file out / in, Royalty, Generate) under "More"; no repeated tiles.
+  b. Family vouchers made automatically with the monthly vouchers (and made again when a child's voucher is edited or
+     cancelled), so there is no separate "Make family vouchers" step; Print asks "children's own vouchers or family
+     vouchers".
+  c. Vouchers list: a line on top "32 vouchers · 11 paid · 21 not paid · Rs 90,300 not received", Paid / Not paid
+     chips, filters apply without the Show button, Receive as a real button (UI/UX review issue 4). On a phone each
+     row is a small card (Voucher ID, name, class, payable, Receive).
+  d. One way to receive: the scan box (Fees page and Barcode page) opens the same short screen: student, months,
+     Payable today (fine shown separately with "Remove fine"), Edit, one "Save full payment" button, then back to the
+     scan box for the next voucher.
+  e. Where the postponed data imports fit (not built, waiting the files):
+     - Old unpaid balances (arrears) from the old software: one-time import before the first TASEMS vouchers, Excel
+       with Computer code + amount (+ month), saved as an "Arrears / previous balance" fee on each student, so the
+       first voucher shows it as Arrears. Place: Fees → More → "Import old balances".
+     - Bank Alfalah and JazzCash paid files: the existing "Payments from a file" page (exchange.py, matches by
+       Voucher ID; JazzCash already) gets a choice of bank; Bank Alfalah's file layout needs a sample file from the
+       lead. Bank Alfalah API (as in the old software) needs Bank Alfalah's interface document.
+Waiting: more points from the lead, his choice among R96-4 a–e, who may remove a fine, then "kar do".
