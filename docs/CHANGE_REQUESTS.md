@@ -2969,4 +2969,13 @@ R96-9. Family voucher (printed, and the Family vouchers list on screen) (lead, 2
     column prints only the voucher's first–last month (first_month – last_month); unpaid earlier months come in as
     arrears without their names. The months will come from the child's unpaid charges on the day the family voucher is
     made (services.unpaid_charges, by month). Proposal: the same month names also on the single (child's) voucher.
+R96-10. Voucher back side removed: student voucher and family voucher print on ONE A4 page only (lead, 23 Dec, fifth
+  voice note). Today (voucher_document.html) every student voucher gets a second page, "Fee Payment Options": the
+  payment ways (Setup → Payment channels, English + Urdu steps, bank name / title / account number), "special
+  instructions for online fee payment" (Urdu + English), the Urdu closing line, and "The Arqam Schools, <address>" with
+  the receipt WhatsApp and phone numbers. It is printed when Setup → Fee settings → "Print the back side" is ticked
+  (BranchFeeSettings.print_back_side, default on): the lead can untick it today without a new version. In the code,
+  the family voucher (family_voucher_document.html) has no back page. Build: default "Print the back side" off for
+  every branch (data migration), so nothing prints on the back; the setting stays in Setup in case it is wanted later
+  (proposal). If a back page still comes with family vouchers, ask the lead for a picture of it.
 Waiting: more points from the lead, his choice among R96-4 a–e, who may remove a fine, then "kar do".
