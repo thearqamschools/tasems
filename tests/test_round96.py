@@ -278,3 +278,44 @@ def test_voucher_header_leaves_out_the_plain_mobile(fee):
         "fees/voucher_document.html", fee_views._voucher_context(b, [voucher_of(fee["kids"][2])])
     )
     assert "041-2660265" in html and "0339-2406479" in html and "0300-1234567" not in html
+
+
+# --- R96-22 (lead, 23 Dec 2026): Receive lists every unpaid month; take the oldest months first ---------------
+
+
+def two_months_unpaid(fee):
+    kid = fee["kids"][2]
+    TODAY["date"] = dt.date(2026, 9, 1)
+    generate(fee, SEP)
+    TODAY["date"] = dt.date(2026, 10, 1)
+    generate(fee, OCT)
+    TODAY["date"] = dt.date(2026, 10, 5)  # before October's due date: only September's fine
+    return kid, voucher_of(kid)
+
+
+def test_receive_lists_each_unpaid_month(fee, login_as):
+    kid, oct_ = two_months_unpaid(fee)
+    page = login_as(fee["user"]).get(f"/fees/?q={oct_.number}").content.decode()
+    assert "September 2026" in page and "October 2026" in page and 'name="months"' in page
+    assert "4,500" in page and "4,300" in page  # September with its fine, October
+
+
+def test_take_only_the_oldest_month(fee, login_as):
+    kid, oct_ = two_months_unpaid(fee)
+    client = login_as(fee["user"])
+    post = {"voucher": oct_.id, "amount": "8800", "paid_on": "2026-10-05", "pay_with": "cash", "months": ["2026-09"]}
+    done = client.post("/fees/", post)
+    assert done.status_code == 302
+    payment = Payment.objects.get(student=kid)
+    assert payment.amount == D(4500)  # the amount is what the ticked month comes to, whatever was typed
+    assert S.balance(kid) == D(4300) and S.unpaid_months(kid) == [OCT]
+    oct_.refresh_from_db()
+    assert oct_.status == Voucher.Status.OPEN
+
+
+def test_a_later_month_cannot_skip_an_older_one(fee, login_as):
+    kid, oct_ = two_months_unpaid(fee)
+    client = login_as(fee["user"])
+    post = {"voucher": oct_.id, "amount": "4300", "paid_on": "2026-10-05", "pay_with": "cash", "months": ["2026-10"]}
+    page = client.post("/fees/", post).content.decode()
+    assert "oldest month first" in page and not Payment.objects.filter(student=kid).exists()

@@ -19,7 +19,7 @@
       <div>
         <p class="muted small">{% trans "Voucher" %} <span class="num">{{ v.number }}</span> · {% blocktrans with d=v.due_on|date:"d M Y" %}due {{ d }}{% endblocktrans %}{% if v.status == "paid" %} · <span class="badge ok">{% trans "Paid" %}</span>{% endif %}</p>
         <p class="vc-name" id="vc-name"><span class="code-tag">{{ st.admission_no }}</span> <a href="{% url 'fees:record' st.id %}" data-peek aria-label="{% trans 'Fee record of' %} {{ st.full_name }}"><strong>{{ st.full_name }}</strong></a>{% if st.father_name %} · {{ st.father_name }}{% endif %}{% if card.section %} · {{ card.section.class_level }} – {{ card.section.name }}{% endif %}</p>
-        {% if card.months %}<p class="muted small">{% for m, amount in card.months %}{{ m|date:"M Y" }}: {{ amount|rupees }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+        {% if card.months|length == 1 %}{% for m, amount in card.months %}<p class="muted small">{{ m|date:"F Y" }}: {{ amount|rupees }}</p>{% endfor %}{% endif %}
       </div>
       <div class="vc-due">
         <p class="muted small">{% trans "To pay today (Rs)" %}</p>
@@ -38,6 +38,14 @@
     <form method="post" enctype="multipart/form-data" class="vc-pay" data-receive-form>{% csrf_token %}
       <input type="hidden" name="voucher" value="{{ v.id }}">
       {{ form.non_field_errors }}
+      {% if card.months|length > 1 %}
+      {# R96-22 (lead, 23 Dec 2026): every unpaid month on its own line; take 1, 2, 3 … months, always the oldest first #}
+      <fieldset class="month-pick" data-month-pick>
+        <legend>{% trans "Months to take now (oldest first)" %}</legend>
+        {% for m, amount in card.months %}<label class="month-line"><input type="checkbox" name="months" value="{{ m|date:'Y-m' }}" data-amount="{{ amount }}" data-index="{{ forloop.counter0 }}" checked>
+          <span class="m">{{ m|date:"F Y" }}</span><span class="num">{{ amount|rupees }}</span></label>{% endfor %}
+      </fieldset>
+      {% endif %}
       <div class="vc-row">
         <div class="field"><label for="{{ form.amount.id_for_label }}">{% trans "Received" %}</label>{{ form.amount }}{{ form.amount.errors }}</div>
         <div class="field"><label for="{{ form.paid_on.id_for_label }}">{% trans "Date" %}</label>{{ form.paid_on }}{{ form.paid_on.errors }}</div>

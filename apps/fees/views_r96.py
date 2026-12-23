@@ -110,6 +110,19 @@ def card_for(voucher, on_date=None):
     }
 
 
+def chosen_months(months, ticked):
+    """R96-22 (lead, 23 Dec 2026): the months paid now are always the oldest ones — November before December before
+    January; a month can never be paid while an older one is left. Returns (the chosen [(month, amount)], error)."""
+    keys = [f"{m:%Y-%m}" for m, _a in months]
+    ticked = set(ticked) & set(keys)
+    n = len(ticked)
+    if n == 0:
+        return None, _("Tick at least one month.")
+    if set(keys[:n]) != ticked:
+        return None, _("Take the oldest month first: a later month cannot be paid while an earlier one is left.")
+    return months[:n], ""
+
+
 def _plain(amount):
     """4500 rather than 4500.00 in the Received box."""
     return int(amount) if amount == int(amount) else amount
@@ -148,15 +161,25 @@ def receive_home(request):
             return redirect("fees:index")
         card = card_for(voucher)
         fee_settings = BranchFeeSettings.for_branch(branch)
+        data = request.POST.copy() if request.method == "POST" else None
+        chosen, month_error = None, ""
+        if data is not None and len(card["months"]) > 1 and "months" in data:
+            chosen, month_error = chosen_months(card["months"], data.getlist("months"))
+            if chosen is not None:  # the amount is what the ticked months come to
+                data["amount"] = str(sum((a for _m, a in chosen), S.ZERO))
+        full = sum((a for _m, a in chosen), S.ZERO) if chosen else card["due"]
         form = ReceiveForm(
-            request.POST or None,
+            data,
             request.FILES or None,
             initial={"amount": _plain(card["due"]) if card["due"] > 0 else None, "paid_on": today},
             branch=branch,
-            full_amount=card["due"],
+            full_amount=full,
             allow_partial=fee_settings.allow_partial_payment,
         )
-        if request.method == "POST" and form.is_valid():
+        if month_error:
+            form.is_valid()
+            form.add_error(None, month_error)
+        if request.method == "POST" and not month_error and form.is_valid():
             d = form.cleaned_data
             if card["due"] <= 0:
                 messages.error(request, _("Nothing is owed on this voucher: it is already paid."))

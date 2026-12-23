@@ -2638,3 +2638,10 @@ details.open-only:not([open]) { display: none; }
 .fee-actions .icon-btn { inline-size: 2rem; block-size: 2rem; margin-inline-start: 0.15rem; }
 .fee-actions .button.sm { padding-inline: 0.6rem; margin-inline-start: 0.15rem; }
 .fee-actions .paid-by { margin-inline-start: 0.3rem; }
+/* R96-22: the months to take now, one line each */
+.month-pick { border: 0; padding: 0; margin: var(--space-3) 0; max-inline-size: 30rem; }
+.month-pick legend { font-weight: 600; margin-block-end: 0.3rem; }
+.month-line { display: grid; grid-template-columns: auto 1fr auto; gap: 0.6rem; align-items: center; padding: 0.45rem 0.7rem; border: 1px solid var(--line); border-radius: var(--radius-sm); margin-block-end: 0.35rem; cursor: pointer; background: var(--surface); }
+.month-line:has(input:checked) { border-color: var(--brand); background: var(--brand-soft); }
+.month-line .num { font-weight: 700; }
+.vc-row input[readonly] { background: var(--surface-sunk); }

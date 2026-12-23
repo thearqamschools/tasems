@@ -3124,3 +3124,10 @@ R97-1. Staff app → Today no longer shows the "Class tests" and "Notes" strip (
   on a computer also copies without saving. A website cannot attach or send the picture by itself.
 - R96-21 (lead, 23 Dec 2026). Remove fine asks no reason: one press of "Remove fine" (Receive, Edit pop-up,
   Defaulters). The audit log still keeps who removed it, when and how much.
+- R96-22 (lead, 23 Dec 2026). Receive lists every unpaid month on its own line with its amount (fines in their month);
+  the cashier ticks how many to take now, always the oldest first (ticking January ticks November and December;
+  the server refuses a skip). Received = the ticked months' total. The months left stay owed (voucher stays Not paid,
+  Defaulters, Fee record). A late fine is still added when the payment comes after the due date, even for part of the
+  months (as before). Bank / JazzCash files still pay the whole amount. Months not billed yet (advance) are not listed.
+- R96-23 (lead, 23 Dec 2026). The month calendar (Generate vouchers, Vouchers and every month box) now goes to 2027 and
+  later: pressing ‹ › closed the calendar before (the pressed button was redrawn and counted as a click outside).

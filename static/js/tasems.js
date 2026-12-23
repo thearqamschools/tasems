@@ -516,6 +516,32 @@
     }).then(function () { button.removeAttribute("aria-busy"); });
   });
 
+  // ---------- R96-22 (lead, 23 Dec 2026): Receive — tick the months to take now, always the oldest first. Ticking a
+  // month ticks every older one; unticking a month unticks every newer one; Received is their total. ----------
+  document.querySelectorAll("[data-month-pick]").forEach(function (pick) {
+    var form = pick.closest("form");
+    var amount = form && form.querySelector('input[name="amount"]');
+    var boxes = Array.prototype.slice.call(pick.querySelectorAll('input[name="months"]'));
+    function total() {
+      var sum = 0;
+      boxes.forEach(function (b) { if (b.checked) sum += parseFloat(b.dataset.amount) || 0; });
+      if (amount) { amount.value = String(Math.round(sum * 100) / 100); amount.readOnly = true; }
+    }
+    boxes.forEach(function (box) {
+      box.addEventListener("change", function () {
+        var i = +box.dataset.index;
+        boxes.forEach(function (b) {
+          var j = +b.dataset.index;
+          if (box.checked && j < i) b.checked = true;
+          if (!box.checked && j > i) b.checked = false;
+        });
+        if (!boxes.some(function (b) { return b.checked; })) boxes[0].checked = true;  // at least the oldest month
+        total();
+      });
+    });
+    total();
+  });
+
   // ---------- R96: Receive — "Print receipt on the thermal printer" stays ticked (or not) on this computer ----------
   document.querySelectorAll("input[type=checkbox][data-remember]").forEach(function (box) {
     try {
@@ -632,7 +658,9 @@
     var pad = function (n) { return (n < 10 ? "0" : "") + n; };
     var open = null;
     function close() { if (open) { open.panel.hidden = true; open.button.setAttribute("aria-expanded", "false"); open = null; } }
-    document.addEventListener("click", function (e) { if (open && !open.wrap.contains(e.target)) close(); });
+    // The ‹ › year buttons are drawn again on each press, so the pressed one is no longer on the page: that is not
+    // a click outside (lead, 23 Dec 2026: the calendar would not go to 2027).
+    document.addEventListener("click", function (e) { if (open && e.target.isConnected && !open.wrap.contains(e.target)) close(); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && open) { var b = open.button; close(); b.focus(); } });
 
     Array.prototype.forEach.call(document.querySelectorAll('input[type="month"]'), function (input, n) {
