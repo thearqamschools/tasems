@@ -3131,3 +3131,16 @@ R97-1. Staff app → Today no longer shows the "Class tests" and "Notes" strip (
   months (as before). Bank / JazzCash files still pay the whole amount. Months not billed yet (advance) are not listed.
 - R96-23 (lead, 23 Dec 2026). The month calendar (Generate vouchers, Vouchers and every month box) now goes to 2027 and
   later: pressing ‹ › closed the calendar before (the pressed button was redrawn and counted as a click outside).
+
+## Round 98 — Fees: annual increment asked when January vouchers are generated (lead, 23 Dec 2026, voice note) — NOTED, design only (waiting "kar do")
+- R98-1. Generate vouchers for **January** first asks: "Raise the monthly fee by Rs ___ for every class" or "No increment
+  this year". Asked once a year per branch; generating January again (or class by class) does not ask again.
+- R98-2. Preview before anything is saved: students who get it, monthly total now and from January, fee now / new per class.
+- R98-3. Who gets it (lead's decision): everyone whose fee is not 0, including new admissions, students with a discount
+  and with an agreed fee. Students whose fee is 0 (free) stay at 0.
+- R98-4. Done as new class fee amounts in Setup from 1 January (the old amounts stay for earlier months), so November and
+  December arrears stay at the old fee and new admissions pay the new fee. Agreed fees are raised by the same amount.
+- R98-5. Undo (Fees → Annual increment) until the first January payment is received.
+- Open questions for the lead: sibling fee raised by the same amount (proposed yes); unpaid January vouchers already made
+  are made again with the new fee, January paid in advance stays as paid with no extra charge (proposed).
+- Mockup: project files tasems/round98-design/annual-increment-mockup.png.
