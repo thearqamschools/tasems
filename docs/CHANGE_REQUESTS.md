@@ -2960,4 +2960,13 @@ R96-7. Printed voucher (single and family), top left under "THE ARQAM SCHOOLS" (
   ("The Arqam Schools, <address>") stays as it is unless the lead says otherwise.
 R96-8. Printed voucher: take out the "Received by" box under the bank account (School copy and Student copy). The Bank
   copy keeps "Bank stamp & signature" (proposal; the lead spoke only of "Received by").
+R96-9. Family voucher (printed, and the Family vouchers list on screen) (lead, 23 Dec, fourth voice note):
+  - No CNIC. Today the print shows "CNIC: 33100-…" under Father, and the list shows the CNIC under the father's name.
+    (CNIC is still used inside the system to find brothers and sisters; it is only not shown.)
+  - Show: Father name, Mobile number, Children (each child's line as now).
+  - Month names: every month the amount is for, by name. If a child owes November and December too, the line shows
+    "October, November, December 2026" (or "Oct, Nov, Dec 2026"), not only the voucher's own month. Today the Months
+    column prints only the voucher's first–last month (first_month – last_month); unpaid earlier months come in as
+    arrears without their names. The months will come from the child's unpaid charges on the day the family voucher is
+    made (services.unpaid_charges, by month). Proposal: the same month names also on the single (child's) voucher.
 Waiting: more points from the lead, his choice among R96-4 a–e, who may remove a fine, then "kar do".
