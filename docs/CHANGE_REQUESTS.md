@@ -2982,7 +2982,9 @@ R96-11. "Computer code", never "Admission number" (lead, 23 Dec, sixth voice not
   - Student voucher print: "Adm. No.:" (templates/fees/voucher_document.html) → "Computer code:".
   - Family voucher print: column "Adm. No." (templates/fees/family_voucher_document.html) → "Computer code".
   - Voucher list for JazzCash (Excel): column "Admission No" (apps/fees/exchange.py EXPORT_COLUMNS) → "Computer code".
-    Check first that JazzCash's side does not read this column by its name; reading files back is by Voucher ID.
+    EXCEPTION until confirmed: this file goes to JazzCash, and its headings may be the layout JazzCash expects (the
+    code has no JazzCash format document). Keep "Admission No" in this file unless the lead / JazzCash confirms the
+    heading can change. Reading JazzCash's paid file back is by Voucher ID, so it is not affected either way.
   - Events → ticket report print: column "Adm. no." (templates/events/report.html) → "Computer code" (not a fee page,
     same fix).
   The Excel import of students keeps accepting old sheets with "Admission No" (apps/people/importer.py); not changed.
