@@ -2988,4 +2988,19 @@ R96-11. "Computer code", never "Admission number" (lead, 23 Dec, sixth voice not
   - Events → ticket report print: column "Adm. no." (templates/events/report.html) → "Computer code" (not a fee page,
     same fix).
   The Excel import of students keeps accepting old sheets with "Admission No" (apps/people/importer.py); not changed.
+R96-12. WhatsApp button on every row of Vouchers and Family vouchers (lead, 23 Dec, seventh voice note): sends that
+  voucher to the parent's primary contact number (the guardian marked "primary contact"; for a family voucher the
+  phone already worked out in family.families()). No number / not a mobile → the button is greyed with "No mobile".
+  How the voucher itself reaches the parent (a wa.me link can carry text, not a file):
+  - The voucher as a PICTURE (JPG of the one page, made from the same PDF), shared the same way as R90's attendance
+    picture (templates/staffapp/_share_buttons.html, data-app-share):
+    * Phone (browser, or the staff app 1.2 bridge): the phone's share menu opens with the picture; pick WhatsApp; the
+      chat to choose is the parent's (the phone share menu cannot pre-select a number).
+    * Computer: the picture is copied and saved in Downloads, and WhatsApp Web opens straight on the parent's chat
+      (https://web.whatsapp.com/send?phone=92…, with a short text); press Ctrl+V and Send.
+  - Short text with it (English, proposal): "Assalamualaikum. Fee voucher of <name> (<class>), <months>: Voucher ID
+    <number>, payable Rs <amount> by <due date>. The Arqam Schools." Family: father's name, children, total.
+  - Fully automatic sending to the number (no clicks) needs the WhatsApp Business API (paid, Meta approval); not in
+    this round.
+  - Question for the lead: picture (proposal, shows in the chat at once) or PDF, or both buttons.
 Waiting: more points from the lead, his choice among R96-4 a–e, who may remove a fine, then "kar do".
