@@ -3143,6 +3143,7 @@ R97-1. Staff app → Today no longer shows the "Class tests" and "Notes" strip (
 - R98-4. Done as new class fee amounts in Setup from 1 January (the old amounts stay for earlier months), so November and
   December arrears stay at the old fee and new admissions pay the new fee. Agreed fees are raised by the same amount.
 - R98-5. Undo (Fees → Annual increment) until the first January payment is received.
-- Open questions for the lead: sibling fee raised by the same amount (proposed yes); unpaid January vouchers already made
+- Sibling fee goes up by the same amount automatically, no separate question (lead, 23 Dec 2026).
+- Open question for the lead: unpaid January vouchers already made
   are made again with the new fee, January paid in advance stays as paid with no extra charge (proposed).
 - Mockup: project files tasems/round98-design/annual-increment-mockup.png.
