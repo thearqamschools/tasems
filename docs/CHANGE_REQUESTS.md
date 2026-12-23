@@ -3002,5 +3002,7 @@ R96-12. WhatsApp button on every row of Vouchers and Family vouchers (lead, 23 D
     <number>, payable Rs <amount> by <due date>. The Arqam Schools." Family: father's name, children, total.
   - Fully automatic sending to the number (no clicks) needs the WhatsApp Business API (paid, Meta approval); not in
     this round.
-  - Question for the lead: picture (proposal, shows in the chat at once) or PDF, or both buttons.
+  - Lead (23 Dec): picture only, never PDF; JPG or PNG left to us → JPG, sharp enough (about 200 dpi, high quality)
+    that the barcode, Voucher ID and small text stay readable after WhatsApp compresses it. On a computer the
+    clipboard copy is PNG (browsers copy pictures as PNG); the saved file is JPG.
 Waiting: more points from the lead, his choice among R96-4 a–e, who may remove a fine, then "kar do".
