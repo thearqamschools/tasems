@@ -272,19 +272,62 @@ def _fit(count):
     return {"row_h": f"{max(3.6, total):.1f}mm", "font": "9.5pt" if total >= 6.2 else "8pt" if total >= 4.8 else "7pt"}
 
 
-def phone_fit(count, fixed_mm):
+TWO_COLUMNS_FROM = 36  # R104 (lead, 28 Dec 2026): from this class size the picture has two columns side by side
+
+
+def phone_fit(count, fixed_mm, taller=1.0):
     """R82: the narrow phone page (125 mm wide) for the WhatsApp picture: rows as tall as a phone can read without
-    zooming, and the page as long as the class needs (rows get smaller only for a very large class)."""
+    zooming, and the page as long as the class needs. R104: a big class gets two columns side by side in the one
+    picture (page 250 mm wide), so it stays readable after WhatsApp shrinks it; `taller` makes the page longer when
+    the first try did not hold everything (see phone_jpg)."""
     count = max(count, 1)
-    row = 7.6 if count <= 40 else 6.4 if count <= 55 else 5.4
+    cols = 2 if count >= TWO_COLUMNS_FROM else 1
+    per = -(-count // cols)
+    row = 7.6 if per <= 40 else 6.4 if per <= 55 else 5.4
     font = "11pt" if row >= 7.6 else "9.5pt" if row >= 6.4 else "8.5pt"
-    return {"phone": True, "row_h": f"{row:.1f}mm", "font": font, "page_h": round(fixed_mm + (count + 1) * row + 8)}
+    page_h = round((fixed_mm + (per + 1) * row + 8) * taller)
+    return {"phone": True, "cols": cols, "row_h": f"{row:.1f}mm", "font": font, "page_w": 125 * cols, "page_h": page_h}
 
 
-def sheet_html(test, phone=False):
+def columns(lines, cols=1):
+    """R104: the rows split into `cols` columns, top to bottom then the next column; `offset` numbers them on (SR)."""
+    lines = list(lines)
+    per = -(-len(lines) // cols) if lines else 0
+    parts = [{"offset": i * per, "lines": lines[i * per : (i + 1) * per]} for i in range(cols)]
+    return [p for p in parts if p["lines"]] or [{"offset": 0, "lines": []}]
+
+
+def phone_jpg(make_pdf):
+    """R104: the WhatsApp picture from the phone page, never cut. make_pdf(taller) gives the PDF; when some rows
+    spill onto a second page (long names, a big class) the page is made longer and tried again, then the blank space
+    at the bottom is cropped. 200 dpi JPG."""
+    import io
+
+    import pypdfium2 as pdfium
+    from PIL import ImageOps
+
+    for taller in (1.0, 1.5, 2.5, 4.0):
+        pdf = pdfium.PdfDocument(make_pdf(taller))
+        try:
+            if len(pdf) > 1 and taller < 4.0:
+                continue
+            image = pdf[0].render(scale=200 / 72).to_pil().convert("RGB")
+        finally:
+            pdf.close()
+        break
+    box = ImageOps.invert(image.convert("L")).point(lambda v: 255 if v > 12 else 0).getbbox()
+    if box:
+        image = image.crop((0, 0, image.width, min(image.height, box[3] + 60)))  # about 8 mm of white below
+    out = io.BytesIO()
+    image.save(out, format="JPEG", quality=88, optimize=True)
+    return out.getvalue()
+
+
+def sheet_html(test, phone=False, taller=1.0):
     from .views_year import _campus_line
 
     data = result(test)
+    fit = phone_fit(data["students"], 62, taller) if phone else _fit(data["students"])
     return render_to_string(
         "exams/class_test_sheet.html",
         {
@@ -294,34 +337,25 @@ def sheet_html(test, phone=False):
             "teacher": test.teacher,
             "logo": paths.file_uri(paths.Path(settings.BASE_DIR) / "static" / "img" / "arqam-logo-512.png"),
             "font_base": paths.font_base(),
-            **(phone_fit(data["students"], 62) if phone else _fit(data["students"])),
+            "columns": columns(data["lines"], fit.get("cols", 1)),
+            **fit,
         },
     )
 
 
-def sheet_pdf(test, phone=False):
+def sheet_pdf(test, phone=False, taller=1.0):
     from django.utils import translation
     from weasyprint import HTML
 
     with translation.override("en"):  # printed in English, like the date sheet
-        html = sheet_html(test, phone)
+        html = sheet_html(test, phone, taller)
     return HTML(string=html, base_url=str(settings.BASE_DIR)).write_pdf()
 
 
 def sheet_jpg(test):
-    """The WhatsApp picture: the narrow phone page (R82) as a JPG, 200 dpi."""
-    import io
-
-    import pypdfium2 as pdfium
-
-    pdf = pdfium.PdfDocument(sheet_pdf(test, phone=True))
-    try:
-        image = pdf[0].render(scale=200 / 72).to_pil().convert("RGB")
-    finally:
-        pdf.close()
-    out = io.BytesIO()
-    image.save(out, format="JPEG", quality=88, optimize=True)
-    return out.getvalue()
+    """The WhatsApp picture: the narrow phone page (R82) as a JPG, 200 dpi; never cut, two columns for a big class
+    (R104)."""
+    return phone_jpg(lambda taller: sheet_pdf(test, phone=True, taller=taller))
 
 
 def file_name(test, ext):
