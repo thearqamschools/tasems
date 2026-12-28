@@ -306,3 +306,41 @@ def test_staff_import_keeps_numbers_and_can_leave_out_impossible_rows(hr, login_
     client.post("/staff/import/", {"step": "import", "token": page.context["token"], "skip": "1"})
     qari = Employee.objects.get(code="S-1")
     assert qari.alt_phone == "041-2660265" and not Employee.objects.filter(code="S-2").exists()
+
+
+def test_r101_holiday_added_later_turns_absent_into_holiday(hr, login_as, org, make_user):
+    """R101 (lead, 28 Dec 2026): a holiday added after its date has passed shows as Holiday at once; removing it
+    works the day out again; a day corrected by hand stays as corrected."""
+    absent, came, corrected = (hr["employee"]() for _ in range(3))
+    punch(came, TUE, 7, 55, hr["principal"])
+    S.rebuild_days(hr["branch"], MON, THU)
+    S.correct_day(corrected, TUE, "absent", "Told to stay home", hr["principal"])
+    assert status(absent, TUE) == "absent" and status(absent, WED) == "absent"
+    client = login_as(hr["principal"])
+    page = client.post(
+        "/academics/holidays/",
+        {"starts_on": "2026-10-13", "ends_on": "2026-10-14", "name": "Rain", "students_off": "on", "staff_off": "on"},
+        follow=True,
+    ).content.decode()
+    assert "4 staff attendance days changed to Holiday" in page  # all Absent days but the hand-corrected one
+    assert status(absent, TUE) == "holiday" and status(absent, WED) == "holiday"
+    assert status(came, TUE) == "present"  # came in on the holiday
+    assert status(corrected, TUE) == "absent"  # hand correction kept
+    assert status(absent, MON) == "absent" and status(absent, THU) == "absent"
+    h = Holiday.objects.get(branch=hr["branch"], date=WED)
+    client.post("/academics/holidays/", {"remove": h.id})
+    assert status(absent, WED) == "absent" and status(absent, TUE) == "holiday"
+
+
+def test_r101_students_only_or_network_holiday(hr, login_as, make_user):
+    e = hr["employee"]()
+    S.rebuild_days(hr["branch"], MON, THU)
+    client = login_as(hr["principal"])
+    client.post("/academics/holidays/", {"starts_on": "2026-10-12", "name": "Parents day", "students_off": "on"})
+    assert status(e, MON) == "absent"  # staff were not off
+    admin = login_as(make_user("network_admin", Scope.NETWORK))
+    admin.post(
+        "/academics/holidays/",
+        {"starts_on": "2026-10-15", "name": "Network day", "students_off": "on", "staff_off": "on", "everywhere": "on"},
+    )
+    assert status(e, THU) == "holiday"

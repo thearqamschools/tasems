@@ -3195,7 +3195,7 @@ R97-1. Staff app → Today no longer shows the "Class tests" and "Notes" strip (
   once a year, Undo + history on the same page). January already made and the year undecided: the tick raises the unpaid
   January fees too (said plainly), with "Apply only the increment". Applied in v78: shown as done.
 
-## Round 101 — Staff attendance: a holiday added later turns past Absent days into Holiday (lead, 28 Dec 2026, voice note) — NOTED (waiting "kar do")
+## Round 101 — Staff attendance: a holiday added later turns past Absent days into Holiday (lead, 28 Dec 2026, voice note) — BUILT (lead asked to implement 28 Dec 2026; R101-3/4 as proposed)
 - Lead: when a date has already passed and a holiday is added for it afterwards in the holiday calendar, staff and
   teachers still show Absent for that date. The day should change to Holiday as soon as the holiday is added.
 - Cause (code read, not run): staff days are stored rows (`hr.StaffDay`), worked out by `apps/hr/services.py
@@ -3209,14 +3209,17 @@ R97-1. Staff app → Today no longer shows the "Class tests" and "Notes" strip (
   "Staff off" ticked count (a students-only holiday changes nothing for staff). Someone who punched in that day stays
   Present ("worked on holiday" note), as now.
 - R101-2. Removing a holiday works those dates out again too (Holiday back to Present / Absent / Leave from punches).
-- R101-3. Days a principal corrected by hand stay as corrected (current rule). Proposal; lead to confirm.
-- R101-4. Payroll months already made final are not changed; the change shows in a month not yet final (or after
-  it is made again). Proposal; lead to confirm.
-- R101-5. The success message says how many staff days changed, e.g. "Holiday added; 34 staff days changed from
-  Absent to Holiday."
+- R101-3. Days a principal corrected by hand stay as corrected (current rule).
+- R101-4. Payroll months already made final are not changed (their payslips keep their numbers); the change shows in
+  a month not yet final.
+- R101-5. The success message says how many staff days changed, e.g. "... 34 staff attendance days changed to
+  Holiday."
 - Student attendance not part of this round (lead asked about staff); not checked.
+- Built: `apps/hr/services.py holiday_changed()` (works out the past days of the range again, up to today; all branches
+  with staff for a network-wide holiday), called from `apps/academics/views.py holidays()` on add (Staff off ticked)
+  and on remove. Tests: tests/test_hr.py test_r101_*.
 
-## Round 102 — Fees → Vouchers list: centred columns (lead, 28 Dec 2026, voice note + photo) — NOTED (lead: "abhi change na karein")
+## Round 102 — Fees → Vouchers list: centred columns (lead, 28 Dec 2026, voice note + photo) — BUILT (lead, 28 Dec 2026: "implement karein")
 - R102-1. All column headings of the Vouchers table centred.
 - R102-2. Values centred in Voucher ID, Computer code, Class, Due date and Payable (Rs). Student name, Father name and
   Month stay as they are (left).
@@ -3246,3 +3249,21 @@ R97-1. Staff app → Today no longer shows the "Class tests" and "Notes" strip (
   record on the school PC; if nothing changed in between, find the Rs 100.
   CLOSED, not a bug (Edit screenshot, 28 Dec): Nov and Dec fines (200 + 200) taken off and SVW 300 added after 11:39:
   12,600 − 400 + 300 = 12,500; − 4,000 received = 8,500 (Dec 4,000 + Jan 4,200 + SVW 300).
+- Built (28 Dec 2026): R102-1/2 `templates/fees/vouchers.html`; R102-3 voucher + family voucher prints; R102-4
+  `static/js/tasems.js` (kept pictures forgotten on every pop-up save / list refresh, and after 20 s); R102-5/6
+  `apps/fees/views.py` (months_count) + vouchers.html; R102-7 `apps/core/escpos.py fee_receipt()` +
+  `apps/fees/views_r96.py _print_on_receipt_printer()` (Receive with "thermal" ticked; browser slip only when no
+  receipt printer is set or it does not answer). Reprint and the family payment still use the browser slip.
+
+## Round 103 — Fee record = the whole fee of one student on one page (lead, 28 Dec 2026, voice note) — BUILT
+- R103-1. Fee record shows a month table: each unpaid month has a tick; paid months cannot be ticked. Months are taken
+  oldest first (money always pays the oldest month), so a later month can't be ticked while an older one is unpaid.
+- R103-2. "Add a month (advance fee)" adds the next month(s) not billed yet (priced like Generate); "One month less".
+- R103-3. Voucher ID in its own column; paid months show "Paid · Cash · 28 Dec 2026" (with the year).
+- R103-4. Edit (pencil) per month opens only that month with every fee (annual, SVW, AC, GE, Other, late fine) in a
+  box; the monthly fee is locked; 0 or empty takes a fee off; a fine taken off can be put back (fine box only for the
+  Principal / Accountant). Replaces "Add a fee" on Receive, Edit voucher and the family table. Save returns to the page.
+- R103-5. "Make voucher" for the ticked months (advance months become a new voucher that carries the earlier unpaid
+  months), "Receive" opens Receive with those months ticked, Print + WhatsApp on the page.
+- Built: `apps/fees/views_r103.py`, `apps/fees/month_edit.py`, `templates/fees/record.html`, `edit_month.html`;
+  tests `tests/test_round103.py` (10).

@@ -743,9 +743,20 @@ def _network_holidays_allowed(user):
     )
 
 
+def _changed_days_text(to_holiday, from_holiday):
+    """R101: what the holiday change did to staff attendance already worked out."""
+    parts = []
+    if to_holiday:
+        parts.append(_(" %(n)s staff attendance days changed to Holiday.") % {"n": to_holiday})
+    if from_holiday:
+        parts.append(_(" %(n)s staff attendance days worked out again (no longer Holiday).") % {"n": from_holiday})
+    return "".join(parts)
+
+
 @login_required
 def holidays(request):
     from apps.core.models import AuditEvent
+    from apps.hr import services as hr_services
     from apps.hr.models import Holiday
 
     from .forms import HolidayForm
@@ -764,8 +775,12 @@ def holidays(request):
         ):
             raise PermissionDenied
         holiday.delete()
+        # R101: a past day off the calendar is worked out again from punches / leave.
+        _now, back = hr_services.holiday_changed(holiday.branch, holiday.date, holiday.date)
         messages.success(
-            request, _("Holiday removed: %(d)s %(n)s.") % {"d": f"{holiday.date:%d %b %Y}", "n": holiday.name}
+            request,
+            _("Holiday removed: %(d)s %(n)s.") % {"d": f"{holiday.date:%d %b %Y}", "n": holiday.name}
+            + _changed_days_text(0, back),
         )
         return redirect("academics:holidays")
     if request.method == "POST":
@@ -792,9 +807,14 @@ def holidays(request):
                 branch_id=target.id if target else None,
                 changes={"days": added, "students_off": d["students_off"], "staff_off": d["staff_off"]},
             )
+            # R101 (lead, 28 Dec 2026): staff already marked Absent on these past days show Holiday at once.
+            changed, back = (0, 0)
+            if added and d["staff_off"]:
+                changed, back = hr_services.holiday_changed(target, d["starts_on"], d["ends_on"])
             messages.success(
                 request,
-                _("%(n)s holiday days added; %(s)s days already had a holiday.") % {"n": added, "s": skipped},
+                _("%(n)s holiday days added; %(s)s days already had a holiday.") % {"n": added, "s": skipped}
+                + _changed_days_text(changed, back),
             )
             return redirect("academics:holidays")
     start = session.starts_on if session else dt.date.today().replace(month=1, day=1)

@@ -174,6 +174,29 @@ def mark_absent_now(branch):
     return rebuild_days(branch, today, today, ids) if ids else 0
 
 
+def holiday_changed(branch, start, end):
+    """Round 101 (lead, 28 Dec 2026): a holiday added (or removed) after its date has passed works those past days out
+    again at once, so staff who were marked Absent show Holiday (and back again when it is removed). `branch` None =
+    a network-wide holiday: every branch with staff. Days corrected by hand stay as corrected (rebuild_days skips
+    them); finalised payroll months keep their payslips. Returns (days now Holiday, days no longer Holiday)."""
+    end = min(end, timezone.localdate())
+    if end < start:
+        return 0, 0
+    if branch is None:
+        from apps.organisation.models import Branch
+
+        ids = Employee.objects.filter(joined_on__lte=end).values_list("branch_id", flat=True).distinct()
+        branches = list(Branch.objects.filter(id__in=ids))
+    else:
+        branches = [branch]
+    days = StaffDay.objects.filter(branch_id__in=[b.id for b in branches], date__gte=start, date__lte=end)
+    before = set(days.filter(status=StaffDay.Status.HOLIDAY).values_list("pk", flat=True))
+    for b in branches:
+        rebuild_days(b, start, end)
+    after = set(days.filter(status=StaffDay.Status.HOLIDAY).values_list("pk", flat=True))
+    return len(after - before), len(before - after)
+
+
 @transaction.atomic
 def rebuild_days(branch, start, end, employee_ids=None):
     """Works out StaffDay rows for every employee (or the ones given) between two dates.
