@@ -3220,3 +3220,6 @@ R97-1. Staff app → Today no longer shows the "Class tests" and "Notes" strip (
 - R102-1. All column headings of the Vouchers table centred.
 - R102-2. Values centred in Voucher ID, Computer code, Class, Due date and Payable (Rs). Student name, Father name and
   Month stay as they are (left).
+- R102-3. Bank lines on the fee voucher (and the family voucher) as three labelled lines: "Bank Name: <bank>",
+  "Account Title: <title>", "Account #: <number>" ("Account #" in place of "A/C #"). The bank, title and number stay as
+  saved in Setup (not retyped).
