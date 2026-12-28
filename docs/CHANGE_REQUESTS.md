@@ -3302,3 +3302,16 @@ Proposal (examples, demo data: project files tasems/round104-design/):
   on), and a fee added with Edit goes on that same voucher (the newest voucher still carries it). Months that already
   showed two IDs now show one; no data changed.
 
+
+## Round 106 — One full fee page per student (lead, 28 Dec 2026, voice note) — NOTED, design picture sent, waiting "kar do"
+- R106-1. Fee from the student search opens a full page of its own (no pop-up).
+- R106-2. Top: student, brothers/sisters (what each owes), and a Family fee voucher button to the family voucher.
+- R106-3. "Months to pay": pending months in voucher columns (Monthly fee locked, Annual, SVW, AC, GE, Other, Fine, Month
+  total) with a tick per month; the pencil opens that month's boxes inside the same table row (no pop-up, no new
+  window), Save saves there. Add advance month, Print voucher, WhatsApp on this card.
+- R106-4. Below: the total of ticked months (unticking takes a month off), Paid on, How paid, Thermal receipt, Make
+  voucher and Receive on the same page.
+- R106-5. Bottom: paid voucher history, newest first (Voucher ID, month(s), no. of months, amount, paid on, how paid,
+  receipt, Paid + lock, Reprint). Paid ones locked.
+- Open: ticking any month vs oldest first (money pays the oldest month first, so a later month alone leaves the older
+  one owing). Design picture: project files tasems/round106-design/.
