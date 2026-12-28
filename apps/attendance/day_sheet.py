@@ -58,13 +58,14 @@ def _fit(count):
     return {"row_h": f"{max(3.4, total):.1f}mm", "font": "9.5pt" if total >= 6.2 else "8pt" if total >= 4.8 else "7pt"}
 
 
-def sheet_html(section, date, teacher=None, phone=False):
+def sheet_html(section, date, teacher=None, phone=False, taller=1.0):
     from django.utils import translation
 
-    from apps.exams.class_tests import phone_fit  # R82
+    from apps.exams.class_tests import columns, phone_fit  # R82, R104
     from apps.exams.views_year import _campus_line
 
     data = day(section, date)
+    fit = phone_fit(data["total"], 84, taller) if phone else _fit(data["total"])
     with translation.override("en"):  # printed in English, like the date sheet
         return render_to_string(
             "attendance/day_sheet.html",
@@ -73,30 +74,24 @@ def sheet_html(section, date, teacher=None, phone=False):
                 "campus": _campus_line(section.branch),
                 "logo": paths.file_uri(paths.Path(settings.BASE_DIR) / "static" / "img" / "arqam-logo-512.png"),
                 "font_base": paths.font_base(),
-                **(phone_fit(data["total"], 84) if phone else _fit(data["total"])),
+                "columns": columns(data["lines"], fit.get("cols", 1)),
+                **fit,
             },
         )  # fmt: skip
 
 
-def sheet_pdf(section, date, teacher=None, phone=False):
+def sheet_pdf(section, date, teacher=None, phone=False, taller=1.0):
     from weasyprint import HTML
 
-    return HTML(string=sheet_html(section, date, teacher, phone), base_url=str(settings.BASE_DIR)).write_pdf()
+    html = sheet_html(section, date, teacher, phone, taller)
+    return HTML(string=html, base_url=str(settings.BASE_DIR)).write_pdf()
 
 
 def sheet_jpg(section, date, teacher=None):
-    import io
+    """The WhatsApp picture (R82 phone page); never cut, two columns for a big class (R104)."""
+    from apps.exams.class_tests import phone_jpg
 
-    import pypdfium2 as pdfium
-
-    pdf = pdfium.PdfDocument(sheet_pdf(section, date, teacher, phone=True))  # R82: the narrow phone page
-    try:
-        image = pdf[0].render(scale=200 / 72).to_pil().convert("RGB")
-    finally:
-        pdf.close()
-    out = io.BytesIO()
-    image.save(out, format="JPEG", quality=88, optimize=True)
-    return out.getvalue()
+    return phone_jpg(lambda taller: sheet_pdf(section, date, teacher, phone=True, taller=taller))
 
 
 def file_name(section, date, ext):

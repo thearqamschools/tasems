@@ -1,7 +1,13 @@
 {# R82 (lead, 18 Dec 2026): the WhatsApp picture of a class test result or the day's attendance as a narrow page, so it reads on a phone without zooming. The PDF keeps the A4 page. #}
 <style>
-  @page { size: 125mm {{ page_h }}mm; margin: 0; }
-  .page { width: 125mm; height: {{ page_h }}mm; padding: 6mm 6mm 0; }
+  @page { size: {{ page_w|default:125 }}mm {{ page_h }}mm; margin: 0; }
+  .page { width: {{ page_w|default:125 }}mm; height: {{ page_h }}mm; padding: 6mm 6mm 0; }
+  /* R104 (lead, 28 Dec 2026): a big class in two columns side by side; names on one line */
+  table.cols { width: calc(100% + 6mm); border-collapse: separate; border-spacing: 3mm 0; margin: 0 -3mm; table-layout: fixed; }
+  table.cols > tbody > tr > td.col { vertical-align: top; padding: 0; }
+  table.g { table-layout: fixed; }
+  table.g td.nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  table.g td.nm.s1 { font-size: .86em; } table.g td.nm.s2 { font-size: .74em; }
   .ring { right: -16mm; top: -22mm; width: 52mm; height: 52mm; border-width: 3.5mm; }
   td.logo { width: 12.5mm; } td.logo img { width: 11mm; height: 11mm; }
   .school { font-size: 12.5pt; }

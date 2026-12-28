@@ -22,7 +22,7 @@ FIX = "/academics/timetable/clashes/fix/"
 
 
 def test_phone_fit_grows_the_page_with_the_class():
-    small, big = phone_fit(20, 62), phone_fit(60, 62)
+    small, big = phone_fit(20, 62), phone_fit(100, 62)  # R104: 100 = two columns of 50
     assert small["phone"] and small["row_h"] > big["row_h"] and big["page_h"] > small["page_h"]
 
 

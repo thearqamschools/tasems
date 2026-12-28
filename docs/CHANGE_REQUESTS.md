@@ -3268,7 +3268,7 @@ R97-1. Staff app → Today no longer shows the "Class tests" and "Notes" strip (
 - Built: `apps/fees/views_r103.py`, `apps/fees/month_edit.py`, `templates/fees/record.html`, `edit_month.html`;
   tests `tests/test_round103.py` (10).
 
-## Round 104 — Staff app pictures: in a big class not every student comes in the shared picture (lead, 28 Dec 2026, voice note) — NOTED, waiting "kar do"
+## Round 104 — Staff app pictures: in a big class not every student comes in the shared picture (lead, 28 Dec 2026, voice note) — BUILT (lead chose A "two columns, one picture", 28 Dec 2026; ships with the next installer)
 Lead: the attendance picture and the class test marks picture, shared from the staff app: when the class strength is
 high, all students do not come in one picture. Either bring all students into one picture, or send two pictures.
 Cause (checked on v80 code with demo data): the picture is only the first page of the narrow phone PDF (R82). Its
@@ -3285,3 +3285,9 @@ Proposal (examples, demo data: project files tasems/round104-design/):
   Alternatives: (a) two separate pictures sent together — needs staff app 1.3 for everyone, as the app can hand
   WhatsApp only one file today; (b) one long picture — simplest, but WhatsApp shrinks a very long picture and the
   text of a 60-student class gets small.
+- Lead (28 Dec 2026, card + "nahi 2 pictures, ek hi picture mein 2 lines"): A, two columns in one picture.
+- Built: apps/exams/class_tests.py phone_fit (two columns from 36 students, page 250 mm wide), columns(), phone_jpg()
+  (makes the page longer and tries again when rows spill onto a second page, then crops the blank bottom), used by
+  the class test and attendance pictures; both templates draw one or two tables side by side (SR runs on), names on
+  one line with smaller type for long names (class test too). The A4 PDF keeps one column. Tests:
+  tests/test_round104.py. Examples (demo data): project files tasems/round104-built/. No new APK.

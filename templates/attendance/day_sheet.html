@@ -63,6 +63,7 @@
   /* R90-1 (lead, 22 Dec 2026): names on one line (long names smaller), and the totals at the top too */
   th.sr { width: 9mm; } th.cc { width: 24mm; } th.st { width: 34mm; }
   table.g { table-layout: fixed; }
+  table.cols { width: 100%; border-collapse: collapse; } table.cols > tbody > tr > td.col { vertical-align: top; padding: 0; }
   table.g td.nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   table.g td.nm.s1 { font-size: .86em; } table.g td.nm.s2 { font-size: .74em; }
   .bar .tot { font-size: 9pt; font-weight: 700; color: #1b1d45; margin-top: 1mm; }
@@ -88,13 +89,16 @@
     <td class="dt">{{ date|date:"D, j M Y" }}{% if section.session %} <span>· {{ section.session.name }}</span>{% endif %}
       <div class="tot">Total {{ d.total }} <i>·</i> <span class="p">Present {{ d.came }}</span> <i>·</i> <span class="a">Absent {{ d.absent }}</span>{% if d.leave %} <i>·</i> <span class="l">Leave {{ d.leave }}</span>{% endif %}</div></td>
   </tr></table></div>
+  {# R104: one column, or two side by side for a big class (phone picture) #}
+  <table class="cols"><tr>{% for col in columns %}<td class="col">
   <div class="tbl"><table class="g">
     <thead><tr><th class="sr">SR</th><th class="cc">{% if phone %}CODE{% else %}COMP. CODE{% endif %}</th><th class="nm">STUDENT NAME</th><th class="st">STATUS</th></tr></thead>
-    <tbody>{% for l in d.lines %}<tr class="{{ l.status }}">
-      <td>{{ forloop.counter }}</td><td class="cc">{{ l.student.admission_no }}</td><td class="nm {{ l.size }}">{{ l.student.full_name }}</td>
+    <tbody>{% for l in col.lines %}<tr class="{{ l.status }}">
+      <td>{{ forloop.counter|add:col.offset }}</td><td class="cc">{{ l.student.admission_no }}</td><td class="nm {{ l.size }}">{{ l.student.full_name }}</td>
       <td class="st {{ l.status }}">{{ l.label|upper }}</td>
     </tr>{% endfor %}</tbody>
   </table></div>
+  </td>{% endfor %}</tr></table>
   <table class="sum"><tr>
     <td><b>{{ d.total }}</b><span>Students</span></td>
     <td><b>{{ d.came }}</b><span>Present</span></td>
