@@ -3214,4 +3214,4 @@ R97-1. Staff app → Today no longer shows the "Class tests" and "Notes" strip (
   it is made again). Proposal; lead to confirm.
 - R101-5. The success message says how many staff days changed, e.g. "Holiday added; 34 staff days changed from
   Absent to Holiday."
-- Student attendance not affected: student registers for a holiday date are taken from the calendar when shown.
+- Student attendance not part of this round (lead asked about staff); not checked.
