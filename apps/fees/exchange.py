@@ -237,6 +237,7 @@ def read_paid_file(content, *, branch, method, default_date, today):
                 row.problem = _("No voucher with this ID in this branch")
             elif row.voucher.status == Voucher.Status.CANCELLED:
                 row.problem = _("Voucher was cancelled")
+
         if not row.problem:
             key = ((row.voucher or row.family).pk, bool(row.family), row.amount, row.paid_on, row.reference)
             if key in seen:
@@ -244,10 +245,29 @@ def read_paid_file(content, *, branch, method, default_date, today):
             seen.setdefault(key, number)
         if not row.problem and already_recorded(row, method):
             row.problem = _("Already recorded")
+        if not row.problem and row.voucher is not None and row.family is None:
+            if row.voucher.status == Voucher.Status.PAID:  # R106: a paid voucher cannot be paid again
+                row.problem = _("Voucher already paid")
+            else:
+                _check_full_amount(row)
         result.rows.append(row)
     if not result.rows and not result.errors:
         result.errors.append(_("The file has no payment rows."))
     return result
+
+
+def _check_full_amount(row):
+    """R106 (lead, 28 Dec 2026): no part payment — the amount must be the voucher's whole amount (before or after the
+    due date, or what is owed on the day paid)."""
+    from .services import amount_due_now
+
+    v = row.voucher
+    whole = {v.payable, v.payable_after_due, amount_due_now(v, row.paid_on)[0]}
+    if row.amount not in whole:
+        row.problem = _("Rs %(a)s paid but the voucher is Rs %(t)s: no part payment; check with the bank or parent") % {
+            "a": f"{row.amount:,.0f}",
+            "t": f"{v.payable:,.0f}",
+        }
 
 
 def _check_family_row(row):

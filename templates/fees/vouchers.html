@@ -44,7 +44,7 @@
   <tbody>{% for v in rows %}<tr>
     <td class="c num"><strong>{{ v.number }}</strong></td>
     <td class="c"><span class="code-tag">{{ v.student.admission_no }}</span></td>
-    <td><a href="{% url 'fees:record' v.student_id %}" data-peek aria-label="{% trans 'Fee record of' %} {{ v.student.full_name }}">{{ v.student.full_name }}</a></td>
+    <td><a href="{% url 'fees:record' v.student_id %}" aria-label="{% trans 'Fee record of' %} {{ v.student.full_name }}">{{ v.student.full_name }}</a></td>
     <td>{{ v.student.father_name|default:"—" }}</td>
     <td class="c">{% if v.section %}{{ v.section.class_level }} – {{ v.section.name }}{% else %}—{% endif %}</td>
     <td class="c num">{{ v.months_count }}</td>
@@ -61,7 +61,7 @@
         <a class="button sm" href="{% url 'fees:index' %}?q={{ v.number }}">{% trans "Receive" %}</a>
       {% else %}<span class="badge attention">{% trans "Not paid" %}</span>{% endif %}
     </td>
-    <td class="c no-print"><a class="icon-btn" href="{% url 'fees:record' v.student_id %}" data-peek title="{% trans 'Fee record' %}" aria-label="{% trans 'Fee record of' %} {{ v.student.full_name }}">{% icon "file-text" _("Fee record") %}</a></td>
+    <td class="c no-print"><a class="icon-btn" href="{% url 'fees:record' v.student_id %}" title="{% trans 'Fee record' %}" aria-label="{% trans 'Fee record of' %} {{ v.student.full_name }}">{% icon "file-text" _("Fee record") %}</a></td>
   </tr>{% endfor %}</tbody>
 </table></div>
 {% if page.has_other_pages %}<nav class="pagination">{% if page.has_previous %}<a href="?{{ query }}&page={{ page.previous_page_number }}">{% trans "Previous" %}</a>{% endif %} {{ page.number }} / {{ page.paginator.num_pages }} {% if page.has_next %}<a href="?{{ query }}&page={{ page.next_page_number }}">{% trans "Next" %}</a>{% endif %}</nav>{% endif %}

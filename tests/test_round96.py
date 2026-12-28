@@ -186,8 +186,9 @@ def test_record_and_picture(fee, login_as):
     generate(fee)
     client = login_as(fee["user"])
     kid = fee["kids"][0]
-    page = client.get(f"/fees/student/{kid.id}/record/?popup=1").content.decode()
-    assert "Fee record" in page and "Oct 2026" in page and "Pupil1" in page  # the brother is shown
+    assert client.get(f"/fees/student/{kid.id}/record/?popup=1").status_code == 302  # R106: a page of its own
+    page = client.get(f"/fees/student/{kid.id}/record/").content.decode()
+    assert "Months to pay" in page and "Oct 2026" in page and "Pupil1" in page  # the brother is shown
     jpg = client.get(f"/fees/voucher/{voucher_of(kid).id}/picture.jpg")
     assert jpg.status_code == 200 and jpg["Content-Type"] == "image/jpeg" and jpg.content[:2] == b"\xff\xd8"
 

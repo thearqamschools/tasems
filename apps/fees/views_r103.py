@@ -17,9 +17,20 @@ from apps.people.models import Enrolment
 
 from . import family, month_edit, reports
 from . import services as S
-from .models import FeeHead, add_months, month_start
+from .models import FeeHead, Payment, add_months, month_start
 from .views import _branch, _session, _student
-from .views_r96 import _can, _class_of, _done, _popup, card_for, fee_record, whatsapp_text_now
+from .views_r96 import (
+    ReceiveForm,
+    _can,
+    _class_of,
+    _done,
+    _popup,
+    _print_on_receipt_printer,
+    _receive_post,
+    _wants_slip,
+    fee_record,
+    whatsapp_text_now,
+)
 
 MAX_ADVANCE = 12
 
@@ -52,42 +63,98 @@ def _advance_rows(student, count):
     return rows
 
 
+def _pending_fine_by_month(student):
+    out = {}
+    for v in S.pending_fines(student, timezone.localdate()):
+        out[v.last_month] = out.get(v.last_month, S.ZERO) + v.late_fine
+    return out
+
+
 def _rows(student, advance):
-    """Every month of the record (oldest first) with what the table shows, then the advance months."""
-    heads, record = fee_record(student)
+    """R106: the months still to pay (oldest first, a late fine due today counted), in the voucher's columns
+    (monthly fee + every fee used), then the advance months. Returns (heads, rows, adv)."""
+    _all_heads, record = fee_record(student)
+    fines = _pending_fine_by_month(student)
+    unpaid = sorted((r for r in record if r["left"] > 0 or r["month"] in fines), key=lambda r: r["month"])
+    monthly = FeeHead.objects.filter(kind=FeeHead.Kind.MONTHLY, is_active=True).order_by("sort_order")
+    fine_head = FeeHead.objects.filter(code="fine").first()
+    lines = {r["month"]: dict(((h.id, a) for h, a in month_edit.month_lines(student, r["month"]))) for r in unpaid}
+    used = {hid for per in lines.values() for hid, a in per.items() if a}
+    heads = list(monthly) + [h for h in month_edit.editable_heads() if h.id in used]
     rows = []
-    for r in sorted(record, key=lambda r: r["month"]):
-        paid = r["left"] <= 0
+    for r in unpaid:
+        per = lines[r["month"]]
+        per.update({h.id: month_edit.monthly_fee(student, r["month"]) for h in monthly})
+        fine = fines.get(r["month"], S.ZERO)
+        left = r["left"] + fine
+        total = sum((per.get(h.id, S.ZERO) for h in heads), S.ZERO)
         rows.append(
             {
                 "month": r["month"],
                 "key": f"{r['month']:%Y-%m}",
-                "total": r["total"],
-                "left": r["left"],
-                "cells": r["cells"],
-                "paid": paid,
-                "part": not paid and r["left"] < r["total"],
-                "paid_by": r["paid_by"],
+                "cells": [{"head": h, "amount": per.get(h.id, S.ZERO)} for h in heads],
+                "total": total,
+                "left": left,
+                "part": left < total,
                 "vouchers": r["voucher_numbers"],
+                "fine_head": fine_head,
             }
         )
     adv = _advance_rows(student, advance)
     for a in adv:
-        a["cells"] = [S.ZERO for _h in heads]
-        if heads and heads[0].kind == FeeHead.Kind.MONTHLY:
-            a["cells"][0] = a["total"]
-        else:
-            for i, h in enumerate(heads):
-                if h.kind == FeeHead.Kind.MONTHLY:
-                    a["cells"][i] = a["total"]
+        a["cells"] = [{"head": h, "amount": a["total"] if h.kind == FeeHead.Kind.MONTHLY else S.ZERO} for h in heads]
     return heads, rows, adv
 
 
-@xframe_options_sameorigin
+def _history(student):
+    """R106: what was paid, newest first — one line per payment with the months it paid."""
+    out = []
+    payments = (
+        Payment.objects.filter(student=student, is_reversed=False)
+        .select_related("voucher", "bank")
+        .prefetch_related("allocations__charge")
+        .order_by("-paid_on", "-pk")
+    )
+    for p in payments:
+        months = sorted({a.charge.month for a in p.allocations.all()})
+        out.append({"p": p, "months": months, "count": len(months)})
+    return out
+
+
+def _siblings(branch, st):
+    if not st.father_cnic:
+        return [], None
+    others = (
+        type(st)
+        .objects.filter(branch=branch, father_cnic=st.father_cnic, status=type(st).Status.ACTIVE)
+        .exclude(pk=st.pk)
+        .order_by("admission_date", "pk")
+    )
+    fv = (
+        family.FamilyVoucher.objects.filter(branch=branch, father_cnic=st.father_cnic)
+        .exclude(status=family.FamilyVoucher.Status.REPLACED)
+        .order_by("-month", "-pk")
+        .first()
+    )
+    return [(s, S.balance(s)) for s in others], fv if others else None
+
+
+def _pay_form(branch, due, data=None):
+    return ReceiveForm(
+        data,
+        initial={"paid_on": timezone.localdate(), "amount": due},
+        branch=branch,
+        full_amount=due,
+    )
+
+
 @login_required
 def record(request, student_id):
-    """The Fee record with everything for this student (R103). Without the right to receive or make vouchers it only
-    shows."""
+    """R106 (lead, 28 Dec 2026): the student's whole fee on one page of its own — the student, brothers and sisters
+    and the family voucher; the months to pay in the voucher's columns (tick oldest first, edit a month right in its
+    row, advance months, Make voucher, Print, WhatsApp); the total and Receive; the paid history, newest first."""
+    if _popup(request):  # old links that opened it in the pop-up now open the page itself
+        return redirect(reverse("fees:record", args=[student_id]))
     branch = _branch(request)
     st = _student(branch, student_id)
     can = _can(request, branch)
@@ -97,20 +164,26 @@ def record(request, student_id):
         advance = 0
     heads, rows, adv = _rows(st, advance)
     newest = S.latest_voucher(st)
+    editing = _month(request.GET.get("edit") or request.POST.get("edit_month") or "")
+    if editing and (not can["pay"] or f"{editing:%Y-%m}" not in {r["key"] for r in rows}):
+        editing = None  # a paid month (or one not owed) is locked
+    month_form = None
+    if editing:
+        month_form = MonthForm(
+            request.POST if request.POST.get("go") == "save_month" else None,
+            lines=month_edit.month_lines(st, editing),
+            can_fine=can["fine"],
+        )
+    request.pay_form = None
     if request.method == "POST":
-        result = _act(request, branch, st, rows, adv, newest, can)
+        result = _act(request, branch, st, rows, adv, newest, can, month_form, editing, advance)
         if result is not None:
             return result
-    card = card_for(newest) if newest else None
-    siblings = []
-    if st.father_cnic:
-        siblings = (
-            type(st)
-            .objects.filter(branch=branch, father_cnic=st.father_cnic, status=type(st).Status.ACTIVE)
-            .exclude(pk=st.pk)
-            .order_by("admission_date", "pk")
-        )
-    phone = reports.guardian_phones([st.id]).get(st.id)
+    due = sum((r["left"] for r in rows), S.ZERO)
+    siblings, fv = _siblings(branch, st)
+    slip = None
+    if (request.GET.get("slip") or "").isdigit():
+        slip = Payment.objects.filter(pk=request.GET["slip"], branch=branch).first()
     return render(
         request,
         "fees/record.html",
@@ -122,23 +195,51 @@ def record(request, student_id):
             "adv": adv,
             "advance": advance,
             "more": advance < MAX_ADVANCE,
-            "card": card,
             "newest": newest,
             "balance": S.balance(st),
+            "due": due,
             "siblings": siblings,
-            "phone": phone,
+            "family_voucher": fv,
+            "phone": reports.guardian_phones([st.id]).get(st.id),
             "wa_text": whatsapp_text_now(newest) if newest else "",
             "can": can,
-            "popup": _popup(request),
+            "editing": f"{editing:%Y-%m}" if editing else "",
+            "month_form": month_form,
+            "pay_form": request.pay_form or _pay_form(branch, due),
+            "history": _history(st),
+            "slip": slip,
             "ticked": set(request.POST.getlist("months")) if request.method == "POST" else None,
+            "popup": False,
         },
     )
 
 
-def _act(request, branch, st, rows, adv, newest, can):
-    """Receive or Make voucher for the ticked months. The months are always the oldest unpaid ones first (the money
-    goes to the oldest month, as on Receive)."""
-    unpaid = [r for r in rows if not r["paid"]] + adv
+def _here(st, advance=0, extra=""):
+    url = reverse("fees:record", args=[st.id])
+    query = "&".join(q for q in (f"advance={advance}" if advance else "", extra) if q)
+    return f"{url}?{query}" if query else url
+
+
+def _act(request, branch, st, rows, adv, newest, can, month_form, editing, advance):
+    """Save one month, Receive or Make voucher. Months are always the oldest unpaid ones first (lead, 28 Dec 2026:
+    no month can be skipped — December, then January, then February)."""
+    go = request.POST.get("go")
+    if go == "save_month":
+        if not can["pay"] or month_form is None:
+            raise PermissionDenied
+        if not month_form.is_valid():
+            return None
+        try:
+            changes = month_edit.save(st, editing, month_form.amounts(), request.user, month_form.cleaned_data["note"])
+        except ValueError as exc:
+            messages.error(request, str(exc))
+            return redirect(_here(st, advance))
+        if changes:
+            if newest is not None:
+                family.remake_for(S.latest_voucher(st), request.user)
+            messages.success(request, _("%(m)s saved.") % {"m": f"{editing:%B %Y}"})
+        return redirect(_here(st, advance))
+    unpaid = rows + adv
     keys = [r["key"] for r in unpaid]
     ticked = [k for k in keys if k in set(request.POST.getlist("months"))]
     if not ticked:
@@ -150,18 +251,8 @@ def _act(request, branch, st, rows, adv, newest, can):
         )
         return None
     new_months = [r["month"] for r in adv if r["key"] in ticked]
-    here = reverse("fees:record", args=[st.id]) + ("?popup=1" if _popup(request) else "")
-    if request.POST.get("go") == "receive":
-        if not can["pay"]:
-            raise PermissionDenied
-        if new_months:
-            messages.error(request, _("Make the voucher for the new months first, then receive."))
-            return None
-        if newest is None:
-            messages.error(request, _("Make a voucher first."))
-            return None
-        query = "&".join(f"months={k}" for k in ticked)
-        return redirect(f"{reverse('fees:index')}?q={newest.number}&{query}")
+    if go == "receive":
+        return _receive(request, branch, st, rows, ticked, new_months, newest, can, advance)
     if not can["generate"]:
         raise PermissionDenied
     if not new_months:
@@ -171,7 +262,7 @@ def _act(request, branch, st, rows, adv, newest, can):
                 _("These months are already on voucher %(n)s. Print it or send it on WhatsApp from the top.")
                 % {"n": newest.number},
             )
-        return redirect(here)
+        return redirect(_here(st, advance))
     session = _session()
     if session is None or not Enrolment.objects.filter(student=st, session=session).exists():
         messages.error(request, _("Place the student in a class for this session first."))
@@ -184,7 +275,36 @@ def _act(request, branch, st, rows, adv, newest, can):
         _("Voucher %(n)s made: %(m)s, with every earlier month still owed. Rs %(a)s payable.")
         % {"n": voucher.number, "m": S.month_names(new_months), "a": f"{voucher.payable:,.0f}"},
     )
-    return redirect(here)
+    return redirect(_here(st))
+
+
+def _receive(request, branch, st, rows, ticked, new_months, newest, can, advance):
+    """R106: receive the ticked months right here — always their whole amount (no part payment); a paid voucher
+    cannot be paid again. A month part paid before keeps only what is left on it."""
+    if not can["pay"]:
+        raise PermissionDenied
+    if new_months:
+        messages.error(request, _("Make the voucher for the advance months first, then receive."))
+        return None
+    if newest is None or newest.status == newest.Status.PAID or not rows:
+        messages.error(request, _("Nothing is owed: the voucher is already paid."))
+        return None
+    total = sum((r["left"] for r in rows if r["key"] in ticked), S.ZERO)
+    data = request.POST.copy()
+    data["amount"] = str(total)
+    data.setlist("months", ticked)
+    request.POST = data
+    payment, form = _receive_post(request, branch, newest, None, None)
+    if payment is None:
+        request.pay_form = form
+        for error in form.non_field_errors() if form is not None else []:
+            messages.error(request, error)
+        if form is not None and "amount" in form.errors:
+            messages.error(request, form.errors["amount"][0])
+        return None
+    if _wants_slip(request) and not _print_on_receipt_printer(request, branch, payment):
+        return redirect(_here(st, 0, f"slip={payment.id}"))
+    return redirect(_here(st))
 
 
 # --- Edit one month --------------------------------------------------------------------------------------------

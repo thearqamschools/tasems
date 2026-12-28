@@ -188,7 +188,6 @@ class FeeSettingsForm(Labelled, forms.ModelForm):
         fields = [
             "due_day",
             "late_fine",
-            "allow_partial_payment",
             "bank_name",
             "bank_branch",
             "account_title",

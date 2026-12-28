@@ -210,8 +210,21 @@ class PaymentForm(forms.Form):
         if data.get("how") == self.CASH:
             data["bank"] = None
         data["method"] = Method.BANK if data.get("how") == self.BANK else Method.COUNTER
-        if not self.allow_partial and self.full_amount and data.get("amount") and data["amount"] < self.full_amount:
-            self.add_error("amount", _("This branch accepts only the full amount."))
+        # R106 (lead, 28 Dec 2026): no part payment and nothing over — the whole amount of the months taken. A month
+        # part paid before this rule is taken for what is left on it. Advance fee: add the month and make its voucher.
+        amount, full = data.get("amount"), self.full_amount
+        if full and amount is not None and amount != full:
+            if amount < full:
+                self.add_error(
+                    "amount",
+                    _("No part payment: receive the whole Rs %(a)s of the months taken.") % {"a": f"{full:,.0f}"},
+                )
+            else:
+                self.add_error(
+                    "amount",
+                    _("More than is owed (Rs %(a)s). For advance fee, add the month and make its voucher first.")
+                    % {"a": f"{full:,.0f}"},
+                )
         return data
 
 

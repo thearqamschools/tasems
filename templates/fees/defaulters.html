@@ -33,7 +33,7 @@
   <thead><tr><th>{% trans "Computer code" %}</th><th>{% trans "Student name" %}</th><th>{% trans "Father name" %}</th><th>{% trans "Class" %}</th><th>{% trans "Parent mobile" %}</th><th>{% trans "Months unpaid" %}</th><th class="num">{% trans "Owed (Rs)" %}</th><th class="no-print"><span class="visually-hidden">{% trans "Actions" %}</span></th></tr></thead>
   <tbody>{% for r in rows %}<tr>
     <td><span class="code-tag">{{ r.student.admission_no }}</span></td>
-    <td>{% if can_fees %}<a href="{% url 'fees:record' r.student.id %}" data-peek aria-label="{% trans 'Fee record of' %} {{ r.student.full_name }}">{{ r.student.full_name }}</a>{% else %}<a href="{% url 'people:student_detail' r.student.id %}">{{ r.student.full_name }}</a>{% endif %}</td>
+    <td>{% if can_fees %}<a href="{% url 'fees:record' r.student.id %}" aria-label="{% trans 'Fee record of' %} {{ r.student.full_name }}">{{ r.student.full_name }}</a>{% else %}<a href="{% url 'people:student_detail' r.student.id %}">{{ r.student.full_name }}</a>{% endif %}</td>
     <td>{{ r.student.father_name|default:"—" }}</td>
     <td>{% if r.section %}{{ r.section.class_level }} – {{ r.section.name }}{% else %}—{% endif %}</td>
     <td>{% if r.phone %}<a href="tel:{{ r.phone }}" class="num nowrap">{{ r.phone }}</a>{% else %}—{% endif %}</td>

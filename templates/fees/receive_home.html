@@ -20,7 +20,7 @@
       <div>
         <p class="vc-name" id="vc-name"><span class="code-tag">{{ st.admission_no }}</span> <strong>{{ st.full_name }}</strong>{% if st.father_name %} <span class="muted">· {{ st.father_name }}</span>{% endif %}{% if card.section %} <span class="muted">· {{ card.section.class_level }} – {{ card.section.name }}</span>{% endif %}</p>
         <p class="muted small">{% trans "Voucher" %} <span class="num">{{ v.number }}</span> · {% blocktrans with d=v.due_on|date:"d M Y" %}due {{ d }}{% endblocktrans %}{% if v.status == "paid" %} · <span class="badge ok">{% trans "Paid" %}</span>{% endif %}
-          · <a href="{% url 'fees:record' st.id %}" data-peek>{% trans "Fee record" %}</a>
+          · <a href="{% url 'fees:record' st.id %}">{% trans "Fee record" %}</a>
           · <a href="{% url 'fees:voucher_pdf' v.id %}" target="_blank" rel="noopener">{% trans "Print" %}</a></p>
         {% if hint %}<p class="family-hint">{% icon "users" %}<span>{% for s, owes in hint.others %}{% blocktrans with n=s.full_name c=s.admission_no a=owes|rupees %}{{ n }} ({{ c }}) also owes {{ a }}{% endblocktrans %}{% if not forloop.last %} · {% endif %}{% endfor %}
           {% if hint.family %} · <a href="{% url 'fees:family_receive' hint.family.id %}">{% trans "Take the family together" %} ›</a>{% endif %}</span></p>{% endif %}

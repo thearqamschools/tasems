@@ -2732,3 +2732,30 @@ details.open-only:not([open]) { display: none; }
 .month-edit th { text-align: start; font-weight: 600; }
 /* R102: Vouchers list — headings and the short columns centred */
 .fee-table th.c, .fee-table td.c { text-align: center; }
+
+/* R106: one full fee page per student */
+.fee-page-head { display: grid; grid-template-columns: 1fr auto; gap: .4rem 1.5rem; align-items: start; }
+.fee-page-head h1 { margin: 0; }
+.fee-page-head p { margin: .25rem 0 0; }
+.fp-owes { text-align: end; }
+.fp-owes strong { display: block; font-size: 1.7rem; line-height: 1.1; }
+.fp-siblings { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.fp-siblings .chip { border: 1px solid var(--line); border-radius: 999px; padding: .25rem .75rem; background: var(--surface); color: var(--ink); text-decoration: none; font-size: var(--step--1); }
+.fp-siblings .button { margin-inline-start: auto; }
+.fp-bar { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: space-between; align-items: center; margin-bottom: .6rem; }
+.fp-bar h2 { margin: 0; font-size: 1.1rem; }
+.fp-tools { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.record-grid tr.is-editing td, .record-grid tr.is-editing th, .record-grid tr.fp-edit td { background: #fffbea; }
+.fp-edit-boxes { display: flex; flex-wrap: wrap; gap: .6rem; margin: .2rem 0 .4rem; }
+.fp-box { display: flex; flex-direction: column; gap: .2rem; font-size: var(--step--1); font-weight: 600; }
+.fp-box input { width: 6.5rem; text-align: end; }
+.fp-box.fp-note input { width: 16rem; text-align: start; }
+.fp-box.locked { opacity: .7; }
+.fp-edit-actions { display: flex; gap: .5rem; justify-content: flex-end; }
+.fp-pay { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; justify-content: space-between; margin-top: 1rem; padding-top: 1rem; border-top: 2px solid var(--line); }
+.fp-total strong { font-size: 1.6rem; }
+.fp-pay-fields { display: flex; flex-wrap: wrap; gap: .8rem; align-items: flex-end; }
+.fp-pay-fields .field { display: flex; flex-direction: column; gap: .2rem; font-size: var(--step--1); font-weight: 600; border: 0; padding: 0; margin: 0; }
+.fp-pay-fields fieldset ul, .fp-pay-fields fieldset div { display: flex; flex-wrap: wrap; gap: .3rem .8rem; list-style: none; margin: 0; padding: 0; font-weight: 400; }
+.fp-pay-buttons { display: flex; gap: .5rem; }
+form.inline { display: inline; margin: 0; }

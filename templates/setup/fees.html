@@ -53,6 +53,6 @@
   <dt>{% trans "Bank" %}</dt><dd>{{ settings.bank_name|default:"—" }}{% if settings.bank_branch %}, {{ settings.bank_branch }}{% endif %}</dd>
   <dt>{% trans "Account" %}</dt><dd>{% if settings.account_number %}{{ settings.account_title }} · <span class="num">{{ settings.account_number }}</span>{% else %}<span class="badge attention">{% trans "Not set" %}</span>{% endif %}</dd>
   <dt>{% trans "Receipts on WhatsApp" %}</dt><dd class="num">{{ settings.receipt_whatsapp|default:"—" }}</dd>
-  <dt>{% trans "Part payments" %}</dt><dd>{% if settings.allow_partial_payment %}{% trans "Allowed" %}{% else %}{% trans "Not allowed" %}{% endif %}</dd>
+  <dt>{% trans "Part payments" %}</dt><dd>{% trans "Not taken: each month is paid in full" %}</dd>
 </dl></div>
 {% endblock %}

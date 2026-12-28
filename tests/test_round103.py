@@ -27,8 +27,8 @@ def test_record_has_ticks_voucher_ids_and_edit(fee, login_as):
     S.record_payment(kid, D(4500), dt.date(2026, 10, 5), "counter", fee["user"], voucher=oct_)  # September paid
     page = login_as(fee["user"]).get(f"/fees/student/{kid.id}/record/").content.decode()
     assert page.count('name="months"') == 1  # only October can be ticked
-    assert "05 Oct 2026" in page and str(oct_.number) in page  # paid with the year; the Voucher ID column
-    assert f"/fees/student/{kid.id}/month/2026-10/edit/" in page
+    assert "05 Oct 2026" in page and str(oct_.number) in page  # paid (history, with the year); the Voucher ID column
+    assert "?edit=2026-10" in page and "?edit=2026-09" not in page  # R106: edited in its row; paid locked
 
 
 def test_advance_months_and_make_voucher(fee, login_as):
@@ -52,10 +52,12 @@ def test_months_are_taken_oldest_first(fee, login_as):
     client = login_as(fee["user"])
     page = client.post(f"/fees/student/{kid.id}/record/", {"months": ["2026-10"], "go": "receive"}, follow=True)
     assert "Take the oldest month first" in page.content.decode()
-    done = client.post(f"/fees/student/{kid.id}/record/", {"months": ["2026-09"], "go": "receive"})
-    assert done.status_code == 302 and done.url.endswith(f"?q={oct_.number}&months=2026-09")
-    page = client.get(done.url).content.decode()
-    assert 'value="2026-09" data-index="0" checked' in page and 'value="2026-10" data-index="1" \n' not in page
+    pay = {"months": ["2026-09"], "go": "receive", "paid_on": "2026-10-05", "pay_with": "cash"}
+    done = client.post(f"/fees/student/{kid.id}/record/", pay)  # R106: received right on the page
+    assert done.status_code == 302 and done.url.endswith(f"/fees/student/{kid.id}/record/")
+    payment = Payment.objects.get(student=kid)
+    assert payment.amount == D(4500) and S.unpaid_months(kid) == [dt.date(2026, 10, 1)]
+    assert client.get(f"/fees/?q={oct_.number}&months=2026-10").status_code == 200  # Receive still takes ?months
 
 
 def test_edit_one_month_adds_and_takes_off_a_fee(fee, login_as):
@@ -170,7 +172,7 @@ def test_a_paid_month_and_a_paid_voucher_are_locked(fee, login_as):
     S.record_payment(kid, D(4500), dt.date(2026, 10, 5), "counter", fee["user"], voucher=oct_)  # September paid
     client = login_as(fee["user"])
     page = client.get(f"/fees/student/{kid.id}/record/").content.decode()
-    assert "/month/2026-09/edit/" not in page and "/month/2026-10/edit/" in page
+    assert "?edit=2026-09" not in page and "?edit=2026-10" in page
     svw = FeeHead.objects.get(code="summer_work")
     before = S.balance(kid)
     done = client.post(f"/fees/student/{kid.id}/month/2026-09/edit/", {f"h_{svw.id}": "500"})
@@ -194,3 +196,62 @@ def test_a_fee_added_later_keeps_one_voucher_id_for_the_month(fee, login_as):
     page = client.get(f"/fees/student/{kid.id}/record/").content.decode()
     sep_row = page[page.index('data-month="2026-09"') : page.index('data-month="2026-10"')]
     assert str(sep_voucher.number) in sep_row and str(oct_.number) not in sep_row  # the late fine is on October's
+
+
+# --- R106 (lead, 28 Dec 2026): one full page; no skipped month, no part payment, a paid voucher is locked -------------
+
+
+def test_r106_edit_a_month_in_its_row(fee, login_as):
+    kid, oct_ = two_months_unpaid(fee)
+    svw = FeeHead.objects.get(code="summer_work")
+    client = login_as(fee["user"])
+    page = client.get(f"/fees/student/{kid.id}/record/?edit=2026-10").content.decode()
+    assert f'name="h_{svw.id}"' in page and 'value="save_month"' in page
+    before = S.balance(kid)
+    done = client.post(
+        f"/fees/student/{kid.id}/record/", {"go": "save_month", "edit_month": "2026-10", f"h_{svw.id}": "300"}
+    )
+    assert done.status_code == 302 and S.balance(kid) == before + 300
+    page = client.get(f"/fees/student/{kid.id}/record/").content.decode()
+    assert "SVW" in page and "Months to pay" in page and "Paid (newest first)" in page
+
+
+def test_r106_no_part_payment_on_receive(fee, login_as):
+    kid, oct_ = two_months_unpaid(fee)
+    client = login_as(fee["user"])
+    post = {"voucher": oct_.id, "amount": "1000", "paid_on": "2026-10-05", "pay_with": "cash", "months": ["2026-09"]}
+    client.post("/fees/", post)  # the amount is what the ticked month comes to (Rs 4,500), not what was typed
+    assert Payment.objects.get(student=kid).amount == D(4500)
+    S.record_payment(kid, S.balance(kid), dt.date(2026, 10, 6), "counter", fee["user"], voucher=oct_)
+    one = generate(fee, dt.date(2026, 11, 1))  # noqa: F841
+    nov = voucher_of(kid)
+    page = client.post("/fees/", {"voucher": nov.id, "amount": "100", "paid_on": "2026-10-06", "pay_with": "cash"})
+    assert "No part payment" in page.content.decode()
+    assert Payment.objects.filter(student=kid).count() == 2
+
+
+def test_r106_import_refuses_part_amounts_and_paid_vouchers(fee):
+    from apps.fees import exchange
+
+    kid, oct_ = two_months_unpaid(fee)
+    rows = [{"voucher": oct_.number, "amount": 1000}, {"voucher": oct_.number, "amount": int(oct_.payable)}]
+    import io
+
+    from openpyxl import Workbook
+
+    wb = Workbook()
+    ws = wb.active
+    ws.append(["Voucher ID", "Amount", "Date"])
+    for r in rows:
+        ws.append([r["voucher"], r["amount"], "05/10/2026"])
+    buf = io.BytesIO()
+    wb.save(buf)
+    result = exchange.read_paid_file(
+        buf.getvalue(), branch=fee["branch"], method="jazzcash", default_date=dt.date(2026, 10, 5), today=TODAY["date"]
+    )
+    assert "no part payment" in str(result.rows[0].problem) and not result.rows[1].problem
+    S.record_payment(kid, S.balance(kid), dt.date(2026, 10, 5), "counter", fee["user"], voucher=oct_)
+    result = exchange.read_paid_file(
+        buf.getvalue(), branch=fee["branch"], method="jazzcash", default_date=dt.date(2026, 10, 5), today=TODAY["date"]
+    )
+    assert str(result.rows[1].problem) == "Voucher already paid"

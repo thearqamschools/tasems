@@ -59,7 +59,7 @@
       <td>{% for phone in s.parent_mobiles %}{% if forloop.first %}{% include "includes_whatsapp.html" with phone=phone %}{% else %}{% if forloop.counter == 2 %} <span class="more-phones" title="{{ s.parent_mobiles|join:', ' }}">+{{ s.parent_mobiles|length|add:"-1" }}</span>{% endif %}{% endif %}{% empty %}—{% endfor %}</td>
       <td>{% if s.status == "active" %}<span class="badge">{{ s.get_status_display }}</span>{% else %}<span class="badge muted">{{ s.get_status_display }}</span>{% endif %}</td>
       <td class="no-print">{% if s.status == "active" %}{% include "people/_parent_tree_button.html" with s=s small=True %}{% endif %}</td>
-      {% if perms.fees.view_voucher %}<td class="no-print">{# R96: the student's month-by-month Fee record in a pop-up #}<a class="button quiet sm" href="{% url 'fees:record' s.pk %}" data-peek aria-label="{% trans 'Fee record of' %} {{ s.full_name }}">{% icon "wallet" %}{% trans "Fee" %}</a></td>{% endif %}
+      {% if perms.fees.view_voucher %}<td class="no-print">{# R106: the student's whole fee on a page of its own #}<a class="button quiet sm" href="{% url 'fees:record' s.pk %}" aria-label="{% trans 'Fee record of' %} {{ s.full_name }}">{% icon "wallet" %}{% trans "Fee" %}</a></td>{% endif %}
     </tr>
   {% endfor %}
   </tbody>
