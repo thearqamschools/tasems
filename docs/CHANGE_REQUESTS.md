@@ -3313,5 +3313,4 @@ Proposal (examples, demo data: project files tasems/round104-design/):
   voucher and Receive on the same page.
 - R106-5. Bottom: paid voucher history, newest first (Voucher ID, month(s), no. of months, amount, paid on, how paid,
   receipt, Paid + lock, Reprint). Paid ones locked.
-- Open: ticking any month vs oldest first (money pays the oldest month first, so a later month alone leaves the older
-  one owing). Design picture: project files tasems/round106-design/.
+- Lead chose (28 Dec 2026): ticks stay oldest month first. Design picture: project files tasems/round106-design/.
