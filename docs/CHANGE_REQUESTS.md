@@ -3233,3 +3233,14 @@ R97-1. Staff app → Today no longer shows the "Class tests" and "Notes" strip (
   (3, 4 …); the "Month" heading becomes "Month(s)".
 - R102-6. Vouchers list: after Receive, a "Fee record" (history) column that opens the student's Fee record in the
   pop-up, the same one Receive opens.
+- R102-7. Fee receipt straight to the thermal printer, no print window (lead, 28 Dec 2026). Now: with "Print receipt on
+  the thermal printer" ticked, Receive opens the 80 mm slip in the browser and calls the browser's print (Chrome shows
+  its print window, office printer chosen). Event tickets already print straight: they send the slip to the branch's
+  receipt printer by its network address (Setup → Receipt printer, ESC/POS, port 9100). Fix: the fee receipt goes the
+  same way when a receipt printer is set (message if it does not answer, browser print as the fallback), also from
+  "Reprint" on the receipt and for the family payment.
+- R102-8. Check (lead's screenshot, 28 Dec): 4569 showed Payable 12,600 on the Vouchers list at 11:39; receipt R-3 for
+  4,000 shows "Balance now" 8,500 (12,600 − 4,000 = 8,600). In the code the list shows the voucher's saved Payable,
+  while "Balance now" is worked out live when the slip is opened (all fees owed minus all payments), so a change in
+  between (a fine taken off, a fee changed, the increment) shows only on the slip. To confirm from the student's Fee
+  record on the school PC; if nothing changed in between, find the Rs 100.
