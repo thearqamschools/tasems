@@ -232,6 +232,10 @@ def edit_month(request, student_id, month):
     m = _month(month)
     if m is None:
         raise Http404
+    if month_edit.is_paid(st, m):  # lead, 28 Dec 2026: a paid month is locked
+        messages.error(request, _("%(m)s is paid, so it cannot be changed.") % {"m": f"{m:%B %Y}"})
+        back = reverse("fees:record", args=[st.id]) + ("?popup=1" if _popup(request) else "")
+        return redirect(back)
     can = _can(request, branch)
     lines = month_edit.month_lines(st, m)
     form = MonthForm(request.POST or None, lines=lines, can_fine=can["fine"])

@@ -41,7 +41,7 @@
           {% elif r.part %}<span class="badge attention">{% blocktrans with a=r.left|rupees %}Part paid · {{ a }} left{% endblocktrans %}</span>
           {% else %}<span class="badge attention">{% trans "Not paid" %}</span>{% endif %}</td>
         <td class="num">{{ r.vouchers|join:", "|default:"—" }}</td>
-        <td class="c">{% if can.pay %}<a class="icon-btn" href="{% url 'fees:edit_month' student.id r.key %}{% if popup %}?popup=1{% endif %}" title="{% blocktrans with m=r.month|date:'F Y' %}Edit {{ m }}{% endblocktrans %}" aria-label="{% blocktrans with m=r.month|date:'F Y' %}Edit {{ m }}{% endblocktrans %}">{% icon "pencil" %}</a>{% endif %}</td>
+        <td class="c">{% if r.paid %}<span class="muted" title="{% trans 'Paid: locked' %}">{% icon "lock" %}</span>{% elif can.pay %}<a class="icon-btn" href="{% url 'fees:edit_month' student.id r.key %}{% if popup %}?popup=1{% endif %}" title="{% blocktrans with m=r.month|date:'F Y' %}Edit {{ m }}{% endblocktrans %}" aria-label="{% blocktrans with m=r.month|date:'F Y' %}Edit {{ m }}{% endblocktrans %}">{% icon "pencil" %}</a>{% endif %}</td>
       </tr>
     {% endfor %}
     {% for r in adv %}

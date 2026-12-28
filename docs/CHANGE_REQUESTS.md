@@ -3267,3 +3267,14 @@ R97-1. Staff app → Today no longer shows the "Class tests" and "Notes" strip (
   months), "Receive" opens Receive with those months ticked, Print + WhatsApp on the page.
 - Built: `apps/fees/views_r103.py`, `apps/fees/month_edit.py`, `templates/fees/record.html`, `edit_month.html`;
   tests `tests/test_round103.py` (10).
+
+## Round 105 — Fee record fixes after v80 (lead, 28 Dec 2026) — BUILT (faults in approved work)
+- R105-1. A paid month / paid voucher is locked: no pencil on paid months of the Fee record (a lock shows), no Edit on
+  paid vouchers in the Vouchers list and family vouchers, and the server refuses it too (edit month, edit voucher).
+  A part-paid month can still be changed, because it still owes.
+- R105-2. Two Voucher IDs on one month. Cause: a late fine (billed on the next voucher, as always) or a fee added later
+  with Edit (it went on the newest voucher) sat on a different voucher than the month's monthly fee, and the Fee
+  record listed every voucher of the month. Now the Fee record shows one ID per month (the voucher its monthly fee is
+  on), and a fee added with Edit goes on that same voucher (the newest voucher still carries it). Months that already
+  showed two IDs now show one; no data changed.
+

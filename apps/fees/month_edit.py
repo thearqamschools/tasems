@@ -8,7 +8,7 @@ from django.utils import timezone
 from apps.core.models import AuditEvent
 
 from . import services as S
-from .models import Charge, FeeHead, Voucher
+from .models import Charge, FeeHead, PaymentAllocation, Voucher
 
 FINE_REMOVED = "Fine removed (Edit month)"
 
@@ -30,6 +30,22 @@ def month_lines(student, month, on_date=None):
             if v.last_month == month:
                 now[fine.id] = now.get(fine.id, S.ZERO) + v.late_fine
     return [(h, now.get(h.id, S.ZERO)) for h in editable_heads()]
+
+
+def is_paid(student, month):
+    """Lead (28 Dec 2026): a month paid in full is locked. A part-paid month can still be changed (it still owes)."""
+    charges = list(S.live_charges(student).filter(month=month))
+    if not charges:
+        return False
+    paid = sum(
+        (a.amount for a in PaymentAllocation.objects.filter(charge__in=charges, payment__is_reversed=False)), S.ZERO
+    )
+    return paid >= sum((c.amount for c in charges), S.ZERO)
+
+
+def own_voucher_id(student, month):
+    c = S.live_charges(student).filter(month=month, head__kind=FeeHead.Kind.MONTHLY, voucher__isnull=False).first()
+    return c.voucher_id if c else None
 
 
 def monthly_fee(student, month):
@@ -59,7 +75,10 @@ def save(student, month, amounts, user, note=""):
     newest = S.latest_voucher(student)
     if newest is None:
         raise ValueError("Make a voucher first.")
+    if is_paid(student, month):
+        raise ValueError(f"{month:%B %Y} is paid, so it cannot be changed.")
     heads = {h.id: h for h in editable_heads()}
+    own = own_voucher_id(student, month) or newest.pk
     changes = []
     for head_id, new in amounts.items():
         head = heads.get(head_id)
@@ -72,9 +91,9 @@ def save(student, month, amounts, user, note=""):
         if new == old:
             continue
         is_fine = head.kind == FeeHead.Kind.FINE
-        # the new line is billed where the old one was (a fine added today and not billed yet stays unbilled, so it
-        # comes on the next voucher); a fee that was not there goes on the newest voucher
-        target = live[0].voucher_id if live else newest.pk
+        # the new line is billed where the old one was; a fee that was not there goes on the month's own voucher
+        # (the one its monthly fee is on), so the month keeps one Voucher ID (lead, 28 Dec 2026)
+        target = live[0].voucher_id if live else own
         for c in live:
             c.is_cancelled, c.cancelled_by = True, user
             c.cancel_reason = (FINE_REMOVED if is_fine else f"Changed to {new} (Edit month). {note}").strip()[:200]

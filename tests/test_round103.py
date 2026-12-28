@@ -163,3 +163,34 @@ def test_reprint_goes_to_the_receipt_printer_or_opens_the_slip(fee, login_as, mo
     fee["branch"].save(update_fields=["receipt_printer"])
     done = client.post(f"/fees/receipt/{payment.id}/reprint/")
     assert done.url.endswith(f"/fees/student/{kid.id}/record/") and len(sent) == 1
+
+
+def test_a_paid_month_and_a_paid_voucher_are_locked(fee, login_as):
+    kid, oct_ = two_months_unpaid(fee)
+    S.record_payment(kid, D(4500), dt.date(2026, 10, 5), "counter", fee["user"], voucher=oct_)  # September paid
+    client = login_as(fee["user"])
+    page = client.get(f"/fees/student/{kid.id}/record/").content.decode()
+    assert "/month/2026-09/edit/" not in page and "/month/2026-10/edit/" in page
+    svw = FeeHead.objects.get(code="summer_work")
+    before = S.balance(kid)
+    done = client.post(f"/fees/student/{kid.id}/month/2026-09/edit/", {f"h_{svw.id}": "500"})
+    assert done.status_code == 302 and S.balance(kid) == before  # refused on the server too
+    S.record_payment(kid, S.balance(kid), dt.date(2026, 10, 6), "counter", fee["user"], voucher=oct_)
+    oct_.refresh_from_db()
+    assert oct_.status == Voucher.Status.PAID
+    assert f"/fees/voucher/{oct_.id}/edit/" not in client.get("/fees/vouchers/").content.decode()
+    client.get(f"/fees/voucher/{oct_.id}/edit/")
+    assert S.balance(kid) == 0
+
+
+def test_a_fee_added_later_keeps_one_voucher_id_for_the_month(fee, login_as):
+    kid, oct_ = two_months_unpaid(fee)
+    sep_voucher = Voucher.objects.filter(student=kid).order_by("pk").first()
+    svw = FeeHead.objects.get(code="summer_work")
+    client = login_as(fee["user"])
+    client.post(f"/fees/student/{kid.id}/month/2026-09/edit/", {f"h_{svw.id}": "500"})
+    assert Charge.objects.get(student=kid, head=svw, is_cancelled=False).voucher_id == sep_voucher.id
+    assert voucher_of(kid).payable == S.balance(kid)  # the newest voucher still carries it
+    page = client.get(f"/fees/student/{kid.id}/record/").content.decode()
+    sep_row = page[page.index('data-month="2026-09"') : page.index('data-month="2026-10"')]
+    assert str(sep_voucher.number) in sep_row and str(oct_.number) not in sep_row  # the late fine is on October's

@@ -57,7 +57,7 @@
       {% if v.status == "paid" %}
         <span class="paid-by"><span class="badge ok">{% trans "Paid" %}{% if v.paid_by %} · {% if v.paid_by.method == "counter" %}{% trans "Cash" %}{% else %}{{ v.paid_by.method_label }}{% endif %}{% endif %}</span>{% if v.paid_by %}<small>{{ v.paid_by.paid_on|date:"d M" }}</small>{% endif %}</span>
       {% elif can_pay %}
-        {% if v.is_newest %}<a class="icon-btn" href="{% url 'fees:edit_voucher' v.id %}" data-peek aria-label="{% trans 'Edit voucher' %} {{ v.number }}" title="{% trans 'Edit' %}">{% icon "pencil" _("Edit") %}</a>{% endif %}
+        {% if v.is_newest and v.status != "paid" %}<a class="icon-btn" href="{% url 'fees:edit_voucher' v.id %}" data-peek aria-label="{% trans 'Edit voucher' %} {{ v.number }}" title="{% trans 'Edit' %}">{% icon "pencil" _("Edit") %}</a>{% endif %}
         <a class="button sm" href="{% url 'fees:index' %}?q={{ v.number }}">{% trans "Receive" %}</a>
       {% else %}<span class="badge attention">{% trans "Not paid" %}</span>{% endif %}
     </td>

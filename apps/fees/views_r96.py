@@ -35,7 +35,7 @@ from apps.people.models import Enrolment, Student
 from . import family, fee_table, reports
 from . import services as S
 from .forms import PaymentForm
-from .models import BankAccount, BranchFeeSettings, Charge, Concession, Payment, Voucher, month_start
+from .models import BankAccount, BranchFeeSettings, Charge, Concession, FeeHead, Payment, Voucher, month_start
 from .views import (
     _branch,
     _edit_form,
@@ -415,6 +415,9 @@ def edit_voucher(request, voucher_id):
     if newest != voucher or voucher.status == Voucher.Status.CANCELLED:
         messages.error(request, _("Only the student's newest voucher can be changed."))
         return _done(request, reverse("fees:vouchers"))
+    if voucher.status == Voucher.Status.PAID:  # lead, 28 Dec 2026: a paid voucher is locked
+        messages.error(request, _("Voucher %(n)s is paid, so it cannot be changed.") % {"n": voucher.number})
+        return _done(request, reverse("fees:vouchers"))
     form = _edit_form(voucher, request.POST if request.method == "POST" else None)
     can = _can(request, branch)
     if request.method == "POST":
@@ -511,6 +514,8 @@ def fee_record(student):
                 row["payments"][a.payment_id] = a.payment
         if c.voucher_id:
             row["vouchers"].add(c.voucher.number)
+            if c.head.kind == FeeHead.Kind.MONTHLY:
+                row["own_voucher"] = c.voucher.number
     used = {c.head_id for c in charges if c.amount}
     heads = [h for h in heads if h.id in used]  # only the fees this child was ever billed: the table fits
     out = []
@@ -518,7 +523,10 @@ def fee_record(student):
         payments = sorted(row["payments"].values(), key=lambda p: (p.paid_on, p.pk))
         row["paid_by"] = payments[-1] if payments else None
         row["cells"] = [row["cells"].get(h.id, S.ZERO) for h in heads]
-        row["voucher_numbers"] = sorted(row["vouchers"])
+        # Lead (28 Dec 2026): one Voucher ID per month. A late fine or a fee added later is billed on a newer voucher
+        # (which carries the month anyway); the month keeps the ID its monthly fee was billed on.
+        own = row.get("own_voucher") or (min(row["vouchers"]) if row["vouchers"] else None)
+        row["voucher_numbers"] = [own] if own else []
         out.append(row)
     return heads, out
 
