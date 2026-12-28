@@ -3229,3 +3229,7 @@ R97-1. Staff app → Today no longer shows the "Class tests" and "Notes" strip (
   without reloading the page, so the kept old picture is copied. Same for family vouchers and any change made without
   a page reload (fees added, payments). Fix: forget the kept pictures whenever something is saved in the pop-up / the
   list refreshes, and keep one at most a short time. Workaround until then: press F5 after Edit, then WhatsApp.
+- R102-5. Vouchers list: a new column "No. of Month(s)" just before the month column, with how many months are unpaid
+  (3, 4 …); the "Month" heading becomes "Month(s)".
+- R102-6. Vouchers list: after Receive, a "Fee record" (history) column that opens the student's Fee record in the
+  pop-up, the same one Receive opens.
