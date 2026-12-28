@@ -3195,7 +3195,7 @@ R97-1. Staff app → Today no longer shows the "Class tests" and "Notes" strip (
   once a year, Undo + history on the same page). January already made and the year undecided: the tick raises the unpaid
   January fees too (said plainly), with "Apply only the increment". Applied in v78: shown as done.
 
-## Round 101 — Staff attendance: a holiday added later turns past Absent days into Holiday (lead, 28 Dec 2026, voice note) — NOTED (waiting "kar do")
+## Round 101 — Staff attendance: a holiday added later turns past Absent days into Holiday (lead, 28 Dec 2026, voice note) — BUILT (lead asked to implement 28 Dec 2026; R101-3/4 as proposed)
 - Lead: when a date has already passed and a holiday is added for it afterwards in the holiday calendar, staff and
   teachers still show Absent for that date. The day should change to Holiday as soon as the holiday is added.
 - Cause (code read, not run): staff days are stored rows (`hr.StaffDay`), worked out by `apps/hr/services.py
@@ -3209,9 +3209,12 @@ R97-1. Staff app → Today no longer shows the "Class tests" and "Notes" strip (
   "Staff off" ticked count (a students-only holiday changes nothing for staff). Someone who punched in that day stays
   Present ("worked on holiday" note), as now.
 - R101-2. Removing a holiday works those dates out again too (Holiday back to Present / Absent / Leave from punches).
-- R101-3. Days a principal corrected by hand stay as corrected (current rule). Proposal; lead to confirm.
-- R101-4. Payroll months already made final are not changed; the change shows in a month not yet final (or after
-  it is made again). Proposal; lead to confirm.
-- R101-5. The success message says how many staff days changed, e.g. "Holiday added; 34 staff days changed from
-  Absent to Holiday."
+- R101-3. Days a principal corrected by hand stay as corrected (current rule).
+- R101-4. Payroll months already made final are not changed (their payslips keep their numbers); the change shows in
+  a month not yet final.
+- R101-5. The success message says how many staff days changed, e.g. "... 34 staff attendance days changed to
+  Holiday."
 - Student attendance not part of this round (lead asked about staff); not checked.
+- Built: `apps/hr/services.py holiday_changed()` (works out the past days of the range again, up to today; all branches
+  with staff for a network-wide holiday), called from `apps/academics/views.py holidays()` on add (Staff off ticked)
+  and on remove. Tests: tests/test_hr.py test_r101_*.
