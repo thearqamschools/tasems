@@ -8,6 +8,7 @@
     <th class="num">{% trans "Other fees" %}</th>
     <th class="num">{% trans "Late fine" %}</th>
     <th class="num">{% trans "Month total" %}</th>
+    {% if edit_for %}<th class="c">{% trans "Edit" %}</th>{% endif %}
   </tr></thead>
   <tbody>
   {% for r in t.rows %}
@@ -31,17 +32,10 @@
         {% else %}<span class="muted">—</span>{% endif %}
       </td>
       <td class="num"><strong data-row-total>{{ r.total|rupees }}</strong></td>
+      {# R103 (lead, 28 Dec 2026): in place of "Add a fee", each month has Edit: every fee of that month, a fine can be put back #}
+      {% if edit_for %}<td class="c"><a class="icon-btn" href="{% url 'fees:edit_month' edit_for.id r.key %}?popup=1" {% if not in_popup %}data-peek{% endif %} title="{% blocktrans with m=r.month|date:'F Y' %}Edit {{ m }}{% endblocktrans %}" aria-label="{% blocktrans with m=r.month|date:'F Y' %}Edit {{ m }}{% endblocktrans %}">{% icon "pencil" %}</a></td>{% endif %}
     </tr>
   {% endfor %}
-  {% if edit_form %}
-    <tr class="add-line" data-add-line data-month="{{ add_month|date:'Y-m' }}">
-      {% if pick %}<td></td>{% endif %}
-      <td colspan="2"><label for="{{ edit_form.add_head.id_for_label }}">{% icon "plus" %} {% trans "Add a fee" %}</label> {{ edit_form.add_head }}{% for e in edit_form.add_head.errors %}<p class="error">{{ e }}</p>{% endfor %}
-        {% if add_month %}<span class="muted small nowrap">{% blocktrans with m=add_month|date:"M Y" %}on {{ m }}{% endblocktrans %}</span>{% endif %}</td>
-      <td class="num">{{ edit_form.add_amount }}{% for e in edit_form.add_amount.errors %}<p class="error">{{ e }}</p>{% endfor %}</td>
-      <td></td><td></td>
-    </tr>
-  {% endif %}
   </tbody>
   <tfoot><tr class="grand-total">
     {% if pick %}<td></td>{% endif %}
@@ -50,6 +44,7 @@
     <td class="num" data-sum="others">{{ t.others|rupees }}</td>
     <td class="num" data-sum="fine">{{ t.fine|rupees }}</td>
     <td class="num"><strong data-sum="total" data-grand-total>{{ t.total|rupees }}</strong></td>
+    {% if edit_for %}<td></td>{% endif %}
   </tr></tfoot>
 </table></div>
 {% for f in t.hidden %}{{ f.as_hidden }}{% endfor %}

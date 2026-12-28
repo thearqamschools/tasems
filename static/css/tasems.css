@@ -2723,3 +2723,12 @@ details.open-only:not([open]) { display: none; }
 .increment-box p svg { inline-size: 1rem; block-size: 1rem; vertical-align: -2px; }
 .inc-history { margin-top: 1rem; }
 .inc-history summary { cursor: pointer; font-weight: 600; }
+/* R103: Fee record with everything for one student */
+.record-grid tr.is-paid td, .record-grid tr.is-paid th { color: var(--muted, #545675); }
+.record-grid tr.is-advance td, .record-grid tr.is-advance th { background: var(--blue-tint, #eef0f9); }
+.record-bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .8rem 0 .3rem; }
+.record-bar .record-sum { margin-inline-start: auto; }
+.month-edit input.amt { inline-size: 8rem; text-align: end; }
+.month-edit th { text-align: start; font-weight: 600; }
+/* R102: Vouchers list — headings and the short columns centred */
+.fee-table th.c, .fee-table td.c { text-align: center; }

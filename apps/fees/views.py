@@ -420,7 +420,9 @@ def vouchers(request):
         v.is_newest = newest.get(v.student_id) == v.pk
         owed = S.unpaid_months(v.student) if v.is_newest and v.status == Voucher.Status.OPEN else []
         # The latest voucher names every month still owed on it (lead, 23 Dec 2026), else its own months.
-        v.months_label = S.month_names(owed or S.months_between(v.first_month, v.last_month))
+        months = sorted(set(owed)) if owed else S.months_between(v.first_month, v.last_month)
+        v.months_label = S.month_names(months)
+        v.months_count = len(months)  # R102-5: how many months the voucher asks for
         v.wa_text = whatsapp_text_now(v) if v.is_newest else whatsapp_text(v, v.months_label, v.payable)
     can_pay = request.user.has_branch_perm(S.PAY_PERM, branch.id)
     return render(

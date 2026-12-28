@@ -35,7 +35,7 @@
       <input type="hidden" name="voucher" value="{{ v.id }}">
       <input type="hidden" name="shown_total" value="">
       {{ form.non_field_errors }}
-      {% include "fees/_fee_table.html" with t=table pick=table.rows|length|add:"-1" can_fine=can.fine add_month=v.last_month %}
+      {% include "fees/_fee_table.html" with t=table pick=table.rows|length|add:"-1" can_fine=can.fine edit_for=st %}
       <p class="help muted">{% if can.fine %}{% trans "× takes a late fine off (Undo puts it back)." %} {% endif %}{% if table.rows|length > 1 %}{% trans "Untick the newer months to take only the older ones; a month cannot be skipped." %} {% endif %}{% trans "Nothing is saved until Save payment: the changes and the payment are saved together, or not at all." %}</p>
       <div class="vc-row">
         <div class="field"><label for="{{ form.amount.id_for_label }}">{% trans "Received" %}</label>{{ form.amount }}{{ form.amount.errors }}</div>

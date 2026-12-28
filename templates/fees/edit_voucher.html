@@ -12,7 +12,7 @@
   {% if popup %}<input type="hidden" name="popup" value="1">{% endif %}
   {{ form.non_field_errors }}
   {# R99 (lead, 23 Dec 2026): the same table as Receive; × marks that month's fine only, Save changes saves it. #}
-  {% include "fees/_fee_table.html" with t=table pick=False can_fine=can.fine edit_form=form add_month=voucher.last_month %}
+  {% include "fees/_fee_table.html" with t=table pick=False can_fine=can.fine edit_form=form edit_for=voucher.student in_popup=popup %}
   <div class="field"><label for="{{ form.note.id_for_label }}">{% trans "Note (why changed)" %}</label>{{ form.note }}</div>
   <p class="help">{% trans "Enter 0 to remove a fee. Nothing is saved until you press Save changes. The Voucher ID stays the same; every change is kept in the audit log." %}</p>
 </form>

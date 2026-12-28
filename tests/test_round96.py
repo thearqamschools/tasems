@@ -140,7 +140,7 @@ def test_edit_keeps_the_monthly_fee_locked_and_remakes_the_family_voucher(fee, l
     assert FamilyVoucher.objects.filter(status="open").count() == 0
     v = voucher_of(fee["kids"][0])
     page = client.get(f"/fees/voucher/{v.id}/edit/?popup=1").content.decode()
-    assert "cannot be changed" in page and "Add a fee" in page
+    assert "cannot be changed" in page and "/month/2026-10/edit/" in page  # R103: Edit per month, no "Add a fee" row
     from apps.fees.models import FeeHead
 
     other = FeeHead.objects.filter(code="others").first() or S.editable_heads().first()

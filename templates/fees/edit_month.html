@@ -1,0 +1,31 @@
+{% extends popup|yesno:"fees/popup_base.html,base.html" %}{% load i18n tasems_tags %}
+{% block title %}{% trans "Edit" %} {{ month|date:"F Y" }} · {{ student.full_name }}{% endblock %}
+{% block content %}
+{# R103 (lead, 28 Dec 2026): one month's every fee, like the voucher; the monthly fee is locked, any other fee can be typed (0 takes it off); the late fine can be taken off or put back by the Principal / Accountant. #}
+<header class="popup-head">
+  <h1>{% blocktrans with m=month|date:"F Y" %}Edit {{ m }}{% endblocktrans %}</h1>
+  <p><span class="code-tag">{{ student.admission_no }}</span> <strong>{{ student.full_name }}</strong>{% if student.father_name %} · {{ student.father_name }}{% endif %}</p>
+</header>
+<form method="post" class="card edit-fees" id="month-form" data-edit-fees data-month-form>{% csrf_token %}
+  {% if popup %}<input type="hidden" name="popup" value="1">{% endif %}
+  {{ form.non_field_errors }}
+  <table class="fee-lines month-edit">
+    <tbody>
+      <tr class="locked"><th scope="row">{% trans "Monthly fee" %}</th><td class="muted small">{% icon "lock" %} {% trans "cannot be changed" %}</td>
+        <td class="num"><strong data-v="{{ monthly|stringformat:'s' }}">{{ monthly|rupees }}</strong></td></tr>
+      {% for l in form.lines %}
+      <tr{% if l.locked %} class="locked"{% endif %}><th scope="row"><label for="{{ l.field.id_for_label }}">{{ l.head.name }}</label> <span class="muted small">{{ l.head.short_name }}</span></th>
+        <td class="muted small">{% if l.locked %}{% icon "lock" %} {% trans "only the Principal or the Accountant" %}{% elif l.head.kind == "fine" %}{% trans "0 takes the fine off; type it to put it back" %}{% endif %}</td>
+        <td class="num">{{ l.field }}{% for e in l.field.errors %}<p class="error">{{ e }}</p>{% endfor %}</td></tr>
+      {% endfor %}
+      <tr class="grand-total"><th colspan="2">{% blocktrans with m=month|date:"F Y" %}Total for {{ m }} (Rs){% endblocktrans %}</th><th class="num"><strong data-month-total>{{ total|rupees }}</strong></th></tr>
+    </tbody>
+  </table>
+  <div class="field"><label for="{{ form.note.id_for_label }}">{{ form.note.label }}</label>{{ form.note }}</div>
+  <p class="help">{% trans "Type 0 to take a fee off. Nothing is saved until Save changes. Every change is kept in the audit log." %}</p>
+</form>
+<footer class="popup-foot">
+  <a class="button quiet" href="{{ back }}">{% trans "Back" %}</a>
+  <button class="button" type="submit" form="month-form">{% trans "Save changes" %}</button>
+</footer>
+{% endblock %}

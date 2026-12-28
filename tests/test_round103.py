@@ -1,0 +1,148 @@
+# ruff: noqa: F811
+"""Round 102 + 103 (lead, 28 Dec 2026): the Vouchers list (centred, No. of Month(s), Fee record), bank lines on the
+voucher, fresh WhatsApp pictures, the fee receipt straight to the receipt printer; and the whole fee of one student on
+the Fee record — ticks, advance months, Make voucher, Receive, Edit one month."""
+
+import datetime as dt
+from decimal import Decimal
+
+import pytest
+from django.template.loader import render_to_string
+
+from apps.accounts.models import Scope
+from apps.core import escpos
+from apps.fees import services as S
+from apps.fees import views as fee_views
+from apps.fees.models import Charge, FeeHead, Payment, Voucher
+
+from .test_round96 import OCT, SEP, TODAY, fee, fixed_today, generate, two_months_unpaid, voucher_of  # noqa: F401
+
+pytestmark = pytest.mark.django_db
+D = Decimal
+NOV = dt.date(2026, 11, 1)
+
+
+def test_record_has_ticks_voucher_ids_and_edit(fee, login_as):
+    kid, oct_ = two_months_unpaid(fee)
+    S.record_payment(kid, D(4500), dt.date(2026, 10, 5), "counter", fee["user"], voucher=oct_)  # September paid
+    page = login_as(fee["user"]).get(f"/fees/student/{kid.id}/record/").content.decode()
+    assert page.count('name="months"') == 1  # only October can be ticked
+    assert "05 Oct 2026" in page and str(oct_.number) in page  # paid with the year; the Voucher ID column
+    assert f"/fees/student/{kid.id}/month/2026-10/edit/" in page
+
+
+def test_advance_months_and_make_voucher(fee, login_as):
+    kid, oct_ = two_months_unpaid(fee)
+    client = login_as(fee["user"])
+    page = client.get(f"/fees/student/{kid.id}/record/?advance=2").content.decode()
+    assert "Advance · not billed yet" in page and page.count('name="months"') == 4
+    done = client.post(
+        f"/fees/student/{kid.id}/record/",
+        {"advance": "2", "months": ["2026-09", "2026-10", "2026-11", "2026-12"], "go": "voucher"},
+    )
+    assert done.status_code == 302
+    v = voucher_of(kid)
+    assert (v.first_month, v.last_month) == (NOV, dt.date(2026, 12, 1))
+    assert Charge.objects.filter(student=kid, voucher=v, head__code="tuition").count() == 2
+    assert v.payable == S.balance(kid)  # the earlier months are on it too
+
+
+def test_months_are_taken_oldest_first(fee, login_as):
+    kid, oct_ = two_months_unpaid(fee)
+    client = login_as(fee["user"])
+    page = client.post(f"/fees/student/{kid.id}/record/", {"months": ["2026-10"], "go": "receive"}, follow=True)
+    assert "Take the oldest month first" in page.content.decode()
+    done = client.post(f"/fees/student/{kid.id}/record/", {"months": ["2026-09"], "go": "receive"})
+    assert done.status_code == 302 and done.url.endswith(f"?q={oct_.number}&months=2026-09")
+    page = client.get(done.url).content.decode()
+    assert 'value="2026-09" data-index="0" checked' in page and 'value="2026-10" data-index="1" \n' not in page
+
+
+def test_edit_one_month_adds_and_takes_off_a_fee(fee, login_as):
+    kid, oct_ = two_months_unpaid(fee)
+    svw = FeeHead.objects.get(code="summer_work")
+    client = login_as(fee["user"])
+    url = f"/fees/student/{kid.id}/month/2026-09/edit/"
+    page = client.get(url).content.decode()
+    assert "Summer vacation work" in page and "Annual charges" in page and "cannot be changed" in page
+    before = voucher_of(kid).payable
+    client.post(url, {f"h_{svw.id}": "500"})
+    assert Charge.objects.get(student=kid, head=svw, is_cancelled=False).month == SEP
+    assert voucher_of(kid).payable == before + 500 and S.balance(kid) == before + 500
+    client.post(url, {f"h_{svw.id}": "0"})
+    assert not Charge.objects.filter(student=kid, head=svw, is_cancelled=False).exists()
+    assert voucher_of(kid).payable == before
+
+
+def test_edit_one_month_takes_the_fine_off_and_puts_it_back(fee, login_as):
+    kid, oct_ = two_months_unpaid(fee)
+    fine = FeeHead.objects.get(code="fine")
+    client = login_as(fee["user"])
+    url = f"/fees/student/{kid.id}/month/2026-09/edit/"
+    owed = S.balance(kid) + sum(v.late_fine for v in S.pending_fines(kid, TODAY["date"]))
+    client.post(url, {f"h_{fine.id}": "0"})
+    assert S.balance(kid) == owed - 200 and S.fines_due(kid) == ([], [])
+    client.post(url, {f"h_{fine.id}": "200"})
+    assert S.balance(kid) == owed
+    assert Charge.objects.filter(student=kid, head=fine, is_cancelled=False).count() == 1
+
+
+def test_without_the_right_the_fine_is_locked(fee, login_as, make_user):
+    kid, oct_ = two_months_unpaid(fee)
+    from apps.accounts.models import Role
+
+    perm = Role.objects.get(code="accountant").permissions.get(codename="add_payment")
+    Role.objects.get(code="admissions_officer").permissions.add(perm)
+    client = login_as(make_user("admissions_officer", Scope.BRANCH, fee["branch"]))
+    fine = FeeHead.objects.get(code="fine")
+    url = f"/fees/student/{kid.id}/month/2026-09/edit/"
+    assert "only the Principal or the Accountant" in client.get(url).content.decode()
+    owed = S.amount_due_now(oct_)[0]
+    client.post(url, {f"h_{fine.id}": "0"})
+    assert S.amount_due_now(oct_)[0] == owed  # a locked box changes nothing
+
+
+def test_vouchers_list_months_count_and_fee_record(fee, login_as):
+    kid, oct_ = two_months_unpaid(fee)
+    page = login_as(fee["user"]).get("/fees/vouchers/").content.decode()
+    assert "No. of Month(s)" in page and "Month(s)" in page and f"/fees/student/{kid.id}/record/" in page
+    assert '<td class="c num">2</td>' in page
+
+
+def test_bank_lines_on_the_voucher(fee):
+    kid, oct_ = two_months_unpaid(fee)
+    context = fee_views._voucher_context(fee["branch"], [oct_])
+    context["fs"].bank_name, context["fs"].account_title, context["fs"].account_number = "Askari Bank", "T", "123"
+    html = render_to_string("fees/voucher_document.html", context)
+    assert (
+        "Bank Name: <b>Askari Bank</b>" in html
+        and "Account Title: <b>T</b>" in html
+        and "Account #: <b>123</b>" in html
+    )
+    assert "A/C #" not in html
+
+
+def test_receipt_goes_straight_to_the_receipt_printer(fee, login_as, monkeypatch):
+    kid, oct_ = two_months_unpaid(fee)
+    sent = []
+    monkeypatch.setattr(escpos, "send", lambda printer, data, timeout=5: sent.append((printer, data)))
+    monkeypatch.setattr(escpos, "header_raster", lambda: b"")
+    fee["branch"].receipt_printer = "192.168.1.50"
+    fee["branch"].save(update_fields=["receipt_printer"])
+    client = login_as(fee["user"])
+    post = {"voucher": oct_.id, "amount": "0", "paid_on": "2026-10-05", "pay_with": "cash", "months": ["2026-09"],
+            "thermal": "1"}  # fmt: skip
+    done = client.post("/fees/", post)
+    assert done.status_code == 302 and "slip=" not in done.url  # no print window
+    payment = Payment.objects.get(student=kid)
+    assert sent and sent[0][0] == "192.168.1.50" and payment.receipt_no.encode() in sent[0][1]
+
+
+def test_receipt_falls_back_to_the_print_window_without_a_printer(fee, login_as):
+    kid, oct_ = two_months_unpaid(fee)
+    client = login_as(fee["user"])
+    post = {"voucher": oct_.id, "amount": "0", "paid_on": "2026-10-05", "pay_with": "cash", "months": ["2026-09"],
+            "thermal": "1"}  # fmt: skip
+    done = client.post("/fees/", post)
+    assert "slip=" in done.url
+    assert Voucher.objects.filter(pk=oct_.pk).exists()

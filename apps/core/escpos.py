@@ -163,6 +163,35 @@ def ticket_receipt(sale, printed_at):
     return out
 
 
+def fee_receipt(payment, balance, paid_for, receiver, printed_at):
+    """R102-7 (lead, 28 Dec 2026): the fee receipt, straight to the receipt printer like the Parent Tree slip.
+    `paid_for` = [(label, amount)]."""
+    dash = line("-" * WIDTH)
+    student, voucher = payment.student, payment.voucher
+
+    def pair(label, value):
+        return line(f"{label}:".ljust(18) + str(value))
+
+    def money(label, amount):
+        return line(str(label)[:36].ljust(36) + f"{amount:,.0f}".rjust(12))
+
+    out = _school_head(student.branch) + dash + BOLD_ON + line("FEE RECEIPT") + BOLD_OFF + LEFT
+    out += pair("Receipt No", payment.receipt_no) + pair("Date", f"{payment.paid_on:%d/%m/%Y}")
+    out += pair("Voucher ID", voucher.number if voucher else "-") + pair("Computer code", student.admission_no)
+    out += pair("Student", student.full_name)
+    if voucher is not None and voucher.section_id:
+        out += pair("Class", f"{voucher.section.class_level} - {voucher.section.name}")
+    out += dash
+    for label, amount in paid_for or [("Kept as advance", payment.amount)]:
+        out += money(label, amount)
+    out += dash + BOLD_ON + money("RECEIVED Rs", payment.amount) + BOLD_OFF
+    out += pair("How paid", "Cash" if payment.method == "counter" else payment.method_label)
+    out += pair("Balance now (Rs)", f"{balance:,.0f}") + pair("Received by", receiver)
+    out += pair("Printed", f"{printed_at:%d/%m/%Y %I:%M %p}")
+    out += dash + CENTER + line("Thank you. Please keep this receipt.") + FEED_AND_CUT
+    return out
+
+
 def send(printer_address, data, timeout=5):
     host, port = address(printer_address)
     try:

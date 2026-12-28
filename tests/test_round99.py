@@ -35,7 +35,7 @@ def test_receive_shows_the_voucher_table(fee, login_as):
     kid, oct_ = two_months_unpaid(fee)
     page = login_as(fee["user"]).get(f"/fees/?q={oct_.number}").content.decode()
     assert "data-fee-table" in page and page.count("data-row ") == 2
-    assert "data-remove-fine" in page and 'name="add_head"' in page and 'name="months"' in page
+    assert "data-remove-fine" in page and "/month/2026-09/edit/" in page and 'name="months"' in page  # R103 Edit
 
 
 def test_one_save_takes_the_fine_off_adds_a_fee_and_records_the_payment(fee, login_as):

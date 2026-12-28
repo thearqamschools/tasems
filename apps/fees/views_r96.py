@@ -176,8 +176,12 @@ def receive_home(request):
             payment, form = _receive_post(request, branch, voucher, edit_form if sent else None, ticked)
             if payment is not None:
                 url = reverse("fees:index")
-                return redirect(f"{url}?slip={payment.id}" if _wants_slip(request) else url)
+                if _wants_slip(request) and not _print_on_receipt_printer(request, branch, payment):
+                    return redirect(f"{url}?slip={payment.id}")  # no receipt printer set: the browser prints it
+                return redirect(url)
         else:
+            if "months" in request.GET:  # R103: the months ticked on the Fee record come ticked here
+                chosen = set(request.GET.getlist("months"))
             form = ReceiveForm(
                 None,
                 initial={"amount": _plain(card["due"]) if card["due"] > 0 else None, "paid_on": today},
@@ -315,6 +319,39 @@ def _receive_post(request, branch, voucher, edit_form, ticked):
         done.append(_("Fees on the voucher changed; its Voucher ID stays the same."))
     messages.success(request, " ".join(done))
     return payment, form
+
+
+def _print_on_receipt_printer(request, branch, payment):
+    """R102-7 (lead, 28 Dec 2026): the receipt goes straight to the branch's receipt printer (Setup → Receipt
+    printer), with no print window, like the Parent Tree slip. False when no printer is set or it did not answer:
+    then the browser prints the slip as before."""
+    from apps.core import escpos
+
+    if not branch.receipt_printer:
+        return False
+    paid_for = [
+        (f"{a.charge.head.short_name or a.charge.head.name} {a.charge.month:%b %y}", a.amount)
+        for a in payment.allocations.select_related("charge__head").order_by(
+            "charge__month", "charge__head__sort_order"
+        )
+    ]
+    try:
+        escpos.send(
+            branch.receipt_printer,
+            escpos.fee_receipt(
+                payment, S.balance(payment.student), paid_for, reports.receiver_label(payment.received_by),
+                timezone.localtime(),
+            ),
+        )  # fmt: skip
+    except escpos.PrinterError as error:
+        messages.warning(
+            request,
+            _("The receipt printer (%(p)s) did not answer: %(e)s. The receipt opens in the print window instead.")
+            % {"p": branch.receipt_printer, "e": error},
+        )
+        return False
+    messages.info(request, _("Receipt %(r)s printed on the receipt printer.") % {"r": payment.receipt_no})
+    return True
 
 
 def _family_hint(branch, student):

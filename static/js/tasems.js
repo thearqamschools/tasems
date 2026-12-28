@@ -432,6 +432,40 @@
     recompute();
     delete form.dataset.dirty;
   }
+  // R103 (lead, 28 Dec 2026): Fee record — months ticked oldest first; the count and the amount of the ticked months.
+  document.querySelectorAll("form[data-record-form]").forEach(function (form) {
+    var boxes = Array.prototype.slice.call(form.querySelectorAll("input[data-record-tick]"));
+    boxes.sort(function (a, b) { return a.value < b.value ? -1 : a.value > b.value ? 1 : 0; });
+    function sum() {
+      var n = 0, t = 0;
+      boxes.forEach(function (b) { if (b.checked) { n += 1; t += parseFloat(b.dataset.amount) || 0; } });
+      var c = form.querySelector("[data-record-count]"), a = form.querySelector("[data-record-total]");
+      if (c) c.textContent = String(n);
+      if (a) a.textContent = Math.round(t).toLocaleString("en-US");
+    }
+    boxes.forEach(function (box, i) {
+      box.addEventListener("change", function () {
+        boxes.forEach(function (b, j) {
+          if (box.checked && j < i) b.checked = true;
+          if (!box.checked && j > i) b.checked = false;
+        });
+        sum();
+      });
+    });
+    sum();
+  });
+  // R103: Edit one month — the month's total follows the boxes.
+  document.querySelectorAll("form[data-month-form]").forEach(function (form) {
+    function recompute() {
+      var t = 0;
+      form.querySelectorAll("[data-v]").forEach(function (el) { t += parseFloat(el.dataset.v) || 0; });
+      form.querySelectorAll("input.amt").forEach(function (i) { t += parseFloat(i.value) || 0; });
+      var out = form.querySelector("[data-month-total]");
+      if (out) out.textContent = Math.round(t).toLocaleString("en-US");
+    }
+    form.addEventListener("input", function () { form.dataset.dirty = "1"; recompute(); });
+    form.addEventListener("submit", function () { delete form.dataset.dirty; });
+  });
   var feeForms = [];
   document.querySelectorAll("[data-fee-table]").forEach(function (table) {
     var form = table.closest("form") || (table.closest("[data-fee-form]"));
@@ -443,10 +477,12 @@
   // so the search, the filters and the place on the page stay as they were.
   window.addEventListener("message", function (event) {
     if (event.origin !== window.location.origin || event.data !== "tasems:changed") return;
+    if (window.tasemsForgetPictures) window.tasemsForgetPictures();
     var dialog = document.getElementById("peek-dialog");
     if (dialog) dialog.dataset.changed = "1";
   });
   function peekRefresh() {
+    if (window.tasemsForgetPictures) window.tasemsForgetPictures();
     var live = document.getElementById("live-results");
     if (!live || !window.fetch) { window.location.reload(); return; }
     var y = window.scrollY;
@@ -560,13 +596,17 @@
   // computer: the picture is copied (and saved in Downloads), and WhatsApp Web opens on the parent's chat — press
   // Ctrl+V there, then Send. ----------
   var waFiles = {};
-  function waFile(button) {  // fetched once (already when the mouse comes over the button, so the tap is quick)
-    var url = button.dataset.jpg;
-    if (!waFiles[url]) {
-      waFiles[url] = waFetch(button);
-      waFiles[url].catch(function () { delete waFiles[url]; });
+  // R102-4 (lead, 28 Dec 2026): a picture fetched early is kept only a short time, and is forgotten as soon as
+  // anything is saved in the pop-up — otherwise the voucher as it was before an Edit went to WhatsApp.
+  var WA_KEEP_MS = 20000;
+  window.tasemsForgetPictures = function () { waFiles = {}; };
+  function waFile(button) {  // fetched when the mouse comes over the button, so the tap is quick
+    var url = button.dataset.jpg, kept = waFiles[url];
+    if (!kept || Date.now() - kept.at > WA_KEEP_MS) {
+      kept = waFiles[url] = { at: Date.now(), file: waFetch(button) };
+      kept.file.catch(function () { if (waFiles[url] === kept) delete waFiles[url]; });
     }
-    return waFiles[url];
+    return kept.file;
   }
   document.addEventListener("mouseover", function (event) {
     var button = event.target.closest && event.target.closest("[data-wa-share]");

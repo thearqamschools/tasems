@@ -22,9 +22,10 @@
       </div>
       <div class="bank">
         <div class="details">
-          {% if fs.bank_name %}<b>{{ fs.bank_name }}</b>{% if fs.bank_branch %}, {{ fs.bank_branch }}{% endif %}<br>
-          {% if fs.account_title %}{{ fs.account_title }}<br>{% endif %}
-          A/C # <b>{{ fs.account_number|default:"—" }}</b>
+          {# R102-3 (lead, 28 Dec 2026): three labelled lines #}
+          {% if fs.bank_name %}Bank Name: <b>{{ fs.bank_name }}</b>{% if fs.bank_branch %}, {{ fs.bank_branch }}{% endif %}<br>
+          {% if fs.account_title %}Account Title: <b>{{ fs.account_title }}</b><br>{% endif %}
+          Account #: <b>{{ fs.account_number|default:"—" }}</b>
           {% else %}<span class="missing">Bank details not set</span>{% endif %}
         </div>
       </div>

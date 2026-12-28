@@ -18,7 +18,7 @@
   {% for r in rows %}
   <section class="child-block card">
     <h3><span class="code-tag">{{ r.student.admission_no }}</span> {{ r.student.full_name }} <span class="muted small">· {{ r.voucher.section|default:"—" }} · {% trans "Voucher" %} <span class="num">{{ r.voucher.number }}</span></span></h3>
-    {% if r.table.rows %}{% include "fees/_fee_table.html" with t=r.table pick=False edit_form=None %}
+    {% if r.table.rows %}{% include "fees/_fee_table.html" with t=r.table pick=False edit_form=None edit_for=r.student %}
     {% else %}<p class="muted">{% trans "Nothing owed." %}</p>{% endif %}
   </section>
   {% endfor %}
