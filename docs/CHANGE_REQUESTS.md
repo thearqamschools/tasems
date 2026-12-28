@@ -3194,3 +3194,24 @@ R97-1. Staff app → Today no longer shows the "Class tests" and "Notes" strip (
 - R100-4. Annual increment: no page or menu item of its own; a tick with the amount on Generate vouchers (preview,
   once a year, Undo + history on the same page). January already made and the year undecided: the tick raises the unpaid
   January fees too (said plainly), with "Apply only the increment". Applied in v78: shown as done.
+
+## Round 101 — Staff attendance: a holiday added later turns past Absent days into Holiday (lead, 28 Dec 2026, voice note) — NOTED (waiting "kar do")
+- Lead: when a date has already passed and a holiday is added for it afterwards in the holiday calendar, staff and
+  teachers still show Absent for that date. The day should change to Holiday as soon as the holiday is added.
+- Cause (code read, not run): staff days are stored rows (`hr.StaffDay`), worked out by `apps/hr/services.py
+  rebuild_days()`, which does treat a holiday date as Holiday. But adding or removing a holiday
+  (`apps/academics/views.py holidays()`, Academics → Holiday calendar) only saves `hr.Holiday` rows and never calls
+  `rebuild_days()`, so past days keep the Absent written earlier. They change only when something else works that day
+  out again (Get attendance now on that day's page, a punch import, a leave approval). Payroll reads the same rows
+  (`hr.month_sheet`), so those Absent days are also cut from salary.
+- R101-1. After a holiday is added (one day or a range), work out the staff days again for the past dates of the
+  range (up to today): the branch's staff, or every branch's staff for a network-wide holiday. Only holidays with
+  "Staff off" ticked count (a students-only holiday changes nothing for staff). Someone who punched in that day stays
+  Present ("worked on holiday" note), as now.
+- R101-2. Removing a holiday works those dates out again too (Holiday back to Present / Absent / Leave from punches).
+- R101-3. Days a principal corrected by hand stay as corrected (current rule). Proposal; lead to confirm.
+- R101-4. Payroll months already made final are not changed; the change shows in a month not yet final (or after
+  it is made again). Proposal; lead to confirm.
+- R101-5. The success message says how many staff days changed, e.g. "Holiday added; 34 staff days changed from
+  Absent to Holiday."
+- Student attendance not affected: student registers for a holiday date are taken from the calendar when shown.
