@@ -14,7 +14,7 @@
       <tr class="locked"><th scope="row">{% trans "Monthly fee" %}</th><td class="muted small">{% icon "lock" %} {% trans "cannot be changed" %}</td>
         <td class="num"><strong data-v="{{ monthly|stringformat:'s' }}">{{ monthly|rupees }}</strong></td></tr>
       {% for l in form.lines %}
-      <tr{% if l.locked %} class="locked"{% endif %}><th scope="row"><label for="{{ l.field.id_for_label }}">{{ l.head.name }}</label> <span class="muted small">{{ l.head.short_name }}</span></th>
+      <tr{% if l.locked %} class="locked"{% endif %}><th scope="row"><label for="{{ l.field.id_for_label }}">{{ l.head.name }}</label>{% if l.short %} <span class="muted small">({{ l.short }})</span>{% endif %}</th>
         <td class="muted small">{% if l.locked %}{% icon "lock" %} {% trans "only the Principal or the Accountant" %}{% elif l.head.kind == "fine" %}{% trans "0 takes the fine off; type it to put it back" %}{% endif %}</td>
         <td class="num">{{ l.field }}{% for e in l.field.errors %}<p class="error">{{ e }}</p>{% endfor %}</td></tr>
       {% endfor %}

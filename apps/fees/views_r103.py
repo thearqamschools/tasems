@@ -209,7 +209,8 @@ class MonthForm(forms.Form):
                 disabled=locked,
                 widget=forms.NumberInput(attrs={"inputmode": "numeric", "min": "0", "step": "1", "class": "amt"}),
             )
-            self.lines.append({"head": head, "field": self[name], "now": amount, "locked": locked})
+            short = head.short_name if head.short_name and head.short_name.lower() not in head.name.lower() else ""
+            self.lines.append({"head": head, "short": short, "field": self[name], "now": amount, "locked": locked})
 
     def amounts(self):
         out = {}
