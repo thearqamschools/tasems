@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.96.0 — 2026-12-28 — The whole fee on the Fee record, receipts straight to the thermal printer, late holidays (installer v80)
+- **Fee record** (Round 103): a month table with a tick on each unpaid month (oldest first), the Voucher ID in its own
+  column and "Paid · Cash · 28 Dec 2026" on paid months (with a Reprint button). "Add a month (advance fee)" adds the
+  next months not billed yet. **Make voucher** for the ticked months, **Receive** opens Receive with them ticked, Print
+  and WhatsApp at the top.
+- **Edit one month** (pencil on the Fee record, Receive, Edit and family tables): every fee of that month in a box; the
+  monthly fee is locked, 0 takes a fee off, a removed fine can be put back (Principal / Accountant only). Replaces
+  "Add a fee". Vouchers' Payable follows.
+- **Vouchers list** (Round 102): headings and Voucher ID, Computer code, Class, Due date, Payable centred; new
+  "No. of Month(s)" column, "Month(s)" heading and a Fee record button.
+- **Voucher bank lines**: "Bank Name:", "Account Title:", "Account #:".
+- **WhatsApp picture** is made again after any Edit or payment (no more old voucher; F5 not needed).
+- **Fee receipts print straight to the receipt printer** (Setup → Receipt printer, like event tickets): Receive,
+  family payment and Reprint. Without a printer, or if it does not answer, the print window opens as before.
+- **Holidays added late** (Round 101): adding or removing a holiday with "Staff off" works the past staff days out
+  again, so Absent becomes Holiday (and back). Hand corrections and final payroll months stay. Holidays added before
+  this version: remove and add them once again.
+
 ## 0.95.0 — 2026-12-23 — One Receive screen, simpler Generate vouchers (installer v79)
 - **Receive** (Round 99): the voucher's own table — a row per unpaid month (monthly fee locked, other fees, late fine,
   month total), a Take tick per month (oldest first), × on a month's fine (Undo), + Add a fee and other fees changed
