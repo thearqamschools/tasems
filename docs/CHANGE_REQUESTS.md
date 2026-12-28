@@ -3244,3 +3244,5 @@ R97-1. Staff app → Today no longer shows the "Class tests" and "Notes" strip (
   while "Balance now" is worked out live when the slip is opened (all fees owed minus all payments), so a change in
   between (a fine taken off, a fee changed, the increment) shows only on the slip. To confirm from the student's Fee
   record on the school PC; if nothing changed in between, find the Rs 100.
+  CLOSED, not a bug (Edit screenshot, 28 Dec): Nov and Dec fines (200 + 200) taken off and SVW 300 added after 11:39:
+  12,600 − 400 + 300 = 12,500; − 4,000 received = 8,500 (Dec 4,000 + Jan 4,200 + SVW 300).
