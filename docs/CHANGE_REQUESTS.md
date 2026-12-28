@@ -3215,3 +3215,8 @@ R97-1. Staff app → Today no longer shows the "Class tests" and "Notes" strip (
 - R101-5. The success message says how many staff days changed, e.g. "Holiday added; 34 staff days changed from
   Absent to Holiday."
 - Student attendance not part of this round (lead asked about staff); not checked.
+
+## Round 102 — Fees → Vouchers list: centred columns (lead, 28 Dec 2026, voice note + photo) — NOTED (lead: "abhi change na karein")
+- R102-1. All column headings of the Vouchers table centred.
+- R102-2. Values centred in Voucher ID, Computer code, Class, Due date and Payable (Rs). Student name, Father name and
+  Month stay as they are (left).
