@@ -25,6 +25,7 @@
   <div class="card">
     <p class="family-total">{% trans "Family total (Rs)" %} <strong class="vc-big num" data-family-total>{{ total|rupees }}</strong></p>
     <div class="form-grid">{% for field in form %}{% include "includes_field.html" %}{% endfor %}</div>
+    <label class="tick"><input type="checkbox" name="thermal" value="1" data-remember="tasems-thermal"> {% trans "Print receipts on the thermal printer" %}</label>
     <button class="button big" type="submit">{% icon "circle-check" %}{% trans "Save payment for the family" %}</button>
     <p class="help muted">{% trans "Each child's whole amount is recorded on their own voucher. Fines taken off with × and the payments are saved together, or not at all." %}</p>
   </div>

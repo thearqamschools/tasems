@@ -25,6 +25,7 @@ urlpatterns = [
     path("voucher/<int:voucher_id>/picture.jpg", views_r96.voucher_jpg, name="voucher_jpg"),
     path("receipt/<int:payment_id>/", views.receipt, name="receipt"),
     path("receipt/<int:payment_id>/slip/", views_r96.receipt_slip, name="receipt_slip"),
+    path("receipt/<int:payment_id>/reprint/", views_r96.receipt_reprint, name="receipt_reprint"),
     path("receipt/<int:payment_id>/reverse/", views.reverse_payment, name="reverse_payment"),
     path("receipt/<int:payment_id>/attachment/", views.payment_attachment, name="payment_attachment"),
     path("student/<int:student_id>/", views.student, name="student"),

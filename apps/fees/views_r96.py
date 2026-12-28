@@ -683,6 +683,22 @@ def receipt_slip(request, payment_id):
     )
 
 
+@login_required
+def receipt_reprint(request, payment_id):
+    """R103 (lead, 28 Dec 2026): Reprint from the Fee record goes straight to the receipt printer; without one (or when
+    it does not answer) the 80 mm slip opens and prints in the browser as before."""
+    if request.method != "POST":
+        raise Http404
+    branch = _branch(request)
+    payment = Payment.objects.filter(pk=payment_id, branch=branch).select_related("student", "voucher").first()
+    if payment is None:
+        raise Http404
+    if _print_on_receipt_printer(request, branch, payment):
+        back = reverse("fees:record", args=[payment.student_id])
+        return redirect(back + ("?popup=1" if request.POST.get("popup") else ""))
+    return redirect("fees:receipt_slip", payment_id=payment.id)
+
+
 def search_students(qs, q, prefix="student__"):
     """Computer code, name or father name (and the Voucher ID for voucher lists)."""
     q = (q or "").strip()

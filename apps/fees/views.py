@@ -1505,6 +1505,16 @@ def family_receive(request, family_id):
                 if removed:
                     done += " " + _("Late fine of Rs %(a)s taken off.") % {"a": rupees(removed)}
                 messages.success(request, done)
+                if (
+                    request.POST.get("thermal") == "1"
+                ):  # R103 (lead, 28 Dec 2026): each child's receipt, no print window
+                    from .views_r96 import _print_on_receipt_printer
+
+                    for p in payments:
+                        if not _print_on_receipt_printer(request, branch, p):
+                            if not branch.receipt_printer:
+                                messages.info(request, _("No receipt printer is set (Setup → Receipt printer)."))
+                            break
                 return redirect("fees:family_receive", family_id=fv.id)
     for r in rows:
         r["table"] = fee_table.build(r["student"], None, paid_on)

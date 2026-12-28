@@ -37,7 +37,7 @@
         <th scope="row" class="m">{{ r.month|date:"M Y" }}</th>
         {% for a in r.cells %}<td class="num">{% if a %}{{ a|rupees }}{% else %}<span class="muted">—</span>{% endif %}</td>{% endfor %}
         <td class="num"><strong>{{ r.total|rupees }}</strong></td>
-        <td class="nowrap">{% if r.paid %}<span class="badge ok">{% trans "Paid" %}{% if r.paid_by %} · {% if r.paid_by.method == "counter" %}{% trans "Cash" %}{% else %}{{ r.paid_by.method_label }}{% endif %} · {{ r.paid_by.paid_on|date:"d M Y" }}{% endif %}</span>
+        <td class="nowrap">{% if r.paid %}<span class="badge ok">{% trans "Paid" %}{% if r.paid_by %} · {% if r.paid_by.method == "counter" %}{% trans "Cash" %}{% else %}{{ r.paid_by.method_label }}{% endif %} · {{ r.paid_by.paid_on|date:"d M Y" }}{% endif %}</span>{% if r.paid_by and can.pay %} <button class="icon-btn" type="submit" formaction="{% url 'fees:receipt_reprint' r.paid_by.id %}" formnovalidate title="{% trans 'Reprint receipt' %} {{ r.paid_by.receipt_no }}" aria-label="{% trans 'Reprint receipt' %} {{ r.paid_by.receipt_no }}">{% icon "printer" %}</button>{% endif %}
           {% elif r.part %}<span class="badge attention">{% blocktrans with a=r.left|rupees %}Part paid · {{ a }} left{% endblocktrans %}</span>
           {% else %}<span class="badge attention">{% trans "Not paid" %}</span>{% endif %}</td>
         <td class="num">{{ r.vouchers|join:", "|default:"—" }}</td>

@@ -146,3 +146,20 @@ def test_receipt_falls_back_to_the_print_window_without_a_printer(fee, login_as)
     done = client.post("/fees/", post)
     assert "slip=" in done.url
     assert Voucher.objects.filter(pk=oct_.pk).exists()
+
+
+def test_reprint_goes_to_the_receipt_printer_or_opens_the_slip(fee, login_as, monkeypatch):
+    kid, oct_ = two_months_unpaid(fee)
+    payment = S.record_payment(kid, D(4500), dt.date(2026, 10, 5), "counter", fee["user"], voucher=oct_)
+    client = login_as(fee["user"])
+    page = client.get(f"/fees/student/{kid.id}/record/").content.decode()
+    assert f"/fees/receipt/{payment.id}/reprint/" in page
+    done = client.post(f"/fees/receipt/{payment.id}/reprint/")
+    assert done.url.endswith(f"/fees/receipt/{payment.id}/slip/")  # no receipt printer: the browser slip
+    sent = []
+    monkeypatch.setattr(escpos, "send", lambda printer, data, timeout=5: sent.append(data))
+    monkeypatch.setattr(escpos, "header_raster", lambda: b"")
+    fee["branch"].receipt_printer = "192.168.1.50"
+    fee["branch"].save(update_fields=["receipt_printer"])
+    done = client.post(f"/fees/receipt/{payment.id}/reprint/")
+    assert done.url.endswith(f"/fees/student/{kid.id}/record/") and len(sent) == 1
