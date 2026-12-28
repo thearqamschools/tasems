@@ -3223,3 +3223,9 @@ R97-1. Staff app → Today no longer shows the "Class tests" and "Notes" strip (
 - R102-3. Bank lines on the fee voucher (and the family voucher) as three labelled lines: "Bank Name: <bank>",
   "Account Title: <title>", "Account #: <number>" ("Account #" in place of "A/C #"). The bank, title and number stay as
   saved in Setup (not retyped).
+- R102-4. BUG (lead, 28 Dec 2026, student 4453): after Edit (fines removed) the WhatsApp picture on the computer was
+  still the old voucher with the fines; Print was right. Cause: the page keeps each voucher picture in memory once the
+  mouse has been over the WhatsApp button (fetched early so the tap is quick), and the Edit pop-up refreshes the list
+  without reloading the page, so the kept old picture is copied. Same for family vouchers and any change made without
+  a page reload (fees added, payments). Fix: forget the kept pictures whenever something is saved in the pop-up / the
+  list refreshes, and keep one at most a short time. Workaround until then: press F5 after Edit, then WhatsApp.
