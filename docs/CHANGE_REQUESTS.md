@@ -3303,7 +3303,7 @@ Proposal (examples, demo data: project files tasems/round104-design/):
   showed two IDs now show one; no data changed.
 
 
-## Round 106 — One full fee page per student (lead, 28 Dec 2026, voice note) — NOTED, design picture sent, waiting "kar do"
+## Round 106 — One full fee page per student (lead, 28 Dec 2026, voice note) — BUILT (lead approved the picture, 28 Dec)
 - R106-1. Fee from the student search opens a full page of its own (no pop-up).
 - R106-2. Top: student, brothers/sisters (what each owes), and a Family fee voucher button to the family voucher.
 - R106-3. "Months to pay": pending months in voucher columns (Monthly fee locked, Annual, SVW, AC, GE, Other, Fine, Month
@@ -3314,3 +3314,12 @@ Proposal (examples, demo data: project files tasems/round104-design/):
 - R106-5. Bottom: paid voucher history, newest first (Voucher ID, month(s), no. of months, amount, paid on, how paid,
   receipt, Paid + lock, Reprint). Paid ones locked.
 - Lead chose (28 Dec 2026): ticks stay oldest month first. Design picture: project files tasems/round106-design/.
+- Lead's rules (28 Dec 2026): no month skipped (December, then January, then February); no part payment of a voucher;
+  a paid voucher cannot be edited or paid again.
+- Built: `apps/fees/views_r103.py record` (page of its own; old pop-up links redirect to it), `templates/fees/record.html`.
+  Receive on the page (whole amount of the ticked months). PaymentForm refuses any amount other than the whole amount
+  (also on Receive and the old payment page; the "Allow part payments" setting is no longer used). Payments from a
+  file: a paid voucher is refused, and an amount that is not the voucher's whole amount (before or after the due date,
+  or owed on the day) is refused. A month part paid before this round shows "Part paid · X left" and is taken for
+  what is left. Tests: tests/test_round103.py (R106 part).
+
