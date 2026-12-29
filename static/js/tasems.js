@@ -712,8 +712,8 @@
         .then(function (copied) {
           // Shown before WhatsApp opens, and it stays: on a computer only the picture goes (no text in the box).
           waNote(button, copied
-            ? "\u2714 Voucher picture copied.\nIn the WhatsApp chat press Ctrl+V, then Enter.\n\u0648\u0627\u0624\u0686\u0631 \u06a9\u06cc \u062a\u0635\u0648\u06cc\u0631 \u06a9\u0627\u067e\u06cc \u06c1\u0648 \u06af\u0626\u06cc\u06d4 WhatsApp \u0645\u06cc\u06ba Ctrl+V \u062f\u0628\u0627\u0626\u06cc\u06ba\u060c \u067e\u06be\u0631 Enter\u06d4"
-            : "\u2716 The picture was NOT copied (this browser refused).\nIt is saved in Downloads: in WhatsApp click the paperclip, choose the picture, then Send.\n\u062a\u0635\u0648\u06cc\u0631 \u06a9\u0627\u067e\u06cc \u0646\u06c1\u06cc\u06ba \u06c1\u0648\u0626\u06cc\u06d4 Downloads \u0633\u06d2 \u0644\u06af\u0627\u0626\u06cc\u06ba\u06d4",
+            ? "\u2714 Voucher picture copied.\nIn the WhatsApp chat press Ctrl+V, then Enter."
+            : "\u2716 The picture was NOT copied (this browser refused).\nIt is saved in Downloads: in WhatsApp click the paperclip, choose the picture, then Send.",
             copied ? "ok" : "bad", true);
           return new Promise(function (done) { setTimeout(done, 700); }).then(function () {
             return waDesktop(digits, "");

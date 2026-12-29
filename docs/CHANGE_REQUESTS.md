@@ -3376,4 +3376,6 @@ Proposal: on that screen the headings and values of Marks, % and Grade centred i
   page treated every change as unsaved work). Now only amounts typed in a month's edit row and not saved ask; Cancel
   in that row does not ask. Nothing is saved by a tick, so Leave lost nothing; buttons that save (Make voucher,
   Receive, Save) never asked.
+- R109-8 (29 Dec 2026, lead): the WhatsApp note on the computer ("Voucher picture copied … Ctrl+V, then Enter", and
+  the not-copied one) in English only, no Urdu line. Same note for student and family vouchers.
 
