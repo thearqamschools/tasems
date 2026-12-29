@@ -255,3 +255,21 @@ def test_r106_import_refuses_part_amounts_and_paid_vouchers(fee):
         buf.getvalue(), branch=fee["branch"], method="jazzcash", default_date=dt.date(2026, 10, 5), today=TODAY["date"]
     )
     assert str(result.rows[1].problem) == "Voucher already paid"
+
+
+def test_paid_list_and_receipt_show_the_months_own_voucher(fee, login_as):
+    kid, oct_ = two_months_unpaid(fee)
+    sep_voucher = Voucher.objects.filter(student=kid).order_by("pk").first()
+    client = login_as(fee["user"])
+    client.post(
+        f"/fees/student/{kid.id}/record/",
+        {"months": ["2026-09"], "go": "receive", "paid_on": "2026-10-05", "pay_with": "cash"},
+    )
+    payment = Payment.objects.get(student=kid)
+    assert payment.voucher_id == oct_.id  # taken on the newest voucher (it carries September) — money unchanged
+    assert payment.voucher_ids == str(sep_voucher.number)
+    page = client.get(f"/fees/student/{kid.id}/record/").content.decode()
+    history = page[page.index("Paid (newest first)") :]
+    assert str(sep_voucher.number) in history and str(oct_.number) not in history
+    slip = client.get(f"/fees/receipt/{payment.id}/slip/").content.decode()
+    assert str(sep_voucher.number) in slip and str(oct_.number) not in slip

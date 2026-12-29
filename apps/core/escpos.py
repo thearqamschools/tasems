@@ -177,7 +177,7 @@ def fee_receipt(payment, balance, paid_for, receiver, printed_at):
 
     out = _school_head(student.branch) + dash + BOLD_ON + line("FEE RECEIPT") + BOLD_OFF + LEFT
     out += pair("Receipt No", payment.receipt_no) + pair("Date", f"{payment.paid_on:%d/%m/%Y}")
-    out += pair("Voucher ID", voucher.number if voucher else "-") + pair("Computer code", student.admission_no)
+    out += pair("Voucher ID", payment.voucher_ids) + pair("Computer code", student.admission_no)
     out += pair("Student", student.full_name)
     if voucher is not None and voucher.section_id:
         out += pair("Class", f"{voucher.section.class_level} - {voucher.section.name}")

@@ -410,6 +410,22 @@ class Payment(BranchOwnedModel):
     def receipt_no(self):
         return f"R-{self.pk}"
 
+    @property
+    def voucher_ids(self):
+        """Lead (28-29 Dec 2026): one Voucher ID per month — the voucher each paid month's monthly fee was billed on,
+        not the newest voucher the money was taken on (that one carries every earlier month). '1001589' or
+        '1000121, 1000150'; the voucher it was taken on when no monthly fee was paid."""
+        numbers = sorted(
+            {
+                a.charge.voucher.number
+                for a in self.allocations.select_related("charge__voucher", "charge__head")
+                if a.charge.voucher_id and a.charge.head.kind == FeeHead.Kind.MONTHLY
+            }
+        )
+        if not numbers and self.voucher_id:
+            numbers = [self.voucher.number]
+        return ", ".join(str(n) for n in numbers) or "—"
+
 
 class PaymentAllocation(BranchOwnedModel):
     """Which charge a payment paid off (oldest first). Rebuilt for the student after every change."""

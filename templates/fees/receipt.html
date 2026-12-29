@@ -8,7 +8,7 @@
   {% if payment.is_reversed %}<ul class="messages"><li class="error">{% blocktrans with r=payment.reverse_reason %}Reversed: {{ r }}{% endblocktrans %}</li></ul>{% endif %}
   <div class="table-wrap"><table><tbody>
     <tr><th>{% trans "Student" %}</th><td>{{ payment.student.full_name }} ({{ payment.student.admission_no }})</td></tr>
-    <tr><th>{% trans "Voucher" %}</th><td>{{ payment.voucher.number|default:"—" }}</td></tr>
+    <tr><th>{% trans "Voucher" %}</th><td>{{ payment.voucher_ids }}</td></tr>
     <tr><th>{% trans "Amount" %}</th><td><strong>Rs {{ payment.amount|rupees }}</strong></td></tr>
     <tr><th>{% trans "Date paid" %}</th><td>{{ payment.paid_on|date:"d M Y" }}</td></tr>
     <tr><th>{% trans "Method" %}</th><td>{% if payment.method == "counter" %}{% trans "Cash" %}{% else %}{{ payment.method_label }}{% endif %}{% if payment.reference %} · {{ payment.reference }}{% endif %}{% if payment.attachment %} · <a class="no-print" href="{% url 'fees:payment_attachment' payment.id %}">{% trans "Attachment" %}</a>{% endif %}</td></tr>

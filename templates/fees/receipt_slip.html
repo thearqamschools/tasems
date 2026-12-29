@@ -21,7 +21,7 @@
   <table>
     <tr><td>Receipt</td><td class="r"><b>{{ payment.receipt_no }}</b></td></tr>
     <tr><td>Date</td><td class="r">{{ payment.paid_on|date:"d/m/Y" }}</td></tr>
-    <tr><td>Voucher ID</td><td class="r">{{ payment.voucher.number|default:"—" }}</td></tr>
+    <tr><td>Voucher ID</td><td class="r">{{ payment.voucher_ids }}</td></tr>
     <tr><td>Computer code</td><td class="r">{{ payment.student.admission_no }}</td></tr>
     <tr><td colspan="2"><b>{{ payment.student.full_name }}</b>{% if payment.voucher.section %}<br>{{ payment.voucher.section.class_level }} – {{ payment.voucher.section.name }}{% endif %}</td></tr>
   </table>

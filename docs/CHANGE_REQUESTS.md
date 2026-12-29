@@ -3349,4 +3349,8 @@ Grade is left-aligned, and "Absent" starts at the left of the three cells, so th
 WhatsApp picture already has Marks and % centred.
 Proposal: on that screen the headings and values of Marks, % and Grade centred in their columns (fixed equal widths),
 "Absent" centred across the three, the name column takes the rest. Marks entry screen unchanged.
+- R106 fix (29 Dec 2026, lead's screenshot, 4497): the paid list showed the Voucher ID the money was taken on (the
+  newest voucher, which carries the earlier months), e.g. Nov 2026 with January's 1004687. The money was right (it paid
+  November). Now the paid list, the receipt (screen, slip and thermal) show the month's own voucher (`Payment.voucher_ids`,
+  display only; no saved record changed). Daily Collection keeps the voucher the money was taken on.
 

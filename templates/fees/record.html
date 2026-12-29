@@ -100,7 +100,7 @@
     <thead><tr><th class="c">{% trans "Voucher ID" %}</th><th>{% trans "Month(s)" %}</th><th class="c">{% trans "No. of Month(s)" %}</th><th class="num">{% trans "Amount (Rs)" %}</th><th class="c">{% trans "Paid on" %}</th><th>{% trans "How paid" %}</th><th class="c">{% trans "Receipt" %}</th><th class="c">{% trans "Status" %}</th><th class="c"></th></tr></thead>
     <tbody>
     {% for h in history %}{% with p=h.p %}
-      <tr><td class="c num">{{ p.voucher.number|default:"—" }}</td>
+      <tr><td class="c num">{{ p.voucher_ids }}</td>
         <td>{% for m in h.months %}{{ m|date:"M Y" }}{% if not forloop.last %}, {% endif %}{% empty %}<span class="muted">{% trans "Kept as advance" %}</span>{% endfor %}</td>
         <td class="c num">{{ h.count }}</td>
         <td class="num">{{ p.amount|rupees }}</td>
