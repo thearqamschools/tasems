@@ -28,6 +28,7 @@ from .views_r96 import (
     _print_on_receipt_printer,
     _receive_post,
     _wants_slip,
+    receipt_whatsapp_text,
     card_for,
     fee_record,
     whatsapp_text_now,
@@ -118,7 +119,7 @@ def _history(student):
     )
     for p in payments:
         months = sorted({a.charge.month for a in p.allocations.all()})
-        out.append({"p": p, "months": months, "count": len(months)})
+        out.append({"p": p, "months": months, "count": len(months), "wa": receipt_whatsapp_text(p, months)})
     return out
 
 
@@ -147,6 +148,41 @@ def _pay_form(branch, due, data=None):
         branch=branch,
         full_amount=due,
     )
+
+
+BACK_KEY = "fee_page_back"
+
+
+def _came_from(request):
+    """Lead (29 Dec 2026): the back bar leads to the screen the fee page was opened from (Student search with its
+    search kept, Vouchers, Defaulters …), not always to Receive. It is taken from the page that opened it and kept
+    while the user stays on fee pages (Edit, Make voucher, Receive, a brother or sister); unknown → Receive."""
+    from urllib.parse import urlsplit
+
+    from django.urls import Resolver404, resolve
+    from django.utils.http import url_has_allowed_host_and_scheme
+
+    labels = {
+        "people:student_list": _("Students"),
+        "fees:vouchers": _("Vouchers"),
+        "fees:family_vouchers": _("Family vouchers"),
+        "fees:defaulters": _("Defaulters"),
+        "fees:index": _("Receive"),
+    }
+    ref = request.META.get("HTTP_REFERER", "")
+    if ref and url_has_allowed_host_and_scheme(ref, {request.get_host()}, require_https=False):
+        parts = urlsplit(ref)
+        try:
+            name = resolve(parts.path).view_name
+        except Resolver404:
+            name = ""
+        if name not in ("fees:record", "fees:edit_month"):
+            url = parts.path + (f"?{parts.query}" if parts.query else "")
+            request.session[BACK_KEY] = {"url": url, "label": labels.get(name, "")} if name in labels else None
+    kept = request.session.get(BACK_KEY)
+    if kept:
+        return kept
+    return {"url": reverse("fees:index"), "label": _("Receive")}
 
 
 @login_required
@@ -194,6 +230,7 @@ def record(request, student_id):
         request,
         "fees/record.html",
         {
+            "back": _came_from(request),
             "student": st,
             "section": _class_of(st),
             "heads": heads,

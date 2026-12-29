@@ -616,6 +616,44 @@ def voucher_jpg(request, voucher_id):
     return _jpg_response(_pdf_to_jpg(pdf), f"Fee voucher {voucher.number} {voucher.student.full_name}")
 
 
+def receipt_whatsapp_text(payment, months):
+    """Short English message with the paid receipt picture on a phone (lead, 29 Dec 2026)."""
+    st = payment.student
+    names = S.month_names(months) if months else "advance"
+    return (
+        f"Assalamualaikum. Fee received with thanks for {st.full_name}, {names}: Rs {rupees(payment.amount)} paid on "
+        f"{payment.paid_on:%d %b %Y}, Receipt {payment.receipt_no}, Voucher ID {payment.voucher_ids}. The Arqam Schools."
+    )
+
+
+@login_required
+def receipt_jpg(request, payment_id):
+    """Lead (29 Dec 2026): a paid receipt goes to the parent's WhatsApp as a picture, like the voucher."""
+    from django.conf import settings
+    from django.template.loader import render_to_string
+    from weasyprint import HTML
+
+    branch = _branch(request)
+    payment = (
+        Payment.objects.filter(pk=payment_id, branch=branch, is_reversed=False)
+        .select_related("student", "voucher__section__class_level", "bank", "received_by__employee")
+        .first()
+    )
+    if payment is None:
+        raise Http404
+    html = render_to_string(
+        "fees/receipt_picture.html",
+        {
+            "payment": payment,
+            "branch": branch,
+            "paid_for": payment.allocations.select_related("charge__head").order_by("charge__month"),
+            "balance": S.balance(payment.student),
+        },
+    )
+    pdf = HTML(string=html, base_url=str(settings.BASE_DIR)).write_pdf()
+    return _jpg_response(_pdf_to_jpg(pdf), f"Fee receipt {payment.receipt_no} {payment.student.full_name}")
+
+
 @login_required
 def family_voucher_jpg(request, family_id):
     branch = _branch(request)

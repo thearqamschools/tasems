@@ -1,0 +1,50 @@
+{% load tasems_tags %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Fee receipt {{ payment.receipt_no }}</title>
+{# Lead (29 Dec 2026): the paid receipt as a picture for the parent's WhatsApp; must read clearly as PAID and show each month's own Voucher ID #}
+<style>
+  @page { size: 105mm 170mm; margin: 5mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, Helvetica, sans-serif; font-size: 9.5pt; color: #1B1D45; line-height: 1.35; }
+  .card { border: 1.2pt solid #3E4095; border-radius: 3mm; padding: 4mm 4.5mm; position: relative; }
+  h1 { font-size: 13pt; margin: 0; text-align: center; color: #3E4095; letter-spacing: .05em; }
+  .branch { text-align: center; font-size: 8.5pt; color: #545675; margin: .5mm 0 0; }
+  .title { text-align: center; font-weight: 700; font-size: 10.5pt; margin: 2.5mm 0 0; letter-spacing: .08em; }
+  .stamp { position: absolute; right: 5mm; top: 19mm; border: 2pt solid #1a8a4a; color: #1a8a4a; font-weight: 800;
+           font-size: 15pt; letter-spacing: .12em; padding: .6mm 3mm; border-radius: 2mm; transform: rotate(-10deg); }
+  hr { border: 0; border-top: .8pt dashed #9a9cc0; margin: 2.5mm 0; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: .7mm 0; vertical-align: top; }
+  td.r { text-align: right; white-space: nowrap; }
+  .k { color: #545675; }
+  .name { font-size: 11pt; font-weight: 700; }
+  .total td { border-top: 1pt solid #1B1D45; padding-top: 1.5mm; }
+  .big { font-size: 15pt; font-weight: 800; color: #1a8a4a; }
+  .foot { text-align: center; font-size: 8pt; color: #545675; margin: 0; }
+</style></head>
+<body><div class="card">
+  <h1>THE ARQAM SCHOOLS</h1>
+  <p class="branch">{{ branch.name }}</p>
+  <p class="title">FEE RECEIPT</p>
+  <div class="stamp">PAID</div>
+  <hr>
+  <table>
+    <tr><td class="k">Receipt no.</td><td class="r"><b>{{ payment.receipt_no }}</b></td></tr>
+    <tr><td class="k">Voucher ID</td><td class="r"><b>{{ payment.voucher_ids }}</b></td></tr>
+    <tr><td class="k">Paid on</td><td class="r">{{ payment.paid_on|date:"d M Y" }}</td></tr>
+    <tr><td class="k">Computer code</td><td class="r">{{ payment.student.admission_no }}</td></tr>
+  </table>
+  <p class="name" style="margin:2mm 0 0">{{ payment.student.full_name }}</p>
+  {% if payment.voucher.section %}<p style="margin:0" class="k">{{ payment.voucher.section.class_level }} – {{ payment.voucher.section.name }}</p>{% endif %}
+  <hr>
+  <table>
+    {% for a in paid_for %}<tr><td>{{ a.charge.head.name }} – {{ a.charge.month|date:"M Y" }}</td><td class="r">{{ a.amount|rupees }}</td></tr>{% empty %}<tr><td colspan="2">Kept as advance</td></tr>{% endfor %}
+    <tr class="total"><td><b>Total paid (Rs)</b></td><td class="r big">{{ payment.amount|rupees }}</td></tr>
+  </table>
+  <hr>
+  <table>
+    <tr><td class="k">How paid</td><td class="r">{% if payment.method == "counter" %}Cash{% else %}{{ payment.method_label }}{% endif %}</td></tr>
+    <tr><td class="k">Balance now (Rs)</td><td class="r">{{ balance|rupees }}</td></tr>
+  </table>
+  <hr>
+  <p class="foot">Thank you. This is a computer-made receipt.</p>
+</div></body></html>

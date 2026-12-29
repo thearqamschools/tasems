@@ -3380,4 +3380,13 @@ Proposal: on that screen the headings and values of Marks, % and Grade centred i
   the not-copied one) in English only, no Urdu line. Same note for student and family vouchers.
 - R109-9 (29 Dec 2026, lead): fee page receive row order Date paid, Transaction ID / slip number, How paid; the
   three labels on one line at the same height, fields lined up below.
+- R109-10 (29 Dec 2026, lead): fee page Paid list: column headings "Print" and "Send"; Send = WhatsApp icon that
+  sends the paid receipt as a picture (PAID stamp, Receipt no., each month's own Voucher ID), like the voucher.
+- R109-11 (29 Dec 2026, lead): Student search list: Computer code, Class, Section, Parent mobile, Status, Parent
+  Tree and Fee centred under centred headings; "Fee" heading; Fee is an icon (tooltip + accessible name).
+- R109-12 (29 Dec 2026, lead): fee page back bar goes to the screen it was opened from (Student search with its
+  search, Vouchers, Family vouchers, Defaulters), kept through Edit, Make voucher, Receive and siblings; else Receive.
+- Round 110 (29 Dec 2026, lead, NOTED, design first): Family fee voucher page to work like the student fee page:
+  months per child with edit in the row, ticks + total, Make voucher / Print / WhatsApp / Receive, family payment
+  history with Print and Send, family voucher for chosen months only. Picture + flow before building.
 

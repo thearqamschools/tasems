@@ -104,7 +104,7 @@
   <div class="fp-bar"><h2>{% trans "Paid (newest first)" %}</h2><span class="muted small">{% icon "lock" %} {% trans "Paid months are locked" %}</span></div>
   {% if history %}
   <div class="table-wrap"><table class="fee-table">
-    <thead><tr><th class="c">{% trans "Voucher ID" %}</th><th>{% trans "Month(s)" %}</th><th class="c">{% trans "No. of Month(s)" %}</th><th class="num">{% trans "Amount (Rs)" %}</th><th class="c">{% trans "Paid on" %}</th><th>{% trans "How paid" %}</th><th class="c">{% trans "Receipt" %}</th><th class="c">{% trans "Status" %}</th><th class="c"></th></tr></thead>
+    <thead><tr><th class="c">{% trans "Voucher ID" %}</th><th>{% trans "Month(s)" %}</th><th class="c">{% trans "No. of Month(s)" %}</th><th class="num">{% trans "Amount (Rs)" %}</th><th class="c">{% trans "Paid on" %}</th><th>{% trans "How paid" %}</th><th class="c">{% trans "Receipt" %}</th><th class="c">{% trans "Status" %}</th><th class="c">{% trans "Print" %}</th><th class="c">{% trans "Send" %}</th></tr></thead>
     <tbody>
     {% for h in history %}{% with p=h.p %}
       <tr><td class="c num">{{ p.voucher_ids }}</td>
@@ -116,6 +116,7 @@
         <td class="c">{{ p.receipt_no }}</td>
         <td class="c"><span class="badge ok">{% trans "Paid" %} {% icon "lock" %}</span></td>
         <td class="c">{% if can.pay %}<form method="post" action="{% url 'fees:receipt_reprint' p.id %}" class="inline">{% csrf_token %}<button class="icon-btn" type="submit" title="{% trans 'Reprint receipt' %} {{ p.receipt_no }}" aria-label="{% trans 'Reprint receipt' %} {{ p.receipt_no }}">{% icon "printer" %}</button></form>{% endif %}</td>
+        <td class="c">{% url 'fees:receipt_jpg' p.id as rjpg %}{% include "fees/_wa_button.html" with jpg=rjpg phone=phone text=h.wa name=p.receipt_no %}</td>
       </tr>
     {% endwith %}{% endfor %}
     </tbody>

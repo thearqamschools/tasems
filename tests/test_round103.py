@@ -327,3 +327,25 @@ def test_receive_the_ticked_months_makes_their_voucher_and_pays_exactly_them(fee
     assert S.unpaid_months(kid)[0] == dt.date(2026, 9, 1) and voucher_of(kid).status == Voucher.Status.OPEN
     page = client.get(f"/fees/student/{kid.id}/record/").content.decode()
     assert 'data-month="2026-07"' not in page.split("Paid (newest first)")[0]  # paid months leave the table
+
+
+def test_paid_receipt_send_column_and_back_bar(fee, login_as):
+    """Lead 29 Dec 2026: Print + Send headings, the paid receipt as a picture; the back bar returns to where the
+    fee page was opened from (kept across Edit/reloads), else Receive."""
+    kid, oct_ = two_months_unpaid(fee)
+    p = S.record_payment(kid, D(4500), dt.date(2026, 10, 5), "counter", fee["user"], voucher=oct_)
+    client = login_as(fee["user"])
+    url = f"/fees/student/{kid.id}/record/"
+    page = client.get(url).content.decode()
+    assert ">Print<" in page and ">Send<" in page  # no parent mobile here: the WhatsApp icon shows "No mobile"
+    pic = client.get(f"/fees/receipt/{p.id}/picture.jpg")
+    assert pic.status_code == 200 and pic["Content-Type"] == "image/jpeg"
+    assert 'href="/fees/"' in page  # unknown origin: Receive
+    page = client.get(url, HTTP_REFERER="http://testserver/students/?q=Ali").content.decode()
+    assert 'href="/students/?q=Ali"' in page
+    page = client.get(url + "?edit=2026-10", HTTP_REFERER="http://testserver" + url).content.decode()
+    assert 'href="/students/?q=Ali"' in page  # kept while on fee pages
+    page = client.get(url, HTTP_REFERER="http://evil.example/students/").content.decode()
+    assert "evil.example" not in page
+    text = fee_views.__name__ and __import__("apps.fees.views_r96", fromlist=["x"]).receipt_whatsapp_text(p, [SEP])
+    assert "Voucher ID" in text and "Receipt" in text
