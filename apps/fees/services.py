@@ -225,12 +225,28 @@ def unpaid_charges(student):
     return out
 
 
+def owed_upto(student, upto):
+    """What is still owed for the months up to `upto` (lead, 29 Dec 2026: a voucher for only the oldest months)."""
+    return sum((left for c, left in unpaid_charges(student) if c.month <= upto), ZERO)
+
+
+def restate(student):
+    """A voucher for only the oldest months keeps asking for exactly those months after a fee or fine changes."""
+    v = latest_voucher(student)
+    if v is not None and v.upto_month and v.status != Voucher.Status.CANCELLED:
+        payable = owed_upto(student, v.upto_month)
+        if payable != v.payable:
+            v.payable = payable
+            v.save(update_fields=["payable", "updated_at"])
+    refresh_status(student)
+
+
 def refresh_status(student):
     """The newest open voucher becomes Paid once nothing is owed; a reversal can reopen it."""
-    owed = balance(student)
     latest = Voucher.objects.filter(student=student).exclude(status=Voucher.Status.CANCELLED).order_by("-pk").first()
     if latest is None:
         return
+    owed = owed_upto(student, latest.upto_month) if latest.upto_month else balance(student)
     if owed <= 0 and latest.status == Voucher.Status.OPEN:
         latest.status = Voucher.Status.PAID
         latest.save(update_fields=["status", "updated_at"])
@@ -247,12 +263,10 @@ def _was_late(voucher):
     is everything billed on it and on the student's earlier vouchers."""
     if voucher.payable <= 0:
         return False
-    charged = (
-        Charge.objects.filter(student_id=voucher.student_id, is_cancelled=False, voucher_id__lte=voucher.pk).aggregate(
-            t=Sum("amount")
-        )["t"]
-        or ZERO
-    )
+    billed = Charge.objects.filter(student_id=voucher.student_id, is_cancelled=False, voucher_id__lte=voucher.pk)
+    if voucher.upto_month:  # a voucher for only the oldest months asks for those months only
+        billed = billed.filter(month__lte=voucher.upto_month)
+    charged = billed.aggregate(t=Sum("amount"))["t"] or ZERO
     paid = (
         Payment.objects.filter(student_id=voucher.student_id, is_reversed=False, paid_on__lte=voucher.due_on).aggregate(
             t=Sum("amount")
@@ -494,6 +508,51 @@ def issue_voucher(student, session, first_month, last_month, due_on, user, extra
     return voucher
 
 
+@transaction.atomic
+def issue_months(student, session, months, due_on, user):
+    """Lead (29 Dec 2026): a voucher for exactly the months chosen on the fee page — always the oldest unpaid months
+    (no month skipped), never a paid one. Months not billed yet (advance) are billed on it as usual; when later
+    months stay owed, the voucher asks only for the chosen ones (`upto_month`). The student's earlier open voucher is
+    replaced (Carried to a newer voucher), so nothing can be asked twice."""
+    months = sorted(months)
+    apply_late_fines(student, timezone.localdate(), user)
+    billed = {c.month for c in live_charges(student).filter(head__kind=FeeHead.Kind.MONTHLY)}
+    new = [m for m in months if m not in billed]
+    if new:
+        voucher = issue_voucher(student, session, new[0], new[-1], due_on, user)
+        if voucher.first_month != months[0]:
+            voucher.first_month = months[0]
+            voucher.save(update_fields=["first_month", "updated_at"])
+        return voucher
+    upto = months[-1]
+    later = any(c.month > upto for c, _left in unpaid_charges(student))
+    enrolment = Enrolment.objects.filter(student=student, session=session).select_related("section").first()
+    voucher = Voucher.objects.create(
+        branch_id=student.branch_id,
+        number=next(reserve_numbers(1)),
+        student=student,
+        section=enrolment.section if enrolment else None,
+        first_month=months[0],
+        last_month=upto,
+        issued_on=timezone.localdate(),
+        due_on=due_on,
+        late_fine=BranchFeeSettings.for_branch(student.branch).late_fine,
+        created_by=user,
+        upto_month=upto if later else None,
+    )
+    live_charges(student).filter(voucher__isnull=True, month__lte=upto).update(voucher=voucher)
+    current = live_charges(student).filter(voucher=voucher).aggregate(t=Sum("amount"))["t"] or ZERO
+    payable = owed_upto(student, upto) if later else balance(student)
+    voucher.current, voucher.arrears, voucher.payable = current, max(payable - current, ZERO), max(payable, ZERO)
+    voucher.status = Voucher.Status.OPEN if payable > 0 else Voucher.Status.PAID
+    voucher.save()
+    Voucher.objects.filter(student=student, status=Voucher.Status.OPEN).exclude(pk=voucher.pk).update(
+        status=Voucher.Status.SUPERSEDED
+    )
+    reallocate(student)
+    return voucher
+
+
 def one_time_price(student, head, class_level_id, month):
     """Suggested amount for a head chosen by hand (admission, registration, annual …)."""
     rate = RateBook(student.branch).rate(head, class_level_id, month)
@@ -643,7 +702,7 @@ def edit_voucher(voucher, amounts, additions, user, note=""):
     voucher.payable = max(voucher.payable + delta, ZERO)
     voucher.save(update_fields=["current", "payable", "updated_at"])
     reallocate(student)
-    refresh_status(student)
+    restate(student)
     AuditEvent.objects.create(
         actor=user,
         action=AuditEvent.Action.UPDATE,
@@ -714,7 +773,7 @@ def remove_fines(student, user, reason, as_of=None, only=None):
             lines.append({"month": f"{v.last_month:%Y-%m}", "amount": str(v.late_fine), "was": "not added yet"})
             Voucher.objects.filter(pk=v.pk).update(late_fine=ZERO)  # the voucher no longer shows the surcharge
     reallocate(student)
-    refresh_status(student)
+    restate(student)
     voucher = latest_voucher(student)
     AuditEvent.objects.create(
         actor=user,
@@ -773,7 +832,11 @@ def amount_due_now(voucher, on_date=None):
     """What the parent should pay today against this voucher: the student's whole balance,
     plus the voucher's late fine if it is past due and not yet added."""
     on_date = on_date or timezone.localdate()
-    fine = sum((v.late_fine for v in pending_fines(voucher.student, on_date)), ZERO)
+    late = pending_fines(voucher.student, on_date)
+    if voucher.upto_month:  # lead, 29 Dec 2026: only the months this voucher is for
+        fine = sum((v.late_fine for v in late if v.last_month <= voucher.upto_month), ZERO)
+        return max(owed_upto(voucher.student, voucher.upto_month) + fine, ZERO), fine
+    fine = sum((v.late_fine for v in late), ZERO)
     return max(balance(voucher.student) + fine, ZERO), fine
 
 

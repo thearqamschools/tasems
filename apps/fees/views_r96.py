@@ -96,10 +96,13 @@ def card_for(voucher, on_date=None):
     added, _pending = S.fines_due(st, on_date)
     fine = pending + sum((left for _c, left in added), S.ZERO)
     by_month = defaultdict(lambda: S.ZERO)
+    upto = voucher.upto_month  # lead, 29 Dec 2026: a voucher for only the oldest months shows only those
     for c, left in S.unpaid_charges(st):
-        by_month[c.month] += left
+        if not upto or c.month <= upto:
+            by_month[c.month] += left
     for v in S.pending_fines(st, on_date or timezone.localdate()):
-        by_month[v.last_month] += v.late_fine
+        if not upto or v.last_month <= upto:
+            by_month[v.last_month] += v.late_fine
     newest = S.latest_voucher(st)
     return {
         "voucher": voucher,

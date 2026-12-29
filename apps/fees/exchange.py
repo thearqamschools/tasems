@@ -248,12 +248,23 @@ def read_paid_file(content, *, branch, method, default_date, today):
         if not row.problem and row.voucher is not None and row.family is None:
             if row.voucher.status == Voucher.Status.PAID:  # R106: a paid voucher cannot be paid again
                 row.problem = _("Voucher already paid")
+            elif row.voucher.status == Voucher.Status.SUPERSEDED and _more_than_owed(row):
+                row.problem = _("Voucher was replaced by a newer one and its months are already paid or on it")
             else:
                 _check_full_amount(row)
         result.rows.append(row)
     if not result.rows and not result.errors:
         result.errors.append(_("The file has no payment rows."))
     return result
+
+
+def _more_than_owed(row):
+    """Lead (29 Dec 2026): a replaced voucher can still be paid at the bank, but never for more than is owed now —
+    the months on it may have been paid on the newer voucher."""
+    from .services import balance, pending_fines
+
+    fines = sum((v.late_fine for v in pending_fines(row.voucher.student, row.paid_on)), ZERO)
+    return row.amount > balance(row.voucher.student) + fines
 
 
 def _check_full_amount(row):

@@ -17,7 +17,7 @@ from apps.people.models import Enrolment
 
 from . import family, month_edit, reports
 from . import services as S
-from .models import FeeHead, Payment, add_months, month_start
+from .models import FeeHead, Payment, Voucher, add_months, month_start
 from .views import _branch, _session, _student
 from .views_r96 import (
     ReceiveForm,
@@ -28,6 +28,7 @@ from .views_r96 import (
     _print_on_receipt_printer,
     _receive_post,
     _wants_slip,
+    card_for,
     fee_record,
     whatsapp_text_now,
 )
@@ -180,6 +181,11 @@ def record(request, student_id):
         if result is not None:
             return result
     due = sum((r["left"] for r in rows), S.ZERO)
+    shown = None  # the voucher shown with Print and WhatsApp: the one just made, else the open one
+    if (request.GET.get("voucher") or "").isdigit():
+        shown = Voucher.objects.filter(pk=request.GET["voucher"], student=st).exclude(status="cancelled").first()
+    if shown is None and newest is not None and newest.status == newest.Status.OPEN:
+        shown = newest
     siblings, fv = _siblings(branch, st)
     slip = None
     if (request.GET.get("slip") or "").isdigit():
@@ -191,8 +197,11 @@ def record(request, student_id):
             "student": st,
             "section": _class_of(st),
             "heads": heads,
-            "rows": rows,
-            "adv": adv,
+            "rows": list(reversed(rows)),  # lead, 29 Dec 2026: the newest month on top
+            "adv": list(reversed(adv)),
+            "shown": shown,
+            "shown_months": S.month_names(_months_of(shown)) if shown else "",
+            "shown_wa": whatsapp_text_now(shown) if shown else "",
             "advance": advance,
             "more": advance < MAX_ADVANCE,
             "newest": newest,
@@ -201,14 +210,17 @@ def record(request, student_id):
             "siblings": siblings,
             "family_voucher": fv,
             "phone": reports.guardian_phones([st.id]).get(st.id),
-            "wa_text": whatsapp_text_now(newest) if newest else "",
             "can": can,
             "editing": f"{editing:%Y-%m}" if editing else "",
             "month_form": month_form,
             "pay_form": request.pay_form or _pay_form(branch, due),
             "history": _history(st),
             "slip": slip,
-            "ticked": set(request.POST.getlist("months")) if request.method == "POST" else None,
+            "ticked": (
+                set(request.POST.getlist("months"))
+                if request.method == "POST"
+                else ({f"{m:%Y-%m}" for m in _months_of(shown)} if shown and request.GET.get("voucher") else None)
+            ),
             "popup": False,
         },
     )
@@ -255,27 +267,49 @@ def _act(request, branch, st, rows, adv, newest, can, month_form, editing, advan
         return _receive(request, branch, st, rows, ticked, new_months, newest, can, advance)
     if not can["generate"]:
         raise PermissionDenied
-    if not new_months:
-        if newest is not None:
-            messages.info(
-                request,
-                _("These months are already on voucher %(n)s. Print it or send it on WhatsApp from the top.")
-                % {"n": newest.number},
-            )
-        return redirect(_here(st, advance))
+    voucher, error = _voucher_for(request, branch, st, rows, adv, ticked, newest)
+    if voucher is None:
+        messages.error(request, error)
+        return None
+    return redirect(_here(st, 0, f"voucher={voucher.id}"))
+
+
+def _months_of(voucher):
+    """The months a voucher asks for now (paid months left out)."""
+    return [m for m, _a in card_for(voucher)["months"]]
+
+
+def _voucher_for(request, branch, st, rows, adv, ticked, newest):
+    """Lead (29 Dec 2026): the voucher for exactly the ticked months (the oldest ones). The open voucher is used when
+    it asks for exactly these months; otherwise a new one is made (it replaces the open one). Returns (voucher,
+    error)."""
+    months = sorted(r["month"] for r in rows + adv if r["key"] in ticked)
+    if (
+        newest is not None
+        and newest.status == newest.Status.OPEN
+        and not any(r["key"] in ticked for r in adv)
+        and _months_of(newest) == months
+    ):
+        return newest, ""
     session = _session()
     if session is None or not Enrolment.objects.filter(student=st, session=session).exists():
-        messages.error(request, _("Place the student in a class for this session first."))
-        return None
-    first, last = new_months[0], new_months[-1]
-    voucher = S.issue_voucher(st, session, first, last, S.default_due_date(branch, first), request.user)
+        return None, _("Place the student in a class for this session first.")
+    voucher = S.issue_months(st, session, months, S.default_due_date(branch, months[0]), request.user)
     family.remake_for(voucher, request.user)
     messages.success(
         request,
-        _("Voucher %(n)s made: %(m)s, with every earlier month still owed. Rs %(a)s payable.")
-        % {"n": voucher.number, "m": S.month_names(new_months), "a": f"{voucher.payable:,.0f}"},
+        _("Voucher %(n)s made for %(m)s: Rs %(a)s.")
+        % {"n": voucher.number, "m": S.month_names(months), "a": f"{voucher.payable:,.0f}"},
     )
-    return redirect(_here(st))
+    return voucher, ""
+
+
+def adv_rows(request, st):
+    try:
+        advance = max(0, min(int(request.POST.get("advance") or 0), MAX_ADVANCE))
+    except ValueError:
+        advance = 0
+    return _advance_rows(st, advance)
 
 
 def _receive(request, branch, st, rows, ticked, new_months, newest, can, advance):
@@ -283,12 +317,22 @@ def _receive(request, branch, st, rows, ticked, new_months, newest, can, advance
     cannot be paid again. A month part paid before keeps only what is left on it."""
     if not can["pay"]:
         raise PermissionDenied
-    if new_months:
-        messages.error(request, _("Make the voucher for the advance months first, then receive."))
-        return None
-    if newest is None or newest.status == newest.Status.PAID or not rows:
-        messages.error(request, _("Nothing is owed: the voucher is already paid."))
-        return None
+    months = sorted(r["month"] for r in rows if r["key"] in ticked)
+    usable = (
+        newest is not None
+        and newest.status == newest.Status.OPEN
+        and not new_months
+        and set(months) <= set(_months_of(newest))
+    )
+    if not usable:  # lead, 29 Dec 2026: the voucher for the ticked months is made first, then received
+        if not can["generate"]:
+            messages.error(request, _("Make the voucher for these months first."))
+            return None
+        newest, error = _voucher_for(request, branch, st, rows, adv_rows(request, st), ticked, newest)
+        if newest is None:
+            messages.error(request, error)
+            return None
+        heads, rows, _adv = _rows(st, 0)
     total = sum((r["left"] for r in rows if r["key"] in ticked), S.ZERO)
     data = request.POST.copy()
     data["amount"] = str(total)

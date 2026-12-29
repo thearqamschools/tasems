@@ -3354,3 +3354,19 @@ Proposal: on that screen the headings and values of Marks, % and Grade centred i
   November). Now the paid list, the receipt (screen, slip and thermal) show the month's own voucher (`Payment.voucher_ids`,
   display only; no saved record changed). Daily Collection keeps the voucher the money was taken on.
 
+## Round 109 — Fee page after the v81 test (lead, 29 Dec 2026, voice note + screenshot) — BUILT
+- R109-1. BUG: Print voucher printed the open voucher (e.g. 4497: Nov, Dec, Jan, with November already paid after the
+  voucher was made). BUG: with fewer months ticked, Make voucher said "already on the voucher". Now Make voucher makes
+  a voucher for exactly the ticked months (always the oldest; `Voucher.upto_month`, migration fees 0019): it asks only
+  those months, its print shows only them, and the open voucher is replaced so nothing is asked twice. The page shows
+  that voucher with Print and WhatsApp. When the open voucher already asks exactly those months it is used again.
+- R109-2. Receive takes exactly the ticked months (oldest first, whole amount); when the open voucher does not hold
+  them, their voucher is made first.
+- R109-3. A replaced voucher paid from a bank / JazzCash file is refused when it is more than is owed now.
+- R109-4. Newest month on top; Add advance month / One month less always in place; less text; the pay area keeps
+  its place.
+- R109-5. Header: computer code as big as the name, class and section under the name, then Father, Father CNIC,
+  Parent mobile.
+- Flow chosen: ticks with the total (lead's option B) — one total to check before paying, the two buttons always in
+  the same place; a button on every month row would repeat 3 buttons × 6 rows.
+

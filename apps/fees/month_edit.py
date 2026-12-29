@@ -119,7 +119,7 @@ def save(student, month, amounts, user, note=""):
         changes.append({"fee": head.name, "month": f"{month:%Y-%m}", "from": str(old), "to": str(new)})
     if changes:
         S.reallocate(student)
-        S.refresh_status(student)
+        S.restate(student)
         AuditEvent.objects.create(
             actor=user,
             action=AuditEvent.Action.UPDATE,

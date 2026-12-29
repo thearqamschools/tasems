@@ -42,7 +42,7 @@ def test_advance_months_and_make_voucher(fee, login_as):
     )
     assert done.status_code == 302
     v = voucher_of(kid)
-    assert (v.first_month, v.last_month) == (NOV, dt.date(2026, 12, 1))
+    assert (v.first_month, v.last_month) == (SEP, dt.date(2026, 12, 1))  # 29 Dec: every month it asks for
     assert Charge.objects.filter(student=kid, voucher=v, head__code="tuition").count() == 2
     assert v.payable == S.balance(kid)  # the earlier months are on it too
 
@@ -194,7 +194,8 @@ def test_a_fee_added_later_keeps_one_voucher_id_for_the_month(fee, login_as):
     assert Charge.objects.get(student=kid, head=svw, is_cancelled=False).voucher_id == sep_voucher.id
     assert voucher_of(kid).payable == S.balance(kid)  # the newest voucher still carries it
     page = client.get(f"/fees/student/{kid.id}/record/").content.decode()
-    sep_row = page[page.index('data-month="2026-09"') : page.index('data-month="2026-10"')]
+    start = page.index('data-month="2026-09"')
+    sep_row = page[start : page.index("</tr>", start)]
     assert str(sep_voucher.number) in sep_row and str(oct_.number) not in sep_row  # the late fine is on October's
 
 
@@ -273,3 +274,56 @@ def test_paid_list_and_receipt_show_the_months_own_voucher(fee, login_as):
     assert str(sep_voucher.number) in history and str(oct_.number) not in history
     slip = client.get(f"/fees/receipt/{payment.id}/slip/").content.decode()
     assert str(sep_voucher.number) in slip and str(oct_.number) not in slip
+
+
+# --- 29 Dec 2026 (lead, v81 test): a voucher for only the ticked months; newest month on top -------------------------
+
+
+def six_months_unpaid(fee):
+    kid = fee["kids"][2]
+    for n in range(6):
+        m = dt.date(2026, 7 + n, 1) if n < 6 else None
+        TODAY["date"] = m
+        generate(fee, m)
+    TODAY["date"] = dt.date(2026, 12, 5)
+    return kid
+
+
+def test_voucher_for_only_the_oldest_ticked_months(fee, login_as):
+    kid = six_months_unpaid(fee)
+    client = login_as(fee["user"])
+    page = client.get(f"/fees/student/{kid.id}/record/").content.decode()
+    assert page.index('data-month="2026-12"') < page.index('data-month="2026-07"')  # newest on top
+    old_open = voucher_of(kid)
+    done = client.post(
+        f"/fees/student/{kid.id}/record/", {"months": ["2026-07", "2026-08", "2026-09"], "go": "voucher"}
+    )
+    assert done.status_code == 302
+    v = voucher_of(kid)
+    assert v != old_open and v.upto_month == dt.date(2026, 9, 1)
+    old_open.refresh_from_db()
+    assert old_open.status == Voucher.Status.SUPERSEDED  # nothing asked twice
+    owed_3 = S.owed_upto(kid, dt.date(2026, 9, 1))
+    assert v.payable == owed_3 and S.amount_due_now(v, dt.date(2026, 12, 5))[0] == owed_3 + sum(
+        p.late_fine for p in S.pending_fines(kid, dt.date(2026, 12, 5)) if p.last_month <= dt.date(2026, 9, 1)
+    )
+    from apps.fees.reports import owed_by_month
+
+    assert {c.month for c, _a in owed_by_month(v)[0]} <= {dt.date(2026, m, 1) for m in (7, 8, 9)}  # the print
+    # one month only is possible too (no more "already on the voucher")
+    done = client.post(f"/fees/student/{kid.id}/record/", {"months": ["2026-07"], "go": "voucher"})
+    one = voucher_of(kid)
+    assert one.upto_month == dt.date(2026, 7, 1) and one.pk != v.pk
+
+
+def test_receive_the_ticked_months_makes_their_voucher_and_pays_exactly_them(fee, login_as):
+    kid = six_months_unpaid(fee)
+    client = login_as(fee["user"])
+    post = {"months": ["2026-07", "2026-08"], "go": "receive", "paid_on": "2026-12-05", "pay_with": "cash"}
+    done = client.post(f"/fees/student/{kid.id}/record/", post)
+    assert done.status_code == 302
+    payment = Payment.objects.get(student=kid)
+    assert payment.amount == D(9000)  # July + August with their fines, nothing more (the open voucher had them)
+    assert S.unpaid_months(kid)[0] == dt.date(2026, 9, 1) and voucher_of(kid).status == Voucher.Status.OPEN
+    page = client.get(f"/fees/student/{kid.id}/record/").content.decode()
+    assert 'data-month="2026-07"' not in page.split("Paid (newest first)")[0]  # paid months leave the table

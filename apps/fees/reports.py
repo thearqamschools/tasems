@@ -38,6 +38,7 @@ def owed_by_month(voucher):
     Unpaid earlier months therefore show under their own month (no "arrears" line), fines included."""
     charges = list(
         Charge.objects.filter(student_id=voucher.student_id, is_cancelled=False, voucher_id__lte=voucher.pk)
+        .filter(**({"month__lte": voucher.upto_month} if voucher.upto_month else {}))
         .select_related("head")
         .order_by("month", "head__sort_order", "pk")
     )

@@ -293,6 +293,14 @@ class Voucher(BranchOwnedModel):
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.OPEN, db_index=True)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
     cancel_reason = models.CharField(max_length=200, blank=True)
+    upto_month = models.DateField(
+        null=True,
+        blank=True,
+        help_text=_(
+            "Lead, 29 Dec 2026: a voucher for only the oldest months asks for the months up to this one; later "
+            "months stay owed for a later voucher. Empty: every month owed (the usual voucher)."
+        ),
+    )
 
     class Meta:
         ordering = ["-first_month", "number"]

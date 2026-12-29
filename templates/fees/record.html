@@ -5,8 +5,13 @@
 
 <section class="card fee-page-head">
   <div class="fp-who">
-    <h1><span class="code-tag">{{ student.admission_no }}</span> {{ student.full_name }}</h1>
-    <p class="muted">{% if student.father_name %}{% trans "Father" %}: <strong>{{ student.father_name }}</strong> · {% endif %}{% if section %}{{ section.class_level }} – {{ section.name }}{% endif %}{% if phone %} · {% trans "Parent mobile" %} <span class="num">{{ phone }}</span>{% endif %}</p>
+    <h1><span class="fp-code">{{ student.admission_no }}</span> {{ student.full_name }}</h1>
+    {% if section %}<p class="fp-class">{{ section.class_level }} – {{ section.name }}</p>{% endif %}
+    <dl class="fp-facts">
+      {% if student.father_name %}<div><dt>{% trans "Father" %}</dt><dd>{{ student.father_name }}</dd></div>{% endif %}
+      {% if student.father_cnic %}<div><dt>{% trans "Father CNIC" %}</dt><dd class="num">{{ student.father_cnic|cnic }}</dd></div>{% endif %}
+      {% if phone %}<div><dt>{% trans "Parent mobile" %}</dt><dd class="num">{{ phone }}</dd></div>{% endif %}
+    </dl>
   </div>
   <div class="fp-owes"><span class="muted small">{% trans "Owes now (Rs)" %}</span><strong class="num">{{ due|rupees }}</strong></div>
   {% if siblings %}<div class="fp-siblings"><span class="muted small">{% trans "Brothers / sisters" %}:</span>
@@ -20,12 +25,15 @@
   <div class="fp-bar">
     <h2>{% trans "Months to pay" %}</h2>
     <div class="fp-tools">
-      {% if can.generate and more %}<a class="button quiet sm" href="?advance={{ advance|add:1 }}">{% icon "plus" %}{% trans "Add advance month" %}</a>{% endif %}
-      {% if advance %}<a class="button quiet sm" href="?advance={{ advance|add:-1 }}">{% trans "One month less" %}</a>{% endif %}
-      {% if newest %}<a class="button quiet sm" href="{% url 'fees:voucher_pdf' newest.id %}" target="_blank" rel="noopener">{% icon "printer" %}{% trans "Print voucher" %} <span class="num">{{ newest.number }}</span></a>
-      {% url 'fees:voucher_jpg' newest.id as jpg %}{% include "fees/_wa_button.html" with jpg=jpg phone=phone text=wa_text name=newest.number %}{% endif %}
+      {% if can.generate %}<a class="button quiet sm{% if not more %} is-disabled{% endif %}" href="?advance={{ advance|add:1 }}"{% if not more %} aria-disabled="true"{% endif %}>{% icon "plus" %}{% trans "Add advance month" %}</a>
+      <a class="button quiet sm{% if not advance %} is-disabled{% endif %}" href="?advance={{ advance|add:-1 }}"{% if not advance %} aria-disabled="true" tabindex="-1"{% endif %}>{% trans "One month less" %}</a>{% endif %}
     </div>
   </div>
+  {% if shown %}<div class="fp-voucher">{% icon "receipt" %}
+    <span>{% trans "Voucher" %} <strong class="num">{{ shown.number }}</strong> · {{ shown_months|default:"—" }} · Rs <strong class="num">{{ shown.payable|rupees }}</strong>{% if shown.status == "paid" %} · <span class="badge ok">{% trans "Paid" %}</span>{% endif %}</span>
+    <a class="button quiet sm" href="{% url 'fees:voucher_pdf' shown.id %}" target="_blank" rel="noopener">{% icon "printer" %}{% trans "Print" %}</a>
+    {% url 'fees:voucher_jpg' shown.id as jpg %}{% include "fees/_wa_button.html" with jpg=jpg phone=phone text=shown_wa name=shown.number %}
+  </div>{% endif %}
   {% if rows or adv %}
   <div class="table-wrap"><table class="fee-grid record-grid">
     <thead><tr>
@@ -37,6 +45,16 @@
       <th class="c">{% trans "Edit" %}</th>
     </tr></thead>
     <tbody>
+    {% for r in adv %}
+      <tr class="is-advance" data-month="{{ r.key }}">
+        <td class="c"><input type="checkbox" name="months" value="{{ r.key }}" data-record-tick {% if ticked is not None and r.key in ticked %}checked{% endif %} aria-label="{% blocktrans with m=r.month|date:'F Y' %}Take {{ m }}{% endblocktrans %}" data-amount="{{ r.total|stringformat:'s' }}"></td>
+        <th scope="row" class="m">{{ r.month|date:"M Y" }} <span class="badge">{% trans "Advance · not billed yet" %}</span></th>
+        <td class="c">—</td>
+        {% for c in r.cells %}<td class="num">{% if c.amount %}{{ c.amount|rupees }}{% else %}<span class="muted">—</span>{% endif %}</td>{% endfor %}
+        <td class="num"><strong>{{ r.total|rupees }}</strong></td>
+        <td></td>
+      </tr>
+    {% endfor %}
     {% for r in rows %}
       <tr data-month="{{ r.key }}"{% if r.key == editing %} class="is-editing"{% endif %}>
         <td class="c"><input type="checkbox" name="months" value="{{ r.key }}" data-record-tick {% if ticked is None or r.key in ticked %}checked{% endif %} aria-label="{% blocktrans with m=r.month|date:'F Y' %}Take {{ m }}{% endblocktrans %}" data-amount="{{ r.left|stringformat:'s' }}"></td>
@@ -60,23 +78,13 @@
       </td></tr>
       {% endif %}
     {% endfor %}
-    {% for r in adv %}
-      <tr class="is-advance" data-month="{{ r.key }}">
-        <td class="c"><input type="checkbox" name="months" value="{{ r.key }}" data-record-tick {% if ticked is not None and r.key in ticked %}checked{% endif %} aria-label="{% blocktrans with m=r.month|date:'F Y' %}Take {{ m }}{% endblocktrans %}" data-amount="{{ r.total|stringformat:'s' }}"></td>
-        <th scope="row" class="m">{{ r.month|date:"M Y" }} <span class="badge">{% trans "Advance · not billed yet" %}</span></th>
-        <td class="c">—</td>
-        {% for c in r.cells %}<td class="num">{% if c.amount %}{{ c.amount|rupees }}{% else %}<span class="muted">—</span>{% endif %}</td>{% endfor %}
-        <td class="num"><strong>{{ r.total|rupees }}</strong></td>
-        <td></td>
-      </tr>
-    {% endfor %}
     </tbody>
   </table></div>
   {% else %}<p class="muted">{% trans "Nothing to pay: every month is paid." %}</p>{% endif %}
 
   {% if rows or adv %}
   <div class="fp-pay">
-    <div class="fp-total">{% trans "Total of ticked months (Rs)" %}<br><strong class="num" data-record-total>0</strong> <span class="muted small">· <span data-record-count>0</span> {% trans "month(s)" %} · {% trans "untick a month and it comes off" %}</span></div>
+    <div class="fp-total">{% trans "Total of ticked months (Rs)" %}<br><strong class="num" data-record-total>0</strong> <span class="muted small">· <span data-record-count>0</span> {% trans "month(s)" %}</span></div>
     {% if can.pay and rows %}{% with f=pay_form %}
     <div class="fp-pay-fields">
       <label class="field">{{ f.paid_on.label }}{{ f.paid_on }}{{ f.paid_on.errors }}</label>
@@ -89,8 +97,7 @@
       {% if can.pay and rows %}<button class="button big" type="submit" name="go" value="receive">{% icon "circle-check" %}{% trans "Receive" %}</button>{% endif %}
     </div>
   </div>
-  <p class="help muted">{% trans "Months are taken oldest first: ticking a month ticks the months before it, unticking one unticks the months after it. Each month is paid in full (no part payment). Advance months need their voucher first: tick them and press Make voucher." %}</p>
-  {% endif %}
+  <p class="help muted">{% trans "Oldest month first, paid in full. Make voucher and Receive take the ticked months." %}</p>  {% endif %}
 </form>
 
 <section class="card fee-page-history">

@@ -2759,3 +2759,22 @@ details.open-only:not([open]) { display: none; }
 .fp-pay-fields fieldset ul, .fp-pay-fields fieldset div { display: flex; flex-wrap: wrap; gap: .3rem .8rem; list-style: none; margin: 0; padding: 0; font-weight: 400; }
 .fp-pay-buttons { display: flex; gap: .5rem; }
 form.inline { display: inline; margin: 0; }
+/* R106 (29 Dec 2026): header facts, voucher bar, steady layout */
+.fp-who h1 { font-size: 1.75rem; display: flex; align-items: baseline; gap: .6rem; flex-wrap: wrap; }
+.fp-code { font-size: 1.75rem; font-weight: 700; color: var(--brand); background: var(--brand-soft); border-radius: 8px; padding: 0 .5rem; font-variant-numeric: tabular-nums; }
+.fp-class { margin: .15rem 0 .5rem; font-weight: 600; color: var(--ink-soft); }
+.fp-facts { display: flex; flex-wrap: wrap; gap: .3rem 1.6rem; margin: 0; }
+.fp-facts div { display: flex; flex-direction: column; }
+.fp-facts dt { font-size: var(--step--1); color: var(--ink-soft); }
+.fp-facts dd { margin: 0; font-weight: 600; }
+.fp-voucher { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .55rem .8rem; margin-bottom: .7rem; background: var(--brand-soft); border-radius: 10px; }
+.fp-voucher > span { margin-inline-end: auto; }
+.button.is-disabled { opacity: .45; pointer-events: none; }
+.fp-pay { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "total buttons" "fields fields"; gap: .9rem 1.4rem; align-items: end; }
+.fp-pay .fp-total { grid-area: total; }
+.fp-pay .fp-pay-buttons { grid-area: buttons; }
+.fp-pay .fp-pay-fields { grid-area: fields; flex-wrap: nowrap; }
+.fp-pay-fields fieldset ul, .fp-pay-fields fieldset > div { flex-wrap: nowrap; white-space: nowrap; }
+.fp-pay-fields .field input[type=text] { width: 14rem; }
+.fp-total strong { display: inline-block; min-width: 7ch; }
+@media (max-width: 1100px) { .fp-pay { grid-template-columns: 1fr; grid-template-areas: "total" "fields" "buttons"; } .fp-pay .fp-pay-fields { flex-wrap: wrap; } }
