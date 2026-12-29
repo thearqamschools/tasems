@@ -13,10 +13,10 @@
 {% include "staffapp/_share_buttons.html" %}
 <p class="sa-hint small">{% trans "The picture is the A4 result sheet of the whole class. Send it to the class's WhatsApp group." %}</p>
 <section class="card sa-card"><table class="sa-ct-table">
-  <thead><tr><th>{% trans "Code" %}</th><th>{% trans "Name" %}</th><th class="num">{% trans "Marks" %}</th><th class="num">%</th><th>{% trans "Grade" %}</th></tr></thead>
+  <thead><tr><th>{% trans "Code" %}</th><th>{% trans "Name" %}</th><th class="sa-ct-c">{% trans "Marks" %}</th><th class="sa-ct-c">%</th><th class="sa-ct-c">{% trans "Grade" %}</th></tr></thead>
   <tbody>{% for l in r.lines %}<tr class="{% if l.absent %}ab{% elif l.passed is False %}lo{% elif l.top %}hi{% endif %}">
     <td class="sa-ct-cc num" dir="ltr">{{ l.student.admission_no }}</td><td>{{ l.student.full_name }}{% if l.top %} ★{% endif %}</td>
-    {% if l.absent %}<td colspan="3" class="sa-ct-absent">{% trans "Absent" %}</td>{% elif l.marks is None %}<td class="num">—</td><td></td><td></td>{% else %}<td class="num"><b>{{ l.marks }}</b></td><td class="num">{{ l.pct|floatformat:0 }}%</td><td>{{ l.grade }}</td>{% endif %}
+    {% if l.absent %}<td colspan="3" class="sa-ct-absent">{% trans "Absent" %}</td>{% elif l.marks is None %}<td class="sa-ct-c">—</td><td class="sa-ct-c"></td><td class="sa-ct-c"></td>{% else %}<td class="sa-ct-c num"><b>{{ l.marks }}</b></td><td class="sa-ct-c num">{{ l.pct|floatformat:0 }}%</td><td class="sa-ct-c">{{ l.grade }}</td>{% endif %}
   </tr>{% endfor %}</tbody>
 </table></section>
 <p><a class="button quiet sa-wide" href="{% url 'staffapp:test_marks' test.id %}">{% trans "Change marks" %}</a></p>

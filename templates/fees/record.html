@@ -90,9 +90,9 @@
       <label class="field">{{ f.paid_on.label }}{{ f.paid_on }}{{ f.paid_on.errors }}</label>
       <fieldset class="field"><legend>{{ f.pay_with.label }}</legend>{{ f.pay_with }}</fieldset>
       <label class="field">{{ f.reference.label }}{{ f.reference }}</label>
-      <label class="tick"><input type="checkbox" name="thermal" value="1" data-remember="tasems-thermal"> {% trans "Thermal receipt" %}</label>
     </div>{% endwith %}{% endif %}
     <div class="fp-pay-buttons">
+      {% if can.pay and rows %}<label class="tick"><input type="checkbox" name="thermal" value="1" checked> {% trans "Thermal receipt" %}</label>{% endif %}
       {% if can.generate %}<button class="button quiet" type="submit" name="go" value="voucher">{% icon "receipt" %}{% trans "Make voucher" %}</button>{% endif %}
       {% if can.pay and rows %}<button class="button big" type="submit" name="go" value="receive">{% icon "circle-check" %}{% trans "Receive" %}</button>{% endif %}
     </div>

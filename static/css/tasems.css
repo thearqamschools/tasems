@@ -2734,6 +2734,9 @@ details.open-only:not([open]) { display: none; }
 .fee-table th.c, .fee-table td.c { text-align: center; }
 
 /* R106: one full fee page per student */
+.fee-page-head, .fee-page-months, .fee-page-history { padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+.fee-page-months > .help { margin: .75rem 0 0; }
+.fp-pay-fields .tick, .fp-pay-buttons .tick { white-space: nowrap; }
 .fee-page-head { display: grid; grid-template-columns: 1fr auto; gap: .4rem 1.5rem; align-items: start; }
 .fee-page-head h1 { margin: 0; }
 .fee-page-head p { margin: .25rem 0 0; }
@@ -2772,9 +2775,25 @@ form.inline { display: inline; margin: 0; }
 .button.is-disabled { opacity: .45; pointer-events: none; }
 .fp-pay { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "total buttons" "fields fields"; gap: .9rem 1.4rem; align-items: end; }
 .fp-pay .fp-total { grid-area: total; }
-.fp-pay .fp-pay-buttons { grid-area: buttons; }
+.fp-pay .fp-pay-buttons { grid-area: buttons; align-items: center; gap: .75rem; }
 .fp-pay .fp-pay-fields { grid-area: fields; flex-wrap: nowrap; }
 .fp-pay-fields fieldset ul, .fp-pay-fields fieldset > div { flex-wrap: nowrap; white-space: nowrap; }
 .fp-pay-fields .field input[type=text] { width: 14rem; }
 .fp-total strong { display: inline-block; min-width: 7ch; }
-@media (max-width: 1100px) { .fp-pay { grid-template-columns: 1fr; grid-template-areas: "total" "fields" "buttons"; } .fp-pay .fp-pay-fields { flex-wrap: wrap; } }
+@media (max-width: 1100px) { .fp-pay { grid-template-columns: 1fr; grid-template-areas: "total" "fields" "buttons"; } .fp-pay .fp-pay-fields { flex-wrap: wrap; } .fp-pay-buttons { flex-wrap: wrap; } }
+@media (max-width: 640px) {
+  .fee-page-head, .fee-page-months, .fee-page-history { padding: 1rem; }
+  .fee-page-head { grid-template-columns: 1fr; }
+  .fp-owes { text-align: start; }
+  .fp-siblings .button { margin-inline-start: 0; }
+  .fp-pay-buttons .button { flex: 1 1 auto; justify-content: center; }
+}
+@media (max-width: 1100px) {
+  .fp-pay > * { min-width: 0; }
+  .fp-pay-fields fieldset ul, .fp-pay-fields fieldset > div { flex-wrap: wrap; white-space: normal; }
+}
+/* R108 (lead, 29 Dec 2026): Marks, % and Grade centred in equal columns on the app's class test result */
+.sa-ct-c { text-align: center !important; width: 3.6rem; }
+.record-grid tbody tr { height: 3.4rem; }
+.record-grid tbody tr:last-child > * { border-bottom: 0; }
+.record-grid tbody th.m { font-weight: 600; }

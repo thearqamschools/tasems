@@ -3342,7 +3342,7 @@ Proposal (examples, demo data: project files tasems/round104-design/):
   without a punch were already Absent the next day on a working Saturday; this only adds the same-day check.
 - Built: `apps/hr/services.py absent_cutoff`. Test: tests/test_round74_75.py test_r107_*.
 
-## Round 108 — Staff app class test result: Marks, % and Grade in a centred line (lead, 29 Dec 2026, voice note) — NOTED, waiting "kar do"
+## Round 108 — Staff app class test result: Marks, % and Grade in a centred line (lead, 29 Dec 2026, voice note) — BUILT (v82)
 Lead: in the app, the marks, percentage and grade next to the student name are not in a central line; they should be.
 Today (staff app → Class tests → result screen, templates/staffapp/test_result.html): Marks and % are right-aligned,
 Grade is left-aligned, and "Absent" starts at the left of the three cells, so the three columns do not line up. The
@@ -3369,4 +3369,6 @@ Proposal: on that screen the headings and values of Marks, % and Grade centred i
   Parent mobile.
 - Flow chosen: ticks with the total (lead's option B) — one total to check before paying, the two buttons always in
   the same place; a button on every month row would repeat 3 buttons × 6 rows.
+- R109-6 (29 Dec 2026, lead): Thermal receipt tick next to Make voucher, ticked every time the page opens; spacing
+  and alignment checked at 1366 px (with 3 advance months) and 390 px (no side scrolling). Installer v82.
 

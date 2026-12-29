@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.98.0 — 2026-12-29 — Voucher for exactly the ticked months, tidier fee page, centred test marks (installer v82)
+- **Make voucher for the ticked months** (Round 109): a voucher for exactly the months ticked (always the oldest; one
+  month alone works too). It asks only those months, its print shows only them, paid months never; the earlier open
+  voucher is replaced so nothing is asked twice (database change fees 0019). It shows above the table with Print and
+  WhatsApp. **Receive** takes exactly the ticked months, in full, and makes their voucher first when needed.
+- **Payments from a file**: a replaced voucher paid for more than is owed now is stopped.
+- **Fee page**: newest month on top; computer code as big as the name, class under it, then Father, Father CNIC and
+  Parent mobile; Thermal receipt next to Make voucher and ticked every time the page opens; steady buttons, less
+  text, spacing checked on computer and phone.
+- **Voucher ID per month** on the paid list and receipts (screen, slip, thermal): the month's own voucher.
+- **Class test pictures**: long names whole (smaller letters for long names).
+- **Staff app class test result** (Round 108): Marks, % and Grade centred in equal columns.
+
 ## 0.97.0 — 2026-12-29 — Full fee page per student, paid months locked, big class pictures, Saturday absent check (installer v81)
 - **Fee page per student** (Round 106): Fee from the student search opens a full page (no pop-up): the student,
   brothers/sisters with what each owes and a Family fee voucher button; "Months to pay" in voucher columns with a tick
