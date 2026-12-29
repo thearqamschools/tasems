@@ -3378,4 +3378,6 @@ Proposal: on that screen the headings and values of Marks, % and Grade centred i
   Receive, Save) never asked.
 - R109-8 (29 Dec 2026, lead): the WhatsApp note on the computer ("Voucher picture copied … Ctrl+V, then Enter", and
   the not-copied one) in English only, no Urdu line. Same note for student and family vouchers.
+- R109-9 (29 Dec 2026, lead): fee page receive row order Date paid, Transaction ID / slip number, How paid; the
+  three labels on one line at the same height, fields lined up below.
 

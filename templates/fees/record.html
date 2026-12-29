@@ -87,9 +87,9 @@
     <div class="fp-total">{% trans "Total of ticked months (Rs)" %}<br><strong class="num" data-record-total>0</strong> <span class="muted small">· <span data-record-count>0</span> {% trans "month(s)" %}</span></div>
     {% if can.pay and rows %}{% with f=pay_form %}
     <div class="fp-pay-fields">
-      <label class="field">{{ f.paid_on.label }}{{ f.paid_on }}{{ f.paid_on.errors }}</label>
-      <fieldset class="field"><legend>{{ f.pay_with.label }}</legend>{{ f.pay_with }}</fieldset>
-      <label class="field">{{ f.reference.label }}{{ f.reference }}</label>
+      <label class="field"><span class="fp-label">{{ f.paid_on.label }}</span>{{ f.paid_on }}{{ f.paid_on.errors }}</label>
+      <label class="field"><span class="fp-label">{{ f.reference.label }}</span>{{ f.reference }}</label>
+      <div class="field" role="radiogroup" aria-labelledby="fp-how"><span class="fp-label" id="fp-how">{{ f.pay_with.label }}</span><div class="fp-radios">{% for r in f.pay_with %}<label class="fp-radio">{{ r.tag }} {{ r.choice_label }}</label>{% endfor %}</div></div>
     </div>{% endwith %}{% endif %}
     <div class="fp-pay-buttons">
       {% if can.pay and rows %}<label class="tick"><input type="checkbox" name="thermal" value="1" checked> {% trans "Thermal receipt" %}</label>{% endif %}

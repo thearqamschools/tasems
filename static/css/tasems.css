@@ -2797,3 +2797,11 @@ form.inline { display: inline; margin: 0; }
 .record-grid tbody tr { height: 3.4rem; }
 .record-grid tbody tr:last-child > * { border-bottom: 0; }
 .record-grid tbody th.m { font-weight: 600; }
+/* 29 Dec 2026 (lead): Date paid, Transaction ID, How paid — labels on one line, fields lined up under them */
+.fp-pay .fp-pay-fields { align-items: flex-start; gap: 1.25rem; }
+.fp-pay-fields .field { gap: .35rem; }
+.fp-label { font-size: var(--step--1); font-weight: 600; line-height: 1.3; min-height: 1.3em; }
+.fp-pay-fields input[type=date], .fp-pay-fields input[type=text] { height: 2.75rem; }
+.fp-radios { display: flex; align-items: center; gap: .3rem 1.1rem; min-height: 2.75rem; flex-wrap: nowrap; }
+.fp-radio { display: inline-flex; align-items: center; gap: .35rem; font-weight: 500; white-space: nowrap; }
+@media (max-width: 1100px) { .fp-radios { flex-wrap: wrap; } }
