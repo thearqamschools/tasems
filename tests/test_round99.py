@@ -113,7 +113,7 @@ def test_family_receive_with_a_fine_taken_off(fee, login_as):
     assert page.count("data-fee-table") == 2 and "data-family-total" in page
     key = fine_key_of(k0)
     before = {r["student"].id: r["due"] for r in family.due_now(fv)[0]}
-    done = client.post(f"/fees/family/{fv.id}/receive/", {"paid_on": "2026-09-20", "how": "cash", "remove_fine": [key]})
+    done = client.post(f"/fees/family/{fv.id}/receive/", {"paid_on": "2026-09-20", "how": "cash", "pay_with": "cash", "remove_fine": [key]})
     assert done.status_code == 302
     assert S.balance(k0) == 0 and S.balance(k1) == 0
     paid = {p.student_id: p.amount for p in Payment.objects.filter(family_voucher=fv)}

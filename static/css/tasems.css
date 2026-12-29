@@ -2805,3 +2805,4 @@ form.inline { display: inline; margin: 0; }
 .fp-radios { display: flex; align-items: center; gap: .3rem 1.1rem; min-height: 2.75rem; flex-wrap: nowrap; }
 .fp-radio { display: inline-flex; align-items: center; gap: .35rem; font-weight: 500; white-space: nowrap; }
 @media (max-width: 1100px) { .fp-radios { flex-wrap: wrap; } }
+.fp-pay-fields input[type=file] { height: 2.75rem; padding: .45rem .5rem; max-width: 18rem; font-size: var(--step--1); }

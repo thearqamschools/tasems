@@ -49,29 +49,7 @@ from .views import (
 )
 
 
-class ReceiveForm(PaymentForm):
-    """R96 Receive card: one row of buttons — Cash or one of the branch's banks (Askari, Bank Alfalah, JazzCash …)
-    in place of the Cash / Bank choice and the bank list."""
-
-    pay_with = forms.ChoiceField(widget=forms.RadioSelect, label=gettext_lazy("How paid"))
-    field_order = ["amount", "paid_on", "pay_with", "reference", "attachment", "note"]
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        banks = list(self.fields["bank"].queryset)
-        self.banks = {f"bank-{b.id}": b for b in banks}
-        self.fields["pay_with"].choices = [(self.CASH, _("Cash"))] + [(k, b.name) for k, b in self.banks.items()]
-        self.fields["pay_with"].initial = self.CASH
-        for name in ("how", "bank"):
-            self.fields[name].required = False
-            self.fields[name].widget = forms.HiddenInput()
-
-    def clean(self):
-        choice = self.cleaned_data.get("pay_with") or self.CASH
-        bank = self.banks.get(choice)
-        self.cleaned_data["how"] = self.BANK if bank else self.CASH
-        self.cleaned_data["bank"] = bank
-        return super().clean()
+from .forms import ReceiveForm  # noqa: E402  (moved to forms.py, 29 Dec 2026)
 
 
 def _can(request, branch):
@@ -298,8 +276,8 @@ def _receive_post(request, branch, voucher, edit_form, ticked):
                 d["method"],
                 request.user,
                 voucher=voucher,
-                reference=d["reference"],
-                note=d["note"],
+                reference=d.get("reference", ""),
+                note=d.get("note", ""),
                 bank=d["bank"],
                 attachment=d["attachment"],
             )

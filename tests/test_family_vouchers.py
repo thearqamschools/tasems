@@ -66,7 +66,7 @@ def test_receiving_the_family_voucher_pays_each_child(setup, login_as):
     client = login_as(setup["accountant"])
     page = client.get(f"/fees/family/{fv.id}/receive/").content.decode()
     assert "Child0" in page and "Child1" in page and "8,300" in page
-    done = client.post(f"/fees/family/{fv.id}/receive/", {"paid_on": "2026-10-05", "how": "cash"})
+    done = client.post(f"/fees/family/{fv.id}/receive/", {"paid_on": "2026-10-05", "how": "cash", "pay_with": "cash"})
     assert done.status_code == 302
     fv.refresh_from_db()
     assert fv.status == FamilyVoucher.Status.PAID
@@ -75,7 +75,7 @@ def test_receiving_the_family_voucher_pays_each_child(setup, login_as):
     for kid in setup["kids"][:2]:
         assert S.balance(kid) == 0 and Voucher.objects.get(student=kid).status == Voucher.Status.PAID
     assert S.balance(setup["kids"][2]) == D(4300)  # the other family is untouched
-    again = client.post(f"/fees/family/{fv.id}/receive/", {"paid_on": "2026-10-05", "how": "cash"})
+    again = client.post(f"/fees/family/{fv.id}/receive/", {"paid_on": "2026-10-05", "how": "cash", "pay_with": "cash"})
     assert "This family voucher is paid." in again.content.decode()
     assert Payment.objects.filter(family_voucher=fv).count() == 2  # pressing again takes nothing more
 

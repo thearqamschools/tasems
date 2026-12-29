@@ -43,9 +43,7 @@
         <fieldset class="field"><legend>{% trans "How paid" %}</legend>
           <div class="pay-chips">{% for r in form.pay_with %}<label class="chip-radio">{{ r.tag }}<span>{{ r.choice_label }}</span></label>{% endfor %}</div>{{ form.pay_with.errors }}</fieldset>
       </div>
-      <details class="vc-more"{% if form.reference.errors or form.attachment.errors or form.note.errors %} open{% endif %}><summary>{% trans "Transaction ID, attachment, note" %}</summary>
-        <div class="form-grid">{% with field=form.reference %}{% include "includes_field.html" %}{% endwith %}{% with field=form.attachment %}{% include "includes_field.html" %}{% endwith %}{% with field=form.note %}{% include "includes_field.html" %}{% endwith %}</div>
-      </details>
+      <div class="field" data-bank-only><label for="{{ form.attachment.id_for_label }}">{{ form.attachment.label }} <span class="muted small">({% trans "optional" %})</span></label>{{ form.attachment }}{{ form.attachment.errors }}</div>
       {{ form.how }}{{ form.bank }}
       <div class="vc-row vc-foot">
         <label class="tick"><input type="checkbox" name="thermal" value="1" data-remember="tasems-thermal"> {% trans "Print receipt on the thermal printer" %}</label>

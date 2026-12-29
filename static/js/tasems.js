@@ -1423,6 +1423,18 @@
     paint();
   });
 
+  // ---------- Lead (29 Dec 2026): the receipt attachment is asked only when a bank is chosen (not for Cash) ----------
+  Array.prototype.forEach.call(document.querySelectorAll("[data-bank-only]"), function (box) {
+    var form = box.closest("form");
+    if (!form) return;
+    var sync = function () {
+      var picked = form.querySelector('input[name="pay_with"]:checked');
+      box.hidden = !picked || picked.value === "cash";
+    };
+    form.addEventListener("change", function (e) { if (e.target.name === "pay_with") sync(); });
+    sync();
+  });
+
   // ---------- Long forms: Save stays in view; leaving with unsaved changes asks first ----------
   var dirty = false;
   Array.prototype.forEach.call(document.querySelectorAll("main form"), function (form) {

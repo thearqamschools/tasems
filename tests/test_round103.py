@@ -349,3 +349,11 @@ def test_paid_receipt_send_column_and_back_bar(fee, login_as):
     assert "evil.example" not in page
     text = fee_views.__name__ and __import__("apps.fees.views_r96", fromlist=["x"]).receipt_whatsapp_text(p, [SEP])
     assert "Voucher ID" in text and "Receipt" in text
+
+
+def test_receive_asks_no_transaction_id_or_note_only_attachment(fee, login_as):
+    """Lead 29 Dec 2026: Date paid, How paid (Cash or a bank in one row), attachment for a bank; no ID, no note."""
+    kid, oct_ = two_months_unpaid(fee)
+    page = login_as(fee["user"]).get(f"/fees/student/{kid.id}/record/").content.decode()
+    assert 'name="reference"' not in page and 'name="note"' not in page
+    assert 'name="attachment"' in page and "data-bank-only" in page and 'enctype="multipart/form-data"' in page

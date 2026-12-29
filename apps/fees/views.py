@@ -730,8 +730,8 @@ def receive(request, voucher_id):
             d["method"],
             request.user,
             voucher=voucher,
-            reference=d["reference"],
-            note=d["note"],
+            reference=d.get("reference", ""),
+            note=d.get("note", ""),
             bank=d["bank"],
             attachment=d["attachment"],
         )
@@ -1063,8 +1063,8 @@ def quick_receive(request):
                 d["method"],
                 request.user,
                 voucher=voucher,
-                reference=d["reference"],
-                note=d["note"],
+                reference=d.get("reference", ""),
+                note=d.get("note", ""),
                 bank=d["bank"],
                 attachment=d["attachment"],
             )
@@ -1489,8 +1489,8 @@ def family_receive(request, family_id):
                         d["method"],
                         request.user,
                         bank=d["bank"],
-                        reference=d["reference"],
-                        note=d["note"],
+                        reference=d.get("reference", ""),
+                        note=d.get("note", ""),
                         attachment=d["attachment"],
                     )
             except ValueError as exc:

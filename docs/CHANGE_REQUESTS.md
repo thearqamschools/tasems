@@ -3400,4 +3400,9 @@ Proposal: on that screen the headings and values of Marks, % and Grade centred i
   d. Receive: whole amount only, pays each child's months in full; one receipt (thermal + WhatsApp picture).
   e. Edit (pencil) opens that month for all children in the row; monthly fee locked, fines and other fees editable.
   f. History: all payments of the family's children newest first, locked, with Print and Send.
+- R109-13 (29 Dec 2026, lead): receiving on the student fee page, Receive and the family voucher page: Date paid,
+  then How paid (Cash or one of the branch's banks in one row, from Setup, so a new bank appears by itself), then an
+  optional attachment shown only for a bank. No Transaction ID / slip number and no Note boxes (saved ones are kept;
+  bank / JazzCash files still bring their own transaction ID and duplicate check).
+  R110 picture updated: header Father name / Father CNIC / Phone number lines; same payment part; 2 of 3 months.
 

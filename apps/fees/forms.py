@@ -3,7 +3,7 @@ from pathlib import Path
 
 from django import forms
 from django.utils import timezone
-from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext, gettext_lazy as _
 
 from apps.academics.models import Section
 
@@ -275,8 +275,38 @@ class QuickReceiveForm(PaymentForm):
         del self.fields["amount"]
 
 
-class FamilyReceiveForm(PaymentForm):
-    """Family voucher: the whole amount due for every child is recorded; only date and Cash/Bank are asked."""
+class ReceiveForm(PaymentForm):
+    """R96 Receive card: one row of buttons — Cash or one of the branch's banks (Askari, Bank Alfalah, JazzCash …)
+    in place of the Cash / Bank choice and the bank list."""
+
+    pay_with = forms.ChoiceField(widget=forms.RadioSelect, label=_("How paid"))
+    field_order = ["amount", "paid_on", "pay_with", "attachment"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        banks = list(self.fields["bank"].queryset)
+        self.banks = {f"bank-{b.id}": b for b in banks}
+        self.fields["pay_with"].choices = [(self.CASH, gettext("Cash"))] + [(k, b.name) for k, b in self.banks.items()]
+        self.fields["pay_with"].initial = self.CASH
+        for name in ("how", "bank"):
+            self.fields[name].required = False
+            self.fields[name].widget = forms.HiddenInput()
+        # Lead (29 Dec 2026): no Transaction ID / slip number and no Note when receiving; only an attachment,
+        # asked when a bank is chosen. Saved IDs and notes stay; bank / JazzCash files still bring their own ID.
+        for name in ("reference", "note"):
+            self.fields.pop(name, None)
+
+    def clean(self):
+        choice = self.cleaned_data.get("pay_with") or self.CASH
+        bank = self.banks.get(choice)
+        self.cleaned_data["how"] = self.BANK if bank else self.CASH
+        self.cleaned_data["bank"] = bank
+        return super().clean()
+
+
+class FamilyReceiveForm(ReceiveForm):
+    """Family voucher: the whole amount due for every child is recorded; date and how paid (lead 29 Dec 2026: the
+    same choices as the student fee page)."""
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

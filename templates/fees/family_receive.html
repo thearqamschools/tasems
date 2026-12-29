@@ -24,7 +24,11 @@
   {% endfor %}
   <div class="card">
     <p class="family-total">{% trans "Family total (Rs)" %} <strong class="vc-big num" data-family-total>{{ total|rupees }}</strong></p>
-    <div class="form-grid">{% for field in form %}{% include "includes_field.html" %}{% endfor %}</div>
+    <div class="fp-pay-fields">{# lead 29 Dec 2026: same as the student fee page — Date paid, How paid, attachment for a bank #}
+      <label class="field"><span class="fp-label">{{ form.paid_on.label }}</span>{{ form.paid_on }}{{ form.paid_on.errors }}</label>
+      <div class="field" role="radiogroup" aria-labelledby="fr-how"><span class="fp-label" id="fr-how">{{ form.pay_with.label }}</span><div class="fp-radios">{% for r in form.pay_with %}<label class="fp-radio">{{ r.tag }} {{ r.choice_label }}</label>{% endfor %}</div>{{ form.pay_with.errors }}</div>
+      <label class="field" data-bank-only><span class="fp-label">{% trans "Attachment" %} <span class="muted small">({% trans "optional" %})</span></span>{{ form.attachment }}{{ form.attachment.errors }}</label>
+    </div>{{ form.how }}{{ form.bank }}
     <label class="tick"><input type="checkbox" name="thermal" value="1" data-remember="tasems-thermal"> {% trans "Print receipts on the thermal printer" %}</label>
     <button class="button big" type="submit">{% icon "circle-check" %}{% trans "Save payment for the family" %}</button>
     <p class="help muted">{% trans "Each child's whole amount is recorded on their own voucher. Fines taken off with × and the payments are saved together, or not at all." %}</p>

@@ -20,7 +20,7 @@
   </div>{% endif %}
 </section>
 
-<form method="post" class="card fee-page-months" data-record-form>{% csrf_token %}
+<form method="post" enctype="multipart/form-data" class="card fee-page-months" data-record-form>{% csrf_token %}
   <input type="hidden" name="advance" value="{{ advance }}">
   <div class="fp-bar">
     <h2>{% trans "Months to pay" %}</h2>
@@ -88,8 +88,8 @@
     {% if can.pay and rows %}{% with f=pay_form %}
     <div class="fp-pay-fields">
       <label class="field"><span class="fp-label">{{ f.paid_on.label }}</span>{{ f.paid_on }}{{ f.paid_on.errors }}</label>
-      <label class="field"><span class="fp-label">{{ f.reference.label }}</span>{{ f.reference }}</label>
-      <div class="field" role="radiogroup" aria-labelledby="fp-how"><span class="fp-label" id="fp-how">{{ f.pay_with.label }}</span><div class="fp-radios">{% for r in f.pay_with %}<label class="fp-radio">{{ r.tag }} {{ r.choice_label }}</label>{% endfor %}</div></div>
+      <div class="field" role="radiogroup" aria-labelledby="fp-how"><span class="fp-label" id="fp-how">{{ f.pay_with.label }}</span><div class="fp-radios">{% for r in f.pay_with %}<label class="fp-radio">{{ r.tag }} {{ r.choice_label }}</label>{% endfor %}</div>{{ f.pay_with.errors }}</div>
+      <label class="field" data-bank-only><span class="fp-label">{% trans "Attachment" %} <span class="muted small">({% trans "optional" %})</span></span>{{ f.attachment }}{{ f.attachment.errors }}</label>
     </div>{% endwith %}{% endif %}
     <div class="fp-pay-buttons">
       {% if can.pay and rows %}<label class="tick"><input type="checkbox" name="thermal" value="1" checked> {% trans "Thermal receipt" %}</label>{% endif %}
