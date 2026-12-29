@@ -3371,4 +3371,9 @@ Proposal: on that screen the headings and values of Marks, % and Grade centred i
   the same place; a button on every month row would repeat 3 buttons × 6 rows.
 - R109-6 (29 Dec 2026, lead): Thermal receipt tick next to Make voucher, ticked every time the page opens; spacing
   and alignment checked at 1366 px (with 3 advance months) and 390 px (no side scrolling). Installer v82.
+- R109-7 (29 Dec 2026, lead after v82): "Leave site? Changes you made may not be saved" came on the fee page when a month's
+  Edit (pencil) or another link was pressed after a tick, the receipt tick, the date or How paid had changed (the
+  page treated every change as unsaved work). Now only amounts typed in a month's edit row and not saved ask; Cancel
+  in that row does not ask. Nothing is saved by a tick, so Leave lost nothing; buttons that save (Make voucher,
+  Receive, Save) never asked.
 

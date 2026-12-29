@@ -73,7 +73,7 @@
           <label class="fp-box fp-note"><span>{{ month_form.note.label }}</span>{{ month_form.note }}</label>
         </div>
         <p class="help muted">{% blocktrans with m=r.month|date:"F Y" %}{{ m }} is open here: type the amounts (0 or empty takes a fee off; a fine taken off can be typed back), then Save.{% endblocktrans %}</p>
-        <div class="fp-edit-actions"><a class="button quiet" href="?{% if advance %}advance={{ advance }}{% endif %}">{% trans "Cancel" %}</a>
+        <div class="fp-edit-actions"><a class="button quiet" data-discard href="?{% if advance %}advance={{ advance }}{% endif %}">{% trans "Cancel" %}</a>
           <button class="button" type="submit" name="go" value="save_month" formnovalidate>{% blocktrans with m=r.month|date:"F" %}Save {{ m }}{% endblocktrans %}</button></div>
       </td></tr>
       {% endif %}

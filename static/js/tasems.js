@@ -1427,6 +1427,16 @@
   var dirty = false;
   Array.prototype.forEach.call(document.querySelectorAll("main form"), function (form) {
     if ((form.getAttribute("method") || "get").toLowerCase() !== "post" || form.hasAttribute("data-no-dirty")) return;
+    if (form.hasAttribute("data-record-form")) {
+      // Lead (29 Dec 2026): on the fee page ticks, the receipt tick, the date and how paid are not "unsaved work";
+      // only a month's amounts typed in its row and not saved yet ask before leaving.
+      var mark = function (e) { if (e.target.closest && e.target.closest(".fp-edit-boxes")) dirty = true; };
+      form.addEventListener("input", mark);
+      form.addEventListener("change", mark);
+      form.addEventListener("submit", function () { dirty = false; });
+      form.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("[data-discard]")) dirty = false; });
+      return;
+    }
     var fields = Array.prototype.filter.call(form.elements, function (el) {
       return /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) && !/^(hidden|submit|button)$/.test(el.type);
     });
