@@ -213,3 +213,37 @@ def test_register_shows_the_computer_code_before_the_name(app, client):  # noqa:
     student = app["section"].enrolments.first().student
     assert "Comp. code" in page and 'class="sa-code num"' in page and student.admission_no
     assert page.index(f">{student.admission_no}<") < page.index(student.full_name)
+
+
+def test_r107_absent_after_the_bell_on_saturday_too(day, monkeypatch):
+    """R107 (lead, 29 Dec 2026): Saturday has no bells (R62), so the Monday–Thursday first bell + 30 minutes counts;
+    a branch whose staff are off on Saturday (Saturday not a working day) marks nobody; Sunday never."""
+    saturday, sunday = MONDAY + dt.timedelta(days=5), MONDAY + dt.timedelta(days=6)
+    hina = day["hina"]
+    hina.machine_id, hina.machine_id_since = "7", dt.date(2026, 12, 1)
+    hina.save()
+    branch = day["branch"]
+    hr = HRSettings.for_branch(branch)
+    assert 5 in hr.working_days
+    assert H.absent_cutoff(hina, saturday) == H.absent_cutoff(hina, MONDAY) == dt.time(9, 0)
+    assert H.absent_cutoff(hina, sunday) is None
+    tz = timezone.get_current_timezone()
+    monkeypatch.setattr(timezone, "localdate", lambda *a, **k: saturday)
+    monkeypatch.setattr(
+        timezone, "localtime",
+        lambda value=None, *a, **k: dt.datetime.combine(saturday, dt.time(9, 10), tz) if value is None
+        else value.astimezone(tz),
+    )  # fmt: skip
+    AttendanceMachine.objects.create(
+        branch=branch, host="192.168.1.20", read_every=15, added_by=day["principal"], last_ok=True,
+        last_read_at=dt.datetime.combine(saturday, dt.time(9, 5), tz),
+    )  # fmt: skip
+    H.mark_absent_now(branch)
+    assert StaffDay.objects.get(employee=hina, date=saturday).status == StaffDay.Status.ABSENT
+    # staff off on Saturday: nobody is marked
+    StaffDay.objects.filter(employee=hina, date=saturday).delete()
+    hr.working_days = [0, 1, 2, 3, 4]
+    hr.save()
+    assert H.absent_cutoff(hina, saturday) is None
+    H.mark_absent_now(branch)
+    assert not StaffDay.objects.filter(employee=hina, date=saturday, status=StaffDay.Status.ABSENT).exists()

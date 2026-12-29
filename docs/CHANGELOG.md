@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.97.0 — 2026-12-29 — Full fee page per student, paid months locked, big class pictures, Saturday absent check (installer v81)
+- **Fee page per student** (Round 106): Fee from the student search opens a full page (no pop-up): the student,
+  brothers/sisters with what each owes and a Family fee voucher button; "Months to pay" in voucher columns with a tick
+  per month (oldest first) and the pencil editing the month inside the row; total, Paid on, How paid, Make voucher and
+  Receive on the same page; paid voucher history below, newest first, locked, with Reprint.
+- **No part payment**: a voucher is received only for its whole amount (Receive, the fee page, the old payment page and
+  payment files). A month part paid earlier shows "Part paid · X left" and is taken for what is left.
+- **Paid months locked** (Round 105): no Edit on a paid month or paid voucher (Fee record, Vouchers list, family
+  vouchers, and the server refuses it too). The Fee record shows one Voucher ID per month; a fee added with Edit goes
+  on that month's voucher.
+- **Big class pictures** (Round 104): attendance and class test pictures from the staff app never cut students off;
+  from 36 students two columns side by side in one picture, names on one line. No new staff app needed.
+- **Absent if no In on Saturday too** (Round 107): Saturday uses the Monday–Thursday first bell + the same minutes
+  (30), only when Saturday is a working day for the branch's staff. Sunday never.
+
 ## 0.96.0 — 2026-12-28 — The whole fee on the Fee record, receipts straight to the thermal printer, late holidays (installer v80)
 - **Fee record** (Round 103): a month table with a tick on each unpaid month (oldest first), the Voucher ID in its own
   column and "Paid · Cash · 28 Dec 2026" on paid months (with a Reprint button). "Add a month (advance fee)" adds the

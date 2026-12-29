@@ -3323,3 +3323,16 @@ Proposal (examples, demo data: project files tasems/round104-design/):
   or owed on the day) is refused. A month part paid before this round shows "Part paid · X left" and is taken for
   what is left. Tests: tests/test_round103.py (R106 part).
 
+
+## Round 107 — Automatic Absent (no In by first bell + 30 min) on Saturday too (lead, 29 Dec 2026, "kr do") — BUILT (installer v81)
+- Lead asked whether the "Absent if no In" check (R74) is still on; it is (Setup → Staff duty times → "Absent if no
+  In", 30 minutes after the first bell). It did not run on Saturday, because no bell rings on Saturday (R62) and the
+  cut-off is worked out from the first bell. Lead: "kr do" — run it on Saturday too.
+- R107-1. Saturday uses the Monday–Thursday first bell (R60: Saturday follows Mon–Thu), + the same minutes. Teachers:
+  their own bell times; other staff: the campus's earliest bell. E.g. bell 8:30 → Absent at 9:00 if no In.
+- R107-2. Only when Saturday is a working day of the branch's staff (HR settings working days, Monday–Saturday by
+  default). Staff off on Saturday are not marked. Sunday never. Leave and holidays as before; an In that comes later
+  turns it into Late; machine must have been read after the cut-off (as R74).
+- Not possible yet: a Saturday off for one campus or one staff type only (working days are per branch). Past Saturdays
+  without a punch were already Absent the next day on a working Saturday; this only adds the same-day check.
+- Built: `apps/hr/services.py absent_cutoff`. Test: tests/test_round74_75.py test_r107_*.

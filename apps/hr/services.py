@@ -125,13 +125,18 @@ def judge_day(duty, times, date, today):
 
 def absent_cutoff(employee, date, hr=None):
     """R74 (lead, 15 Dec 2026): the time after which a staff member with no In is Absent — the school's first bell
-    that day (their own bell times when they teach) + the minutes in HR settings (30). None when not used."""
+    that day (their own bell times when they teach) + the minutes in HR settings (30). None when not used, on Sunday
+    and on a day that is not a working day of the branch. Saturday (R107) takes the Monday–Thursday first bell."""
     hr = hr or HRSettings.for_branch(employee.branch)
     if hr.absent_after_bell is None:
         return None
     from apps.academics.substitutes import first_bell
 
-    bell = first_bell(employee, date)
+    if date.weekday() == 6 or date.weekday() not in (hr.working_days or []):
+        return None
+    # R107 (lead, 29 Dec 2026): Saturday too, for staff on duty that day (Saturday in the branch's working days). No
+    # bell rings on Saturday (R62), so Saturday uses the Monday–Thursday first bell (R60: Saturday follows Mon–Thu).
+    bell = first_bell(employee, date - dt.timedelta(days=5) if date.weekday() == 5 else date)
     if bell is None:
         return None
     return (dt.datetime.combine(date, bell) + dt.timedelta(minutes=hr.absent_after_bell)).time()
