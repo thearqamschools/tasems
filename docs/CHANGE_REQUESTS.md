@@ -3291,6 +3291,11 @@ Proposal (examples, demo data: project files tasems/round104-design/):
   the class test and attendance pictures; both templates draw one or two tables side by side (SR runs on), names on
   one line with smaller type for long names (class test too). The A4 PDF keeps one column. Tests:
   tests/test_round104.py. Examples (demo data): project files tasems/round104-built/. No new APK.
+- R104-3 (lead, 29 Dec 2026, picture of Seven · Daisy, 26 students, only 23 shown): that picture was made by the
+  version before v81 (heading "COMP. CODE"; v81 says "CODE"). v81 shows all students (a class of 26 is one column;
+  two columns start at 36). Checked with 23 and 26 long names on v81: nothing cut, but the longest names ended in
+  "…". Fixed after v81: on the class test picture names get smaller type sooner (3 sizes) and the marks / % columns
+  are a little narrower, so whole names show. Ships with the next installer.
 
 ## Round 105 — Fee record fixes after v80 (lead, 28 Dec 2026) — BUILT (faults in approved work)
 - R105-1. A paid month / paid voucher is locked: no pencil on paid months of the Fee record (a lock shows), no Edit on
@@ -3336,3 +3341,12 @@ Proposal (examples, demo data: project files tasems/round104-design/):
 - Not possible yet: a Saturday off for one campus or one staff type only (working days are per branch). Past Saturdays
   without a punch were already Absent the next day on a working Saturday; this only adds the same-day check.
 - Built: `apps/hr/services.py absent_cutoff`. Test: tests/test_round74_75.py test_r107_*.
+
+## Round 108 — Staff app class test result: Marks, % and Grade in a centred line (lead, 29 Dec 2026, voice note) — NOTED, waiting "kar do"
+Lead: in the app, the marks, percentage and grade next to the student name are not in a central line; they should be.
+Today (staff app → Class tests → result screen, templates/staffapp/test_result.html): Marks and % are right-aligned,
+Grade is left-aligned, and "Absent" starts at the left of the three cells, so the three columns do not line up. The
+WhatsApp picture already has Marks and % centred.
+Proposal: on that screen the headings and values of Marks, % and Grade centred in their columns (fixed equal widths),
+"Absent" centred across the three, the name column takes the rest. Marks entry screen unchanged.
+

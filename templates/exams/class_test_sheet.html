@@ -53,7 +53,8 @@
   th.sr { width: 9mm; } th.cc { width: 24mm; } th.mkh { width: 24mm; } th.pc { width: 16mm; }
   table.cols { width: 100%; border-collapse: collapse; } table.cols > tbody > tr > td.col { vertical-align: top; padding: 0; }
 </style>{% if phone %}{% include "includes/phone_sheet_style.html" %}<style>
-  th.sr { width: 7mm; } th.cc { width: 15mm; } th.mkh { width: 19mm; } th.pc { width: 13mm; }
+  th.sr { width: 7mm; } th.cc { width: 14mm; } th.mkh { width: 17mm; } th.pc { width: 12mm; }
+  table.g td.nm.s3 { font-size: .64em; } /* R104-3: long names whole, not cut with "…" */
   table.g th.nm, table.g td.nm { padding-left: 2mm; }
 </style>{% endif %}</head>
 <body><div class="page">
@@ -78,7 +79,7 @@
   <div class="tbl"><table class="g">
     <thead><tr><th class="sr">SR</th><th class="cc">{% if phone %}CODE{% else %}COMP. CODE{% endif %}</th><th class="nm">STUDENT NAME</th><th class="mkh">MARKS / {{ r.total }}</th><th class="pc">%</th></tr></thead>
     <tbody>{% for l in col.lines %}<tr class="{% if l.absent %}ab{% elif l.passed is False %}lo{% elif l.top %}hi{% endif %}">
-      <td>{{ forloop.counter|add:col.offset }}</td><td class="cc">{{ l.student.admission_no }}</td><td class="nm{% if l.student.full_name|length > 25 %} s2{% elif l.student.full_name|length > 20 %} s1{% endif %}">{{ l.student.full_name }}{% if l.top %} ★{% endif %}</td>
+      <td>{{ forloop.counter|add:col.offset }}</td><td class="cc">{{ l.student.admission_no }}</td><td class="nm{% with n=l.student.full_name|length %}{% if n > 26 %} s3{% elif n > 21 %} s2{% elif n > 16 %} s1{% endif %}{% endwith %}">{{ l.student.full_name }}{% if l.top %} ★{% endif %}</td>
       {% if l.absent %}<td colspan="2" class="abs">ABSENT</td>{% elif l.marks is None %}<td>—</td><td></td>{% else %}<td class="mk">{{ l.marks }}</td><td>{{ l.pct|floatformat:0 }}%</td>{% endif %}
     </tr>{% endfor %}</tbody>
   </table></div>
