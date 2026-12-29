@@ -3389,4 +3389,15 @@ Proposal: on that screen the headings and values of Marks, % and Grade centred i
 - Round 110 (29 Dec 2026, lead, NOTED, design first): Family fee voucher page to work like the student fee page:
   months per child with edit in the row, ticks + total, Make voucher / Print / WhatsApp / Receive, family payment
   history with Print and Send, family voucher for chosen months only. Picture + flow before building.
+  R110 proposed flow (picture tasems/round110-design/family-fee-page.png, demo family, waiting "kar do"):
+  a. Rows = months (newest on top), one column per child, one tick per month for the whole family, oldest first
+     (ticking December takes October and November too). A tick above a child's column leaves that child out.
+  b. Children owe different months: each child takes only the months they owe up to the ticked month; a month a
+     child already paid shows "Paid" (locked) and adds nothing.
+  c. Make family voucher: each child gets its own voucher for exactly those months (like the student page), and one
+     family voucher with one Voucher ID holds them. A newer family or child voucher for the same months replaces the
+     older one, so only the newest can be paid; paying a child alone takes that child off the open family voucher.
+  d. Receive: whole amount only, pays each child's months in full; one receipt (thermal + WhatsApp picture).
+  e. Edit (pencil) opens that month for all children in the row; monthly fee locked, fines and other fees editable.
+  f. History: all payments of the family's children newest first, locked, with Print and Send.
 
